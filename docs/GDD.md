@@ -1,11 +1,13 @@
 # Game Design Document (short)
 
 **Audience:** one player (the owner's father), Windows PC, keyboard/mouse/gamepad. English. Title chosen at the end.
-**Genre:** top-down vertical-scrolling space shooter, 16:9 (1920x1080), parallax space background.
+**Genre:** top-down vertical-scrolling shooter, **portrait 9:16** (720x1280 reference). On PC the play area sits in the
+middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
 
 ## Core rules
 - Ship auto-fires constantly. The player only moves (and later triggers a special system).
-- One hit (enemy body or bullet) destroys the ship. Restart the level within ~1 second.
+- **Health bar** (not one-hit). Short invulnerability blink after a hit. Death restarts the level within ~1 second.
+- Because of the health bar, enemies are more aggressive than in a one-hit game.
 - Small, clearly marked hitbox. Every attack is telegraphed, readable and dodgeable.
 
 ## Direction (owner, 2026-12-04)
@@ -13,7 +15,6 @@
 - Gameplay feel in the genre of mobile vertical shooters (owner's reference: "1945 Air Force"): same kind of mechanics,
   our own art, levels and content.
 - **Every level MUST be harder than the one before.**
-- Open: portrait or landscape; one-hit death or health bar; which phone.
 
 ## Structure
 - 8 sectors x 5 levels = 40 levels, ~5 minutes each. Boss on every 5th level (8 bosses; sector 7 is a two-boss fight).
@@ -32,7 +33,15 @@
 - Saqrion is a round-bodied machine; its two side drums are planned missile launchers (later upgrade).
 - Starting hero machine (Saqrion) + 3 branches x tiers I–III of ally ships: Interceptor (speed), Gunship (firepower), Support (drones/utility).
 - Ship unlock requires predecessor ship + required module upgrades. Modules: weapon, fire rate, engine, special.
-- No HP upgrades ever (one-hit rule). Hangar screen: view, buy, equip, compare.
+- Hangar screen: view, buy, equip, compare.
+
+## Upgrades (owner list + proposals; designed in the upgrades milestone)
+- Stats: attack speed, damage, a little movement speed, armour (more health / less damage taken).
+- Damage types vs enemy armour: e.g. energy (good vs shields), explosive (good vs heavy armour), piercing (goes through).
+- New attacks: spread shot, beam, homing missiles from Saqrion's side drums, returning crescent blades.
+- Visual tiers: upgraded ship art and new animations as the ship levels up.
+- Proposals: special attack (Star Lance) with charge and upgrades, wingmen (the ally pilots) as support slots,
+  pickup magnet range, critical hits, shield that recharges between waves, starting power level.
 
 ## Required screens
 Main menu, level select, pause, settings (audio, resolution, rebinding, screen shake, flash reduction),

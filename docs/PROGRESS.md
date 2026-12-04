@@ -37,4 +37,9 @@ Open items:
 - Main problem: art is not harmonious. Hero looks like a sprite sliding over an unrelated background; no animation.
 - Later: tweak hero size; missiles; nicer menu; sound/music/SFX at the end.
 
-## Next: agree orientation, health rule and phone type (GDD "Open"), then an art + animation pass. Use Opus.
+## Agreed order (2026-12-04)
+1. M3 Look & feel: portrait, health bar, harmonious tile-based art, shadows, animation (PixelLab budget 250).
+2. M4 1945-style mechanics: power-ups, special attack, wingmen, levels 1-5 (5 min each), first boss.
+3. M5 Money + ship upgrades. 4. Android port (Xiaomi 15T Pro). 5. Menus + sound polish.
+
+## Next: M3 Look & feel (Opus).
