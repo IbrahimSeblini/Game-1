@@ -37,7 +37,8 @@ namespace Game.EditorTools
                     Level3Waves(cast)),
                 Level("Level04", "LEVEL 4", "Lunar approach - enemy outposts", Hard(1.45f, 1.15f, 1.3f), 2f,
                     Level4Waves(cast)),
-                Level("Level05", "LEVEL 5", "Far side of the Moon - Captain Grax", Hard(1.6f, 1.2f, 1.4f), 4f,
+                // Owner playtest: Level 5 enemies were too tough to power up against: health x1.5 (was x1.6).
+                Level("Level05", "LEVEL 5", "Far side of the Moon - Captain Grax", Hard(1.5f, 1.2f, 1.4f), 4f,
                     Level5Waves(cast))
             };
 
@@ -72,20 +73,41 @@ namespace Game.EditorTools
 
         // ------------------------------------------------------------------------------------------ Captain Grax
 
+        // Grax-Horn is a giant almost as wide as the screen. Its picture is 512 px; the points below are measured on
+        // it, in pixels from the top left, and turned into world units from the boss centre.
+        const float GraxScale = 1.2f, GraxPictureCentre = 256f;
+        static Vector2 OnGrax(float px, float py) =>
+            new Vector2(px - GraxPictureCentre, GraxPictureCentre - py) * (GraxScale / ProceduralArt.PixelsPerUnit);
+        static Vector2 GraxCore => OnGrax(256f, 224f);
+        static Vector2 GraxMouth => OnGrax(256f, 405f);
+        static Vector2[] GraxCannons => new[] { OnGrax(80.5f, 470f), OnGrax(430.5f, 470f) };
+
+        /// <summary>The giant picture; only the glowing reactor core in its chest can be hit.</summary>
+        internal static BossLook GraxHornLook() => new()
+        {
+            Sprite = ProceduralArt.Load($"{Art}/Sprites/boss_grax_horn_giant.png"),
+            Scale = GraxScale,
+            Core = GraxCore,
+            CoreRadius = 58f / ProceduralArt.PixelsPerUnit * GraxScale, // the orange disc and its bronze ring
+            Warnings = new[] { GraxMouth, GraxCannons[0], GraxCannons[1] },
+            WarningSize = 3f,
+            ExplosionScale = 6f
+        };
+
         public static EnemyConfig GraxHornBody() => Data<EnemyConfig>("BossGraxHorn", c =>
         {
-            c.hitPoints = 1400; c.fallSpeed = 0f; c.contactDamage = 3; c.specialCharge = 0f;
+            c.hitPoints = 600; c.fallSpeed = 0f; c.contactDamage = 3; c.specialCharge = 0f;
             c.bulletPrefab = null;
         });
 
         /// <summary>
         /// Grax-Horn, the bull-beast: arm cannons (fans, streams) and a furnace mouth (rings, spirals); it launches
-        /// beasts from its arms. Three phases, each faster and denser.
+        /// beasts from its cannons. Three phases, each faster and denser.
         /// </summary>
         public static BossConfig GraxHornAttacks(Bullet bullet, Enemy scout, Enemy diver, Enemy raider)
         {
-            var arms = new[] { new Vector2(-1.85f, -2f), new Vector2(1.85f, -2f) };
-            var mouth = new[] { new Vector2(0f, -0.9f) };
+            Vector2[] arms = GraxCannons;
+            var mouth = new[] { GraxMouth };
             Attack Fan(int count, float angle, float speed, int volleys, float gap, float telegraph, float pause) => new()
             {
                 kind = BossAttackKind.AimedFan, count = count, angle = angle, bulletSpeed = speed, volleys = volleys,
@@ -107,8 +129,12 @@ namespace Game.EditorTools
             {
                 c.pilotName = "CAPTAIN GRAX";
                 c.machineName = "GRAX-HORN";
-                c.hoverHeight = 8.3f; c.entrySpeed = 2.2f; c.swayAmplitude = 3.2f; c.swayFrequency = 0.5f;
+                // Starts fully above the screen; hovers with its top at the screen edge and its core just below the boss bar.
+                c.entryHeight = 19.5f; c.hoverHeight = 8f; c.entrySpeed = 2.5f;
+                // Too big to swing far: a slow sway keeps its core moving.
+                c.swayAmplitude = 1.2f; c.swayFrequency = 0.5f;
                 c.bulletPrefab = bullet; c.bulletDamage = 1; c.bulletPrewarm = 400; c.phaseChangePause = 1.4f;
+                c.blasts = 24; c.blastArea = new Vector2(5.5f, 4f); c.finalBlastScale = 5f;
                 c.phases = new[]
                 {
                     new BossConfig.Phase
@@ -260,8 +286,9 @@ namespace Game.EditorTools
         static Wave[] Level3Waves(Cast c)
         {
             var w = new Waves();
-            w.Add(3, c.Scout, 4, 0.6f, -0.6f, 0.4f);
-            w.Add(8, c.Raider, 2, 1f, -0.5f, 1f, c.Power);
+            // The first item comes from a wave that can be destroyed at power 1.
+            w.Add(3, c.Scout, 4, 0.6f, -0.6f, 0.4f, c.Power);
+            w.Add(8, c.Raider, 2, 1f, -0.5f, 1f);
             w.Add(16, c.Diver, 3, 0.8f, 0.7f, -0.7f);
             w.Add(22, c.Scout, 6, 0.5f, -0.85f, 0.34f, c.Power);
             w.Add(30, c.Raider, 3, 0.9f, 0.7f, -0.7f);
@@ -307,78 +334,82 @@ namespace Game.EditorTools
         static Wave[] Level4Waves(Cast c)
         {
             var w = new Waves();
-            // Everything, from the start, in bigger groups.
-            w.Add(3, c.Scout, 6, 0.5f, -0.85f, 0.34f);
-            w.Add(8, c.Raider, 2, 0.8f, 0.6f, -1.2f, c.Power);
+            // Everything, from the start, in bigger groups (heavy shooters thinned after the beatability tests).
+            w.Add(3, c.Scout, 6, 0.5f, -0.85f, 0.34f, c.Power);
+            w.Add(8, c.Raider, 2, 0.8f, 0.6f, -1.2f);
             w.Add(14, c.Diver, 4, 0.6f, -0.8f, 0.5f);
             w.Add(20, c.Orb, 2, 1f, -0.5f, 1f, c.Power);
             w.Add(28, c.Scout, 8, 0.4f, 0.85f, -0.24f);
-            w.Add(34, c.Raider, 3, 0.8f, -0.7f, 0.7f);
+            w.Add(34, c.Raider, 2, 0.8f, -0.6f, 1.2f);
             w.Add(42, c.Gunship, 1, 0, 0f, 0f, c.Power);
             w.Add(46, c.Diver, 5, 0.5f, 0.8f, -0.4f);
-            w.Add(56, c.Orb, 3, 0.8f, -0.7f, 0.7f);
+            w.Add(56, c.Orb, 2, 0.8f, -0.6f, 1.2f);
             w.Add(60, c.Scout, 8, 0.4f, -0.85f, 0.24f, c.Wingmen);
-            w.Add(70, c.Raider, 4, 0.8f, 0.75f, -0.5f);
+            w.Add(70, c.Raider, 3, 0.8f, 0.7f, -0.7f);
             w.Add(78, c.Gunship, 2, 1.5f, -0.55f, 1.1f);
             w.Add(84, c.Diver, 6, 0.5f, -0.8f, 0.32f, c.Power);
-            w.Add(94, c.Orb, 4, 0.8f, 0.75f, -0.5f);
+            w.Add(94, c.Orb, 2, 0.8f, 0.6f, -1.2f);
             w.Add(98, c.Scout, 6, 0.4f, -0.85f, 0.34f);
             w.Add(106, c.Raider, 4, 0.7f, -0.75f, 0.5f, c.Power);
-            w.Add(116, c.Gunship, 2, 1.5f, 0.55f, -1.1f);
+            w.Add(116, c.Gunship, 1, 0, 0.45f);
             w.Add(120, c.Diver, 5, 0.5f, -0.8f, 0.4f);
-            w.Add(128, c.Orb, 3, 0.8f, -0.6f, 0.6f);
+            w.Add(128, c.Orb, 2, 0.8f, -0.6f, 1.2f);
             w.Add(134, c.Scout, 10, 0.35f, 0.85f, -0.19f, c.Power);
-            w.Add(144, c.Raider, 5, 0.7f, -0.8f, 0.4f);
+            w.Add(144, c.Raider, 4, 0.7f, -0.8f, 0.4f);
             w.Add(152, c.Gunship, 1, 0, -0.4f);
             w.Add(154, c.Gunship, 1, 0, 0.4f, 0f, c.Wingmen);
             w.Add(164, c.Diver, 6, 0.5f, 0.8f, -0.32f);
-            w.Add(170, c.Orb, 4, 0.7f, -0.75f, 0.5f);
+            w.Add(170, c.Orb, 2, 0.7f, -0.6f, 1.2f);
             w.Add(178, c.Scout, 10, 0.35f, -0.85f, 0.19f, c.Power);
-            w.Add(188, c.Raider, 4, 0.6f, 0.75f, -0.5f);
+            w.Add(188, c.Raider, 3, 0.6f, 0.7f, -0.7f);
             w.Add(196, c.Gunship, 2, 1.5f, -0.55f, 1.1f);
             w.Add(202, c.Diver, 6, 0.5f, -0.8f, 0.32f);
-            w.Add(210, c.Orb, 5, 0.7f, 0.8f, -0.4f, c.Power);
+            w.Add(210, c.Orb, 3, 0.7f, 0.7f, -0.7f, c.Power);
             w.Add(220, c.Scout, 8, 0.35f, 0.85f, -0.24f);
-            w.Add(224, c.Raider, 4, 0.7f, -0.75f, 0.5f);
-            w.Add(234, c.Gunship, 3, 1.5f, -0.6f, 0.6f);
+            w.Add(224, c.Raider, 3, 0.7f, -0.7f, 0.7f);
+            w.Add(234, c.Gunship, 1, 0, -0.3f);
             w.Add(244, c.Diver, 8, 0.45f, 0.85f, -0.24f);
             // Finale.
-            w.Add(254, c.Orb, 4, 0.6f, -0.75f, 0.5f, c.Power);
+            w.Add(254, c.Orb, 3, 0.6f, -0.7f, 0.7f, c.Power);
             w.Add(260, c.Scout, 12, 0.3f, -0.85f, 0.155f);
-            w.Add(266, c.Raider, 5, 0.6f, 0.8f, -0.4f, c.Wingmen);
-            w.Add(274, c.Gunship, 2, 1f, -0.5f, 1f);
+            w.Add(266, c.Raider, 4, 0.6f, 0.8f, -0.4f, c.Wingmen);
+            w.Add(274, c.Gunship, 1, 0, -0.4f);
             w.Add(280, c.Diver, 8, 0.45f, -0.85f, 0.24f);
-            w.Add(286, c.Orb, 4, 0.6f, 0.75f, -0.5f);
-            w.Add(292, c.Gunship, 3, 1.2f, -0.6f, 0.6f);
+            w.Add(286, c.Orb, 2, 0.6f, 0.6f, -1.2f);
+            w.Add(292, c.Gunship, 2, 1.2f, -0.6f, 1.2f);
             return w.ToArray();
         }
 
         static Wave[] Level5Waves(Cast c)
         {
             var w = new Waves();
-            // A hard run over the Moon, with plenty of items to power up for the boss.
-            w.Add(3, c.Scout, 6, 0.45f, -0.85f, 0.34f, c.Power);
-            w.Add(9, c.Raider, 3, 0.7f, 0.7f, -0.7f);
-            w.Add(16, c.Diver, 5, 0.5f, -0.8f, 0.4f, c.Power);
-            w.Add(24, c.Orb, 3, 0.8f, -0.6f, 0.6f);
-            w.Add(30, c.Scout, 8, 0.4f, 0.85f, -0.24f, c.Power);
-            w.Add(38, c.Gunship, 1, 0, 0f);
-            w.Add(40, c.Raider, 4, 0.7f, -0.75f, 0.5f, c.Wingmen);
-            w.Add(50, c.Diver, 6, 0.5f, 0.8f, -0.32f);
-            w.Add(56, c.Orb, 4, 0.7f, -0.75f, 0.5f, c.Power);
-            w.Add(64, c.Scout, 10, 0.35f, -0.85f, 0.19f);
-            w.Add(72, c.Gunship, 2, 1.5f, -0.55f, 1.1f, c.Power);
-            w.Add(80, c.Raider, 5, 0.6f, 0.8f, -0.4f);
+            // A hard run over the Moon that can be powered up for the boss: light waves with items first, then more heavy
+            // shooters per minute than Level 4. Enemy health is lower than before the owner's playtest (x1.5, was x1.6).
+            w.Add(3, c.Scout, 5, 0.5f, -0.8f, 0.4f, c.Power);
+            w.Add(8, c.Diver, 3, 0.6f, 0.6f, -0.6f);
+            w.Add(11, c.Raider, 2, 0.8f, 0.6f, -1.2f);
+            w.Add(13, c.Scout, 5, 0.5f, 0.8f, -0.4f, c.Power);
+            w.Add(19, c.Raider, 2, 0.8f, -0.6f, 1.2f);
+            w.Add(25, c.Diver, 4, 0.5f, -0.75f, 0.5f, c.Power);
+            w.Add(31, c.Orb, 3, 1f, -0.6f, 0.6f);
+            w.Add(37, c.Scout, 8, 0.4f, -0.85f, 0.24f, c.Power);
+            w.Add(44, c.Gunship, 1, 0, 0f);
+            w.Add(47, c.Raider, 4, 0.7f, 0.75f, -0.5f, c.Wingmen);
+            w.Add(55, c.Diver, 6, 0.45f, 0.8f, -0.32f);
+            w.Add(61, c.Orb, 3, 0.8f, 0.6f, -0.6f, c.Power);
+            w.Add(67, c.Scout, 8, 0.35f, -0.85f, 0.24f);
+            w.Add(74, c.Raider, 4, 0.6f, -0.75f, 0.5f);
+            w.Add(80, c.Gunship, 2, 1.5f, -0.55f, 1.1f, c.Power);
             w.Add(88, c.Diver, 6, 0.45f, -0.8f, 0.32f);
-            w.Add(96, c.Orb, 4, 0.6f, 0.75f, -0.5f, c.Power);
-            w.Add(104, c.Scout, 12, 0.3f, 0.85f, -0.155f);
-            w.Add(110, c.Raider, 4, 0.6f, -0.75f, 0.5f);
-            w.Add(118, c.Gunship, 3, 1.2f, -0.6f, 0.6f, c.Power);
-            w.Add(128, c.Diver, 8, 0.4f, 0.85f, -0.24f);
-            w.Add(134, c.Orb, 4, 0.6f, -0.75f, 0.5f, c.Wingmen);
-            w.Add(142, c.Scout, 10, 0.3f, -0.85f, 0.19f, c.Power);
+            w.Add(93, c.Orb, 4, 0.7f, -0.75f, 0.5f);
+            w.Add(99, c.Scout, 10, 0.3f, 0.85f, -0.19f, c.Power);
+            w.Add(107, c.Raider, 4, 0.6f, 0.75f, -0.5f);
+            w.Add(112, c.Diver, 6, 0.4f, -0.8f, 0.32f);
+            w.Add(117, c.Orb, 3, 0.8f, -0.6f, 0.6f, c.Wingmen);
+            w.Add(122, c.Gunship, 2, 1.5f, -0.5f, 1f);
+            w.Add(124, c.Scout, 8, 0.3f, -0.85f, 0.24f, c.Power);
             // Captain Grax.
-            w.Add(158, c.Boss, 1, 0, 0f);
+            w.Add(135, c.Boss, 1, 0, 0f);
             return w.ToArray();
         }
 
@@ -558,7 +589,7 @@ namespace Game.EditorTools
             level.layers = new[]
             {
                 stars.Far, stars.Near,
-                Landmark(surface, display, 0f, 100f, 0.18f, 2.1f, new Color(0.34f, 0.36f, 0.44f), PlanetOrder)
+                Landmark(surface, display, 0f, 77f, 0.18f, 2.1f, new Color(0.34f, 0.36f, 0.44f), PlanetOrder)
             };
             level.clouds = new[]
             {

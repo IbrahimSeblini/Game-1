@@ -5,8 +5,8 @@ using UnityEngine;
 namespace Game
 {
     /// <summary>
-    /// Drops a wave's reward item where its last enemy falls, but only if every enemy of the wave was destroyed
-    /// (none escaped off screen).
+    /// Drops a wave's reward item where its last enemy falls, but only if the wave was destroyed (almost) completely:
+    /// big waves may lose a few enemies off screen (<see cref="PickupConfig.waveEscapeShare"/>), small ones none.
     /// </summary>
     public class WaveRewards : MonoBehaviour
     {
@@ -20,6 +20,7 @@ namespace Game
         [SerializeField] LevelDirector director;
         [SerializeField] EnemySpawner spawner;
         [SerializeField] Pools pools;
+        [SerializeField] PickupConfig config;
         [Tooltip("Rewards are dropped at least this far inside the screen edges.")]
         [SerializeField] Vector2 dropArea = new(6.4f, 12f);
 
@@ -74,7 +75,8 @@ namespace Game
             _tallies[wave] = tally;
 
             LevelDefinition.Wave definition = director.Level.waves[wave];
-            if (tally.Gone < definition.count || tally.Kills < definition.count) return;
+            if (tally.Gone < definition.count || tally.Kills == 0) return;
+            if (tally.Kills < definition.count - config.EscapesAllowed(definition.count)) return;
             Drop(definition.reward, tally.LastKill);
         }
 

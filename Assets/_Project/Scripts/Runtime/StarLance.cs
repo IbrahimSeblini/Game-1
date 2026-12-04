@@ -27,6 +27,7 @@ namespace Game
         float _remaining, _tick;
 
         public bool IsActive => _remaining > 0f;
+        public SpecialConfig Config => config;
 
         public event Action Activated;
 

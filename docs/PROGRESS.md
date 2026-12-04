@@ -103,4 +103,23 @@ Owner: "love the background, love everything" (M3 approved).
 - Owner request: the pause menu offers every level (`allLevelsOpen` in Data/Levels.asset, set in SectorOne.cs).
   **Before the gift: ask the owner whether to turn it off** (GDD: levels open one at a time).
 
+## Milestone 4c (owner playtest of L5: balance, beatability tests, giant boss) — done, waiting for playtest
+- Owner: L5 "very very hard": no room to dodge, enemies with too much HP; asked for less HP or fewer enemies, tests
+  that the game is humanly beatable, and a giant boss with a central hitbox.
+- Cause found by the new bot test: at power 1 whole waves could not be destroyed, so no items dropped and power
+  stayed at 1 (old L5: power avg 1.0, 252 enemies escaped, boss never killed in 12 min).
+- Fixes: a wave of 4+ still drops its item if at most a quarter escaped (PickupConfig.waveEscapeShare); L3/L4/L5
+  give their first item from an easy opening wave; L5 enemy health x1.5 (was x1.6), boss at 135 s (was 158);
+  L4 thinned (orbs/raiders/gunships, 193 -> 171 enemies) so the curve stays smooth.
+- Grax-Horn: new 512 px art (PixelLab, 25 generations), 1.2x scale (85% of screen width), only its glowing chest
+  core is hit (radius 1.45), attacks come from the real cannon tips and mouth, bigger death blasts. 600 HP x1.5.
+- BeatabilityTests (PlayMode): a bot with human limits plays all 5 levels, 2 seeds, deterministic. Must win with
+  2+ health, average power 2+, and more bullets on screen than the level before. Now: pressure L1 2.0, L2 3.1,
+  L3 7.9, L4 11.8, L5 12.7; every run won with 5/5; boss fight 57-59 s for the bot. Report: Logs/beatability.txt.
+  The bot dodges better than a person (it takes no hits): it proves "beatable", not "easy".
+- 144 Hz in the build at 2560x1440 (-perfarsenal -perffrom 134, boss alive to 22%): 144.0 average, worst 7.00 ms,
+  0 missed; uncapped ~1,510 FPS. Note: -perffrom past a wave's time skips that wave (the boss too).
+- 55/55 tests pass (17 EditMode, 38 PlayMode, ~5 min). Old boss_grax_horn.png is now unused (ask before deleting).
+- Not checked: feel by hand, gamepad, phone.
+
 ## Next: polish (owner): menus, health bar and buttons clean and fitting the game. Then M5 money + upgrades.

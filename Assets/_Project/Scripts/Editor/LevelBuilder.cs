@@ -71,7 +71,6 @@ namespace Game.EditorTools
             Sprite gunshipArt = ProceduralArt.Load($"{Root}/Art/Sprites/enemy_gunship.png");
             Sprite raiderArt = ProceduralArt.Load($"{Root}/Art/Sprites/enemy_raider.png");
             Sprite orbArt = ProceduralArt.Load($"{Root}/Art/Sprites/enemy_orb.png");
-            Sprite bossArt = ProceduralArt.Load($"{Root}/Art/Sprites/boss_grax_horn.png");
             Sprite enemyShotArt = ProceduralArt.EnemyBullet();
 
             Bullet playerBullet = BulletPrefab("PlayerBullet", ProceduralArt.PlayerBullet(), false);
@@ -137,7 +136,7 @@ namespace Game.EditorTools
             Enemy raider = EnemyPrefab("EnemyRaider", raiderArt, enemyShotArt, raiderConfig, 0.55f, new Vector2(0f, -0.45f),
                 1.3f, hover: raiderHover);
             Enemy orb = EnemyPrefab("EnemyOrb", orbArt, enemyShotArt, orbConfig, 0.45f, Vector2.zero, 1.4f);
-            Enemy boss = BossPrefab("BossGraxHorn", bossArt, SectorOne.GraxHornBody(),
+            Enemy boss = BossPrefab("BossGraxHorn", SectorOne.GraxHornLook(), SectorOne.GraxHornBody(),
                 SectorOne.GraxHornAttacks(bossBullet, scout, diver, raider));
 
             var playerConfig = Data<PlayerConfig>("Player", c =>
@@ -155,6 +154,8 @@ namespace Game.EditorTools
             {
                 c.fallSpeed = 2f; c.swayAmplitude = 0.6f; c.swayFrequency = 0.8f; c.despawnHeight = 14.5f;
                 c.overflowCharge = 0.25f;
+                // Owner balance rule (chaos is fun): a wave that loses a straggler still pays out.
+                c.waveEscapeShare = 0.25f;
             });
             var special = Data<SpecialConfig>("StarLance", c =>
             {
@@ -326,7 +327,7 @@ namespace Game.EditorTools
             Set(collector, ("config", pickupConfig), ("health", health), ("power", power), ("wingmen", wingmen),
                 ("meter", meter));
             Set(new GameObject("WaveRewards").AddComponent<WaveRewards>(), ("director", director), ("spawner", spawner),
-                ("pools", pools));
+                ("pools", pools), ("config", pickupConfig));
 
             var backdrop = new GameObject("Backdrop").AddComponent<ScrollingBackdrop>();
             Set(backdrop, ("director", director), ("display", display), ("material", _unlit), ("view", camera));
@@ -555,27 +556,62 @@ namespace Game.EditorTools
             return SavePrefab(go, name).GetComponent<Enemy>();
         }
 
-        /// <summary>A boss: a big body, a warning glow at its mouth, and the brain that moves it and runs its attacks.</summary>
-        static Enemy BossPrefab(string name, Sprite sprite, EnemyConfig config, BossConfig attacks)
+        /// <summary>How a boss looks, and the one small part of it that can be hit.</summary>
+        internal struct BossLook
+        {
+            public Sprite Sprite;
+            [Tooltip("Bosses are giants: the picture is drawn this many times its normal size.")]
+            public float Scale;
+            [Tooltip("The weak point, from the boss centre (world units): the only part shots and the ship touch.")]
+            public Vector2 Core;
+            public float CoreRadius;
+            [Tooltip("Where the warning glows light up before an attack (mouth, cannons).")]
+            public Vector2[] Warnings;
+            public float WarningSize;
+            public float ExplosionScale;
+        }
+
+        /// <summary>
+        /// A boss: a giant body with a small glowing weak point (its only hitbox), warning glows where its attacks
+        /// come from, and the brain that moves it and runs its attacks.
+        /// </summary>
+        static Enemy BossPrefab(string name, BossLook look, EnemyConfig config, BossConfig attacks)
         {
             var go = new GameObject(name) { layer = EnemyShip };
-            SpriteRenderer body = AddSprite(Child(go, "Visual"), sprite, EnemyOrder);
-            SpriteRenderer shadow = Shadow(go, body);
+            // Scaled here, above the picture, because Hover sets the picture's own scale when it breathes.
+            GameObject giant = Child(go, "Giant");
+            giant.transform.localScale = new Vector3(look.Scale, look.Scale, 1f);
+            SpriteRenderer body = AddSprite(Child(giant, "Visual"), look.Sprite, EnemyOrder);
+            SpriteRenderer shadow = Shadow(giant, body);
             Outline(body, EnemyOrder - 1, EnemyOutline);
             var collider = go.AddComponent<CircleCollider2D>();
             collider.isTrigger = true;
-            collider.radius = 2.1f;
+            collider.offset = look.Core;
+            collider.radius = look.CoreRadius;
             AddKinematicBody(go);
 
-            GameObject warning = Child(go, "AttackWarning", new Vector2(0f, -0.9f));
-            warning.transform.localScale = Vector3.one * 2.5f;
-            AddSprite(warning, ProceduralArt.Glow("glow_boss", 32, Hex("#FF7A1E")), EnemyOrder + 3);
+            // The weak point pulses so it is clear where to shoot.
+            GameObject coreGlow = Child(go, "CoreGlow", look.Core);
+            coreGlow.transform.localScale = Vector3.one * (look.CoreRadius * 3f);
+            SpriteRenderer coreRenderer = AddSprite(coreGlow, ProceduralArt.Glow("glow_core", 32, Hex("#FFC23A")),
+                EnemyOrder + 1);
+            coreRenderer.color = new Color(1f, 1f, 1f, 0.55f);
+            Set(go.AddComponent<Flicker>(), ("targets", new[] { coreRenderer }));
+
+            GameObject warning = Child(go, "AttackWarning");
+            Sprite glow = ProceduralArt.Glow("glow_boss", 32, Hex("#FF7A1E"));
+            foreach (Vector2 at in look.Warnings)
+            {
+                GameObject w = Child(warning, "Glow", at);
+                w.transform.localScale = Vector3.one * look.WarningSize;
+                AddSprite(w, glow, EnemyOrder + 3);
+            }
             warning.SetActive(false);
 
             var enemy = go.AddComponent<Enemy>();
             Set(enemy, ("config", config));
             var serialized = new SerializedObject(enemy);
-            serialized.FindProperty("explosionScale").floatValue = 4f;
+            serialized.FindProperty("explosionScale").floatValue = look.ExplosionScale;
             serialized.ApplyModifiedPropertiesWithoutUndo();
             // Always under fire: a lighter tint that blinks, so the boss keeps its own colours.
             var flash = go.AddComponent<HitFlash>();
@@ -584,7 +620,13 @@ namespace Game.EditorTools
             flashSettings.FindProperty("flashColor").colorValue = new Color(1f, 0.72f, 0.66f);
             flashSettings.FindProperty("cooldown").floatValue = 0.18f;
             flashSettings.ApplyModifiedPropertiesWithoutUndo();
-            Set(go.AddComponent<DropShadow>(), ("source", body), ("shadow", shadow));
+            var dropShadow = go.AddComponent<DropShadow>();
+            Set(dropShadow, ("source", body), ("shadow", shadow));
+            // A giant flies higher above the ground, so its shadow falls further away.
+            var shadowSettings = new SerializedObject(dropShadow);
+            SerializedProperty offset = shadowSettings.FindProperty("offset");
+            offset.vector2Value *= look.Scale;
+            shadowSettings.ApplyModifiedPropertiesWithoutUndo();
             Set(go.AddComponent<BossBrain>(), ("config", attacks), ("warning", warning));
             Set(go.AddComponent<Hover>(), ("visual", body.transform));
             return SavePrefab(go, name).GetComponent<Enemy>();

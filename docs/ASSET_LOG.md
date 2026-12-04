@@ -34,3 +34,5 @@ Every asset that ships in the game. Placeholders are marked and get replaced.
 | Art/Backgrounds/moon_surface.png (+ moon_surface_faded.png, edges dissolved by ProceduralArt.FadeEdges) | PixelLab create_image_pro 344x192 (job 4297a49b), moon as style image | Cratered Moon surface from low orbit, a dark alien base in a large crater | 2026-12-04 | PixelLab ToS (subscription) |
 | Art/Sprites/bullet_boss.png, Art/VFX/glow_boss.png | Scripts/Editor/ProceduralArt.cs (code-drawn) | boss fireball bullet and attack warning glow | 2026-12-04 | Own work |
 | Audio/Music/boss_loop.wav | tools/make_sounds.py (synthesized) | stand-in boss music, E minor, 160 BPM | 2026-12-04 | Own work |
+| Art/Sprites/boss_grax_horn_giant.png | PixelLab create_image_pro 512x512 (job 4aa2375b, 25 generations), boss_grax_horn.png as reference | The same mechanical bull-beast redrawn larger and more detailed, with a glowing orange reactor core in the centre of the chest as its weak point | 2026-12-04 | PixelLab ToS (subscription) |
+| Art/VFX/glow_core.png | Scripts/Editor/ProceduralArt.cs (code-drawn) | pulsing glow over the boss's weak point | 2026-12-04 | Own work |

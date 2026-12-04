@@ -154,6 +154,13 @@ namespace Game.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator BigWaveWithOneEscapedEnemy_StillDropsItsReward()
+        {
+            yield return PlayWave(4, false);
+            Assert.AreEqual(1, Count<Pickup>(p => p.gameObject.activeInHierarchy));
+        }
+
+        [UnityTest]
         public IEnumerator Kills_FillTheMeter()
         {
             Enemy scout = _spawner.Spawn(Prefab("EnemyScout"), new Vector2(5f, 8f));

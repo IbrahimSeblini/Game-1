@@ -13,8 +13,6 @@ namespace Game
     {
         [SerializeField] BossConfig config;
         [SerializeField] GameObject warning;
-        [Tooltip("World height the boss starts at, above the top of the screen.")]
-        [SerializeField] float entryHeight = 17.5f;
 
         static readonly Vector2[] Centre = { Vector2.zero };
 
@@ -47,7 +45,7 @@ namespace Game
             Engaged = false;
             _sway = 0f;
             _swayScale = config.phases.Length > 0 ? config.phases[0].moveScale : 1f;
-            transform.position = new Vector3(0f, entryHeight, 0f);
+            transform.position = new Vector3(0f, config.entryHeight, 0f);
             warning.SetActive(false);
             StopAllCoroutines();
             StartCoroutine(Fight());

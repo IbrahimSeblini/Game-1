@@ -14,6 +14,7 @@ namespace Game
 
         public bool Hostile => hostile;
         public int Damage { get; private set; }
+        public Vector2 Velocity => _velocity;
 
         public void Launch(Vector2 velocity, int damage, Action<Bullet> release)
         {

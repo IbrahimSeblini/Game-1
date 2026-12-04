@@ -44,6 +44,8 @@ namespace Game
         public string machineName;
 
         [Header("Movement")]
+        [Tooltip("World height the boss starts at: above the top of the screen, so it is out of sight.")]
+        public float entryHeight = 17.5f;
         [Tooltip("Height at which the boss stops after flying in.")]
         public float hoverHeight;
         [Min(0)] public float entrySpeed;
@@ -57,6 +59,12 @@ namespace Game
         [Tooltip("Pause, with a roar, when a new phase starts.")]
         [Min(0)] public float phaseChangePause;
         public Phase[] phases = Array.Empty<Phase>();
+
+        [Header("Defeat: a chain of blasts over its body, then one huge one")]
+        [Min(0)] public int blasts = 12;
+        [Tooltip("Half size of the area around its centre the blasts fall in.")]
+        public Vector2 blastArea = new(2.4f, 2.4f);
+        [Min(0)] public float finalBlastScale = 2.6f;
 
         /// <summary>The phase for a share of health left (phases are in order, from full health down).</summary>
         public int PhaseFor(float health01)

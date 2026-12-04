@@ -23,6 +23,8 @@ namespace Game
             public Vector2 Position;
         }
 
+        // Scenery has its own random numbers so it never changes the game's random stream.
+        readonly System.Random _random = new();
         LevelDefinition.CloudLayer[] _layers;
         Cloud[] _clouds;
         float[] _alpha;
@@ -53,10 +55,13 @@ namespace Game
                         cloud.Shadow = MakeRenderer(s, _layers[l].sortingOrder - 1);
                     }
                     // Spread over the whole screen at the start.
-                    Place(ref cloud, Mathf.Lerp(-_top, _top, (i + Random.value) / _layers[l].count));
+                    Place(ref cloud, Mathf.Lerp(-_top, _top, (i + Value()) / _layers[l].count));
                     _clouds[n] = cloud;
                 }
         }
+
+        float Value() => (float)_random.NextDouble();
+        float Range(float min, float max) => Mathf.Lerp(min, max, Value());
 
         SpriteRenderer MakeRenderer(Transform t, int order)
         {
@@ -69,13 +74,13 @@ namespace Game
         void Place(ref Cloud cloud, float y)
         {
             LevelDefinition.CloudLayer layer = _layers[cloud.Layer];
-            cloud.Renderer.sprite = layer.sprites[Random.Range(0, layer.sprites.Length)];
-            cloud.Renderer.flipX = Random.value < 0.5f;
-            float scale = Random.Range(layer.scaleRange.x, layer.scaleRange.y);
+            cloud.Renderer.sprite = layer.sprites[_random.Next(layer.sprites.Length)];
+            cloud.Renderer.flipX = Value() < 0.5f;
+            float scale = Range(layer.scaleRange.x, layer.scaleRange.y);
             cloud.Transform.localScale = new Vector3(scale, scale, 1f);
-            cloud.Position = new Vector2(Random.Range(-_halfWidth, _halfWidth), y);
-            cloud.Spin = Random.Range(-layer.spin, layer.spin);
-            cloud.Angle = Random.Range(0f, 360f);
+            cloud.Position = new Vector2(Range(-_halfWidth, _halfWidth), y);
+            cloud.Spin = Range(-layer.spin, layer.spin);
+            cloud.Angle = Range(0f, 360f);
             if (cloud.Shadow != null)
             {
                 cloud.Shadow.sprite = cloud.Renderer.sprite;

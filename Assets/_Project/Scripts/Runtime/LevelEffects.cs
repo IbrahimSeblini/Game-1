@@ -18,11 +18,8 @@ namespace Game
         [SerializeField] int prewarm = 24;
         [SerializeField] float hurtShake = 0.25f;
         [SerializeField] float bigKillShake = 0.18f;
-        [Header("Boss defeat: a chain of blasts over its body, then one huge one")]
-        [SerializeField] int bossBlasts = 12;
+        [Header("Boss defeat (how many blasts, where and how big: the boss's config)")]
         [SerializeField] float bossBlastTime = 1.4f;
-        [SerializeField] float bossBlastRadius = 2.4f;
-        [SerializeField] float bossFinalScale = 2.6f;
         [SerializeField] float bossShake = 0.6f;
 
         void Start()
@@ -56,19 +53,20 @@ namespace Game
         {
             Play(enemyExplosion, position, enemy.ExplosionScale);
             if (enemy.ExplosionScale > 1.5f) shake.Shake(bigKillShake);
-            if (enemy.TryGetComponent(out BossBrain _)) StartCoroutine(BossBlasts(position));
+            if (enemy.TryGetComponent(out BossBrain boss)) StartCoroutine(BossBlasts(position, boss.Config));
         }
 
-        IEnumerator BossBlasts(Vector3 centre)
+        IEnumerator BossBlasts(Vector3 centre, BossConfig boss)
         {
-            float gap = bossBlastTime / bossBlasts;
-            for (int i = 0; i < bossBlasts; i++)
+            float gap = bossBlastTime / Mathf.Max(1, boss.blasts);
+            for (int i = 0; i < boss.blasts; i++)
             {
-                Play(enemyExplosion, centre + (Vector3)(Random.insideUnitCircle * bossBlastRadius), Random.Range(1f, 2.2f));
+                Vector2 offset = Vector2.Scale(Random.insideUnitCircle, boss.blastArea);
+                Play(enemyExplosion, centre + (Vector3)offset, Random.Range(1f, 2.2f));
                 shake.Shake(bigKillShake);
                 for (float t = 0f; t < gap; t += Time.deltaTime) yield return null;
             }
-            Play(playerExplosion, centre, bossFinalScale);
+            Play(playerExplosion, centre, boss.finalBlastScale);
             shake.Shake(bossShake);
         }
 

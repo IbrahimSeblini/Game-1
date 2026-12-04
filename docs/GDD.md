@@ -19,7 +19,8 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
 - Ships must always read clearly against the background (outlines, darker scenery).
 
 ## Arsenal (owner choices, 2026-12-04)
-- **Power** 1-5 (more bullets, then a wider spread). Power items drop from waves destroyed completely.
+- **Power** 1-5 (more bullets, then a wider spread). Power items drop from waves destroyed (almost) completely:
+  waves of 4+ may lose a quarter of their enemies off screen.
   Every hit costs 1 power level; power resets each level.
 - **Star Lance**: kills fill a meter; when full, Space / right mouse / gamepad A or RT / on-screen button fires a
   lightning column (hurts enemies in it, clears enemy bullets, ship can't be hurt for 1.6 s).
@@ -37,6 +38,9 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
 - Each level raises enemy health, bullet speed and fire rate, and sends more enemies per minute.
 - Sector 1 (built): L1 scouts/divers/gunships, L2 Raider (stops, strafes, bursts), L3 Orb mine (turning rings),
   L4 everything at once, L5 run over the Moon + Captain Grax (3 phases: fans, rings/spirals, summoned escorts).
+- Bosses are giants (most of the screen width) with one small glowing weak point: the only part that can be hit.
+- Beatability test: a bot with human limits (reaction 0.25 s, keyboard, margin) plays every level from power 1;
+  it must win with 2+ health, reach power 2+ on average, and each level must keep more bullets on screen.
 
 ## Audio
 - Free packs with clear licences only (CC0 preferred, e.g. Kenney, OpenGameArt CC0, Freesound CC0). Log source + licence in ASSET_LOG.

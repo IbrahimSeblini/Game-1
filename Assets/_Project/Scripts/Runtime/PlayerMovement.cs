@@ -11,6 +11,8 @@ namespace Game
 
         InputAction _move;
 
+        public PlayerConfig Config => config;
+
         void Awake() => _move = InputSystem.actions.FindAction("Player/Move", true);
 
         void OnEnable() => _move.Enable();
