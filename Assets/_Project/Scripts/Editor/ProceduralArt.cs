@@ -1,16 +1,19 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
 using UnityEngine;
 
 namespace Game.EditorTools
 {
-    /// <summary>Draws the code-made art (bullets, explosions, backdrops) and sets sprite import settings.</summary>
+    /// <summary>
+    /// Builds the code-made art: the ground assembled from PixelLab tiles, stars, bullets, sparks, glows
+    /// and explosions. Also sets sprite import settings.
+    /// </summary>
     public static class ProceduralArt
     {
         public const int PixelsPerUnit = 48;
         const string Folder = "Assets/_Project/Art";
-        const int BackdropWidth = 960, BackdropHeight = 1080;
 
         public static Sprite Load(string path, bool fullRect = false)
         {
@@ -23,6 +26,8 @@ namespace Game.EditorTools
             importer.filterMode = FilterMode.Point;
             importer.textureCompression = TextureImporterCompression.Uncompressed;
             importer.mipmapEnabled = false;
+            importer.maxTextureSize = 8192;
+            importer.isReadable = false;
             var settings = new TextureImporterSettings();
             importer.ReadTextureSettings(settings);
             settings.spriteMeshType = fullRect ? SpriteMeshType.FullRect : SpriteMeshType.Tight;
@@ -42,16 +47,18 @@ namespace Game.EditorTools
             return Load(path, fullRect);
         }
 
-        static Sprite Paint(string name, int width, int height, Func<float, float, Color> paint)
+        static Sprite Paint(string name, int width, int height, Func<float, float, Color> paint, string folder = "Sprites")
         {
             var pixels = new Color32[width * height];
             for (int y = 0; y < height; y++)
                 for (int x = 0; x < width; x++)
                     pixels[y * width + x] = paint(x + 0.5f - width / 2f, y + 0.5f - height / 2f);
-            return Save("Sprites", name, width, height, pixels);
+            return Save(folder, name, width, height, pixels);
         }
 
         static Color Hex(string hex) => ColorUtility.TryParseHtmlString(hex, out Color c) ? c : Color.magenta;
+
+        // ---------------------------------------------------------------- bullets and small effects
 
         /// <summary>Two parallel cyan bolts, one per front gun.</summary>
         public static Sprite PlayerBullet() => Paint("bullet_player", 20, 28, (x, y) =>
@@ -66,7 +73,7 @@ namespace Game.EditorTools
             return glow;
         });
 
-        /// <summary>Magenta orb with a white core, so it reads against any backdrop.</summary>
+        /// <summary>Magenta orb with a white core, so it reads against any background.</summary>
         public static Sprite EnemyBullet() => Paint("bullet_enemy", 20, 20, (x, y) =>
         {
             float r = Mathf.Sqrt(x * x + y * y);
@@ -83,6 +90,46 @@ namespace Game.EditorTools
             if (r > 4.5f) return Hex("#101020");
             return r > 2.5f ? Hex("#5FE6FF") : Color.white;
         });
+
+        /// <summary>Soft round glow in stepped rings (pixel-art style), white in the middle.</summary>
+        public static Sprite Glow(string name, int size, Color edge) => Paint(name, size, size, (x, y) =>
+        {
+            float r = Mathf.Sqrt(x * x + y * y) / (size / 2f);
+            if (r > 1f) return Color.clear;
+            Color c = r < 0.3f ? Color.white : Color.Lerp(Color.white, edge, Mathf.InverseLerp(0.3f, 0.6f, r));
+            c.a = r < 0.6f ? 1f : r < 0.8f ? 0.6f : 0.3f;
+            return c;
+        }, "VFX");
+
+        /// <summary>Four-pointed flash for the guns.</summary>
+        public static Sprite MuzzleFlash() => Paint("muzzle_flash", 24, 24, (x, y) =>
+        {
+            float ax = Mathf.Abs(x), ay = Mathf.Abs(y);
+            float star = Mathf.Min(ax, ay) * 2.2f + Mathf.Max(ax, ay) * 0.45f;
+            if (star > 6f) return Color.clear;
+            return star < 2.5f ? Color.white : star < 4.5f ? Hex("#AFF4FF") : Hex("#5FE6FF");
+        }, "VFX");
+
+        public static Sprite[] HitSpark()
+        {
+            const int size = 32, count = 5;
+            var frames = new Sprite[count];
+            for (int f = 0; f < count; f++)
+            {
+                float t = (f + 1f) / count;
+                frames[f] = Paint($"spark_{f:00}", size, size, (x, y) =>
+                {
+                    float r = Mathf.Sqrt(x * x + y * y);
+                    float angle = Mathf.Atan2(y, x);
+                    float rays = Mathf.Pow(Mathf.Abs(Mathf.Cos(angle * 3f)), 6f);
+                    float reach = (4f + 11f * t) * (0.45f + 0.55f * rays);
+                    if (r > reach || r < 10f * t * t) return Color.clear;
+                    float heat = 1f - r / reach - t * 0.5f;
+                    return heat > 0.35f ? Color.white : heat > 0.1f ? Hex("#FFE27A") : Hex("#FF9A2E");
+                }, "VFX");
+            }
+            return frames;
+        }
 
         public static Sprite[] Explosion(string name, int size, int frameCount, int seed)
         {
@@ -153,6 +200,146 @@ namespace Game.EditorTools
             return Mathf.Clamp01(sum / total);
         }
 
+        // ---------------------------------------------------------------- space
+
+        /// <summary>Repeating star field on a transparent layer, so the sky colour shows through.</summary>
+        /// <summary>A star field that repeats vertically. Far layers are dense and dim, near ones sparse and bright.</summary>
+        public static Sprite Stars(string name, int width, int height, int areaPerStar, float brightness, bool haze,
+            int seed)
+        {
+            var pixels = new Color32[width * height];
+            var random = new System.Random(seed);
+            Color[] tints = { Color.white, Hex("#CFE3FF"), Hex("#FFF1C9"), Hex("#FFD2E8"), Hex("#AFC6FF") };
+
+            // Faint violet nebula haze, in three stepped strengths.
+            for (int y = 0; y < height && haze; y++)
+                for (int x = 0; x < width; x++)
+                {
+                    float n = Looping(x, y, height / 4, 5, 913, height);
+                    if (n < 0.6f) continue;
+                    Color c = Color.Lerp(Hex("#3A2470"), Hex("#6A3CA0"), Mathf.InverseLerp(0.6f, 0.75f, n));
+                    c.a = n < 0.65f ? 0.12f : n < 0.7f ? 0.2f : 0.28f;
+                    pixels[y * width + x] = c;
+                }
+
+            for (int i = 0; i < width * height / areaPerStar; i++)
+            {
+                int x = random.Next(width), y = random.Next(height);
+                Color c = tints[random.Next(tints.Length)];
+                double roll = random.NextDouble();
+                c.a = (roll < 0.6 ? 0.45f : 1f) * brightness;
+                pixels[y * width + x] = c;
+                if (roll > 0.97)
+                {
+                    // A bright star with a small cross.
+                    c.a = 0.6f * brightness;
+                    for (int d = 1; d <= 2; d++)
+                    {
+                        if (x + d < width) pixels[y * width + x + d] = c;
+                        if (x - d >= 0) pixels[y * width + x - d] = c;
+                        pixels[((y + d) % height) * width + x] = c;
+                        pixels[((y - d + height) % height) * width + x] = c;
+                    }
+                }
+            }
+            return Save("Backgrounds", name, width, height, pixels, true);
+        }
+
+        /// <summary>
+        /// A white two-pixel edge around a sprite's shape (solid inner ring, faint outer ring), on a canvas two pixels
+        /// larger on every side so the centre stays put. Tinted by the renderer.
+        /// </summary>
+        public static Sprite Outline(Sprite source)
+        {
+            const int pad = 2;
+            var texture = new Texture2D(2, 2);
+            texture.LoadImage(File.ReadAllBytes(AssetDatabase.GetAssetPath(source)));
+            int sw = texture.width, sh = texture.height, w = sw + pad * 2, h = sh + pad * 2;
+            Color32[] src = texture.GetPixels32();
+            UnityEngine.Object.DestroyImmediate(texture);
+
+            bool Solid(int x, int y)
+            {
+                x -= pad; y -= pad;
+                return x >= 0 && y >= 0 && x < sw && y < sh && src[y * sw + x].a > 127;
+            }
+
+            var pixels = new Color32[w * h];
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    if (Solid(x, y)) continue;
+                    int nearest = 99;
+                    for (int oy = -pad; oy <= pad; oy++)
+                        for (int ox = -pad; ox <= pad; ox++)
+                            if (Solid(x + ox, y + oy)) nearest = Mathf.Min(nearest, Mathf.Max(Mathf.Abs(ox), Mathf.Abs(oy)));
+                    if (nearest == 1) pixels[y * w + x] = new Color32(255, 255, 255, 255);
+                    else if (nearest == 2) pixels[y * w + x] = new Color32(255, 255, 255, 90);
+                }
+            return Save("Sprites", source.name + "_outline", w, h, pixels);
+        }
+
+        /// <summary>
+        /// Copies a picture drawn on a dark sky with the sky made transparent: the dark pixels reachable from the
+        /// top edge are cleared, then any small leftover islands (the picture's own stars) are removed.
+        /// </summary>
+        public static Sprite CutOutSky(string sourcePath, string name, float darkness = 0.22f, int smallestIsland = 60)
+        {
+            var source = new Texture2D(2, 2);
+            source.LoadImage(File.ReadAllBytes(sourcePath));
+            int w = source.width, h = source.height;
+            Color32[] pixels = source.GetPixels32();
+            UnityEngine.Object.DestroyImmediate(source);
+
+            var clear = new bool[w * h];
+            var stack = new Stack<int>();
+            for (int x = 0; x < w; x++) stack.Push((h - 1) * w + x); // texture rows start at the bottom
+            while (stack.Count > 0)
+            {
+                int i = stack.Pop();
+                if (clear[i]) continue;
+                Color c = pixels[i];
+                if (c.a > 0.1f && c.maxColorComponent > darkness) continue;
+                clear[i] = true;
+                int x = i % w, y = i / w;
+                if (x > 0) stack.Push(i - 1);
+                if (x < w - 1) stack.Push(i + 1);
+                if (y > 0) stack.Push(i - w);
+                if (y < h - 1) stack.Push(i + w);
+            }
+
+            // Remove opaque islands that are too small to be part of the picture.
+            var seen = new bool[w * h];
+            var island = new List<int>();
+            for (int start = 0; start < w * h; start++)
+            {
+                if (clear[start] || seen[start]) continue;
+                island.Clear();
+                stack.Push(start);
+                seen[start] = true;
+                while (stack.Count > 0)
+                {
+                    int i = stack.Pop();
+                    island.Add(i);
+                    int x = i % w, y = i / w;
+                    for (int oy = -1; oy <= 1; oy++)
+                        for (int ox = -1; ox <= 1; ox++)
+                        {
+                            int nx = x + ox, ny = y + oy, n = ny * w + nx;
+                            if (nx < 0 || ny < 0 || nx >= w || ny >= h || clear[n] || seen[n]) continue;
+                            seen[n] = true;
+                            stack.Push(n);
+                        }
+                }
+                if (island.Count < smallestIsland) foreach (int i in island) clear[i] = true;
+            }
+
+            for (int i = 0; i < pixels.Length; i++) if (clear[i]) pixels[i] = new Color32(0, 0, 0, 0);
+            return Save("Backgrounds", name, w, h, pixels);
+        }
+
+        // ---------------------------------------------------------------- ground from PixelLab tiles
+
         static float Hash(int x, int y, int seed)
         {
             unchecked
@@ -163,19 +350,19 @@ namespace Game.EditorTools
             }
         }
 
-        /// <summary>Value noise that repeats every BackdropHeight pixels vertically, so scrolling has no seam.</summary>
-        static float Looping(float x, float y, int cell, int octaves, int seed)
+        /// <summary>Value noise that repeats every <paramref name="period"/> pixels vertically.</summary>
+        static float Looping(float x, float y, int cell, int octaves, int seed, int period)
         {
             float sum = 0f, amplitude = 0.5f, total = 0f;
-            // A whole number of cells per image height at every octave, or the loop would not close.
-            int period = BackdropHeight / cell;
-            for (int i = 0; i < octaves; i++, period *= 2)
+            // A whole number of cells per period at every octave, or the loop would not close.
+            int cells = Mathf.Max(1, period / cell);
+            for (int i = 0; i < octaves; i++, cells *= 2)
             {
-                float size = (float)BackdropHeight / period;
+                float size = (float)period / cells;
                 float gx = x / size, gy = y / size;
                 int x0 = Mathf.FloorToInt(gx), y0 = Mathf.FloorToInt(gy);
                 float tx = Mathf.SmoothStep(0f, 1f, gx - x0), ty = Mathf.SmoothStep(0f, 1f, gy - y0);
-                int ya = ((y0 % period) + period) % period, yb = (ya + 1) % period;
+                int ya = ((y0 % cells) + cells) % cells, yb = (ya + 1) % cells;
                 float bottom = Mathf.Lerp(Hash(x0, ya, seed + i), Hash(x0 + 1, ya, seed + i), tx);
                 float top = Mathf.Lerp(Hash(x0, yb, seed + i), Hash(x0 + 1, yb, seed + i), tx);
                 sum += Mathf.Lerp(bottom, top, ty) * amplitude;
@@ -185,138 +372,111 @@ namespace Game.EditorTools
             return sum / total;
         }
 
-        /// <summary>Earth from high above: sea, coast, forests, mountains and the research base.</summary>
-        public static Sprite EarthGround()
+        /// <summary>A PixelLab Wang tileset joining terrain <c>Lower</c> to terrain <c>Lower + 1</c>.</summary>
+        class TileSet
         {
-            const int w = BackdropWidth, h = BackdropHeight;
-            // Cell sizes must divide the height for the noise to loop: 270 = 1080 / 4.
-            var height = new float[w * h];
-            for (int y = 0; y < h; y++)
-                for (int x = 0; x < w; x++)
-                    height[y * w + x] = Looping(x, y, 270, 7, 11);
-
-            Color deep = Hex("#12285A"), shallow = Hex("#1F4C82"), sand = Hex("#8C7B55"), grass = Hex("#3D6B3A"),
-                meadow = Hex("#55783C"), forest = Hex("#23482F"), rock = Hex("#6E5240"), peak = Hex("#9C7E6A");
-            var pixels = new Color32[w * h];
-
-            for (int y = 0; y < h; y++)
-                for (int x = 0; x < w; x++)
-                {
-                    float e = height[y * w + x];
-                    float grain = Hash(x, y, 5);
-                    float woods = Looping(x, y, 90, 4, 77);
-                    Color c;
-                    if (e < 0.43f)
-                    {
-                        c = Color.Lerp(deep, shallow, Mathf.InverseLerp(0.30f, 0.43f, e));
-                        // Wave glints.
-                        if (grain > 0.985f && Looping(x, y * 3, 30, 2, 9) > 0.55f) c += new Color(0.08f, 0.1f, 0.12f);
-                    }
-                    else
-                    {
-                        if (e < 0.445f) c = sand;
-                        else if (e < 0.60f) c = Color.Lerp(grass, meadow, Looping(x, y, 45, 3, 21));
-                        else if (e < 0.68f) c = Color.Lerp(meadow, rock, Mathf.InverseLerp(0.60f, 0.68f, e));
-                        else c = Color.Lerp(rock, peak, Mathf.InverseLerp(0.68f, 0.76f, e));
-
-                        // Individual tree crowns, each lit from the top left.
-                        if (e > 0.455f && e < 0.62f && woods > 0.54f)
-                        {
-                            int cx = x / 6, cy = y / 6;
-                            float ox = x % 6 - 2.5f, oy = y % 6 - 2.5f;
-                            if (Hash(cx, cy, 3) > 0.25f && ox * ox + oy * oy < 8f)
-                                c = forest * (1f + (oy - ox) * 0.11f);
-                            else c = Color.Lerp(c, forest, 0.5f);
-                        }
-
-                        // Hill shading from the height difference towards the light.
-                        float lit = height[((y + 3) % h) * w + Mathf.Max(0, x - 3)];
-                        c *= 1f + Mathf.Clamp((e - lit) * 11f, -0.45f, 0.4f);
-                    }
-                    c *= 0.94f + grain * 0.12f;
-                    c.a = 1f;
-                    pixels[y * w + x] = c;
-                }
-
-            DrawBase(pixels, w);
-
-            // Keep the ground darker and bluer than anything that moves on it.
-            for (int i = 0; i < pixels.Length; i++)
-                pixels[i] = Color.Lerp(pixels[i], Hex("#14204A"), 0.32f);
-            return Save("Backgrounds", "earth_ground", w, h, pixels, true);
+            public Color32[] Pixels;
+            public int SheetWidth, SheetHeight;
+            // Key: NW NE SW SE bits (1 = upper), value: bottom-left corner of the tile in the sheet.
+            public readonly Dictionary<int, Vector2Int> Tiles = new();
         }
 
-        static void Rect(Color32[] p, int w, int x0, int y0, int width, int height, Color c)
+        const int Tile = 32;
+
+        static TileSet LoadTileSet(string name)
         {
-            for (int y = y0; y < y0 + height; y++)
-                for (int x = x0; x < x0 + width; x++)
-                    p[y * w + x] = c;
-        }
-
-        static void Dome(Color32[] p, int w, int cx, int cy, int radius, Color c)
-        {
-            // Shadow first, then the dome with a highlight towards the top left.
-            for (int pass = 0; pass < 2; pass++)
-                for (int y = -radius; y <= radius; y++)
-                    for (int x = -radius; x <= radius; x++)
-                    {
-                        if (x * x + y * y > radius * radius) continue;
-                        if (pass == 0)
-                        {
-                            p[(cy + y - radius / 2) * w + cx + x + radius / 2] = new Color32(14, 18, 26, 255);
-                            continue;
-                        }
-                        float light = Mathf.Clamp((y - x) / (float)radius, -1f, 1f);
-                        bool seam = x % 7 == 0 || (x * x + y * y > (radius - 2) * (radius - 2));
-                        Color shade = c * (0.85f + 0.3f * light - (seam ? 0.18f : 0f));
-                        shade.a = 1f;
-                        p[(cy + y) * w + cx + x] = shade;
-                    }
-        }
-
-        static void DrawBase(Color32[] p, int w)
-        {
-            Color apron = Hex("#5A5F68"), road = Hex("#3E424C"), paint = Hex("#D9D5B8"), wall = Hex("#C9CDD6"),
-                roof = Hex("#9E3A34");
-            const int x = 130, y = 330;
-
-            Rect(p, w, x, y, 230, 190, apron);
-            Rect(p, w, x + 258, y - 80, 46, 360, road);
-            for (int i = 0; i < 11; i++) Rect(p, w, x + 279, y - 66 + i * 32, 4, 18, paint);
-            for (int i = 0; i < 5; i++) Rect(p, w, x + 263 + i * 8, y - 76, 4, 14, paint);
-            Rect(p, w, x + 230, y + 80, 28, 14, road);
-            Rect(p, w, x - 130, y + 40, 130, 8, road);
-
-            Dome(p, w, x + 70, y + 120, 44, wall);
-            Dome(p, w, x + 160, y + 150, 24, wall);
-            Dome(p, w, x + 185, y + 55, 30, Hex("#7FA8C8"));
-            for (int i = 0; i < 3; i++)
+            string png = $"{Folder}/Tiles/{name}.png", txt = $"{Folder}/Tiles/{name}.txt";
+            var texture = new Texture2D(2, 2);
+            texture.LoadImage(File.ReadAllBytes(png));
+            var set = new TileSet { Pixels = texture.GetPixels32(), SheetWidth = texture.width, SheetHeight = texture.height };
+            UnityEngine.Object.DestroyImmediate(texture);
+            foreach (string line in File.ReadAllLines(txt))
             {
-                Rect(p, w, x + 30 + i * 40, y + 14, 30, 44, new Color32(20, 24, 32, 255));
-                Rect(p, w, x + 26 + i * 40, y + 20, 30, 44, roof);
-                Rect(p, w, x + 40 + i * 40, y + 20, 2, 44, paint);
+                if (line.StartsWith("#") || line.Trim().Length == 0) continue;
+                string[] p = line.Split(' ');
+                int key = int.Parse(p[2]) << 3 | int.Parse(p[3]) << 2 | int.Parse(p[4]) << 1 | int.Parse(p[5]);
+                // The metadata counts y from the top; textures count from the bottom.
+                set.Tiles[key] = new Vector2Int(int.Parse(p[0]), set.SheetHeight - int.Parse(p[1]) - Tile);
             }
-            for (int i = 0; i < 12; i++) Rect(p, w, x + 8 + i * 18, y + 178, 6, 6, paint);
+            return set;
         }
 
-        /// <summary>Scattered clouds on a transparent layer.</summary>
-        public static Sprite Clouds()
+        /// <summary>
+        /// Assembles a vertically repeating landscape (ocean, beach, grass, forest) from PixelLab tilesets.
+        /// <paramref name="clearing"/> is a rectangle in tiles that is kept as grass, for a landmark to sit on.
+        /// </summary>
+        public static Sprite Ground(string name, string[] tileSets, int tilesWide, int tilesHigh, RectInt clearing, int seed)
         {
-            const int w = BackdropWidth, h = BackdropHeight;
-            var pixels = new Color32[w * h];
-            Color bright = Hex("#F4E9E4"), shade = Hex("#8E9CC4");
-            for (int y = 0; y < h; y++)
-                for (int x = 0; x < w; x++)
+            var sets = new TileSet[tileSets.Length];
+            for (int i = 0; i < sets.Length; i++) sets[i] = LoadTileSet(tileSets[i]);
+            int top = sets.Length; // highest terrain level
+            int cw = tilesWide + 1, ch = tilesHigh; // corner grid; rows wrap around
+            int periodPx = tilesHigh * Tile;
+
+            // Terrain level at every tile corner.
+            float[] thresholds = { 0.40f, 0.455f, 0.62f };
+            const float meadow = 0.53f; // height of open grass, between the sand and forest thresholds
+            var level = new int[cw * ch];
+            for (int y = 0; y < ch; y++)
+                for (int x = 0; x < cw; x++)
                 {
-                    float density = Looping(x, y, 270, 7, 203);
-                    if (density < 0.60f) continue;
-                    float towardsLight = Looping(x - 10, y + 10, 270, 7, 203);
-                    Color c = Color.Lerp(shade, bright, Mathf.Clamp01(0.5f + (density - towardsLight) * 9f));
-                    // Stepped opacity keeps a pixel-art edge.
-                    c.a = density < 0.63f ? 0.18f : density < 0.67f ? 0.32f : 0.46f;
-                    pixels[y * w + x] = c;
+                    float e = Looping(x * Tile, y * Tile, periodPx / 6, 5, seed, periodPx);
+                    // Open meadow around the clearing, blending back into the wild land further out.
+                    float dx = Mathf.Max(0, Mathf.Max(clearing.xMin - x, x - clearing.xMax));
+                    float dy = Mathf.Max(0, Mathf.Max(clearing.yMin - y, y - clearing.yMax));
+                    e = Mathf.Lerp(e, meadow, Mathf.Clamp01(1.6f - Mathf.Sqrt(dx * dx + dy * dy) / 5f));
+                    int l = 0;
+                    while (l < thresholds.Length && l < top && e >= thresholds[l]) l++;
+                    if (clearing.Contains(new Vector2Int(x, y))) l = Mathf.Min(l, 2);
+                    level[y * cw + x] = l;
                 }
-            return Save("Backgrounds", "clouds", w, h, pixels, true);
+
+            // Each tile can only join two neighbouring terrains, so neighbouring corners may differ by one level.
+            for (bool changed = true; changed;)
+            {
+                changed = false;
+                for (int y = 0; y < ch; y++)
+                    for (int x = 0; x < cw; x++)
+                    {
+                        int lowest = int.MaxValue;
+                        for (int oy = -1; oy <= 1; oy++)
+                            for (int ox = -1; ox <= 1; ox++)
+                            {
+                                int nx = x + ox;
+                                if (nx < 0 || nx >= cw || (ox == 0 && oy == 0)) continue;
+                                lowest = Mathf.Min(lowest, level[((y + oy + ch) % ch) * cw + nx]);
+                            }
+                        if (level[y * cw + x] <= lowest + 1) continue;
+                        level[y * cw + x] = lowest + 1;
+                        changed = true;
+                    }
+            }
+
+            int width = tilesWide * Tile, height = periodPx;
+            var pixels = new Color32[width * height];
+            for (int ty = 0; ty < tilesHigh; ty++)
+                for (int tx = 0; tx < tilesWide; tx++)
+                {
+                    int sw = level[ty * cw + tx], se = level[ty * cw + tx + 1];
+                    int nw = level[((ty + 1) % ch) * cw + tx], ne = level[((ty + 1) % ch) * cw + tx + 1];
+                    int lo = Mathf.Min(Mathf.Min(sw, se), Mathf.Min(nw, ne));
+                    // A plain tile of the top terrain only exists as the "all upper" tile of the last set.
+                    int setIndex = Mathf.Min(lo, sets.Length - 1);
+                    int up = setIndex + 1;
+                    int key = (nw == up ? 8 : 0) | (ne == up ? 4 : 0) | (sw == up ? 2 : 0) | (se == up ? 1 : 0);
+                    TileSet set = sets[setIndex];
+                    Vector2Int src = set.Tiles[key];
+                    // Mirror plain tiles at random so large areas do not show a grid.
+                    bool plain = key == 0 || key == 15;
+                    bool flipX = plain && Hash(tx, ty, seed + 5) > 0.5f, flipY = plain && Hash(tx, ty, seed + 9) > 0.5f;
+                    for (int py = 0; py < Tile; py++)
+                        for (int px = 0; px < Tile; px++)
+                        {
+                            int sx = src.x + (flipX ? Tile - 1 - px : px), sy = src.y + (flipY ? Tile - 1 - py : py);
+                            pixels[(ty * Tile + py) * width + tx * Tile + px] = set.Pixels[sy * set.SheetWidth + sx];
+                        }
+                }
+            return Save("Backgrounds", name, width, height, pixels, true);
         }
     }
 }

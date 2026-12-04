@@ -16,18 +16,21 @@ namespace Game
         Action<Enemy> _release;
         Action<Enemy> _kill;
         Action _shotFired;
+        Action<Vector3> _hit;
 
         public IReadOnlyList<Enemy> Alive => _alive;
         public SpawnConfig Config => config;
 
         public event Action<Vector3, Enemy> Killed;
         public event Action ShotFired;
+        public event Action<Vector3> Hit;
 
         void Awake()
         {
             _release = Release;
             _kill = enemy => Killed?.Invoke(enemy.transform.position, enemy);
             _shotFired = () => ShotFired?.Invoke();
+            _hit = position => Hit?.Invoke(position);
         }
 
         /// <summary>Creates instances up front so that none are created mid-fight.</summary>
@@ -44,7 +47,7 @@ namespace Game
             Enemy enemy = pool.Get(position);
             _owners[enemy] = pool;
             enemy.transform.rotation = Quaternion.identity;
-            enemy.Spawn(_release, _kill);
+            enemy.Spawn(_release, _kill, _hit);
             if (prefab.Config.bulletPrefab != null && enemy.TryGetComponent(out EnemyShooter shooter))
                 shooter.Arm(target, pools.For(prefab.Config.bulletPrefab), _shotFired);
             if (enemy.TryGetComponent(out DiverMovement diver)) diver.Arm(target);

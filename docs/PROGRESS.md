@@ -38,8 +38,24 @@ Open items:
 - Later: tweak hero size; missiles; nicer menu; sound/music/SFX at the end.
 
 ## Agreed order (2026-12-04)
-1. M3 Look & feel: portrait, health bar, harmonious tile-based art, shadows, animation (PixelLab budget 250).
+1. M3 Look & feel: portrait, health bar, harmonious space art, shadows, animation (PixelLab budget 250).
 2. M4 1945-style mechanics: power-ups, special attack, wingmen, levels 1-5 (5 min each), first boss.
 3. M5 Money + ship upgrades. 4. Android port (Xiaomi 15T Pro). 5. Menus + sound polish.
 
-## Next: M3 Look & feel (Opus).
+## Milestone 3 (Look & feel) — done, waiting for playtest
+- Portrait 9:16 play area (720x1280, fitted to any screen), HUD: health pips, progress bar, pause button.
+- Health bar: 5 points, bullet 1, enemy body 2-3, 1.2 s blink. Drag with mouse/finger to fly. Enemies tougher.
+- Level 1 is now **space** (owner rejected the ground/cloud version): orbital station + Earth at launch, two star
+  depths, nebulae, asteroid belt (85-215 s), the Moon in the finale. Ships have cyan (hero) / orange-red (enemy)
+  outlines and scenery is darkened, after owner feedback on readability.
+- Animation: ship banking, enemy hover, engine flicker, muzzle flash, hit sparks, screen shake, drop shadows, bloom.
+- PixelLab: 180 of 250 generations used this milestone (236/2000 this cycle).
+- 22/22 tests pass. 60 FPS verified in the build at 1920x1080 fullscreen, Moon finale: 60.0 average, worst frame
+  17.5 ms, 0 slow frames (6 s warmup); belt section 59.4 average with 3 s warmup. One stall during the first ~3 s
+  after launch (before play), in fullscreen only. Re-measure: Game.exe -perftest 25 -perfout <file> -perffrom 262
+  -perfwarmup 6 [-perfuncapped].
+- Unused and NOT committed (ask owner before deleting): Earth ground tiles (Art/Tiles), cloud_0-3, earth_ground,
+  research_base, stars.png, tools/convert_tileset.py. ProceduralArt.Ground is unused code.
+- Not checked: gamepad, phone touch, how it feels by hand.
+
+## Next: M4 1945-style mechanics (Opus for design, then Sonnet): power-ups, special attack, wingmen, levels 1-5, first boss.

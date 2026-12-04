@@ -10,6 +10,8 @@ namespace Game
         [Min(0)] public float fallSpeed;
         [Min(0)] public float swayAmplitude;
         [Min(0)] public float swayFrequency;
+        [Tooltip("Health the player loses on touching this enemy.")]
+        [Min(0)] public int contactDamage = 2;
 
         [Header("Shooting (leave the bullet empty for an enemy that never shoots)")]
         public Bullet bulletPrefab;
@@ -18,6 +20,7 @@ namespace Game
         [Tooltip("Warning orb shown before each shot.")]
         [Min(0)] public float telegraphTime;
         [Min(0)] public float bulletSpeed;
+        [Min(1)] public int bulletDamage = 1;
         [Min(1)] public int bulletCount = 1;
         [Tooltip("Angle between the outermost bullets, in degrees.")]
         [Range(0, 180)] public float spreadAngle;

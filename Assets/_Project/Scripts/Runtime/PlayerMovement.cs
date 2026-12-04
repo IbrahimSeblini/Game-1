@@ -3,11 +3,11 @@ using UnityEngine.InputSystem;
 
 namespace Game
 {
-    /// <summary>Keys / stick move the ship; holding the left mouse button makes it fly to the pointer.</summary>
+    /// <summary>Keys / stick move the ship; dragging with the mouse button or a finger moves it by the same amount.</summary>
     public class PlayerMovement : MonoBehaviour
     {
         [SerializeField] PlayerConfig config;
-        [SerializeField] Camera view;
+        [SerializeField] GameScreen screen;
 
         InputAction _move;
 
@@ -17,11 +17,15 @@ namespace Game
 
         void Update()
         {
-            Mouse mouse = Mouse.current;
-            if (mouse != null && mouse.leftButton.isPressed)
-                MoveTowards(view.ScreenToWorldPoint(mouse.position.ReadValue()), Time.deltaTime);
-            else
-                Move(_move.ReadValue<Vector2>(), Time.deltaTime);
+            if (Time.timeScale <= 0f) return;
+            Pointer pointer = Pointer.current;
+            if (pointer != null && pointer.press.isPressed)
+            {
+                Vector2 delta = pointer.delta.ReadValue();
+                if (delta != Vector2.zero)
+                    SetPosition((Vector2)transform.position + screen.ScreenDeltaToWorld(delta) * config.dragSensitivity);
+            }
+            else Move(_move.ReadValue<Vector2>(), Time.deltaTime);
         }
 
         public void Move(Vector2 input, float deltaTime)
@@ -29,9 +33,6 @@ namespace Game
             Vector2 step = Vector2.ClampMagnitude(input, 1f) * (config.moveSpeed * deltaTime);
             SetPosition((Vector2)transform.position + step);
         }
-
-        public void MoveTowards(Vector2 target, float deltaTime) =>
-            SetPosition(Vector2.MoveTowards(transform.position, target, config.moveSpeed * deltaTime));
 
         void SetPosition(Vector2 position) => transform.position = Clamp(position, config.boundsHalfSize);
 

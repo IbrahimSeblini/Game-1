@@ -6,8 +6,8 @@ and dark, bullets always the most readable thing on screen.
 **Owner requirement:** final art is richly detailed (panel lines, shading, faces, emblems), never flat shapes.
 
 ## Pixels and sizes
-- Game renders at **960x540** (Pixel Perfect Camera, stretch-fill; x2 at 1920x1080). Sprites: **48 pixels per unit**,
-  Point filter, no compression.
+- Portrait play area **720x1280** (9:16), drawn into a render texture at a whole multiple and fitted to the screen;
+  the HUD uses the same 720x1280 units. Sprites: **48 pixels per unit**, Point filter, no compression.
 - Sizes (canvas, pixels): player ships 128 | small enemies 64 | large enemies 144 | bosses 256-400 |
   bullets 20-28 | pickups 24 | UI icons 32.
 - Player ships nose **up**, enemies face **down**, all top-down. Black single-colour outline, medium shading, light from top-left.
@@ -20,13 +20,15 @@ and dark, bullets always the most readable thing on screen.
 | Player bullets | cyan/white (never used by enemies) |
 | Enemy bullets | magenta, orange or red with a light core (never used by the player) |
 
-Sector accents: Earth sky-blue/sunset orange · Pallas grey-brown · Ruby crimson/pink · Red Ghost dark red fog ·
+Sector accents: Earth orbit deep blue/Earth glow/Moon grey · Pallas grey-brown · Ruby crimson/pink · Red Ghost dark red fog ·
 Najmara green-gold/ash · Dark Moon black/bone · Outer Rings steel-blue/violet · Zharuun violet-gold.
 
 ## Shapes
 - Heroes: horns, falcon-wing shoulders, chest/nose emblem, gold trim. Ally ships share hero colours, differ by silhouette.
 - Enemies: beast faces, horns, claws, glowing magenta eyes, horned-skull-under-crescent emblem.
-- Backgrounds: low contrast and darker than gameplay objects; no bright spots where bullets fly.
+- Backgrounds: **space only** (owner, 2026-12-04: "spaceish, not atmospheric"): stars, nebulae, planets, stations,
+  asteroids. No sky, ground or clouds. Scenery is tinted darker than ships; no bright spots where bullets fly.
+- Readability (owner): every ship has a 2-pixel outline, cyan for the hero, orange-red for enemies.
 
 ## Generation prompts (PixelLab)
 Template: `<subject>, top-down vertical shooter sprite, nose pointing up, <colours from palette>, retro 1970s giant robot anime style, bold heroic shapes`.

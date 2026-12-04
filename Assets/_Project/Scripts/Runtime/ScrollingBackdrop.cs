@@ -2,52 +2,91 @@ using UnityEngine;
 
 namespace Game
 {
-    /// <summary>Endlessly scrolls the level's backdrop layers downwards.</summary>
+    /// <summary>Scrolls the level's background layers and fades them in and out with level time.</summary>
     public class ScrollingBackdrop : MonoBehaviour
     {
         [SerializeField] LevelDirector director;
+        [SerializeField] DisplayConfig display;
         [SerializeField] Material material;
-        [SerializeField] int sortingOrder = -100;
+        [SerializeField] Camera view;
 
-        Transform[] _layers;
-        float[] _heights;
-        float[] _offsets;
-        LevelDefinition.Backdrop[] _backdrops;
+        struct Live
+        {
+            public Transform Root;
+            public SpriteRenderer[] Renderers;
+            public float Height;
+            public float Alpha;
+        }
+
+        LevelDefinition.Layer[] _layers;
+        Live[] _live;
 
         void Start()
         {
-            _backdrops = director.Level.backdrops;
-            _layers = new Transform[_backdrops.Length];
-            _heights = new float[_backdrops.Length];
-            _offsets = new float[_backdrops.Length];
-
-            for (int i = 0; i < _backdrops.Length; i++)
+            _layers = director.Level.layers;
+            _live = new Live[_layers.Length];
+            for (int i = 0; i < _layers.Length; i++)
             {
-                var layer = new GameObject("Backdrop" + i).transform;
-                layer.SetParent(transform, false);
-                _layers[i] = layer;
-                _heights[i] = _backdrops[i].sprite.bounds.size.y;
+                LevelDefinition.Layer layer = _layers[i];
+                var root = new GameObject("Layer" + i).transform;
+                root.SetParent(transform, false);
+                root.localScale = Vector3.one * layer.scale;
+                float height = layer.sprite.bounds.size.y * layer.scale;
 
-                // Two copies stacked vertically cover the screen while one wraps around.
-                for (int copy = 0; copy < 2; copy++)
+                // A repeating layer needs enough copies to cover the screen while one wraps around.
+                int copies = layer.repeat ? Mathf.CeilToInt(display.WorldHeight / height) + 1 : 1;
+                var renderers = new SpriteRenderer[copies];
+                for (int c = 0; c < copies; c++)
                 {
-                    var renderer = new GameObject("Copy" + copy).AddComponent<SpriteRenderer>();
-                    renderer.transform.SetParent(layer, false);
-                    renderer.transform.localPosition = new Vector3(0f, _heights[i] * copy, 0f);
-                    renderer.sprite = _backdrops[i].sprite;
-                    renderer.color = _backdrops[i].tint;
-                    renderer.sharedMaterial = material;
-                    renderer.sortingOrder = sortingOrder + i;
+                    var r = new GameObject("Copy" + c).AddComponent<SpriteRenderer>();
+                    r.transform.SetParent(root, false);
+                    r.transform.localPosition = new Vector3(0f, layer.sprite.bounds.size.y * c, 0f);
+                    r.sprite = layer.sprite;
+                    r.sharedMaterial = material;
+                    r.sortingOrder = layer.sortingOrder;
+                    renderers[c] = r;
                 }
+                _live[i] = new Live { Root = root, Renderers = renderers, Height = height, Alpha = -1f };
             }
+            Update();
         }
 
         void Update()
         {
+            float time = director.Elapsed;
+            LevelDefinition level = director.Level;
+            view.backgroundColor = level.sky.Evaluate(level.Duration > 0f ? Mathf.Clamp01(time / level.Duration) : 0f);
+
+            float snap = 1f / display.pixelsPerUnit;
             for (int i = 0; i < _layers.Length; i++)
             {
-                _offsets[i] = Mathf.Repeat(_offsets[i] + _backdrops[i].speed * Time.deltaTime, _heights[i]);
-                _layers[i].localPosition = new Vector3(0f, -_offsets[i], 0f);
+                LevelDefinition.Layer layer = _layers[i];
+                ref Live live = ref _live[i];
+                float alpha = LevelDefinition.Visibility(time, layer.visibleFrom, layer.visibleUntil, layer.fadeTime);
+                SetAlpha(ref live, layer.tint, alpha);
+                if (alpha <= 0f) continue;
+
+                float travelled = layer.speed * time;
+                float y = layer.repeat
+                    ? -display.WorldHeight / 2f - Mathf.Repeat(travelled, live.Height) + live.Height / 2f
+                    : layer.start.y - travelled;
+                // Whole art pixels only, so the picture does not shimmer while scrolling.
+                y = Mathf.Round(y / (snap * layer.scale)) * snap * layer.scale;
+                live.Root.localPosition = new Vector3(layer.start.x, y, 0f);
+            }
+        }
+
+        static void SetAlpha(ref Live live, Color tint, float alpha)
+        {
+            if (Mathf.Approximately(alpha, live.Alpha)) return;
+            live.Alpha = alpha;
+            bool show = alpha > 0f;
+            Color c = tint;
+            c.a *= alpha;
+            foreach (SpriteRenderer r in live.Renderers)
+            {
+                r.enabled = show;
+                r.color = c;
             }
         }
     }

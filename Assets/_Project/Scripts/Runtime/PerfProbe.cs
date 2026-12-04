@@ -23,6 +23,7 @@ namespace Game
         string _output;
         ProfilerRecorder _allocations;
         long _allocatedBytes;
+        float _worst, _worstAt;
 
         void Start()
         {
@@ -40,6 +41,8 @@ namespace Game
             if (float.TryParse(Value(args, "-perffrom"), NumberStyles.Float, CultureInfo.InvariantCulture, out float from))
                 director.SkipTo(from);
             if (Array.IndexOf(args, "-perfuncapped") >= 0) Application.targetFrameRate = -1;
+            if (float.TryParse(Value(args, "-perfwarmup"), NumberStyles.Float, CultureInfo.InvariantCulture, out float wait))
+                warmup = wait;
 
             _frames = new float[200000];
             _allocations = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame");
@@ -55,7 +58,13 @@ namespace Game
         {
             _elapsed += Time.unscaledDeltaTime;
             if (_elapsed < warmup) return;
-            if (_count < _frames.Length) _frames[_count++] = Time.unscaledDeltaTime * 1000f;
+            float ms = Time.unscaledDeltaTime * 1000f;
+            if (ms > _worst)
+            {
+                _worst = ms;
+                _worstAt = _elapsed - warmup;
+            }
+            if (_count < _frames.Length) _frames[_count++] = ms;
             if (_allocations.Valid) _allocatedBytes += _allocations.LastValue;
             if (_elapsed < warmup + _duration) return;
 
@@ -78,10 +87,10 @@ namespace Game
 
             File.WriteAllText(_output, string.Format(CultureInfo.InvariantCulture,
                 "resolution={0}x{1}\nframes={2}\naverage_fps={3:F1}\naverage_ms={4:F2}\np99_ms={5:F2}\n" +
-                "worst_ms={6:F2}\nframes_over_18ms={7}\ngc_bytes_per_frame={8}\n",
+                "worst_ms={6:F2}\nworst_at_s={9:F2}\nframes_over_18ms={7}\ngc_bytes_per_frame={8}\n",
                 Screen.width, Screen.height, _count, 1000.0 * _count / total, total / _count,
                 _frames[(int)((_count - 1) * 0.99f)], _frames[_count - 1], slow,
-                _allocations.Valid ? (_allocatedBytes / _count).ToString() : "unavailable"));
+                _allocations.Valid ? (_allocatedBytes / _count).ToString() : "unavailable", _worstAt));
         }
 
         void OnDestroy() => _allocations.Dispose();

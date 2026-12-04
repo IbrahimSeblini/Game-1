@@ -70,11 +70,25 @@ namespace Game.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator EnemyBody_KillsPlayer_AndLevelRestartsWithinOneSecond()
+        public IEnumerator EnemyBody_CostsHealth_ThenTheShipRecovers()
+        {
+            Enemy scout = _spawner.Spawn(Prefab("EnemyScout"), _player.transform.position);
+            yield return new WaitForSeconds(0.1f);
+            Assert.AreEqual(_player.Max - scout.Config.contactDamage, _player.Current);
+            Assert.IsTrue(_player.IsRecovering);
+
+            // Still touching the enemy, but blinking: no further damage.
+            yield return new WaitForSeconds(0.3f);
+            Assert.AreEqual(_player.Max - scout.Config.contactDamage, _player.Current);
+            Assert.IsFalse(_player.IsDead);
+        }
+
+        [UnityTest]
+        public IEnumerator EmptyHealth_KillsPlayer_AndLevelRestartsWithinOneSecond()
         {
             PlayerHealth dead = _player;
-            _spawner.Spawn(Prefab("EnemyScout"), dead.transform.position);
-            yield return new WaitForSeconds(0.1f);
+            dead.TakeDamage(dead.Max);
+            yield return null;
             Assert.IsTrue(dead.IsDead);
 
             yield return new WaitForSeconds(0.9f);
@@ -85,45 +99,73 @@ namespace Game.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator EnemyBullet_KillsPlayer()
+        public IEnumerator EnemyBullet_CostsOneHealth()
         {
             // High above and off to the side, so only its aimed shot can reach the player.
-            _spawner.Spawn(Prefab("EnemyScout"), new Vector2(4f, 3f));
-            PlayerHealth player = _player;
-            yield return WaitUntil(() => player.IsDead, 4f);
-            Assert.IsTrue(player.IsDead);
+            _spawner.Spawn(Prefab("EnemyScout"), new Vector2(4f, 4f));
+            yield return WaitUntil(() => _player.Current < _player.Max, 5f);
+            Assert.AreEqual(_player.Max - 1, _player.Current);
         }
 
         [UnityTest]
         public IEnumerator Diver_HitsAPlayerWhoStandsStill()
         {
-            _spawner.Spawn(Prefab("EnemyDiver"), new Vector2(5f, 4f));
-            PlayerHealth player = _player;
-            yield return WaitUntil(() => player.IsDead, 4f);
-            Assert.IsTrue(player.IsDead);
+            // Otherwise auto-fire can shoot the diver down just before it arrives.
+            _player.GetComponent<PlayerWeapon>().enabled = false;
+            _spawner.Spawn(Prefab("EnemyDiver"), new Vector2(4f, 9f));
+            yield return WaitUntil(() => _player.Current < _player.Max, 5f);
+            Assert.Less(_player.Current, _player.Max);
         }
 
         [UnityTest]
         public IEnumerator Diver_CanBeDodgedAfterItsWarning()
         {
-            Enemy diver = _spawner.Spawn(Prefab("EnemyDiver"), new Vector2(5f, 4f));
+            Enemy diver = _spawner.Spawn(Prefab("EnemyDiver"), new Vector2(4f, 9f));
             GameObject warning = diver.transform.Find("ShotWarning").gameObject;
             yield return WaitUntil(() => warning.activeSelf, 3f);
             Assert.IsTrue(warning.activeSelf, "the diver must warn before charging");
 
-            _player.transform.position = new Vector3(-6f, -3.2f, 0f);
-            yield return WaitUntil(() => !diver.gameObject.activeSelf, 4f);
+            Vector3 dodge = _player.transform.position;
+            dodge.x = -5.5f;
+            _player.transform.position = dodge;
+            yield return WaitUntil(() => !diver.gameObject.activeSelf, 5f);
             Assert.IsFalse(diver.gameObject.activeSelf);
-            Assert.IsFalse(_player.IsDead);
+            Assert.AreEqual(_player.Max, _player.Current);
         }
 
         [UnityTest]
-        public IEnumerator Gunship_FiresAFanOfFive()
+        public IEnumerator Gunship_FiresItsWholeFan()
         {
             _player.Invulnerable = true;
-            _spawner.Spawn(Prefab("EnemyGunship"), new Vector2(5f, 4f));
-            yield return WaitUntil(() => HostileBullets() > 0, 4f);
-            Assert.AreEqual(5, HostileBullets());
+            Enemy gunship = _spawner.Spawn(Prefab("EnemyGunship"), new Vector2(4f, 9f));
+            yield return WaitUntil(() => HostileBullets() > 0, 5f);
+            Assert.AreEqual(gunship.Config.bulletCount, HostileBullets());
+        }
+
+        [UnityTest]
+        public IEnumerator HealthBar_ShowsOneVisiblePipPerHealthPoint()
+        {
+            yield return null;
+            var pips = GameObject.Find("Health").GetComponentsInChildren<UnityEngine.UI.Image>()
+                .Where(i => i.gameObject.name.StartsWith("Pip")).ToArray();
+            Assert.AreEqual(_player.Max, pips.Length);
+            Color full = pips[0].color;
+            Assert.Greater(((RectTransform)pips[0].transform).rect.width, 5f, "pips must have a size");
+
+            _player.TakeDamage(1);
+            yield return null;
+            Assert.AreEqual(full, pips[_player.Max - 2].color);
+            Assert.AreNotEqual(full, pips[_player.Max - 1].color, "the lost point must look empty");
+        }
+
+        [UnityTest]
+        public IEnumerator GameIsDrawnIntoThePortraitPlayArea()
+        {
+            yield return null;
+            var camera = Object.FindObjectsByType<Camera>().First(c => c.name == "GameCamera");
+            Assert.IsNotNull(camera.targetTexture);
+            Assert.AreEqual(720f / 1280f, camera.targetTexture.width / (float)camera.targetTexture.height, 0.001f);
+            Assert.AreEqual(camera.targetTexture, Object.FindAnyObjectByType<UnityEngine.UI.RawImage>().texture);
         }
 
         [UnityTest]

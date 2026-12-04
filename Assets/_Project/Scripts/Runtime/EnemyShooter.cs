@@ -45,7 +45,7 @@ namespace Game
             for (int i = 0; i < config.bulletCount; i++)
             {
                 Vector2 direction = FanDirection(aim, i, config.bulletCount, config.spreadAngle);
-                _bullets.Get(transform.position).Launch(direction * config.bulletSpeed, 1, _bullets.ReleaseAction);
+                _bullets.Get(transform.position).Launch(direction * config.bulletSpeed, config.bulletDamage, _bullets.ReleaseAction);
             }
             _fired?.Invoke();
         }

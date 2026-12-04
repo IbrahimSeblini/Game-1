@@ -11,6 +11,7 @@ namespace Game
 
         Action<Enemy> _despawned;
         Action<Enemy> _killed;
+        Action<Vector3> _hit;
         int _hitPoints;
 
         public EnemyConfig Config => config;
@@ -18,10 +19,11 @@ namespace Game
 
         public event Action Damaged;
 
-        public void Spawn(Action<Enemy> despawned, Action<Enemy> killed)
+        public void Spawn(Action<Enemy> despawned, Action<Enemy> killed, Action<Vector3> hit)
         {
             _despawned = despawned;
             _killed = killed;
+            _hit = hit;
             _hitPoints = config.hitPoints;
         }
 
@@ -31,6 +33,7 @@ namespace Game
         {
             if (!gameObject.activeSelf) return;
             if (!other.TryGetComponent(out Bullet bullet) || bullet.Hostile || !bullet.gameObject.activeSelf) return;
+            _hit?.Invoke(bullet.transform.position);
             bullet.Despawn();
             _hitPoints -= bullet.Damage;
             if (_hitPoints > 0)

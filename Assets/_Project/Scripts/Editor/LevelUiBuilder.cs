@@ -5,7 +5,10 @@ using UnityEngine.UI;
 
 namespace Game.EditorTools
 {
-    /// <summary>Builds the in-level interface: progress bar, title, pause menu and level-complete screen.</summary>
+    /// <summary>
+    /// Builds the screen: the portrait play area (game picture + HUD + menus) centred on a dark backdrop.
+    /// Everything inside the play area is laid out in 720 x 1280 units, on any screen.
+    /// </summary>
     public static class LevelUiBuilder
     {
         static readonly Color Gold = new(0.94f, 0.75f, 0.19f);
@@ -13,7 +16,8 @@ namespace Game.EditorTools
         static readonly Color ButtonBlue = new(0.16f, 0.27f, 0.71f);
         static Font _font;
 
-        public static void Build(LevelDirector director, PlayerHealth player, LevelRestart restart)
+        public static GameScreen Build(DisplayConfig display, Camera gameCamera, LevelDirector director,
+            PlayerHealth player, LevelRestart restart)
         {
             _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
@@ -21,48 +25,92 @@ namespace Game.EditorTools
             var canvas = canvasObject.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             var scaler = canvasObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920, 1080);
-            scaler.matchWidthOrHeight = 0.5f;
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
             canvasObject.AddComponent<GraphicRaycaster>();
-
             new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
 
-            // Progress bar along the top.
-            RectTransform bar = Box(canvasObject.transform, "Progress", new Vector2(0.5f, 1f), new Vector2(0, -26),
-                new Vector2(520, 14), new Color(0f, 0f, 0f, 0.55f));
+            // Sides of a landscape screen (PC). Phones in portrait barely show them.
+            RectTransform sides = Box(canvasObject.transform, "Sides", Vector2.zero, Vector2.zero, Vector2.zero,
+                new Color(0.03f, 0.035f, 0.07f));
+            Stretch(sides);
+
+            var size = new Vector2(display.referenceWidth, display.referenceHeight);
+            Box(canvasObject.transform, "Frame", new Vector2(0.5f, 0.5f), Vector2.zero, size + new Vector2(8, 8),
+                new Color(0.55f, 0.42f, 0.12f));
+            RectTransform area = Box(canvasObject.transform, "PlayArea", new Vector2(0.5f, 0.5f), Vector2.zero, size,
+                Color.black);
+            area.GetComponent<Image>().enabled = false;
+
+            var viewObject = new GameObject("GameView", typeof(RectTransform), typeof(RawImage));
+            var viewRect = (RectTransform)viewObject.transform;
+            viewRect.SetParent(area, false);
+            Stretch(viewRect);
+            var view = viewObject.GetComponent<RawImage>();
+            view.raycastTarget = false;
+
+            var screen = canvasObject.AddComponent<GameScreen>();
+            LevelBuilder.Set(screen, ("config", display), ("gameCamera", gameCamera), ("view", view), ("scaler", scaler));
+
+            // ---- HUD across the top of the play area.
+            RectTransform pips = Box(area, "Health", new Vector2(0f, 1f), new Vector2(24, -24), new Vector2(230, 30),
+                new Color(0f, 0f, 0f, 0.45f));
+            pips.pivot = new Vector2(0f, 1f);
+            var layout = pips.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(6, 6, 6, 6);
+            layout.spacing = 6;
+            layout.childControlWidth = layout.childControlHeight = true;
+            layout.childForceExpandWidth = layout.childForceExpandHeight = true;
+            Image pip = Box(pips, "Pip", Vector2.zero, Vector2.zero, Vector2.zero, Color.white).GetComponent<Image>();
+            LevelBuilder.Set(pips.gameObject.AddComponent<HealthBar>(), ("health", player), ("pipTemplate", pip));
+
+            // Between the health pips (left) and the pause button (right), with clear gaps.
+            RectTransform bar = Box(area, "Progress", new Vector2(0.5f, 1f), new Vector2(70, -39), new Vector2(250, 12),
+                new Color(0f, 0f, 0f, 0.55f));
             RectTransform fill = Box(bar, "Fill", Vector2.zero, Vector2.zero, Vector2.zero, Gold);
             fill.anchorMin = Vector2.zero;
             fill.anchorMax = new Vector2(0f, 1f);
             fill.offsetMin = fill.offsetMax = Vector2.zero;
 
+            Button pauseButton = MakeButton(area, "II", new Vector2(1f, 1f), new Vector2(-56, -50), new Vector2(64, 64), 32);
+
             var titleObject = new GameObject("LevelTitle", typeof(RectTransform), typeof(CanvasGroup));
-            titleObject.transform.SetParent(canvasObject.transform, false);
+            titleObject.transform.SetParent(area, false);
             var titleGroup = titleObject.GetComponent<CanvasGroup>();
             titleGroup.blocksRaycasts = false;
-            Text title = Label(titleObject.transform, "Title", new Vector2(0, 120), 96, Gold);
-            Text subtitle = Label(titleObject.transform, "Subtitle", new Vector2(0, 40), 38, Ink);
+            Text title = Label(titleObject.transform, "Title", new Vector2(0, 160), 76, Gold);
+            Text subtitle = Label(titleObject.transform, "Subtitle", new Vector2(0, 90), 30, Ink);
 
             var hud = canvasObject.AddComponent<LevelHud>();
             LevelBuilder.Set(hud, ("director", director), ("progressFill", fill), ("titleGroup", titleGroup),
                 ("title", title), ("subtitle", subtitle));
 
-            GameObject pausePanel = Panel(canvasObject.transform, "PausePanel", "PAUSED");
-            Button resume = MakeButton(pausePanel.transform, "Resume", 40);
-            Button again = MakeButton(pausePanel.transform, "Restart level", -60);
-            Button quit = MakeButton(pausePanel.transform, "Quit game", -160);
-            Label(pausePanel.transform, "Help", new Vector2(0, -300), 28, Ink).text =
-                "Move: WASD, arrows, left stick, or hold the left mouse button";
+            // ---- Menus, inside the play area so they work the same on a phone.
+            GameObject pausePanel = Panel(area, "PausePanel", "PAUSED");
+            Button resume = MakeButton(pausePanel.transform, "Resume", new Vector2(0.5f, 0.5f), new Vector2(0, 40));
+            Button again = MakeButton(pausePanel.transform, "Restart level", new Vector2(0.5f, 0.5f), new Vector2(0, -70));
+            Button quit = MakeButton(pausePanel.transform, "Quit game", new Vector2(0.5f, 0.5f), new Vector2(0, -180));
+            Text help = Label(pausePanel.transform, "Help", new Vector2(0, -330), 24, Ink);
+            help.text = "Drag with the mouse or a finger to fly.\nKeys: WASD or arrows. Pause: Esc or P.";
+            ((RectTransform)help.transform).sizeDelta = new Vector2(660, 80);
             var pause = canvasObject.AddComponent<PauseMenu>();
-            LevelBuilder.Set(pause, ("panel", pausePanel), ("resumeButton", resume), ("restartButton", again),
-                ("quitButton", quit), ("restart", restart), ("director", director), ("player", player));
+            LevelBuilder.Set(pause, ("panel", pausePanel), ("pauseButton", pauseButton), ("resumeButton", resume),
+                ("restartButton", again), ("quitButton", quit), ("restart", restart), ("director", director),
+                ("player", player));
 
-            GameObject donePanel = Panel(canvasObject.transform, "CompletePanel", "LEVEL COMPLETE");
-            Button replay = MakeButton(donePanel.transform, "Play again", 0);
-            Button leave = MakeButton(donePanel.transform, "Quit game", -100);
+            GameObject donePanel = Panel(area, "CompletePanel", "LEVEL COMPLETE");
+            Button replay = MakeButton(donePanel.transform, "Play again", new Vector2(0.5f, 0.5f), new Vector2(0, 0));
+            Button leave = MakeButton(donePanel.transform, "Quit game", new Vector2(0.5f, 0.5f), new Vector2(0, -110));
             var done = canvasObject.AddComponent<LevelCompleteScreen>();
             LevelBuilder.Set(done, ("panel", donePanel), ("replayButton", replay), ("quitButton", leave),
                 ("director", director), ("restart", restart));
+            return screen;
+        }
+
+        static void Stretch(RectTransform rect)
+        {
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
         }
 
         static RectTransform Box(Transform parent, string name, Vector2 anchor, Vector2 position, Vector2 size,
@@ -86,7 +134,7 @@ namespace Game.EditorTools
             var rect = (RectTransform)go.transform;
             rect.SetParent(parent, false);
             rect.anchoredPosition = position;
-            rect.sizeDelta = new Vector2(1600, size * 1.5f);
+            rect.sizeDelta = new Vector2(680, size * 1.5f);
             var text = go.GetComponent<Text>();
             text.font = _font;
             text.fontSize = size;
@@ -101,17 +149,18 @@ namespace Game.EditorTools
         static GameObject Panel(Transform parent, string name, string heading)
         {
             RectTransform rect = Box(parent, name, Vector2.zero, Vector2.zero, Vector2.zero,
-                new Color(0.03f, 0.04f, 0.12f, 0.72f));
-            rect.anchorMax = Vector2.one;
-            rect.offsetMin = rect.offsetMax = Vector2.zero;
-            Label(rect, "Heading", new Vector2(0, 200), 84, Gold).text = heading;
+                new Color(0.03f, 0.04f, 0.12f, 0.78f));
+            Stretch(rect);
+            // Blocks clicks from reaching the game while the menu is open.
+            rect.GetComponent<Image>().raycastTarget = true;
+            Label(rect, "Heading", new Vector2(0, 220), 62, Gold).text = heading;
             return rect.gameObject;
         }
 
-        static Button MakeButton(Transform parent, string caption, float y)
+        static Button MakeButton(Transform parent, string caption, Vector2 anchor, Vector2 position,
+            Vector2? size = null, int fontSize = 34)
         {
-            RectTransform rect = Box(parent, caption, new Vector2(0.5f, 0.5f), new Vector2(0, y), new Vector2(440, 80),
-                Color.white);
+            RectTransform rect = Box(parent, caption, anchor, position, size ?? new Vector2(420, 88), Color.white);
             var image = rect.GetComponent<Image>();
             image.raycastTarget = true;
             var button = rect.gameObject.AddComponent<Button>();
@@ -122,7 +171,7 @@ namespace Game.EditorTools
             colors.highlightedColor = colors.selectedColor = new Color(0.82f, 0.16f, 0.16f);
             colors.pressedColor = Gold;
             button.colors = colors;
-            Label(rect, "Caption", Vector2.zero, 38, Ink).text = caption;
+            Label(rect, "Caption", Vector2.zero, fontSize, Ink).text = caption;
             return button;
         }
     }

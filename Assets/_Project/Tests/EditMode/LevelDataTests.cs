@@ -23,6 +23,16 @@ namespace Game.Tests.EditMode
         }
 
         [Test]
+        public void Visibility_FadesInAndOut()
+        {
+            Assert.AreEqual(0f, LevelDefinition.Visibility(-20f, 0f, 100f, 10f));
+            Assert.AreEqual(0.5f, LevelDefinition.Visibility(-5f, 0f, 100f, 10f), 0.001f);
+            Assert.AreEqual(1f, LevelDefinition.Visibility(50f, 0f, 100f, 10f));
+            Assert.AreEqual(0.5f, LevelDefinition.Visibility(95f, 0f, 100f, 10f), 0.001f);
+            Assert.AreEqual(0f, LevelDefinition.Visibility(101f, 0f, 100f, 10f));
+        }
+
+        [Test]
         public void Fan_IsCentredOnTheAim()
         {
             Vector2 left = EnemyShooter.FanDirection(Vector2.down, 0, 5, 60f);

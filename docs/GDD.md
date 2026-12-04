@@ -15,6 +15,8 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
 - Gameplay feel in the genre of mobile vertical shooters (owner's reference: "1945 Air Force"): same kind of mechanics,
   our own art, levels and content.
 - **Every level MUST be harder than the one before.**
+- Backgrounds are **space** (planets, stations, nebulae, asteroids); never sky, ground or clouds.
+- Ships must always read clearly against the background (outlines, darker scenery).
 
 ## Structure
 - 8 sectors x 5 levels = 40 levels, ~5 minutes each. Boss on every 5th level (8 bosses; sector 7 is a two-boss fight).

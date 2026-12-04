@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Game
 {
-    /// <summary>One level: its name, backdrop and the timeline of enemy waves.</summary>
+    /// <summary>One level: its name, scenery and the timeline of enemy waves.</summary>
     [CreateAssetMenu(menuName = "Game/Level Definition")]
     public class LevelDefinition : ScriptableObject
     {
@@ -23,13 +23,43 @@ namespace Game
             public float EndTime => time + interval * Mathf.Max(0, count - 1);
         }
 
+        /// <summary>A background picture: either repeating forever, or a single landmark that passes by.</summary>
         [Serializable]
-        public struct Backdrop
+        public struct Layer
         {
             public Sprite sprite;
+            public bool repeat;
+            [Tooltip("World position at level start (landmarks), or horizontal offset (repeating).")]
+            public Vector2 start;
             [Tooltip("Downward scroll speed in world units per second.")]
             public float speed;
+            [Min(0.1f)] public float scale;
             public Color tint;
+            public int sortingOrder;
+            [Tooltip("Level seconds during which the layer is visible; it fades in and out over fadeTime.")]
+            public float visibleFrom;
+            public float visibleUntil;
+            [Min(0)] public float fadeTime;
+        }
+
+        [Serializable]
+        public struct CloudLayer
+        {
+            public Sprite[] sprites;
+            [Min(0)] public int count;
+            public float speed;
+            [Range(0, 1)] public float alpha;
+            public int sortingOrder;
+            public Vector2 scaleRange;
+            [Tooltip("Multiplies the art; darker for pieces further away.")]
+            public Color tint;
+            [Tooltip("Each piece turns at a random speed up to this, in degrees per second.")]
+            [Min(0)] public float spin;
+            [Tooltip("Low clouds cast a shadow on the ground.")]
+            public bool shadow;
+            public float visibleFrom;
+            public float visibleUntil;
+            [Min(0)] public float fadeTime;
         }
 
         public string title;
@@ -38,8 +68,12 @@ namespace Game
         [Min(0)] public float completeDelay = 2f;
         [Min(0)] public int prewarmPerEnemy = 8;
         public Wave[] waves = Array.Empty<Wave>();
-        [Tooltip("Back to front.")]
-        public Backdrop[] backdrops = Array.Empty<Backdrop>();
+
+        [Header("Scenery")]
+        [Tooltip("Colour behind everything, over the level's length (0 = start, 1 = last wave).")]
+        public Gradient sky = new();
+        public Layer[] layers = Array.Empty<Layer>();
+        public CloudLayer[] clouds = Array.Empty<CloudLayer>();
 
         /// <summary>Time of the last spawn.</summary>
         public float Duration
@@ -50,6 +84,14 @@ namespace Game
                 foreach (Wave wave in waves) end = Mathf.Max(end, wave.EndTime);
                 return end;
             }
+        }
+
+        /// <summary>0..1 visibility at a level time, fading at both ends.</summary>
+        public static float Visibility(float time, float from, float until, float fade)
+        {
+            if (until <= from) return 1f;
+            if (fade <= 0f) return time >= from && time <= until ? 1f : 0f;
+            return Mathf.Clamp01(Mathf.Min((time - from) / fade + 1f, (until - time) / fade));
         }
     }
 }

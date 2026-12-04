@@ -9,6 +9,7 @@ namespace Game
     public class PauseMenu : MonoBehaviour
     {
         [SerializeField] GameObject panel;
+        [SerializeField] Button pauseButton;
         [SerializeField] Button resumeButton;
         [SerializeField] Button restartButton;
         [SerializeField] Button quitButton;
@@ -28,6 +29,7 @@ namespace Game
             _toggle.AddBinding("<Gamepad>/start");
             _toggle.performed += _ => SetPaused(!IsPaused);
 
+            pauseButton.onClick.AddListener(() => SetPaused(true));
             resumeButton.onClick.AddListener(() => SetPaused(false));
             restartButton.onClick.AddListener(restart.Restart);
             quitButton.onClick.AddListener(restart.Quit);
@@ -52,8 +54,9 @@ namespace Game
             IsPaused = paused;
             Time.timeScale = paused ? 0f : 1f;
             panel.SetActive(paused);
-            if (paused && EventSystem.current != null)
-                EventSystem.current.SetSelectedGameObject(resumeButton.gameObject);
+            pauseButton.gameObject.SetActive(!paused);
+            if (EventSystem.current != null)
+                EventSystem.current.SetSelectedGameObject(paused ? resumeButton.gameObject : null);
         }
     }
 }
