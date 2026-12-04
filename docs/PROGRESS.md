@@ -98,5 +98,7 @@ Owner: "love the background, love everything" (M3 approved).
 - Question for owner: dying in L5 restarts the whole level (2.6 min run, then the boss). Keep, or add a checkpoint
   before the boss?
 - Not checked: gamepad, phone, feel and difficulty by hand, the whole boss fight played by hand.
+- Owner shortcut: `Builds\Windows\Play Level 5.lnk` (Game.exe -level 5). Starting at level N also opens levels 1-N
+  in the saved progress; all 5 are now open on the owner's PC. **Before the gift: reset saved progress.**
 
 ## Next: polish (owner): menus, health bar and buttons clean and fitting the game. Then M5 money + upgrades.

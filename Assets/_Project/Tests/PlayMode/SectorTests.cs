@@ -102,6 +102,16 @@ namespace Game.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator StartingALaterLevel_OpensItAndTheOnesBefore()
+        {
+            Assert.AreEqual(1, LevelProgress.Unlocked);
+            LevelProgress.Current = 4;
+            yield return Load();
+            yield return null; // the unlocker runs on the first frame
+            Assert.AreEqual(5, LevelProgress.Unlocked);
+        }
+
+        [UnityTest]
         public IEnumerator LevelPicker_OnlyOffersOpenedLevels()
         {
             LevelProgress.Unlock(3);
