@@ -16,4 +16,9 @@ Open items:
 - [x] WORLD_BIBLE v2 approved (8 sectors x 5 levels = 40). STYLE_GUIDE.md written.
 - Later: opening/ending dedication to the owner's father (owner writes it near the end).
 
-## Next: Milestone 1 (Sonnet is fine) — movement, auto-fire, one enemy, death + quick restart, placeholders.
+## Milestone 1 — built, awaiting owner playtest
+- Scene `Scenes/Level.unity`: move (WASD/arrows/stick/hold left mouse), auto-fire, one enemy type with a warned aimed shot, one-hit death, restart after 0.7 s.
+- Placeholder art; no sound yet. Balance in `Data/`. Rebuild scene/prefabs: menu Game > Build Milestone 1 Level (keeps Data assets).
+- 9/9 tests pass, Windows build OK. Not checked: gamepad, feel, frame rate, the built exe running.
+
+## Next: owner playtest feedback, then Milestone 2.
