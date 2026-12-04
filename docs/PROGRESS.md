@@ -70,4 +70,11 @@ Owner: "love the background, love everything" (M3 approved).
   worst frame 17.0 ms, 0 slow frames; asteroid belt the same; uncapped ~1,875 FPS.
 - Not checked: gamepad, phone touch, feel by hand. Star Lance button art is plain (menu polish later).
 
+## 144 Hz (owner request): done
+- Frame pacing follows the screen (vSync; on phones the target is the refresh rate). The game starts fullscreen at
+  the screen's own resolution (it had stayed in a remembered 1920x1080 window).
+- Build at 2560x1440 / 144 Hz, worst case (-perfarsenal, Moon finale): 144.0 average, worst frame 7.06 ms,
+  0 missed refreshes; uncapped ~1,650 FPS. 38/38 tests pass.
+
 ## Next: M4b (Opus): levels 2-5 of sector 1 (each harder), new enemies, boss Captain Grax (~220 generations left).
+Then (owner): polish the menus, health bar and buttons so they look clean and fit the game.

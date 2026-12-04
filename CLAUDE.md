@@ -8,7 +8,8 @@ Read `docs/PROGRESS.md` first: it says where we are and what is next. Design: `d
 - Never claim something works without verifying it; state what was not checked.
 - Ask before installing software, spending paid credits (PixelLab, ElevenLabs) or deleting files.
 - Balancing data lives in ScriptableObjects under `Assets/_Project/Data`; no magic numbers in code.
-- One responsibility per script. Pool bullets, enemies and VFX. Must always hold 60 FPS at 1920x1080 (owner requirement): measure it each milestone.
+- One responsibility per script. Pool bullets, enemies and VFX. One frame per screen refresh: 144 FPS on the owner's
+  144 Hz 2560x1440 screen (owner requirement). Measure it each milestone (PerfProbe, see PROGRESS).
 - Final art must be fully detailed (owner requirement); simple shapes are placeholders only.
 - Art/audio: original designs only. Never put a franchise, character, studio or artist name in any generation prompt.
   Log every asset in `docs/ASSET_LOG.md`. Placeholders until the owner approves a sample.

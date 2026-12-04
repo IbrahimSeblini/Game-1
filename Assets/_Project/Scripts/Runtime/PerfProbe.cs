@@ -42,7 +42,11 @@ namespace Game
             player.Invulnerable = true;
             if (float.TryParse(Value(args, "-perffrom"), NumberStyles.Float, CultureInfo.InvariantCulture, out float from))
                 director.SkipTo(from);
-            if (Array.IndexOf(args, "-perfuncapped") >= 0) Application.targetFrameRate = -1;
+            if (Array.IndexOf(args, "-perfuncapped") >= 0)
+            {
+                QualitySettings.vSyncCount = 0;
+                Application.targetFrameRate = -1;
+            }
             if (Array.IndexOf(args, "-perfarsenal") >= 0)
             {
                 var power = player.GetComponent<PowerLevel>();
@@ -86,19 +90,21 @@ namespace Game
             Array.Sort(_frames, 0, _count);
             double total = 0;
             int slow = 0;
+            double refresh = Screen.currentResolution.refreshRateRatio.value;
+            // A frame that takes over one and a half refreshes has missed one.
+            float budget = (float)(1500.0 / refresh);
             for (int i = 0; i < _count; i++)
             {
                 total += _frames[i];
-                // 60 FPS is 16.7 ms; allow a little timer jitter.
-                if (_frames[i] > 18f) slow++;
+                if (_frames[i] > budget) slow++;
             }
 
             File.WriteAllText(_output, string.Format(CultureInfo.InvariantCulture,
-                "resolution={0}x{1}\nframes={2}\naverage_fps={3:F1}\naverage_ms={4:F2}\np99_ms={5:F2}\n" +
-                "worst_ms={6:F2}\nworst_at_s={9:F2}\nframes_over_18ms={7}\ngc_bytes_per_frame={8}\n",
+                "resolution={0}x{1}\nrefresh_hz={10:F1}\nframes={2}\naverage_fps={3:F1}\naverage_ms={4:F2}\n" +
+                "p99_ms={5:F2}\nworst_ms={6:F2}\nworst_at_s={9:F2}\nmissed_refreshes={7}\ngc_bytes_per_frame={8}\n",
                 Screen.width, Screen.height, _count, 1000.0 * _count / total, total / _count,
                 _frames[(int)((_count - 1) * 0.99f)], _frames[_count - 1], slow,
-                _allocations.Valid ? (_allocatedBytes / _count).ToString() : "unavailable", _worstAt));
+                _allocations.Valid ? (_allocatedBytes / _count).ToString() : "unavailable", _worstAt, refresh));
         }
 
         void OnDestroy() => _allocations.Dispose();

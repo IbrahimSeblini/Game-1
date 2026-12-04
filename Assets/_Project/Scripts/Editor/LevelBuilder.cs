@@ -143,7 +143,7 @@ namespace Game.EditorTools
                 c.spawnHeight = 14.6f; c.spawnHalfWidth = 6f; c.despawnHeight = 14.8f; c.despawnHalfWidth = 9.5f;
                 c.bulletPrewarm = 80;
             });
-            var config = Data<LevelConfig>("Level", c => { c.restartDelay = 0.7f; c.targetFrameRate = 60; });
+            var config = Data<LevelConfig>("Level", c => { c.restartDelay = 0.7f; c.maxFrameRate = 0; });
             var sounds = Data<SoundBank>("Sounds", FillSounds);
 
             LevelDefinition level = Data<LevelDefinition>("Level01", c =>
@@ -428,7 +428,8 @@ namespace Game.EditorTools
             var flow = new GameObject("LevelFlow");
             var restart = flow.AddComponent<LevelRestart>();
             Set(restart, ("config", config), ("player", health));
-            Set(flow.AddComponent<FrameRateCap>(), ("config", config));
+            Set(flow.AddComponent<FramePacing>(), ("config", config));
+            flow.AddComponent<NativeResolution>();
             Set(flow.AddComponent<PerfProbe>(), ("director", director), ("player", health), ("collector", collector));
 
             GameScreen screen = LevelUiBuilder.Build(display, camera, director, health, restart, power, meter, lance,

@@ -6,6 +6,7 @@ namespace Game
     public class LevelConfig : ScriptableObject
     {
         [Min(0)] public float restartDelay;
-        [Min(1)] public int targetFrameRate;
+        [Tooltip("0 = follow the screen's refresh rate (60, 144 Hz...). Otherwise an upper limit.")]
+        [Min(0)] public int maxFrameRate;
     }
 }
