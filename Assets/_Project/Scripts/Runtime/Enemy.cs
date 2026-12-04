@@ -33,9 +33,18 @@ namespace Game
         {
             if (!gameObject.activeSelf) return;
             if (!other.TryGetComponent(out Bullet bullet) || bullet.Hostile || !bullet.gameObject.activeSelf) return;
-            _hit?.Invoke(bullet.transform.position);
+            Vector3 at = bullet.transform.position;
+            int damage = bullet.Damage;
             bullet.Despawn();
-            _hitPoints -= bullet.Damage;
+            TakeDamage(damage, at);
+        }
+
+        /// <summary>Hurts the enemy; at zero hit points it is destroyed. <paramref name="at"/> is where the hit lands.</summary>
+        public void TakeDamage(int amount, Vector3 at)
+        {
+            if (!gameObject.activeSelf || _hitPoints <= 0) return;
+            _hit?.Invoke(at);
+            _hitPoints -= amount;
             if (_hitPoints > 0)
             {
                 Damaged?.Invoke();

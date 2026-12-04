@@ -9,6 +9,8 @@ namespace Game
         [SerializeField] EnemySpawner spawner;
         [SerializeField] PlayerHealth player;
         [SerializeField] CameraShake shake;
+        [SerializeField] PickupCollector collector;
+        [SerializeField] Wingmen wingmen;
         [SerializeField] SpriteAnimation enemyExplosion;
         [SerializeField] SpriteAnimation playerExplosion;
         [SerializeField] SpriteAnimation hitSpark;
@@ -29,6 +31,8 @@ namespace Game
             spawner.Hit += OnHit;
             player.Damaged += OnPlayerHurt;
             player.Died += OnPlayerDied;
+            collector.Collected += OnCollected;
+            wingmen.Changed += OnWingmenChanged;
         }
 
         void OnDisable()
@@ -37,6 +41,8 @@ namespace Game
             spawner.Hit -= OnHit;
             player.Damaged -= OnPlayerHurt;
             player.Died -= OnPlayerDied;
+            collector.Collected -= OnCollected;
+            wingmen.Changed -= OnWingmenChanged;
         }
 
         void OnEnemyKilled(Vector3 position, Enemy enemy)
@@ -48,6 +54,15 @@ namespace Game
         void OnHit(Vector3 position) => Play(hitSpark, position, 1f);
 
         void OnPlayerHurt() => shake.Shake(hurtShake);
+
+        void OnCollected(PickupKind kind, bool used) => Play(hitSpark, player.transform.position, 2f);
+
+        // A burst where each wingman appears or leaves.
+        void OnWingmenChanged(bool joined)
+        {
+            for (int i = 0; i < wingmen.Count; i++)
+                Play(joined ? hitSpark : enemyExplosion, wingmen.PositionOf(i), joined ? 1.5f : 0.5f);
+        }
 
         void OnPlayerDied()
         {

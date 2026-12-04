@@ -12,6 +12,8 @@ namespace Game
         [Min(0)] public float swayFrequency;
         [Tooltip("Health the player loses on touching this enemy.")]
         [Min(0)] public int contactDamage = 2;
+        [Tooltip("Share of the Star Lance meter (0-1) filled when the player destroys this enemy.")]
+        [Range(0, 1)] public float specialCharge = 0.04f;
 
         [Header("Shooting (leave the bullet empty for an enemy that never shoots)")]
         public Bullet bulletPrefab;

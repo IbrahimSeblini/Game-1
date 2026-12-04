@@ -131,6 +131,63 @@ namespace Game.EditorTools
             return frames;
         }
 
+        /// <summary>
+        /// The Star Lance: a tall column of forked lightning over a soft gold glow, several frames that flicker
+        /// when looped. Drawn bottom to top; the bolts start together at the bottom (the horns).
+        /// </summary>
+        public static Sprite[] Lightning(int width, int height, int frameCount, int seed)
+        {
+            Color core = Color.white, inner = Hex("#C8F6FF"), outer = Hex("#5FE6FF"), halo = Hex("#2A5BD8");
+            Color gold = Hex("#FFE08A");
+            var random = new System.Random(seed);
+            var frames = new Sprite[frameCount];
+            for (int f = 0; f < frameCount; f++)
+            {
+                var pixels = new Color32[width * height];
+                float centre = width / 2f;
+
+                // Soft column of light in stepped bands, brightest in the middle, fading towards the top.
+                for (int y = 0; y < height; y++)
+                    for (int x = 0; x < width; x++)
+                    {
+                        float d = Mathf.Abs(x + 0.5f - centre) / centre;
+                        float fade = 1f - 0.5f * y / height;
+                        float a = d < 0.25f ? 0.5f : d < 0.5f ? 0.3f : d < 0.8f ? 0.14f : 0f;
+                        if (a <= 0f) continue;
+                        Color c = Color.Lerp(gold, outer, d);
+                        c.a = a * fade;
+                        pixels[y * width + x] = c;
+                    }
+
+                // Bolts: random walks upwards, each with a white core and coloured edges.
+                int bolts = 3 + random.Next(2);
+                for (int b = 0; b < bolts; b++)
+                {
+                    float x = centre + (float)(random.NextDouble() - 0.5) * 6f;
+                    int thickness = b == 0 ? 2 : 1;
+                    for (int y = 0; y < height; y++)
+                    {
+                        if (y % 6 == 0) x += (float)(random.NextDouble() - 0.5) * 9f;
+                        x = Mathf.Clamp(x, centre - width * 0.38f, centre + width * 0.38f);
+                        for (int dx = -thickness - 3; dx <= thickness + 3; dx++)
+                        {
+                            int px = Mathf.RoundToInt(x) + dx;
+                            if (px < 0 || px >= width) continue;
+                            int ad = Mathf.Abs(dx);
+                            Color c = ad < thickness ? core : ad < thickness + 1 ? inner : ad < thickness + 2 ? outer : halo;
+                            c.a = ad < thickness + 2 ? 1f : 0.55f;
+                            Color32 old = pixels[y * width + px];
+                            // Never draw a dimmer band over a brighter one.
+                            if (old.a > 0 && c.a < old.a / 255f && ad >= thickness + 2) continue;
+                            pixels[y * width + px] = c;
+                        }
+                    }
+                }
+                frames[f] = Save("VFX", $"lightning_{f:00}", width, height, pixels, true);
+            }
+            return frames;
+        }
+
         public static Sprite[] Explosion(string name, int size, int frameCount, int seed)
         {
             var frames = new Sprite[frameCount];

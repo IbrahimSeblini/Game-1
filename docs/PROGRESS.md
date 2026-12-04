@@ -58,4 +58,16 @@ Open items:
   research_base, stars.png, tools/convert_tileset.py. ProceduralArt.Ground is unused code.
 - Not checked: gamepad, phone touch, how it feels by hand.
 
-## Next: M4 1945-style mechanics (Opus for design, then Sonnet): power-ups, special attack, wingmen, levels 1-5, first boss.
+Owner: "love the background, love everything" (M3 approved).
+
+## Milestone 4a (Arsenal) — done, waiting for playtest
+- Owner choices: M4 split in two (~250 generations total); lose 1 power per hit; Star Lance charged by kills;
+  wingmen from an item, lost when hit.
+- Power 1-5, wave rewards (8 power + 3 wingmen items in Level 1), Star Lance (meter, button, lightning column),
+  wingmen, HUD (gold power pips, Star Lance button), shouted callouts, stand-in sounds.
+- PixelLab: 30 generations (wingman, 2 items). 38/38 tests pass.
+- 60 FPS in the build at 1920x1080, worst case (top power + wingmen, -perfarsenal): Moon finale 60.0 average,
+  worst frame 17.0 ms, 0 slow frames; asteroid belt the same; uncapped ~1,875 FPS.
+- Not checked: gamepad, phone touch, feel by hand. Star Lance button art is plain (menu polish later).
+
+## Next: M4b (Opus): levels 2-5 of sector 1 (each harder), new enemies, boss Captain Grax (~220 generations left).

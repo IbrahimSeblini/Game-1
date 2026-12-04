@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace Game
 {
@@ -7,28 +6,16 @@ namespace Game
     public class HealthBar : MonoBehaviour
     {
         [SerializeField] PlayerHealth health;
-        [SerializeField] Image pipTemplate;
-        [SerializeField] Color full = new(0.82f, 0.16f, 0.16f);
-        [SerializeField] Color empty = new(0.1f, 0.1f, 0.16f, 0.8f);
-
-        Image[] _pips;
+        [SerializeField] PipRow pips;
 
         void Start()
         {
-            _pips = new Image[health.Max];
-            for (int i = 0; i < _pips.Length; i++)
-                _pips[i] = i == 0 ? pipTemplate : Instantiate(pipTemplate, pipTemplate.transform.parent);
-            Show(health.Current);
+            pips.Build(health.Max);
+            pips.Show(health.Current);
         }
 
-        void OnEnable() => health.HealthChanged += Show;
+        void OnEnable() => health.HealthChanged += pips.Show;
 
-        void OnDisable() => health.HealthChanged -= Show;
-
-        void Show(int current)
-        {
-            if (_pips == null) return;
-            for (int i = 0; i < _pips.Length; i++) _pips[i].color = i < current ? full : empty;
-        }
+        void OnDisable() => health.HealthChanged -= pips.Show;
     }
 }

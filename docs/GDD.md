@@ -18,6 +18,14 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
 - Backgrounds are **space** (planets, stations, nebulae, asteroids); never sky, ground or clouds.
 - Ships must always read clearly against the background (outlines, darker scenery).
 
+## Arsenal (owner choices, 2026-12-04)
+- **Power** 1-5 (more bullets, then a wider spread). Power items drop from waves destroyed completely.
+  Every hit costs 1 power level; power resets each level.
+- **Star Lance**: kills fill a meter; when full, Space / right mouse / gamepad A or RT / on-screen button fires a
+  lightning column (hurts enemies in it, clears enemy bullets, ship can't be hurt for 1.6 s).
+- **Wingmen**: rare item; two small craft fly beside the ship and fire; they leave when the ship is hit.
+- An item that can't be used (top power, wingmen already there) gives Star Lance charge instead.
+
 ## Structure
 - 8 sectors x 5 levels = 40 levels, ~5 minutes each. Boss on every 5th level (8 bosses; sector 7 is a two-boss fight).
 - All bosses must be defeated to finish the game.

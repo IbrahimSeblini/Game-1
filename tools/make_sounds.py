@@ -122,3 +122,29 @@ save("SFX", "enemy_explosion", explosion(0.45, 90))
 save("SFX", "player_explosion", explosion(1.1, 70))
 save("SFX", "level_complete", fanfare())
 save("Music", "level1_loop", tune())
+
+
+def pickup():
+    out = [0.0] * int(RATE * 0.45)
+    for step, midi in enumerate([72, 76, 79, 84]):
+        tone(out, step * 0.06, 0.2, midi, 0.3, lambda p: square(p, 0.25))
+    return out
+
+
+def lightning(seconds):
+    """Crackling noise bursts over a rising hum."""
+    out, held, phase = [], 0.0, 0.0
+    count = int(seconds * RATE)
+    for i in range(count):
+        t = i / count
+        if random.random() < 0.08:
+            held = random.uniform(-1, 1)
+        crackle = held * (0.6 if random.random() < 0.5 + 0.4 * math.sin(t * 60) else 0.1)
+        phase += (90 + 260 * t) / RATE
+        out.append((crackle * 0.7 + square(phase, 0.5) * 0.25) * min(1.0, i / 400) * (1 - t) ** 0.7)
+    return out
+
+
+save("SFX", "pickup", pickup())
+save("SFX", "power_down", sweep(0.3, 700, 160, 0.5, 0.4))
+save("SFX", "star_lance", lightning(1.6))

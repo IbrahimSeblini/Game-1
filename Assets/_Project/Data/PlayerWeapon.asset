@@ -17,4 +17,40 @@ MonoBehaviour:
   damage: 1
   muzzleOffset: 1.2
   bulletPrefab: {fileID: 8154862945199847346, guid: 775962a69bbb4cb498e86e123e326858, type: 3}
-  prewarm: 40
+  prewarm: 90
+  stages:
+  - barrels:
+    - offset: {x: 0, y: 0}
+      angle: 0
+  - barrels:
+    - offset: {x: -0.3, y: 0}
+      angle: 0
+    - offset: {x: 0.3, y: 0}
+      angle: 0
+  - barrels:
+    - offset: {x: 0, y: 0.1}
+      angle: 0
+    - offset: {x: -0.45, y: 0}
+      angle: -6
+    - offset: {x: 0.45, y: 0}
+      angle: 6
+  - barrels:
+    - offset: {x: -0.25, y: 0.1}
+      angle: 0
+    - offset: {x: 0.25, y: 0.1}
+      angle: 0
+    - offset: {x: -0.6, y: -0.1}
+      angle: -10
+    - offset: {x: 0.6, y: -0.1}
+      angle: 10
+  - barrels:
+    - offset: {x: 0, y: 0.15}
+      angle: 0
+    - offset: {x: -0.35, y: 0.05}
+      angle: 0
+    - offset: {x: 0.35, y: 0.05}
+      angle: 0
+    - offset: {x: -0.7, y: -0.1}
+      angle: -14
+    - offset: {x: 0.7, y: -0.1}
+      angle: 14

@@ -12,6 +12,9 @@ namespace Game
         [SerializeField] PlayerHealth player;
         [SerializeField] EnemySpawner spawner;
         [SerializeField] LevelDirector director;
+        [SerializeField] PickupCollector collector;
+        [SerializeField] PowerLevel power;
+        [SerializeField] StarLance lance;
 
         float _nextPlayerShot, _nextEnemyShot, _nextExplosion;
 
@@ -31,6 +34,9 @@ namespace Game
             spawner.ShotFired += OnEnemyShot;
             spawner.Killed += OnEnemyKilled;
             director.Completed += OnCompleted;
+            collector.Collected += OnCollected;
+            power.Changed += OnPowerChanged;
+            lance.Activated += OnLance;
         }
 
         void OnDisable()
@@ -40,6 +46,9 @@ namespace Game
             spawner.ShotFired -= OnEnemyShot;
             spawner.Killed -= OnEnemyKilled;
             director.Completed -= OnCompleted;
+            collector.Collected -= OnCollected;
+            power.Changed -= OnPowerChanged;
+            lance.Activated -= OnLance;
         }
 
         void OnPlayerShot() => Play(bank.playerShot, ref _nextPlayerShot);
@@ -47,6 +56,16 @@ namespace Game
         void OnEnemyKilled(Vector3 position, Enemy enemy) => Play(bank.enemyExplosion, ref _nextExplosion);
         void OnPlayerDied() => Play(bank.playerExplosion);
         void OnCompleted() => Play(bank.levelComplete);
+        void OnCollected(PickupKind kind, bool used) => Play(bank.pickup);
+        void OnLance() => Play(bank.starLance);
+
+        int _lastPower = 1;
+
+        void OnPowerChanged(int level)
+        {
+            if (level < _lastPower) Play(bank.powerDown);
+            _lastPower = level;
+        }
 
         void Play(SoundBank.Sound sound, ref float next)
         {

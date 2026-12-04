@@ -20,6 +20,9 @@ namespace Game
         /// <summary>Set after the level is won, and by tests and the performance probe.</summary>
         public bool Invulnerable { get; set; }
 
+        /// <summary>Set while the Star Lance fires.</summary>
+        public bool Shielded { get; set; }
+
         public event Action<int> HealthChanged;
         public event Action Damaged;
         public event Action Died;
@@ -52,7 +55,7 @@ namespace Game
             else if (other.TryGetComponent(out Enemy enemy)) TakeDamage(enemy.Config.contactDamage);
         }
 
-        bool CanBeHurt => !IsDead && !Invulnerable && !IsRecovering;
+        bool CanBeHurt => !IsDead && !Invulnerable && !Shielded && !IsRecovering;
 
         public void TakeDamage(int amount)
         {

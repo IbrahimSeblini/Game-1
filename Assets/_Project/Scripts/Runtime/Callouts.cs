@@ -1,0 +1,61 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Game
+{
+    /// <summary>Short shouted messages in the middle of the screen: items picked up and the Star Lance.</summary>
+    public class Callouts : MonoBehaviour
+    {
+        [SerializeField] PickupCollector collector;
+        [SerializeField] StarLance lance;
+        [SerializeField] Text label;
+        [SerializeField] CanvasGroup group;
+        [SerializeField] float showTime = 1.1f;
+        [SerializeField] float popScale = 1.4f;
+        [SerializeField] Color powerColor = new(1f, 0.82f, 0.25f);
+        [SerializeField] Color wingmenColor = new(0.5f, 0.92f, 1f);
+        [SerializeField] Color lanceColor = new(1f, 0.95f, 0.6f);
+
+        float _age = float.MaxValue;
+
+        void OnEnable()
+        {
+            collector.Collected += OnCollected;
+            lance.Activated += OnLance;
+            group.alpha = 0f;
+        }
+
+        void OnDisable()
+        {
+            collector.Collected -= OnCollected;
+            lance.Activated -= OnLance;
+        }
+
+        void OnCollected(PickupKind kind, bool used)
+        {
+            if (!used) Show("STAR CHARGE +", lanceColor);
+            else if (kind == PickupKind.Wingmen) Show("WINGMEN!", wingmenColor);
+            else Show("POWER UP!", powerColor);
+        }
+
+        void OnLance() => Show("STAR LANCE!", lanceColor);
+
+        public void Show(string text, Color color)
+        {
+            label.text = text;
+            label.color = color;
+            _age = 0f;
+        }
+
+        void Update()
+        {
+            if (_age > showTime) return;
+            _age += Time.deltaTime;
+            float t = _age / showTime;
+            // Pops in large, settles, then fades out over the last third.
+            float scale = Mathf.Lerp(popScale, 1f, Mathf.Clamp01(t * 6f));
+            transform.localScale = new Vector3(scale, scale, 1f);
+            group.alpha = Mathf.Clamp01((1f - t) * 3f);
+        }
+    }
+}

@@ -19,6 +19,8 @@ namespace Game
             [Range(-1, 1)] public float x;
             [Tooltip("Added to x for each following enemy.")]
             public float xStep;
+            [Tooltip("Item dropped where the last enemy falls, only if the whole wave was destroyed. Optional.")]
+            public Pickup reward;
 
             public float EndTime => time + interval * Mathf.Max(0, count - 1);
         }

@@ -24,6 +24,8 @@ namespace Game
         public event Action<Vector3, Enemy> Killed;
         public event Action ShotFired;
         public event Action<Vector3> Hit;
+        /// <summary>An enemy left play, destroyed or not (Killed comes first when it was destroyed).</summary>
+        public event Action<Enemy> Removed;
 
         void Awake()
         {
@@ -66,7 +68,9 @@ namespace Game
 
         void Release(Enemy enemy)
         {
-            if (_alive.Remove(enemy)) _owners[enemy].Release(enemy);
+            if (!_alive.Remove(enemy)) return;
+            _owners[enemy].Release(enemy);
+            Removed?.Invoke(enemy);
         }
     }
 }

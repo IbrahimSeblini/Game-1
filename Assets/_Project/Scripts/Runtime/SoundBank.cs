@@ -20,6 +20,9 @@ namespace Game
         public Sound enemyExplosion;
         public Sound playerExplosion;
         public Sound levelComplete;
+        public Sound pickup;
+        public Sound powerDown;
+        public Sound starLance;
         public Sound music;
     }
 }

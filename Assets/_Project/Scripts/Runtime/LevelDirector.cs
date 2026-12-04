@@ -12,6 +12,7 @@ namespace Game
             public float Time;
             public Enemy Enemy;
             public float X;
+            public int Wave;
         }
 
         [SerializeField] LevelDefinition level;
@@ -29,6 +30,10 @@ namespace Game
         public float Progress => level.Duration > 0f ? Mathf.Clamp01(Elapsed / level.Duration) : 1f;
 
         public event Action Completed;
+        /// <summary>A new level definition was loaded.</summary>
+        public event Action Loaded;
+        /// <summary>An enemy entered the level, with the index of its wave.</summary>
+        public event Action<Enemy, int> Spawned;
 
         void Start()
         {
@@ -46,18 +51,21 @@ namespace Game
             _clearTimer = 0f;
 
             _timeline.Clear();
-            foreach (LevelDefinition.Wave wave in level.waves)
+            for (int w = 0; w < level.waves.Length; w++)
             {
+                LevelDefinition.Wave wave = level.waves[w];
                 spawner.Prewarm(wave.enemy, level.prewarmPerEnemy);
                 for (int i = 0; i < wave.count; i++)
                     _timeline.Add(new Spawn
                     {
                         Time = wave.time + wave.interval * i,
                         Enemy = wave.enemy,
-                        X = Mathf.Clamp(wave.x + wave.xStep * i, -1f, 1f)
+                        X = Mathf.Clamp(wave.x + wave.xStep * i, -1f, 1f),
+                        Wave = w
                     });
             }
             _timeline.Sort((a, b) => a.Time.CompareTo(b.Time));
+            Loaded?.Invoke();
         }
 
         /// <summary>Jumps ahead without spawning what was skipped.</summary>
@@ -79,7 +87,8 @@ namespace Game
             {
                 Spawn spawn = _timeline[_next++];
                 var position = new Vector2(spawn.X * spawner.Config.spawnHalfWidth, spawner.Config.spawnHeight);
-                spawner.Spawn(spawn.Enemy, position);
+                Enemy enemy = spawner.Spawn(spawn.Enemy, position);
+                Spawned?.Invoke(enemy, spawn.Wave);
             }
 
             if (_next < _timeline.Count || spawner.Alive.Count > 0) return;

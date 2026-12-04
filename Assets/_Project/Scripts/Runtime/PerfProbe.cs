@@ -8,12 +8,14 @@ namespace Game
 {
     /// <summary>
     /// Measures frame times in a build. Does nothing unless the game is started with
-    /// "-perftest seconds -perfout file [-perffrom levelSeconds] [-perfuncapped]".
+    /// "-perftest seconds -perfout file [-perffrom levelSeconds] [-perfuncapped] [-perfwarmup seconds] [-perfarsenal]".
+    /// -perfarsenal starts at top power with wingmen (the most bullets on screen).
     /// </summary>
     public class PerfProbe : MonoBehaviour
     {
         [SerializeField] LevelDirector director;
         [SerializeField] PlayerHealth player;
+        [SerializeField] PickupCollector collector;
         [SerializeField] float warmup = 3f;
 
         float[] _frames;
@@ -41,6 +43,12 @@ namespace Game
             if (float.TryParse(Value(args, "-perffrom"), NumberStyles.Float, CultureInfo.InvariantCulture, out float from))
                 director.SkipTo(from);
             if (Array.IndexOf(args, "-perfuncapped") >= 0) Application.targetFrameRate = -1;
+            if (Array.IndexOf(args, "-perfarsenal") >= 0)
+            {
+                var power = player.GetComponent<PowerLevel>();
+                while (!power.IsMax) collector.Collect(PickupKind.Power);
+                collector.Collect(PickupKind.Wingmen);
+            }
             if (float.TryParse(Value(args, "-perfwarmup"), NumberStyles.Float, CultureInfo.InvariantCulture, out float wait))
                 warmup = wait;
 

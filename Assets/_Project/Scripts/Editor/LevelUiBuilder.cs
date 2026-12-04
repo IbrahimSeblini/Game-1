@@ -17,7 +17,8 @@ namespace Game.EditorTools
         static Font _font;
 
         public static GameScreen Build(DisplayConfig display, Camera gameCamera, LevelDirector director,
-            PlayerHealth player, LevelRestart restart)
+            PlayerHealth player, LevelRestart restart, PowerLevel power, SpecialMeter meter, StarLance lance,
+            PickupCollector collector)
         {
             _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
@@ -51,17 +52,12 @@ namespace Game.EditorTools
             var screen = canvasObject.AddComponent<GameScreen>();
             LevelBuilder.Set(screen, ("config", display), ("gameCamera", gameCamera), ("view", view), ("scaler", scaler));
 
-            // ---- HUD across the top of the play area.
-            RectTransform pips = Box(area, "Health", new Vector2(0f, 1f), new Vector2(24, -24), new Vector2(230, 30),
-                new Color(0f, 0f, 0f, 0.45f));
-            pips.pivot = new Vector2(0f, 1f);
-            var layout = pips.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.padding = new RectOffset(6, 6, 6, 6);
-            layout.spacing = 6;
-            layout.childControlWidth = layout.childControlHeight = true;
-            layout.childForceExpandWidth = layout.childForceExpandHeight = true;
-            Image pip = Box(pips, "Pip", Vector2.zero, Vector2.zero, Vector2.zero, Color.white).GetComponent<Image>();
-            LevelBuilder.Set(pips.gameObject.AddComponent<HealthBar>(), ("health", player), ("pipTemplate", pip));
+            // ---- HUD across the top of the play area: health (red) above weapon power (gold).
+            PipRow healthPips = Pips(area, "Health", new Vector2(24, -24), new Vector2(230, 30),
+                new Color(0.82f, 0.16f, 0.16f));
+            LevelBuilder.Set(healthPips.gameObject.AddComponent<HealthBar>(), ("health", player), ("pips", healthPips));
+            PipRow powerPips = Pips(area, "Power", new Vector2(24, -58), new Vector2(170, 20), Gold);
+            LevelBuilder.Set(powerPips.gameObject.AddComponent<PowerBar>(), ("power", power), ("pips", powerPips));
 
             // Between the health pips (left) and the pause button (right), with clear gaps.
             RectTransform bar = Box(area, "Progress", new Vector2(0.5f, 1f), new Vector2(70, -39), new Vector2(250, 12),
@@ -80,6 +76,38 @@ namespace Game.EditorTools
             Text title = Label(titleObject.transform, "Title", new Vector2(0, 160), 76, Gold);
             Text subtitle = Label(titleObject.transform, "Subtitle", new Vector2(0, 90), 30, Ink);
 
+            // ---- Star Lance button, bottom right: its fill is the charge; it pulses when ready.
+            RectTransform glow = Box(area, "StarLanceGlow", new Vector2(1f, 0f), new Vector2(-84, 84), new Vector2(156, 156),
+                new Color(1f, 0.85f, 0.35f, 0f));
+            Button lanceButton = MakeButton(area, "", new Vector2(1f, 0f), new Vector2(-84, 84), new Vector2(128, 128), 24);
+            lanceButton.name = "StarLanceButton";
+            ColorBlock lanceColors = lanceButton.colors;
+            lanceColors.normalColor = lanceColors.highlightedColor = lanceColors.selectedColor = new Color(0.55f, 0.12f, 0.12f);
+            lanceColors.disabledColor = new Color(0.12f, 0.12f, 0.2f, 0.85f);
+            lanceButton.colors = lanceColors;
+            RectTransform charge = Box(lanceButton.transform, "Charge", Vector2.zero, Vector2.zero, Vector2.zero,
+                new Color(1f, 0.76f, 0.23f, 0.45f));
+            charge.anchorMin = Vector2.zero;
+            charge.anchorMax = new Vector2(1f, 0f);
+            charge.offsetMin = charge.offsetMax = Vector2.zero;
+            charge.SetAsFirstSibling();
+            Text lanceLabel = Label(lanceButton.transform, "Name", Vector2.zero, 24, Ink);
+            lanceLabel.text = "STAR\nLANCE";
+            ((RectTransform)lanceLabel.transform).sizeDelta = new Vector2(124, 80);
+            LevelBuilder.Set(canvasObject.AddComponent<SpecialHud>(), ("meter", meter), ("lance", lance),
+                ("button", lanceButton), ("fill", charge), ("glow", glow.GetComponent<Image>()));
+
+            // ---- Shouted messages (items, Star Lance).
+            var calloutObject = new GameObject("Callout", typeof(RectTransform), typeof(CanvasGroup));
+            calloutObject.transform.SetParent(area, false);
+            ((RectTransform)calloutObject.transform).anchoredPosition = new Vector2(0, 260);
+            var calloutGroup = calloutObject.GetComponent<CanvasGroup>();
+            calloutGroup.blocksRaycasts = false;
+            calloutGroup.alpha = 0f;
+            Text callout = Label(calloutObject.transform, "Text", Vector2.zero, 64, Gold);
+            LevelBuilder.Set(calloutObject.AddComponent<Callouts>(), ("collector", collector), ("lance", lance),
+                ("label", callout), ("group", calloutGroup));
+
             var hud = canvasObject.AddComponent<LevelHud>();
             LevelBuilder.Set(hud, ("director", director), ("progressFill", fill), ("titleGroup", titleGroup),
                 ("title", title), ("subtitle", subtitle));
@@ -90,8 +118,9 @@ namespace Game.EditorTools
             Button again = MakeButton(pausePanel.transform, "Restart level", new Vector2(0.5f, 0.5f), new Vector2(0, -70));
             Button quit = MakeButton(pausePanel.transform, "Quit game", new Vector2(0.5f, 0.5f), new Vector2(0, -180));
             Text help = Label(pausePanel.transform, "Help", new Vector2(0, -330), 24, Ink);
-            help.text = "Drag with the mouse or a finger to fly.\nKeys: WASD or arrows. Pause: Esc or P.";
-            ((RectTransform)help.transform).sizeDelta = new Vector2(660, 80);
+            help.text = "Drag with the mouse or a finger to fly. Keys: WASD or arrows.\n" +
+                        "Star Lance: Space, right mouse button or the button. Pause: Esc or P.";
+            ((RectTransform)help.transform).sizeDelta = new Vector2(680, 80);
             var pause = canvasObject.AddComponent<PauseMenu>();
             LevelBuilder.Set(pause, ("panel", pausePanel), ("pauseButton", pauseButton), ("resumeButton", resume),
                 ("restartButton", again), ("quitButton", quit), ("restart", restart), ("director", director),
@@ -104,6 +133,25 @@ namespace Game.EditorTools
             LevelBuilder.Set(done, ("panel", donePanel), ("replayButton", replay), ("quitButton", leave),
                 ("director", director), ("restart", restart));
             return screen;
+        }
+
+        /// <summary>A dark strip holding a row of pips, anchored top-left.</summary>
+        static PipRow Pips(RectTransform parent, string name, Vector2 position, Vector2 size, Color full)
+        {
+            RectTransform strip = Box(parent, name, new Vector2(0f, 1f), position, size, new Color(0f, 0f, 0f, 0.45f));
+            strip.pivot = new Vector2(0f, 1f);
+            var layout = strip.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(5, 5, 5, 5);
+            layout.spacing = 5;
+            layout.childControlWidth = layout.childControlHeight = true;
+            layout.childForceExpandWidth = layout.childForceExpandHeight = true;
+            Image pip = Box(strip, "Pip", Vector2.zero, Vector2.zero, Vector2.zero, Color.white).GetComponent<Image>();
+            var row = strip.gameObject.AddComponent<PipRow>();
+            LevelBuilder.Set(row, ("pipTemplate", pip));
+            var serialized = new UnityEditor.SerializedObject(row);
+            serialized.FindProperty("full").colorValue = full;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            return row;
         }
 
         static void Stretch(RectTransform rect)
