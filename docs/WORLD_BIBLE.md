@@ -1,60 +1,65 @@
-# World Bible — DRAFT for approval
+# World Bible — DRAFT v2 for approval
 
-All names and designs below are invented for this game. Tone: heroic 1970s–80s super-robot spirit:
-bold primary colours, chunky heroic machines, dramatic sunsets on metal, a war between a defending planet and an invading empire.
+All names and designs below are invented for this game. Style: the 1970s Japanese **super-robot** anime the owner's
+father grew up with — horned heroic machines, bold red/blue/white/gold, glowing chest emblems, shouted attack names,
+monstrous robot-beasts sent by an alien empire, a moon fortress, and a lonely hero from a fallen world defending Earth.
+Genre feel only: no character, machine or logo is copied from any existing show.
 
-## The home world: Solmara
-A blue ocean planet with golden continents, orbiting the warm star **Helis**. Its people built their cities on
-floating sea-platforms and guard their skies with the **Solmaran Vanguard**, a small corps of pilots who fly
-the **Solbrand** machines: armoured star-fighters forged around a shard of Helis's light called a **Sunheart**.
+## The story
+The empire of **Zharuun**, a cold blue-violet star system, conquers worlds to feed its war machine. Years ago it burned
+the peaceful garden world **Najmara**. Its prince survived, escaped with Najmara's last guardian machine, and crashed
+on **Earth**, where he hid under a new name: **Siblini President**, test pilot at a mountain research base.
+Now Zharuun has found Earth. Siblini President takes the guardian machine back to the stars and flies a counter-strike
+all the way to the emperor's throne. **Every boss must be defeated to finish the game.**
 
-## The invader: the Ossarine Dominion
-An empire of horned, armour-clad conquerors from the dying star-cluster **Ossar**. Their stars are burning out,
-so they drain the light of other suns with colossal machines called **Siphon Gates**. Helis is next.
-Emblem: a black three-horned crown inside a crimson ring. Materials: gunmetal plates, crimson energy seams,
-bone-white horns. Every sector adds its own accent colour to the same faction look.
+## Planets and sectors (8 sectors x 4 levels, boss on every 4th level)
+| # | Sector | Look | Boss |
+|---|---|---|---|
+| 1 | **Earth** — orbit and the skies over the research base | Blue sky to starry blue, clouds, sunset | Captain Grax |
+| 2 | **Pallas** — the asteroid belt | Grey-brown rocks, mining wrecks | Skarvo the Twin-Horn |
+| 3 | **Ruby** — a crimson crystal world, ally of Najmara | Red crystals, pink light | Commander Ruvane |
+| 4 | **Red Ghost** — a dead red planet wrapped in mist | Dark red fog, ghost-lights | Queen Mireth |
+| 5 | **Najmara** — the hero's burned homeworld | Ruined green-gold cities, ash | King Khorvath |
+| 6 | **The Dark Moon** — Zharuun's forward fortress | Black rock, skull-shaped domes, launch tubes | General Ozrak |
+| 7 | **Zharuun's Outer Rings** — shipyards and war-docks | Steel-blue rings, violet energy | Marshal Morgath & Lady Morgath |
+| 8 | **Zharuun** — the throne world | Violet-gold palace planet, dying blue star | Emperor Zharuun Al-Kabeer |
 
-**Chain of command** (top to bottom)
-1. **Grand Overlord** — rules the Dominion from the war-moon **Ossar Prime**.
-2. **Hierarchs** — command entire invasion fronts.
-3. **Warmasters** — command fleets and fortress-machines.
-4. **Legates** — command sector garrisons.
-5. **Drone-Captains** — lead squadrons of rank-and-file units.
-6. **Thralls** — mass-produced drones and soldier craft.
+## The hero machine: SAQRION ("falcon" in Arabic)
+The last guardian machine of Najmara: a horned super-robot built as a flying war-machine.
+- **Look:** white armour, royal-blue panels, red chest plate, gold trim; two tall swept **gold horns**; a stern
+  robot face with yellow eyes on the nose; a glowing **gold star emblem** on the chest; wide falcon-wing shoulders.
+- **Weapons (shouted on screen):** *Falcon Beam* (main shot), *Crescent Cutter* (twin blades that fly out and return),
+  *Star Lance* (charged special: a column of lightning from the horns).
+- The player's starting ship. Upgraded with modules; its look grows more ornate at each module level.
 
-## Why the journey never stops
-The Dominion has opened the **Ember Road**, a corridor of Siphon Gates stretching from Ossar to Helis. As long as
-any gate stands, Helis keeps fading. The Vanguard's answer is a counter-strike: one Solbrand pilot flies the
-Ember Road at full burn, gate after gate, never turning back, because stopping means the light goes out.
-The scrolling starfield *is* that flight.
+## The allies and their machines (unlockable ships, named after their pilots)
+Three lines, three tiers each. Each ally machine shares Saqrion's colours so the team looks like one family.
+| Line | Tier I | Tier II | Tier III |
+|---|---|---|---|
+| **Interceptor** (speed) | **Tarek** — hot-headed young pilot, sleek red jet | **Layla** — ace pilot, slim white-blue arrow fighter | **Nour** — Najmaran survivor, silver star-glider |
+| **Gunship** (firepower) | **Bader** — loud, big-hearted brawler, chunky yellow gunboat | **Fares** — old rancher with a shotgun spirit, armoured tractor-tank craft | **Sami** — engineer, heavy blue cannon-carrier |
+| **Support** (drones) | **Karim** — the base kid, small round drone-carrier | **Dr. Hamdan** — base director and mentor, science ship with shield drones | **Princess Selena of Ruby** — crimson crystal ship with orbiting crystal drones |
 
-## The hero lineage: Solbrand machines
-One family of machines from tier I to V. Shared identity: white armour, royal-blue panels, crimson accents,
-gold trim, a golden **sun-crest** emblem on the nose, and a glowing Sunheart core visible in the hull.
-- **Interceptor line (speed):** slim arrowhead silhouette, swept-back wings, long single engine flare.
-- **Gunship line (firepower):** broad, heavy shoulders, twin cannons, stubby wings, four engines.
-- **Support line (drones/utility):** round disc-shaped hull, ring-shaped wings that carry orbiting drones.
-Each tier adds armour plates and a bigger crest, so tier V looks like the heroic grown-up form of tier I.
+## The enemy: the Zharuun Empire
+- **Look:** cold blue-violet metal, black armour, glowing magenta eyes, the emblem of a horned skull under a crescent.
+- **Robo-beasts:** each boss machine is a giant mechanical monster with a face, horns, claws and a signature weapon,
+  launched from pods. Rank-and-file enemies are smaller beasts and scout craft in the same style.
+- **Chain of command:** Emperor -> Marshal -> Generals and Kings -> Queens, Commanders and Captains -> beast pilots.
 
-**Pilot:** suggestion — name the hero pilot after your father (or a call sign he would like). Placeholder: *Captain Ardent*.
+| Boss | Machine | Personality |
+|---|---|---|
+| **Captain Grax** | *Grax-Horn*, brown bull-beast | Boastful scout captain, sure Earth falls in a day. |
+| **Skarvo the Twin-Horn** | *Twin-Horn*, two-headed rock beast | Brutal miner-warlord, fights with asteroids. |
+| **Commander Ruvane** | *Crimson Mantis*, crystal-blade beast | Occupied Ruby; cruel and proud. |
+| **Queen Mireth** | *Ghost Widow*, misty spider-beast | Haunts Red Ghost with illusions and decoys. |
+| **King Khorvath** | *Ash Titan*, molten giant | Burned Najmara; the hero's personal enemy. |
+| **General Ozrak** | *Moon Hydra*, three-headed fortress-beast | Commander of the Dark Moon, cold strategist. |
+| **Marshal Morgath & Lady Morgath** | *Iron Consort* and *Violet Consort* (two-boss fight) | The emperor's scheming married commanders. One alone is weak; together they combo. |
+| **Emperor Zharuun Al-Kabeer** | *Throne of Zharuun* (3 phases) | Ancient tyrant of a dying star. Final phase: he leaves the throne and fights as a colossal horned king. |
 
-## Sectors and bosses (menace rises from 1 to 6)
-Bosses are giant war-machines in the super-robot spirit: each one a living-armour titan with a face, horns and
-signature weapon, piloted by (and fused with) a Dominion commander.
-
-| # | Sector | Boss (rank, name, machine) | Look | Personality / backstory |
-|---|---|---|---|---|
-| 1 | **The Shattered Belt** — asteroid field at Solmara's edge | Legate **Brakka**, machine *Tuskbreaker* | Bronze and moss-green, two huge tusks, ram-shaped head | Loud, boastful brute who volunteered to strike first. Thinks Solmara will fall in a day. |
-| 2 | **The Cinder Nebula** — red-violet gas clouds | Legate **Sylvex the Veiled**, machine *Mirage Widow* | Violet and silver, spider-like legs, mirror plates | Deceiver who fights with decoys and illusions. Was demoted once and is desperate to rise again. |
-| 3 | **The Glass Wastes** — a shattered crystal moon | Warmaster **Ondra Kell**, machine *Prism Lancer* | White and ice-blue, a knight with a crystal lance and shield | Honourable duellist. Respects the pilot and fights fairly, which makes her the most dangerous so far. |
-| 4 | **The Hive Reaches** — Dominion breeding fleet | Hierarch **Mawgrith**, machine *Brood Colossus* | Toxic green and magenta, organic-metal hybrid | The "Brood-Mother" who manufactures the Thrall armies. Cold and endless; she spawns her own defenders. |
-| 5 | **The Furnace Gate** — the great forge-gate | Hierarch **Zahl Voss**, machine *Black Engine* | Black and molten red, siege titan with furnace chest | The Dominion's war-engineer. Built every Siphon Gate and believes machines, not people, win wars. |
-| 6 | **Ossar Prime** — the war-moon itself | Grand Overlord **Vhaal Ossar**, machine *Devouring Crown* (3 phases) | Gold and deep violet, colossal crowned giant | Ruler of a dying people who chose conquest over survival together. Final phase reveals the stolen Helis-light inside him. |
-
-**Ending:** with the last gate broken, the stolen light flows home and Helis blazes again. The Ember Road becomes a
-road home.
+**Ending:** the emperor falls, Zharuun's fleets surrender, and Siblini President flies home to Earth.
+(Opening/ending dedication to be written at the end of the project.)
 
 ## Open questions for the owner
-1. Approve or change any names (planet, empire, machines, bosses)?
-2. Name the pilot after your father?
-3. Boss 3 is honourable. Do you want any boss to survive or turn ally, or are all six defeated?
+1. Approve or change any names?
+2. Is 8 sectors x 4 levels (32 levels) right, or keep 5 levels per sector (40 levels)?

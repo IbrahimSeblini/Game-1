@@ -11,8 +11,8 @@ Done (2026-12-04):
 
 Open items:
 - [x] Pushed to github.com/IbrahimSeblini/Game-1 (merged GitHub's initial .gitignore commit, kept ours).
-- [ ] Owner: answer whether they have an ElevenLabs account/plan; create `.env` if so.
-- [ ] PixelLab: tools load; Tier 1 plan, 2000 generations/cycle (resets 2027-01-04), $0 credits. No music/SFX on Tier 1. Next: 1 test sprite (owner OK needed), import, log.
-- [ ] Owner: approve docs/WORLD_BIBLE.md, then write docs/STYLE_GUIDE.md.
+- [x] No ElevenLabs. Owner's PixelLab key is in `.env` as PIXELLAB_API_KEY. Audio source still open (PixelLab Tier 1 has no music/SFX).
+- [ ] PixelLab: tools load; Tier 1 plan, 2000 generations/cycle (resets 2027-01-04), $0 credits. No music/SFX on Tier 1. Test sprite generated, imported, logged.
+- [ ] Owner: approve docs/WORLD_BIBLE.md v2 (super-robot style, owner's planet/pilot names), then write docs/STYLE_GUIDE.md.
 
 ## Next: Milestone 1 (Sonnet is fine) — movement, auto-fire, one enemy, death + quick restart, placeholders.
