@@ -3,7 +3,9 @@ using UnityEngine;
 
 namespace Game
 {
-    /// <summary>Shows a warning orb, then fires a single aimed shot or a fan around the aim.</summary>
+    /// <summary>
+    /// Shows a warning orb, then fires: an aimed shot or fan, or a ring all around; optionally several volleys in a burst.
+    /// </summary>
     [RequireComponent(typeof(Enemy))]
     public class EnemyShooter : MonoBehaviour
     {
@@ -13,16 +15,23 @@ namespace Game
         Transform _target;
         Pool<Bullet> _bullets;
         Action _fired;
+        LevelDefinition.Difficulty _difficulty;
         float _timer;
+        int _volleysLeft;
+        Vector2 _aim;
+        float _ringTurn;
 
         void Awake() => _enemy = GetComponent<Enemy>();
 
-        public void Arm(Transform target, Pool<Bullet> bullets, Action fired)
+        public void Arm(Transform target, Pool<Bullet> bullets, Action fired, LevelDefinition.Difficulty difficulty)
         {
             _target = target;
             _bullets = bullets;
             _fired = fired;
+            _difficulty = difficulty;
             _timer = _enemy.Config.firstShotDelay;
+            _volleysLeft = 0;
+            _ringTurn = 0f;
             warning.SetActive(false);
         }
 
@@ -32,29 +41,38 @@ namespace Game
             if (_target == null || !_target.gameObject.activeSelf || transform.position.y <= _target.position.y)
             {
                 warning.SetActive(false);
+                _volleysLeft = 0;
                 return;
             }
 
             EnemyConfig config = _enemy.Config;
             _timer -= Time.deltaTime;
-            warning.SetActive(_timer > 0f && _timer <= config.telegraphTime);
+            bool inBurst = _volleysLeft > 0;
+            warning.SetActive(!inBurst && _timer > 0f && _timer <= config.telegraphTime);
             if (_timer > 0f) return;
 
-            _timer = config.shotInterval;
-            Vector2 aim = ((Vector2)(_target.position - transform.position)).normalized;
-            for (int i = 0; i < config.bulletCount; i++)
+            if (!inBurst)
             {
-                Vector2 direction = FanDirection(aim, i, config.bulletCount, config.spreadAngle);
-                _bullets.Get(transform.position).Launch(direction * config.bulletSpeed, config.bulletDamage, _bullets.ReleaseAction);
+                _volleysLeft = config.burstCount;
+                _aim = ((Vector2)(_target.position - transform.position)).normalized;
             }
-            _fired?.Invoke();
+            Fire(config);
+            _volleysLeft--;
+            _timer = _volleysLeft > 0 ? config.burstGap : config.shotInterval / _difficulty.fireRate;
         }
 
-        public static Vector2 FanDirection(Vector2 aim, int index, int count, float spreadAngle)
+        void Fire(EnemyConfig config)
         {
-            if (count <= 1) return aim;
-            float angle = spreadAngle * ((float)index / (count - 1) - 0.5f);
-            return Quaternion.Euler(0f, 0f, angle) * aim;
+            float speed = config.bulletSpeed * _difficulty.bulletSpeed;
+            for (int i = 0; i < config.bulletCount; i++)
+            {
+                Vector2 direction = config.pattern == ShotPattern.Ring
+                    ? BulletPatterns.Ring(i, config.bulletCount, _ringTurn)
+                    : BulletPatterns.Fan(_aim, i, config.bulletCount, config.spreadAngle);
+                _bullets.Get(transform.position).Launch(direction * speed, config.bulletDamage, _bullets.ReleaseAction);
+            }
+            _ringTurn += config.ringTwist;
+            _fired?.Invoke();
         }
     }
 }

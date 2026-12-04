@@ -27,7 +27,7 @@ Open items:
 - Enemies (PixelLab), backdrop/explosions/bullets (code-drawn). 56/2000 generations used (Milestone budget 200: 55 used).
 - 60 FPS verified in the build at 2560x1440 (owner's screen), finale section: capped 60.0, 0 slow frames; uncapped ~2700.
   Re-measure: Game.exe -perftest 30 -perfout <file> -perffrom 262 [-perfuncapped].
-- Rebuild: menu Game > Build Level 1 (keeps Data assets). Level timeline lives in Data/Level01.asset.
+- Rebuild: menu Game > Build Levels (keeps Data assets). Level timelines live in Data/Level0N.asset.
 - Sounds/music are our own synthesized stand-ins. Owner to download Kenney "Sci-Fi Sounds" (CC0) into tools/staging/
   (the site refuses scripted downloads).
 - Not checked: gamepad, menu clicks by hand, how it feels/difficulty, GC allocations.
@@ -76,5 +76,27 @@ Owner: "love the background, love everything" (M3 approved).
 - Build at 2560x1440 / 144 Hz, worst case (-perfarsenal, Moon finale): 144.0 average, worst frame 7.06 ms,
   0 missed refreshes; uncapped ~1,650 FPS. 38/38 tests pass.
 
-## Next: M4b (Opus): levels 2-5 of sector 1 (each harder), new enemies, boss Captain Grax (~220 generations left).
-Then (owner): polish the menus, health bar and buttons so they look clean and fit the game.
+## Milestone 4b (Sector 1: levels 2-5 and Captain Grax) — done, waiting for playtest
+- One scene plays every level from `Data/Levels.asset`; content in `Scripts/Editor/SectorOne.cs`; rebuild with
+  menu Game > Build Levels. Winning a level opens the next (saved); complete screen has "Next level"; the pause menu
+  has a level picker (opened levels only). `Game.exe -level N` starts at level N (testing).
+- Each level harder (EditMode test checks it). Enemies per minute / enemy health per minute after multipliers:
+  L1 24.9 / 114, L2 29.2 / 173, L3 30.8 / 274, L4 39.3 / 413, L5 41.4 / 1265 (with the boss).
+  Multipliers (health, bullet speed, fire rate) rise from 1/1/1 to 1.6/1.2/1.4 at L5.
+- New: Raider (L2+, stops, strafes, 3-shot bursts, leaves), Orb mine (L3+, turning bullet rings).
+  Scenery: satellite graveyard (L2), Zharuun cruiser wreck in a violet nebula (L3), the Moon and enemy outposts
+  (L4), the Moon's far side with Grax's crater base (L5).
+- Boss Captain Grax / Grax-Horn (L5, 158 s): 1400 HP x 1.6, flies in, 3 phases (66%, 33%) each faster and denser:
+  arm-cannon fans, mouth rings and spirals, launches scouts / divers / raiders. Health bar with name, shouted
+  warnings, boss music, chain explosion; its bullets and escorts vanish when it dies.
+- PixelLab: 80 generations (8 calls, 10 each). 51/51 tests pass (17 EditMode, 34 PlayMode).
+- 144 Hz in the build at 2560x1440 (-perfarsenal): boss fight 144.0 average, worst 7.04 ms, 0 missed (boss on
+  screen, 63% health at the end); L4 finale 143.9 average, one 50 ms frame (no pool growth, no GC; not seen in the
+  other L4 run); uncapped boss ~1,470 FPS. Later runs had vSync inactive ("vsync is broken" in Player.log,
+  700+ FPS, even for Level 1), so they say nothing about the game: measure with the game window in front.
+  PerfProbe now also reports level, level time, boss health, pool growth and each frame over 20 ms.
+- Question for owner: dying in L5 restarts the whole level (2.6 min run, then the boss). Keep, or add a checkpoint
+  before the boss?
+- Not checked: gamepad, phone, feel and difficulty by hand, the whole boss fight played by hand.
+
+## Next: polish (owner): menus, health bar and buttons clean and fitting the game. Then M5 money + upgrades.

@@ -18,8 +18,23 @@ namespace Game
         Action _shotFired;
         Action<Vector3> _hit;
 
+        LevelDefinition.Difficulty _difficulty = LevelDefinition.Difficulty.Normal;
+
         public IReadOnlyList<Enemy> Alive => _alive;
         public SpawnConfig Config => config;
+
+        /// <summary>The current level's difficulty, applied to every enemy spawned from now on.</summary>
+        public LevelDefinition.Difficulty Difficulty
+        {
+            get => _difficulty;
+            set
+            {
+                // An unset value (0) means no change from the base values.
+                _difficulty.health = value.health > 0f ? value.health : 1f;
+                _difficulty.bulletSpeed = value.bulletSpeed > 0f ? value.bulletSpeed : 1f;
+                _difficulty.fireRate = value.fireRate > 0f ? value.fireRate : 1f;
+            }
+        }
 
         public event Action<Vector3, Enemy> Killed;
         public event Action ShotFired;
@@ -41,6 +56,11 @@ namespace Game
             pools.For(prefab).Prewarm(count);
             if (prefab.Config.bulletPrefab != null)
                 pools.For(prefab.Config.bulletPrefab).Prewarm(config.bulletPrewarm);
+            if (!prefab.TryGetComponent(out BossBrain boss)) return;
+            pools.For(boss.Config.bulletPrefab).Prewarm(boss.Config.bulletPrewarm);
+            foreach (BossConfig.Phase phase in boss.Config.phases)
+                foreach (BossConfig.Attack attack in phase.attacks)
+                    if (attack.summon != null) Prewarm(attack.summon, count);
         }
 
         public Enemy Spawn(Enemy prefab, Vector2 position)
@@ -49,10 +69,11 @@ namespace Game
             Enemy enemy = pool.Get(position);
             _owners[enemy] = pool;
             enemy.transform.rotation = Quaternion.identity;
-            enemy.Spawn(_release, _kill, _hit);
+            enemy.Spawn(_release, _kill, _hit, _difficulty.health);
             if (prefab.Config.bulletPrefab != null && enemy.TryGetComponent(out EnemyShooter shooter))
-                shooter.Arm(target, pools.For(prefab.Config.bulletPrefab), _shotFired);
+                shooter.Arm(target, pools.For(prefab.Config.bulletPrefab), _shotFired, _difficulty);
             if (enemy.TryGetComponent(out DiverMovement diver)) diver.Arm(target);
+            if (enemy.TryGetComponent(out BossBrain boss)) boss.Arm(target, pools, this, _shotFired, _difficulty);
             _alive.Add(enemy);
             return enemy;
         }

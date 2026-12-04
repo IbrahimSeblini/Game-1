@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 namespace Game
@@ -14,15 +15,21 @@ namespace Game
         [SerializeField] SpriteAnimation enemyExplosion;
         [SerializeField] SpriteAnimation playerExplosion;
         [SerializeField] SpriteAnimation hitSpark;
-        [SerializeField] int prewarm = 12;
+        [SerializeField] int prewarm = 24;
         [SerializeField] float hurtShake = 0.25f;
         [SerializeField] float bigKillShake = 0.18f;
+        [Header("Boss defeat: a chain of blasts over its body, then one huge one")]
+        [SerializeField] int bossBlasts = 12;
+        [SerializeField] float bossBlastTime = 1.4f;
+        [SerializeField] float bossBlastRadius = 2.4f;
+        [SerializeField] float bossFinalScale = 2.6f;
+        [SerializeField] float bossShake = 0.6f;
 
         void Start()
         {
             pools.For(enemyExplosion).Prewarm(prewarm);
             pools.For(hitSpark).Prewarm(prewarm * 2);
-            pools.For(playerExplosion).Prewarm(1);
+            pools.For(playerExplosion).Prewarm(2);
         }
 
         void OnEnable()
@@ -49,6 +56,20 @@ namespace Game
         {
             Play(enemyExplosion, position, enemy.ExplosionScale);
             if (enemy.ExplosionScale > 1.5f) shake.Shake(bigKillShake);
+            if (enemy.TryGetComponent(out BossBrain _)) StartCoroutine(BossBlasts(position));
+        }
+
+        IEnumerator BossBlasts(Vector3 centre)
+        {
+            float gap = bossBlastTime / bossBlasts;
+            for (int i = 0; i < bossBlasts; i++)
+            {
+                Play(enemyExplosion, centre + (Vector3)(Random.insideUnitCircle * bossBlastRadius), Random.Range(1f, 2.2f));
+                shake.Shake(bigKillShake);
+                for (float t = 0f; t < gap; t += Time.deltaTime) yield return null;
+            }
+            Play(playerExplosion, centre, bossFinalScale);
+            shake.Shake(bossShake);
         }
 
         void OnHit(Vector3 position) => Play(hitSpark, position, 1f);

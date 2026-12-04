@@ -33,6 +33,10 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
 - All bosses must be defeated to finish the game.
 - Each sector: own background, enemy variations, music, boss (lore in WORLD_BIBLE.md).
 - Bosses: 2+ phases with distinct patterns; final boss 3 phases. Art style: 1970s super-robot anime spirit (see WORLD_BIBLE.md). One new idea introduced per level.
+- Levels open one at a time: winning a level opens the next (saved); any opened level can be replayed.
+- Each level raises enemy health, bullet speed and fire rate, and sends more enemies per minute.
+- Sector 1 (built): L1 scouts/divers/gunships, L2 Raider (stops, strafes, bursts), L3 Orb mine (turning rings),
+  L4 everything at once, L5 run over the Moon + Captain Grax (3 phases: fans, rings/spirals, summoned escorts).
 
 ## Audio
 - Free packs with clear licences only (CC0 preferred, e.g. Kenney, OpenGameArt CC0, Freesound CC0). Log source + licence in ASSET_LOG.

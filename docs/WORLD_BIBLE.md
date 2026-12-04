@@ -15,7 +15,7 @@ all the way to the emperor's throne. **Every boss must be defeated to finish the
 ## Planets and sectors (8 sectors x 5 levels, boss on every 5th level)
 | # | Sector | Look | Boss |
 |---|---|---|---|
-| 1 | **Earth** — from Earth orbit to the Moon | Earth below, orbital station, nebulae, asteroid belt, the Moon | Captain Grax |
+| 1 | **Earth** — from Earth orbit to the Moon | Earth below, orbital station, nebulae, asteroid belt, satellite graveyard, a Zharuun cruiser wreck, enemy outposts, the Moon and Grax's crater base on its far side | Captain Grax |
 | 2 | **Pallas** — the asteroid belt | Grey-brown rocks, mining wrecks | Skarvo the Twin-Horn |
 | 3 | **Ruby** — a crimson crystal world, ally of Najmara | Red crystals, pink light | Commander Ruvane |
 | 4 | **Red Ghost** — a dead red planet wrapped in mist | Dark red fog, ghost-lights | Queen Mireth |

@@ -64,8 +64,23 @@ namespace Game
             [Min(0)] public float fadeTime;
         }
 
+        /// <summary>How much tougher every enemy of the level is than its base values.</summary>
+        [Serializable]
+        public struct Difficulty
+        {
+            [Tooltip("Enemy hit points are multiplied by this.")]
+            [Min(0.1f)] public float health;
+            [Tooltip("Enemy bullet speed is multiplied by this.")]
+            [Min(0.1f)] public float bulletSpeed;
+            [Tooltip("Enemies shoot this many times as often.")]
+            [Min(0.1f)] public float fireRate;
+
+            public static Difficulty Normal => new() { health = 1f, bulletSpeed = 1f, fireRate = 1f };
+        }
+
         public string title;
         public string subtitle;
+        public Difficulty difficulty = Difficulty.Normal;
         [Tooltip("Pause after the last enemy is gone before the level counts as won.")]
         [Min(0)] public float completeDelay = 2f;
         [Min(0)] public int prewarmPerEnemy = 8;

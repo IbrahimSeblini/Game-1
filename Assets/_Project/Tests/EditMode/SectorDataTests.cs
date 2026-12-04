@@ -1,0 +1,97 @@
+using System.Linq;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+
+namespace Game.Tests.EditMode
+{
+    /// <summary>The five levels of sector 1, their difficulty and the boss data.</summary>
+    public class SectorDataTests
+    {
+        static LevelCatalog Catalog() => AssetDatabase.LoadAssetAtPath<LevelCatalog>("Assets/_Project/Data/Levels.asset");
+
+        /// <summary>Enemy hit points per minute of level, after the difficulty multiplier.</summary>
+        static float HitPointsPerMinute(LevelDefinition level) =>
+            level.waves.Sum(w => w.count * w.enemy.Config.hitPoints * level.difficulty.health) / (level.Duration / 60f);
+
+        static float EnemiesPerMinute(LevelDefinition level) => level.waves.Sum(w => w.count) / (level.Duration / 60f);
+
+        [Test]
+        public void Catalog_HasFiveLevels_EndingWithCaptainGrax()
+        {
+            LevelCatalog catalog = Catalog();
+            Assert.AreEqual(5, catalog.Count);
+            Assert.IsTrue(catalog.levels.All(l => l != null));
+            Enemy last = catalog.levels[4].waves.OrderBy(w => w.time).Last().enemy;
+            Assert.IsTrue(last.TryGetComponent(out BossBrain boss), "the last level ends with a boss");
+            Assert.AreEqual("CAPTAIN GRAX", boss.Config.pilotName);
+            Assert.AreEqual(1, catalog.levels.Sum(l => l.waves.Count(w => w.enemy.GetComponent<BossBrain>() != null)),
+                "only one boss in the sector");
+        }
+
+        [Test]
+        public void EveryLevel_IsHarderThanTheOneBefore()
+        {
+            LevelDefinition[] levels = Catalog().levels;
+            for (int i = 1; i < levels.Length; i++)
+            {
+                LevelDefinition.Difficulty a = levels[i - 1].difficulty, b = levels[i].difficulty;
+                string name = levels[i].title;
+                Assert.GreaterOrEqual(b.health, a.health, name);
+                Assert.GreaterOrEqual(b.bulletSpeed, a.bulletSpeed, name);
+                Assert.GreaterOrEqual(b.fireRate, a.fireRate, name);
+                Assert.IsTrue(b.health > a.health || b.bulletSpeed > a.bulletSpeed || b.fireRate > a.fireRate,
+                    $"{name}: some enemy stat is higher");
+                Assert.Greater(HitPointsPerMinute(levels[i]), HitPointsPerMinute(levels[i - 1]),
+                    $"{name}: more enemy health to break through per minute");
+                Assert.GreaterOrEqual(EnemiesPerMinute(levels[i]), EnemiesPerMinute(levels[i - 1]),
+                    $"{name}: at least as many enemies per minute");
+            }
+        }
+
+        [Test]
+        public void EveryLevel_IsComplete()
+        {
+            foreach (LevelDefinition level in Catalog().levels)
+            {
+                Assert.IsNotEmpty(level.title);
+                Assert.IsNotEmpty(level.subtitle, level.title);
+                Assert.IsTrue(level.waves.All(w => w.enemy != null && w.count > 0), level.title);
+                Assert.IsTrue(level.layers.All(l => l.sprite != null), $"{level.title}: scenery art");
+                Assert.IsTrue(level.clouds.All(c => c.sprites.All(s => s != null)), $"{level.title}: drifting art");
+                // Power is lost each level, so every level must offer enough items to rebuild it.
+                Assert.GreaterOrEqual(level.waves.Count(w => w.reward != null && w.reward.Kind == PickupKind.Power), 6,
+                    level.title);
+            }
+        }
+
+        [Test]
+        public void BossPhases_StartAtFullHealth_AndFollowFallingHealth()
+        {
+            BossConfig boss = Catalog().levels[4].waves.Last().enemy.GetComponent<BossBrain>().Config;
+            Assert.AreEqual(1f, boss.phases[0].fromHealth);
+            for (int i = 1; i < boss.phases.Length; i++)
+            {
+                Assert.Less(boss.phases[i].fromHealth, boss.phases[i - 1].fromHealth);
+                Assert.Greater(boss.phases[i].moveScale, boss.phases[i - 1].moveScale, "each phase is faster");
+                Assert.IsNotEmpty(boss.phases[i].attacks);
+            }
+            Assert.AreEqual(0, boss.PhaseFor(1f));
+            Assert.AreEqual(0, boss.PhaseFor(0.7f));
+            Assert.AreEqual(1, boss.PhaseFor(0.66f));
+            Assert.AreEqual(2, boss.PhaseFor(0.1f));
+        }
+
+        [Test]
+        public void Ring_SpreadsBulletsEvenly_StartingDownwards()
+        {
+            Vector2 first = BulletPatterns.Ring(0, 8, 0f);
+            Assert.AreEqual(0f, first.x, 0.0001f);
+            Assert.AreEqual(-1f, first.y, 0.0001f);
+            for (int i = 0; i < 8; i++)
+                Assert.AreEqual(45f, Vector2.Angle(BulletPatterns.Ring(i, 8, 0f), BulletPatterns.Ring((i + 1) % 8, 8, 0f)),
+                    0.01f);
+            Assert.AreEqual(10f, Vector2.Angle(first, BulletPatterns.Ring(0, 8, 10f)), 0.01f);
+        }
+    }
+}

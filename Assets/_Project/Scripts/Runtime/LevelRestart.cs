@@ -30,6 +30,13 @@ namespace Game
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
 
+        /// <summary>Loads level <paramref name="index"/> (from 0) of the catalog.</summary>
+        public void PlayLevel(int index)
+        {
+            LevelProgress.Current = index;
+            Restart();
+        }
+
         public void Quit() => Application.Quit();
     }
 }

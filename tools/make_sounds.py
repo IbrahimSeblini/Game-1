@@ -148,3 +148,34 @@ def lightning(seconds):
 save("SFX", "pickup", pickup())
 save("SFX", "power_down", sweep(0.3, 700, 160, 0.5, 0.4))
 save("SFX", "star_lance", lightning(1.6))
+
+
+def boss_tune():
+    """8 bars in E minor at 160 BPM: pounding bass, a menacing half-step motif and heavy drums."""
+    beat = 60 / 160
+    bars = 8
+    out = [0.0] * int(round(bars * 4 * beat * RATE))
+    roots = [40, 40, 41, 40, 43, 41, 40, 39]
+    motif = [(0, 76, .5), (.5, 77, .5), (1, 76, 1), (2.5, 71, .5), (3, 70, 1)]
+    for bar in range(bars):
+        root = roots[bar]
+        at = bar * 4 * beat
+        for sixteenth in range(16):
+            tone(out, at + sixteenth * beat / 4, beat / 4, root + (12 if sixteenth % 4 == 2 else 0), 0.28,
+                 lambda p: square(p, 0.5))
+        for when, midi, length in motif:
+            tone(out, at + when * beat, length * beat, midi - (0 if bar % 2 == 0 else 3), 0.14,
+                 lambda p: square(p, 0.25))
+        for eighth in range(8):
+            first = int((at + eighth * beat / 2) * RATE)
+            if eighth % 4 in (0, 3):  # kick
+                for i in range(int(0.12 * RATE)):
+                    t = i / RATE
+                    out[first + i] += math.sin(math.tau * (95 * t - 300 * t * t)) * 0.6 * (1 - i / (0.12 * RATE))
+            elif eighth % 4 == 2:  # snare
+                for i in range(int(0.1 * RATE)):
+                    out[first + i] += random.uniform(-1, 1) * 0.26 * (1 - i / (0.1 * RATE)) ** 2
+    return out
+
+
+save("Music", "boss_loop", boss_tune())

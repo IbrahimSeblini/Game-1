@@ -15,7 +15,9 @@ namespace Game
             public int Wave;
         }
 
+        [Tooltip("The level played, chosen from the catalog by LevelProgress.Current when the scene starts.")]
         [SerializeField] LevelDefinition level;
+        [SerializeField] LevelCatalog catalog;
         [SerializeField] EnemySpawner spawner;
         [SerializeField] PlayerHealth player;
 
@@ -25,6 +27,10 @@ namespace Game
         float _clearTimer;
 
         public LevelDefinition Level => level;
+        public LevelCatalog Catalog => catalog;
+        /// <summary>Position of the level in the catalog, from 0 (-1 for a level loaded by a test).</summary>
+        public int Index => catalog != null ? catalog.IndexOf(level) : -1;
+        public bool HasNextLevel => catalog != null && Index >= 0 && Index + 1 < catalog.Count;
         public float Elapsed { get; private set; }
         public bool IsComplete { get; private set; }
         public float Progress => level.Duration > 0f ? Mathf.Clamp01(Elapsed / level.Duration) : 1f;
@@ -34,6 +40,12 @@ namespace Game
         public event Action Loaded;
         /// <summary>An enemy entered the level, with the index of its wave.</summary>
         public event Action<Enemy, int> Spawned;
+
+        // Before any Start, so everything that reads the level (scenery, titles) sees the chosen one.
+        void Awake()
+        {
+            if (catalog != null && catalog.Count > 0) level = catalog.At(LevelProgress.Current);
+        }
 
         void Start()
         {
@@ -51,6 +63,7 @@ namespace Game
             _clearTimer = 0f;
 
             _timeline.Clear();
+            spawner.Difficulty = level.difficulty;
             for (int w = 0; w < level.waves.Length; w++)
             {
                 LevelDefinition.Wave wave = level.waves[w];

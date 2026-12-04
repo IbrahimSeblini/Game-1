@@ -16,6 +16,7 @@ namespace Game
         [SerializeField] LevelDirector director;
         [SerializeField] PlayerHealth player;
         [SerializeField] PickupCollector collector;
+        [SerializeField] EnemySpawner spawner;
         [SerializeField] float warmup = 3f;
 
         float[] _frames;
@@ -27,7 +28,7 @@ namespace Game
         long _allocatedBytes;
         float _worst, _worstAt;
 
-        void Start()
+        void Awake()
         {
             string[] args = Environment.GetCommandLineArgs();
             _output = Value(args, "-perfout");
@@ -37,8 +38,13 @@ namespace Game
                 enabled = false;
                 return;
             }
-
+            // Before the first focus message: a window that starts without focus would otherwise pause the game.
             Application.runInBackground = true;
+        }
+
+        void Start()
+        {
+            string[] args = Environment.GetCommandLineArgs();
             player.Invulnerable = true;
             if (float.TryParse(Value(args, "-perffrom"), NumberStyles.Float, CultureInfo.InvariantCulture, out float from))
                 director.SkipTo(from);
@@ -78,11 +84,33 @@ namespace Game
             }
             if (_count < _frames.Length) _frames[_count++] = ms;
             if (_allocations.Valid) _allocatedBytes += _allocations.LastValue;
+            NoteSpike(ms);
             if (_elapsed < warmup + _duration) return;
 
             Write();
             enabled = false;
             Application.Quit();
+        }
+
+        // Slow frames, with what changed over the last two frames: objects the pools had to create, garbage collections.
+        readonly System.Text.StringBuilder _spikes = new();
+        int _spikeCount, _lastCreated, _prevCreated, _lastGc, _prevGc, _createdAtStart = -1;
+
+        void NoteSpike(float ms)
+        {
+            int created = PoolStats.Instantiated, gc = GC.CollectionCount(0);
+            if (_createdAtStart < 0) _prevCreated = _lastCreated = _createdAtStart = created;
+            if (ms > 20f && _spikeCount < 20)
+            {
+                _spikeCount++;
+                _spikes.AppendFormat(CultureInfo.InvariantCulture,
+                    "spike: at={0:F2}s level_time={1:F1}s ms={2:F1} pool_new={3} gc={4} alive={5}\n",
+                    _elapsed - warmup, director.Elapsed, ms, created - _prevCreated, gc - _prevGc, spawner.Alive.Count);
+            }
+            _prevCreated = _lastCreated;
+            _lastCreated = created;
+            _prevGc = _lastGc;
+            _lastGc = gc;
         }
 
         void Write()
@@ -101,10 +129,20 @@ namespace Game
 
             File.WriteAllText(_output, string.Format(CultureInfo.InvariantCulture,
                 "resolution={0}x{1}\nrefresh_hz={10:F1}\nframes={2}\naverage_fps={3:F1}\naverage_ms={4:F2}\n" +
-                "p99_ms={5:F2}\nworst_ms={6:F2}\nworst_at_s={9:F2}\nmissed_refreshes={7}\ngc_bytes_per_frame={8}\n",
+                "p99_ms={5:F2}\nworst_ms={6:F2}\nworst_at_s={9:F2}\nmissed_refreshes={7}\ngc_bytes_per_frame={8}\n" +
+                "level={11}\nlevel_time_s={12:F1}\nenemies_alive={13}\nboss_health={14}\n",
                 Screen.width, Screen.height, _count, 1000.0 * _count / total, total / _count,
                 _frames[(int)((_count - 1) * 0.99f)], _frames[_count - 1], slow,
-                _allocations.Valid ? (_allocatedBytes / _count).ToString() : "unavailable", _worstAt, refresh));
+                _allocations.Valid ? (_allocatedBytes / _count).ToString() : "unavailable", _worstAt, refresh,
+                director.Level.title, director.Elapsed, spawner.Alive.Count, BossHealth()) +
+                $"pool_new_during_test={PoolStats.Instantiated - _createdAtStart}\n" + _spikes);
+        }
+
+        string BossHealth()
+        {
+            foreach (Enemy enemy in spawner.Alive)
+                if (enemy.TryGetComponent(out BossBrain _)) return enemy.Health01.ToString("F2", CultureInfo.InvariantCulture);
+            return "none";
         }
 
         void OnDestroy() => _allocations.Dispose();

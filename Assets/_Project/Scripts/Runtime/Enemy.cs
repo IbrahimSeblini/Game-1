@@ -16,15 +16,20 @@ namespace Game
 
         public EnemyConfig Config => config;
         public float ExplosionScale => explosionScale;
+        public int HitPoints => _hitPoints;
+        public int MaxHitPoints { get; private set; }
+        /// <summary>Health left, from 1 (untouched) to 0.</summary>
+        public float Health01 => MaxHitPoints > 0 ? Mathf.Clamp01((float)_hitPoints / MaxHitPoints) : 0f;
 
         public event Action Damaged;
 
-        public void Spawn(Action<Enemy> despawned, Action<Enemy> killed, Action<Vector3> hit)
+        /// <param name="healthScale">The level's difficulty: hit points are multiplied by it.</param>
+        public void Spawn(Action<Enemy> despawned, Action<Enemy> killed, Action<Vector3> hit, float healthScale = 1f)
         {
             _despawned = despawned;
             _killed = killed;
             _hit = hit;
-            _hitPoints = config.hitPoints;
+            MaxHitPoints = _hitPoints = Mathf.Max(1, Mathf.RoundToInt(config.hitPoints * healthScale));
         }
 
         public void Despawn() => _despawned?.Invoke(this);

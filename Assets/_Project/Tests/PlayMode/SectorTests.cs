@@ -1,0 +1,212 @@
+using System.Collections;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+
+namespace Game.Tests.PlayMode
+{
+    /// <summary>Level order and unlocking, difficulty, the raider, the orb mine and Captain Grax.</summary>
+    public class SectorTests
+    {
+        PlayerHealth _player;
+        EnemySpawner _spawner;
+        LevelDirector _director;
+        int _savedUnlocked;
+
+        [UnitySetUp]
+        public IEnumerator LoadLevel()
+        {
+            _savedUnlocked = PlayerPrefs.GetInt(LevelProgress.UnlockedKey, 1);
+            PlayerPrefs.DeleteKey(LevelProgress.UnlockedKey);
+            LevelProgress.Current = 0;
+            yield return Load();
+        }
+
+        [TearDown]
+        public void RestoreProgress()
+        {
+            LevelProgress.Current = 0;
+            PlayerPrefs.SetInt(LevelProgress.UnlockedKey, _savedUnlocked);
+        }
+
+        IEnumerator Load()
+        {
+            yield return SceneManager.LoadSceneAsync("Level");
+            Find();
+        }
+
+        void Find()
+        {
+            _player = Object.FindAnyObjectByType<PlayerHealth>();
+            _spawner = Object.FindAnyObjectByType<EnemySpawner>();
+            _director = Object.FindAnyObjectByType<LevelDirector>();
+        }
+
+        Enemy Prefab(string name) =>
+            _director.Catalog.levels.SelectMany(l => l.waves).First(w => w.enemy.name == name).enemy;
+
+        /// <summary>Plays a made-up level of single waves, with the player safe and not shooting.</summary>
+        void PlayTestLevel(LevelDefinition.Difficulty difficulty, params (float time, string enemy)[] waves)
+        {
+            _player.Invulnerable = true;
+            _player.GetComponent<PlayerWeapon>().enabled = false;
+            var level = ScriptableObject.CreateInstance<LevelDefinition>();
+            level.title = "TEST";
+            level.difficulty = difficulty;
+            level.completeDelay = 0.5f;
+            level.waves = waves.Select(w => new LevelDefinition.Wave { time = w.time, enemy = Prefab(w.enemy), count = 1 })
+                .ToArray();
+            _director.Load(level);
+        }
+
+        static IEnumerator WaitUntil(System.Func<bool> done, float seconds)
+        {
+            float deadline = Time.realtimeSinceStartup + seconds;
+            while (!done() && Time.realtimeSinceStartup < deadline) yield return null;
+        }
+
+        static int HostileBullets() => Object.FindObjectsByType<Bullet>().Count(b => b.Hostile && b.gameObject.activeInHierarchy);
+
+        [UnityTest]
+        public IEnumerator Director_PlaysTheLevelChosenByProgress()
+        {
+            Assert.AreSame(_director.Catalog.levels[0], _director.Level);
+            LevelProgress.Current = 2;
+            yield return Load();
+            Assert.AreSame(_director.Catalog.levels[2], _director.Level);
+            Assert.AreEqual(2, _director.Index);
+            yield return null; // titles are filled in on the first frame
+            Assert.AreEqual("LEVEL 3", GameObject.Find("Title").GetComponent<Text>().text);
+        }
+
+        [UnityTest]
+        public IEnumerator WinningALevel_OpensTheNext_AndNextLevelPlaysIt()
+        {
+            Assert.AreEqual(1, LevelProgress.Unlocked);
+            _player.Invulnerable = true;
+            _director.SkipTo(100000f);
+            yield return WaitUntil(() => _director.IsComplete, 5f);
+            Assert.IsTrue(_director.IsComplete);
+            Assert.AreEqual(2, LevelProgress.Unlocked);
+
+            var next = GameObject.Find("Next level").GetComponent<Button>();
+            Assert.AreEqual("LEVEL 1 COMPLETE", GameObject.Find("CompletePanel/Heading").GetComponent<Text>().text);
+            next.onClick.Invoke();
+            yield return null;
+            yield return null;
+            Find();
+            Assert.AreSame(_director.Catalog.levels[1], _director.Level);
+        }
+
+        [UnityTest]
+        public IEnumerator LevelPicker_OnlyOffersOpenedLevels()
+        {
+            LevelProgress.Unlock(3);
+            Object.FindAnyObjectByType<PauseMenu>().SetPaused(true);
+            yield return null;
+            Button[] buttons = GameObject.Find("Levels").GetComponentsInChildren<Button>();
+            Assert.AreEqual(5, buttons.Length);
+            Assert.AreEqual(new[] { true, true, true, false, false }, buttons.Select(b => b.interactable).ToArray());
+            Object.FindAnyObjectByType<PauseMenu>().SetPaused(false);
+        }
+
+        [UnityTest]
+        public IEnumerator Difficulty_MakesEnemiesTougher()
+        {
+            PlayTestLevel(new LevelDefinition.Difficulty { health = 2f, bulletSpeed = 1f, fireRate = 1f }, (0.05f, "EnemyScout"));
+            yield return WaitUntil(() => _spawner.Alive.Count > 0, 2f);
+            Enemy scout = _spawner.Alive[0];
+            Assert.AreEqual(scout.Config.hitPoints * 2, scout.MaxHitPoints);
+        }
+
+        [UnityTest]
+        public IEnumerator Raider_StopsAndFiresBursts_ThenLeaves()
+        {
+            int shots = 0;
+            float first = 0f, third = 0f;
+            _spawner.ShotFired += () =>
+            {
+                shots++;
+                if (shots == 1) first = Time.time;
+                if (shots == 3) third = Time.time;
+            };
+            PlayTestLevel(LevelDefinition.Difficulty.Normal, (0.05f, "EnemyRaider"));
+            yield return WaitUntil(() => _spawner.Alive.Count > 0, 2f);
+            var raider = _spawner.Alive[0].GetComponent<HoverMovement>();
+
+            yield return WaitUntil(() => raider.IsHolding, 4f);
+            Assert.IsTrue(raider.IsHolding, "stops on screen");
+            yield return WaitUntil(() => shots >= 3, 4f);
+            Assert.GreaterOrEqual(shots, 3);
+            Assert.Less(third - first, 0.6f, "three quick shots in a burst");
+            yield return WaitUntil(() => raider.IsLeaving, 8f);
+            Assert.IsTrue(raider.IsLeaving, "leaves after a while");
+        }
+
+        [UnityTest]
+        public IEnumerator Orb_FiresARingAllAround()
+        {
+            int ring = 0;
+            Enemy orb = null;
+            _spawner.ShotFired += () => ring = Object.FindObjectsByType<Bullet>()
+                .Count(b => b.Hostile && Vector2.Distance(b.transform.position, orb.transform.position) < 0.3f);
+            PlayTestLevel(LevelDefinition.Difficulty.Normal, (0.05f, "EnemyOrb"));
+            yield return WaitUntil(() => _spawner.Alive.Count > 0, 2f);
+            orb = _spawner.Alive[0];
+            yield return WaitUntil(() => ring > 0, 4f);
+            Assert.AreEqual(orb.Config.bulletCount, ring);
+        }
+
+        IEnumerator BringInTheBoss()
+        {
+            PlayTestLevel(LevelDefinition.Difficulty.Normal, (0.05f, "BossGraxHorn"));
+            yield return WaitUntil(() => _spawner.Alive.Count > 0, 2f);
+        }
+
+        [UnityTest]
+        public IEnumerator Boss_FliesIn_ShowsItsHealth_AndRagesWhenHurt()
+        {
+            yield return BringInTheBoss();
+            Enemy boss = _spawner.Alive[0];
+            var brain = boss.GetComponent<BossBrain>();
+            var bar = Object.FindAnyObjectByType<BossHealthBar>();
+            Assert.IsTrue(bar.IsShown);
+            StringAssert.Contains("CAPTAIN GRAX", GameObject.Find("BossBar/Name").GetComponent<Text>().text);
+
+            yield return WaitUntil(() => brain.Engaged, 8f);
+            Assert.IsTrue(brain.Engaged, "flies in and stops");
+            Assert.AreEqual(brain.Config.hoverHeight, boss.transform.position.y, 0.05f);
+            yield return WaitUntil(() => HostileBullets() > 0, 4f);
+            Assert.Greater(HostileBullets(), 0, "attacks");
+
+            int changed = -1;
+            brain.PhaseChanged += phase => changed = phase;
+            boss.TakeDamage(Mathf.CeilToInt(boss.MaxHitPoints * 0.4f), boss.transform.position);
+            yield return WaitUntil(() => changed >= 0, 6f);
+            Assert.AreEqual(1, changed);
+            Assert.AreEqual(1, brain.Phase);
+        }
+
+        [UnityTest]
+        public IEnumerator BossDefeat_ClearsTheScreen_AndWinsTheLevel()
+        {
+            yield return BringInTheBoss();
+            Enemy boss = _spawner.Alive[0];
+            yield return WaitUntil(() => boss.GetComponent<BossBrain>().Engaged, 8f);
+            Enemy minion = _spawner.Spawn(Prefab("EnemyScout"), new Vector2(4f, 6f));
+            yield return WaitUntil(() => HostileBullets() > 0, 4f);
+
+            boss.TakeDamage(boss.MaxHitPoints, boss.transform.position);
+            yield return null;
+            Assert.IsFalse(boss.gameObject.activeSelf);
+            Assert.IsFalse(minion.gameObject.activeSelf, "the boss's escort is destroyed with it");
+            Assert.AreEqual(0, HostileBullets(), "its bullets vanish");
+            Assert.IsFalse(Object.FindAnyObjectByType<BossHealthBar>().IsShown);
+            yield return WaitUntil(() => _director.IsComplete, 3f);
+            Assert.IsTrue(_director.IsComplete);
+        }
+    }
+}

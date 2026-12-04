@@ -4,29 +4,37 @@ using UnityEngine.UI;
 
 namespace Game
 {
+    /// <summary>Shown when the level is won: next level, play again or quit. After the last level: the sector is cleared.</summary>
     public class LevelCompleteScreen : MonoBehaviour
     {
         [SerializeField] GameObject panel;
+        [SerializeField] Text heading;
+        [SerializeField] Button nextButton;
         [SerializeField] Button replayButton;
         [SerializeField] Button quitButton;
         [SerializeField] LevelDirector director;
         [SerializeField] LevelRestart restart;
+        [SerializeField] string lastLevelHeading = "SECTOR CLEARED!";
 
         void Awake()
         {
+            nextButton.onClick.AddListener(() => restart.PlayLevel(director.Index + 1));
             replayButton.onClick.AddListener(restart.Restart);
             quitButton.onClick.AddListener(restart.Quit);
             panel.SetActive(false);
         }
 
         void OnEnable() => director.Completed += Show;
-
         void OnDisable() => director.Completed -= Show;
 
         void Show()
         {
+            bool more = director.HasNextLevel;
+            heading.text = more ? $"{director.Level.title} COMPLETE" : lastLevelHeading;
+            nextButton.gameObject.SetActive(more);
             panel.SetActive(true);
-            if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(replayButton.gameObject);
+            if (EventSystem.current != null)
+                EventSystem.current.SetSelectedGameObject(more ? nextButton.gameObject : replayButton.gameObject);
         }
     }
 }

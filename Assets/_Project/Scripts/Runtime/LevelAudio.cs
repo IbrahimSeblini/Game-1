@@ -18,13 +18,20 @@ namespace Game
 
         float _nextPlayerShot, _nextEnemyShot, _nextExplosion;
 
-        void Start()
+        void Start() => PlayMusic(bank.music);
+
+        void PlayMusic(SoundBank.Sound sound)
         {
-            if (bank.music.clip == null) return;
-            music.clip = bank.music.clip;
-            music.volume = bank.music.volume;
+            if (sound.clip == null) return;
+            music.clip = sound.clip;
+            music.volume = sound.volume;
             music.loop = true;
             music.Play();
+        }
+
+        void OnSpawned(Enemy enemy, int wave)
+        {
+            if (enemy.TryGetComponent(out BossBrain _)) PlayMusic(bank.bossMusic);
         }
 
         void OnEnable()
@@ -37,6 +44,7 @@ namespace Game
             collector.Collected += OnCollected;
             power.Changed += OnPowerChanged;
             lance.Activated += OnLance;
+            director.Spawned += OnSpawned;
         }
 
         void OnDisable()
@@ -49,6 +57,7 @@ namespace Game
             collector.Collected -= OnCollected;
             power.Changed -= OnPowerChanged;
             lance.Activated -= OnLance;
+            director.Spawned -= OnSpawned;
         }
 
         void OnPlayerShot() => Play(bank.playerShot, ref _nextPlayerShot);

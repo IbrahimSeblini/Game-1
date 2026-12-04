@@ -13,19 +13,19 @@ using CloudLayer = Game.LevelDefinition.CloudLayer;
 namespace Game.EditorTools
 {
     /// <summary>
-    /// Creates the data assets, prefabs and scene for Level 1 (portrait).
+    /// Creates the data assets, prefabs and the one scene that plays every level (portrait). Level content: SectorOne.
     /// Existing data assets are kept unless the "reset balance" menu is used, so hand-tuned values survive.
     /// </summary>
     public static class LevelBuilder
     {
-        const string Root = "Assets/_Project";
+        internal const string Root = "Assets/_Project";
         const string ScenePath = Root + "/Scenes/Level.unity";
 
         // Physics layers, so that only pairs which can actually hit each other are tested.
         const int PlayerShip = 8, PlayerShot = 9, EnemyShip = 10, EnemyShot = 11, Pickups = 12;
 
         // Drawing order, back to front.
-        const int FarStarsOrder = -120, NebulaOrder = -115, NearStarsOrder = -110, PlanetOrder = -105,
+        internal const int FarStarsOrder = -120, NebulaOrder = -115, NearStarsOrder = -110, PlanetOrder = -105,
             FarRockOrder = -100, LandmarkOrder = -95, ShadowOrder = -90, NearRockOrder = -60, PlayerShotOrder = 3,
             EnemyOrder = 10, PlayerOrder = 20, EffectOrder = 30, EnemyShotOrder = 40;
 
@@ -34,16 +34,16 @@ namespace Game.EditorTools
         static readonly Color EnemyOutline = new(1f, 0.36f, 0.22f, 0.85f);
 
         // Scenery is kept darker than the ships.
-        static readonly Color SceneryTint = new(0.62f, 0.66f, 0.76f);
+        internal static readonly Color SceneryTint = new(0.62f, 0.66f, 0.76f);
         static readonly Color ShadowColor = new(0.02f, 0.03f, 0.1f, 0.45f);
 
         static Material _unlit;
         static bool _resetData;
 
-        [MenuItem("Game/Build Level 1")]
+        [MenuItem("Game/Build Levels")]
         public static void Build() => Build(false);
 
-        [MenuItem("Game/Build Level 1 (reset balance data)")]
+        [MenuItem("Game/Build Levels (reset balance data)")]
         public static void BuildAndReset() => Build(true);
 
         static void Build(bool resetData)
@@ -69,10 +69,14 @@ namespace Game.EditorTools
             Sprite scoutArt = ProceduralArt.Load($"{Root}/Art/Sprites/enemy_scout.png");
             Sprite diverArt = ProceduralArt.Load($"{Root}/Art/Sprites/enemy_diver.png");
             Sprite gunshipArt = ProceduralArt.Load($"{Root}/Art/Sprites/enemy_gunship.png");
+            Sprite raiderArt = ProceduralArt.Load($"{Root}/Art/Sprites/enemy_raider.png");
+            Sprite orbArt = ProceduralArt.Load($"{Root}/Art/Sprites/enemy_orb.png");
+            Sprite bossArt = ProceduralArt.Load($"{Root}/Art/Sprites/boss_grax_horn.png");
             Sprite enemyShotArt = ProceduralArt.EnemyBullet();
 
             Bullet playerBullet = BulletPrefab("PlayerBullet", ProceduralArt.PlayerBullet(), false);
             Bullet enemyBullet = BulletPrefab("EnemyBullet", enemyShotArt, true);
+            Bullet bossBullet = BulletPrefab("BossBullet", ProceduralArt.BossBullet(), true, 0.2f);
             SpriteAnimation smallBlast = EffectPrefab("EnemyExplosion", ProceduralArt.Explosion("blast_small", 96, 10, 3), 24f);
             SpriteAnimation bigBlast = EffectPrefab("PlayerExplosion", ProceduralArt.Explosion("blast_big", 192, 12, 9), 20f);
             SpriteAnimation spark = EffectPrefab("HitSpark", ProceduralArt.HitSpark(), 30f);
@@ -107,6 +111,34 @@ namespace Game.EditorTools
             Enemy diver = EnemyPrefab("EnemyDiver", diverArt, enemyShotArt, diverConfig, 0.45f, new Vector2(0f, -0.2f), 1f, dive);
             Enemy gunship = EnemyPrefab("EnemyGunship", gunshipArt, enemyShotArt, gunshipConfig, 1.05f,
                 new Vector2(0f, 0.33f), 2.2f);
+
+            // Raider (from Level 2): stops high up, strafes and fires bursts of aimed shots, then leaves.
+            var raiderConfig = Data<EnemyConfig>("EnemyRaider", c =>
+            {
+                c.hitPoints = 8; c.fallSpeed = 6f; c.contactDamage = 2; c.specialCharge = 0.08f;
+                c.firstShotDelay = 1.2f; c.shotInterval = 2.2f; c.telegraphTime = 0.45f;
+                c.bulletSpeed = 7f; c.bulletDamage = 1; c.bulletCount = 1; c.spreadAngle = 0f; c.bulletPrefab = enemyBullet;
+                c.pattern = ShotPattern.Aimed; c.burstCount = 3; c.burstGap = 0.13f;
+            });
+            var raiderHover = Data<HoverConfig>("RaiderHover", c =>
+            {
+                c.stopHeight = new Vector2(5.5f, 9.5f); c.brakeDistance = 3f; c.strafeAmplitude = 1.6f;
+                c.strafeFrequency = 1.3f; c.maxCentreX = 5f; c.stayTime = 5f; c.leaveSpeed = 7f; c.leaveSink = 0.3f;
+            });
+            // Orb mine (from Level 3): drifts down slowly and fires turning rings of bullets.
+            var orbConfig = Data<EnemyConfig>("EnemyOrb", c =>
+            {
+                c.hitPoints = 14; c.fallSpeed = 1.5f; c.swayAmplitude = 0.5f; c.swayFrequency = 0.6f; c.contactDamage = 3;
+                c.specialCharge = 0.12f;
+                c.firstShotDelay = 1.5f; c.shotInterval = 2.4f; c.telegraphTime = 0.5f;
+                c.bulletSpeed = 4.2f; c.bulletDamage = 1; c.bulletCount = 10; c.spreadAngle = 0f; c.bulletPrefab = enemyBullet;
+                c.pattern = ShotPattern.Ring; c.burstCount = 1; c.ringTwist = 18f;
+            });
+            Enemy raider = EnemyPrefab("EnemyRaider", raiderArt, enemyShotArt, raiderConfig, 0.55f, new Vector2(0f, -0.45f),
+                1.3f, hover: raiderHover);
+            Enemy orb = EnemyPrefab("EnemyOrb", orbArt, enemyShotArt, orbConfig, 0.45f, Vector2.zero, 1.4f);
+            Enemy boss = BossPrefab("BossGraxHorn", bossArt, SectorOne.GraxHornBody(),
+                SectorOne.GraxHornAttacks(bossBullet, scout, diver, raider));
 
             var playerConfig = Data<PlayerConfig>("Player", c =>
             {
@@ -146,140 +178,27 @@ namespace Game.EditorTools
             var config = Data<LevelConfig>("Level", c => { c.restartDelay = 0.7f; c.maxFrameRate = 0; });
             var sounds = Data<SoundBank>("Sounds", FillSounds);
 
-            LevelDefinition level = Data<LevelDefinition>("Level01", c =>
+            var cast = new SectorOne.Cast
             {
-                c.title = "LEVEL 1";
-                c.subtitle = "Earth orbit - to the Moon";
-                c.waves = Level1Waves(scout, diver, gunship, powerItem, wingmenItem);
-            });
-            // Scenery art is regenerated on every build, so it is always reassigned.
-            Level1Scenery(level, display);
-            EditorUtility.SetDirty(level);
+                Scout = scout, Diver = diver, Gunship = gunship, Raider = raider, Orb = orb, Boss = boss,
+                Power = powerItem, Wingmen = wingmenItem
+            };
+            LevelCatalog catalog = SectorOne.Build(display, cast);
 
-            BuildScene(scene, display, hero, playerConfig, weapon, area, config, level, sounds, smallBlast, bigBlast, spark,
+            BuildScene(scene, display, hero, playerConfig, weapon, area, config, catalog, sounds, smallBlast, bigBlast, spark,
                 pickupConfig, special, wingmanConfig);
             AssetDatabase.SaveAssets();
-            Debug.Log("Level 1 built: " + ScenePath);
+            Debug.Log("Sector 1 built: " + ScenePath);
         }
 
-        static void Level1Scenery(LevelDefinition level, DisplayConfig display)
-        {
-            int w = display.referenceWidth, h = display.referenceHeight;
-            Sprite farStars = ProceduralArt.Stars("stars_far", w, h, 520, 0.55f, false, 42);
-            Sprite nearStars = ProceduralArt.Stars("stars_near", w, h, 2600, 1f, false, 77);
-            Sprite earth = ProceduralArt.CutOutSky($"{Root}/Art/Backgrounds/earth_orbit.png", "earth_planet");
-            Sprite station = ProceduralArt.Load($"{Root}/Art/Sprites/orbital_station.png");
-            Sprite moon = ProceduralArt.Load($"{Root}/Art/Backgrounds/moon.png");
-            Sprite[] nebulae = Numbered($"{Root}/Art/Backgrounds/nebula_", 4);
-            Sprite[] asteroids = Numbered($"{Root}/Art/Backgrounds/asteroid_", 4);
-
-            const float forever = 100000f;
-            float bottom = -display.WorldHeight / 2f;
-            const float earthSpeed = 0.12f, moonSpeed = 0.16f, stationSpeed = 1.1f;
-            level.layers = new[]
-            {
-                new Layer { sprite = farStars, repeat = true, speed = 0.25f, scale = 1f, tint = Color.white,
-                    sortingOrder = FarStarsOrder, visibleFrom = 0f, visibleUntil = forever, fadeTime = 1f },
-                new Layer { sprite = nearStars, repeat = true, speed = 0.7f, scale = 1f, tint = Color.white,
-                    sortingOrder = NearStarsOrder, visibleFrom = 0f, visibleUntil = forever, fadeTime = 1f },
-                // The ship launches over Earth, which slowly sinks out of view.
-                new Layer { sprite = earth, start = new Vector2(0f, bottom + 3.2f), speed = earthSpeed, scale = 2.4f,
-                    tint = SceneryTint, sortingOrder = PlanetOrder, visibleFrom = 0f, visibleUntil = forever, fadeTime = 1f },
-                // The orbital station the ship takes off from.
-                new Layer { sprite = station, start = new Vector2(0f, -7.4f), speed = stationSpeed, scale = 1.6f,
-                    tint = SceneryTint, sortingOrder = LandmarkOrder, visibleFrom = 0f, visibleUntil = 40f, fadeTime = 1f },
-                // The Moon rises over the last part of the level.
-                new Layer { sprite = moon, start = new Vector2(2.5f, 3f + moonSpeed * 300f), speed = moonSpeed, scale = 2.6f,
-                    tint = new Color(0.5f, 0.52f, 0.6f), sortingOrder = PlanetOrder, visibleFrom = 170f, visibleUntil = forever, fadeTime = 1f }
-            };
-            level.clouds = new[]
-            {
-                // Dim and bluish so they stay far back and enemy bullets stand out against them.
-                new CloudLayer { sprites = nebulae, count = 2, speed = 0.3f, alpha = 0.32f, sortingOrder = NebulaOrder,
-                    scaleRange = new Vector2(3f, 4f), tint = new Color(0.5f, 0.52f, 0.78f), visibleFrom = 30f, visibleUntil = forever,
-                    fadeTime = 25f },
-                // An asteroid belt in the middle of the level: a dim far layer and a near layer.
-                new CloudLayer { sprites = asteroids, count = 6, speed = 1.3f, alpha = 1f, sortingOrder = FarRockOrder,
-                    scaleRange = new Vector2(0.45f, 0.7f), tint = new Color(0.32f, 0.34f, 0.44f), spin = 12f,
-                    visibleFrom = 85f, visibleUntil = 215f, fadeTime = 15f },
-                new CloudLayer { sprites = asteroids, count = 4, speed = 2.6f, alpha = 1f, sortingOrder = NearRockOrder,
-                    scaleRange = new Vector2(0.9f, 1.3f), tint = new Color(0.55f, 0.57f, 0.66f), spin = 20f,
-                    visibleFrom = 110f, visibleUntil = 200f, fadeTime = 10f }
-            };
-
-            // Deep blue lit by Earth at the start, darkening to violet-black near the Moon.
-            var sky = new Gradient();
-            sky.SetKeys(new[]
-            {
-                new GradientColorKey(Hex("#0C1636"), 0f), new GradientColorKey(Hex("#080D24"), 0.3f),
-                new GradientColorKey(Hex("#0A0820"), 0.6f), new GradientColorKey(Hex("#050410"), 1f)
-            }, new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(1f, 1f) });
-            level.sky = sky;
-        }
-
-        static Sprite[] Numbered(string prefix, int count)
+        internal static Sprite[] Numbered(string prefix, int count)
         {
             var sprites = new Sprite[count];
             for (int i = 0; i < count; i++) sprites[i] = ProceduralArt.Load($"{prefix}{i}.png");
             return sprites;
         }
 
-        static Color Hex(string hex) => ColorUtility.TryParseHtmlString(hex, out Color c) ? c : Color.magenta;
-
-        static Wave[] Level1Waves(Enemy scout, Enemy diver, Enemy gunship, Pickup power, Pickup wingmen)
-        {
-            var waves = new List<Wave>();
-            void Add(float time, Enemy enemy, int count, float interval, float x, float xStep = 0f, Pickup reward = null) =>
-                waves.Add(new Wave
-                {
-                    time = time, enemy = enemy, count = count, interval = interval, x = x, xStep = xStep, reward = reward
-                });
-            // Rewards (P = power, W = wingmen) come from waves destroyed completely.
-
-            // Warm up: scouts only.
-            Add(3, scout, 1, 0, 0f);
-            Add(8, scout, 2, 1.2f, -0.5f, 1f);
-            Add(15, scout, 3, 1f, -0.6f, 0.6f, power);
-            Add(23, scout, 4, 0.9f, 0.7f, -0.45f);
-            Add(32, scout, 3, 0.6f, -0.7f, 0.15f);
-            Add(34, scout, 3, 0.6f, 0.7f, -0.15f);
-            Add(44, scout, 5, 0.8f, -0.8f, 0.4f, power);
-            // The diver arrives, alone first.
-            Add(56, diver, 1, 0, 0f);
-            Add(62, diver, 2, 1.6f, -0.6f, 1.2f);
-            Add(70, diver, 3, 1.2f, -0.7f, 0.7f, wingmen);
-            Add(80, scout, 4, 1f, -0.6f, 0.4f);
-            Add(83, diver, 2, 2f, 0.5f, -1f);
-            Add(94, scout, 6, 0.7f, -0.8f, 0.32f, power);
-            Add(104, diver, 4, 1f, 0.75f, -0.5f);
-            Add(112, scout, 3, 0.8f, -0.3f, 0.3f);
-            Add(114, diver, 2, 1.5f, -0.8f, 1.6f);
-            // The gunship arrives.
-            Add(128, gunship, 1, 0, 0f, 0f, power);
-            Add(142, scout, 4, 1f, 0.8f, -0.5f);
-            Add(152, gunship, 1, 0, -0.45f);
-            Add(160, diver, 3, 1.3f, 0.6f, -0.2f);
-            Add(170, scout, 6, 0.6f, -0.75f, 0.3f, power);
-            Add(180, gunship, 2, 3f, -0.55f, 1.1f, wingmen);
-            // Everything together.
-            Add(196, scout, 5, 0.7f, 0.8f, -0.4f);
-            Add(204, diver, 5, 0.9f, -0.8f, 0.4f);
-            Add(214, gunship, 1, 0, 0.3f);
-            Add(216, scout, 4, 1.2f, -0.8f, 0.15f, power);
-            Add(228, diver, 3, 0.7f, -0.2f, 0.2f);
-            Add(232, scout, 6, 0.6f, 0.75f, -0.3f);
-            Add(242, gunship, 1, 0, -0.6f, 0f, power);
-            Add(245, gunship, 1, 0, 0.6f);
-            Add(256, diver, 4, 1.2f, 0.7f, -0.45f);
-            // Finale.
-            Add(266, scout, 8, 0.5f, -0.85f, 0.24f, power);
-            Add(272, diver, 6, 0.9f, 0.8f, -0.32f);
-            Add(278, gunship, 1, 0, 0f, 0f, wingmen);
-            Add(284, scout, 8, 0.6f, 0.85f, -0.24f);
-            Add(292, gunship, 2, 2f, -0.5f, 1f);
-            Add(296, scout, 4, 1f, -0.4f, 0.27f);
-            return waves.ToArray();
-        }
+        internal static Color Hex(string hex) => ColorUtility.TryParseHtmlString(hex, out Color c) ? c : Color.magenta;
 
         static void FillSounds(SoundBank bank)
         {
@@ -298,10 +217,11 @@ namespace Game.EditorTools
             bank.powerDown = Sound("SFX/power_down", 0.5f);
             bank.starLance = Sound("SFX/star_lance", 0.7f);
             bank.music = Sound("Music/level1_loop", 0.35f);
+            bank.bossMusic = Sound("Music/boss_loop", 0.35f);
         }
 
         static void BuildScene(UnityEngine.SceneManagement.Scene scene, DisplayConfig display, Sprite hero,
-            PlayerConfig playerConfig, WeaponConfig weapon, SpawnConfig area, LevelConfig config, LevelDefinition level,
+            PlayerConfig playerConfig, WeaponConfig weapon, SpawnConfig area, LevelConfig config, LevelCatalog catalog,
             SoundBank sounds, SpriteAnimation smallBlast, SpriteAnimation bigBlast, SpriteAnimation spark,
             PickupConfig pickupConfig, SpecialConfig special, WingmanConfig wingmanConfig)
         {
@@ -377,7 +297,9 @@ namespace Game.EditorTools
             Set(spawner, ("config", area), ("target", player.transform), ("pools", pools));
 
             var director = new GameObject("LevelDirector").AddComponent<LevelDirector>();
-            Set(director, ("level", level), ("spawner", spawner), ("player", health));
+            Set(director, ("level", catalog.levels[0]), ("catalog", catalog), ("spawner", spawner), ("player", health));
+            Set(director.gameObject.AddComponent<LevelUnlocker>(), ("director", director));
+            Set(new GameObject("BossDefeat").AddComponent<BossDefeat>(), ("spawner", spawner));
 
             // ---- Arsenal: Star Lance, wingmen, items
             var meter = player.AddComponent<SpecialMeter>();
@@ -430,10 +352,11 @@ namespace Game.EditorTools
             Set(restart, ("config", config), ("player", health));
             Set(flow.AddComponent<FramePacing>(), ("config", config));
             flow.AddComponent<NativeResolution>();
-            Set(flow.AddComponent<PerfProbe>(), ("director", director), ("player", health), ("collector", collector));
+            Set(flow.AddComponent<PerfProbe>(), ("director", director), ("player", health), ("collector", collector),
+                ("spawner", spawner));
 
             GameScreen screen = LevelUiBuilder.Build(display, camera, director, health, restart, power, meter, lance,
-                collector);
+                collector, spawner);
             Set(movement, ("config", playerConfig), ("screen", screen));
 
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -557,7 +480,7 @@ namespace Game.EditorTools
             return shadow;
         }
 
-        static Bullet BulletPrefab(string name, Sprite sprite, bool hostile)
+        static Bullet BulletPrefab(string name, Sprite sprite, bool hostile, float radius = 0.15f)
         {
             var go = new GameObject(name) { layer = hostile ? EnemyShot : PlayerShot };
             AddSprite(go, sprite, hostile ? EnemyShotOrder : PlayerShotOrder);
@@ -565,7 +488,7 @@ namespace Game.EditorTools
             {
                 var circle = go.AddComponent<CircleCollider2D>();
                 circle.isTrigger = true;
-                circle.radius = 0.15f;
+                circle.radius = radius;
             }
             else
             {
@@ -598,7 +521,7 @@ namespace Game.EditorTools
         }
 
         static Enemy EnemyPrefab(string name, Sprite sprite, Sprite warningSprite, EnemyConfig config, float radius,
-            Vector2 warningPosition, float explosionScale, DiverConfig dive = null)
+            Vector2 warningPosition, float explosionScale, DiverConfig dive = null, HoverConfig hover = null)
         {
             var go = new GameObject(name) { layer = EnemyShip };
             SpriteRenderer body = AddSprite(Child(go, "Visual"), sprite, EnemyOrder);
@@ -624,10 +547,46 @@ namespace Game.EditorTools
             if (dive != null) Set(go.AddComponent<DiverMovement>(), ("config", dive), ("warning", warning));
             else
             {
-                go.AddComponent<EnemyMovement>();
+                if (hover != null) Set(go.AddComponent<HoverMovement>(), ("config", hover));
+                else go.AddComponent<EnemyMovement>();
                 Set(go.AddComponent<EnemyShooter>(), ("warning", warning));
                 Set(go.AddComponent<Hover>(), ("visual", body.transform));
             }
+            return SavePrefab(go, name).GetComponent<Enemy>();
+        }
+
+        /// <summary>A boss: a big body, a warning glow at its mouth, and the brain that moves it and runs its attacks.</summary>
+        static Enemy BossPrefab(string name, Sprite sprite, EnemyConfig config, BossConfig attacks)
+        {
+            var go = new GameObject(name) { layer = EnemyShip };
+            SpriteRenderer body = AddSprite(Child(go, "Visual"), sprite, EnemyOrder);
+            SpriteRenderer shadow = Shadow(go, body);
+            Outline(body, EnemyOrder - 1, EnemyOutline);
+            var collider = go.AddComponent<CircleCollider2D>();
+            collider.isTrigger = true;
+            collider.radius = 2.1f;
+            AddKinematicBody(go);
+
+            GameObject warning = Child(go, "AttackWarning", new Vector2(0f, -0.9f));
+            warning.transform.localScale = Vector3.one * 2.5f;
+            AddSprite(warning, ProceduralArt.Glow("glow_boss", 32, Hex("#FF7A1E")), EnemyOrder + 3);
+            warning.SetActive(false);
+
+            var enemy = go.AddComponent<Enemy>();
+            Set(enemy, ("config", config));
+            var serialized = new SerializedObject(enemy);
+            serialized.FindProperty("explosionScale").floatValue = 4f;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            // Always under fire: a lighter tint that blinks, so the boss keeps its own colours.
+            var flash = go.AddComponent<HitFlash>();
+            Set(flash, ("body", body));
+            var flashSettings = new SerializedObject(flash);
+            flashSettings.FindProperty("flashColor").colorValue = new Color(1f, 0.72f, 0.66f);
+            flashSettings.FindProperty("cooldown").floatValue = 0.18f;
+            flashSettings.ApplyModifiedPropertiesWithoutUndo();
+            Set(go.AddComponent<DropShadow>(), ("source", body), ("shadow", shadow));
+            Set(go.AddComponent<BossBrain>(), ("config", attacks), ("warning", warning));
+            Set(go.AddComponent<Hover>(), ("visual", body.transform));
             return SavePrefab(go, name).GetComponent<Enemy>();
         }
 
@@ -675,7 +634,7 @@ namespace Game.EditorTools
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        static T Data<T>(string name, Action<T> init) where T : ScriptableObject
+        internal static T Data<T>(string name, Action<T> init) where T : ScriptableObject
         {
             string path = $"{Root}/Data/{name}.asset";
             var asset = AssetDatabase.LoadAssetAtPath<T>(path);

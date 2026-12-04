@@ -24,5 +24,7 @@ namespace Game
         public Sound powerDown;
         public Sound starLance;
         public Sound music;
+        [Tooltip("Replaces the music while a boss is in play.")]
+        public Sound bossMusic;
     }
 }

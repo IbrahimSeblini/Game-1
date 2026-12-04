@@ -1,0 +1,48 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Game
+{
+    /// <summary>The boss's name and a long health bar, shown while a boss is in play.</summary>
+    public class BossHealthBar : MonoBehaviour
+    {
+        [SerializeField] LevelDirector director;
+        [SerializeField] GameObject panel;
+        [SerializeField] Text title;
+        [SerializeField] RectTransform fill;
+
+        Enemy _boss;
+        float _shown = -1f;
+
+        public bool IsShown => panel.activeSelf;
+
+        void Awake() => panel.SetActive(false);
+        void OnEnable() => director.Spawned += OnSpawned;
+        void OnDisable() => director.Spawned -= OnSpawned;
+
+        void OnSpawned(Enemy enemy, int wave)
+        {
+            if (!enemy.TryGetComponent(out BossBrain brain)) return;
+            _boss = enemy;
+            _shown = -1f;
+            title.text = $"{brain.Config.pilotName}  -  {brain.Config.machineName}";
+            panel.SetActive(true);
+        }
+
+        void Update()
+        {
+            if (_boss == null) return;
+            if (!_boss.gameObject.activeSelf)
+            {
+                _boss = null;
+                panel.SetActive(false);
+                return;
+            }
+            // Changing the rect rebuilds the canvas, so only do it for a visible difference.
+            float health = _boss.Health01;
+            if (Mathf.Abs(health - _shown) < 0.002f) return;
+            _shown = health;
+            fill.anchorMax = new Vector2(health, 1f);
+        }
+    }
+}

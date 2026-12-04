@@ -1,4 +1,4 @@
-using NUnit.Framework;
+﻿using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
 
@@ -35,9 +35,9 @@ namespace Game.Tests.EditMode
         [Test]
         public void Fan_IsCentredOnTheAim()
         {
-            Vector2 left = EnemyShooter.FanDirection(Vector2.down, 0, 5, 60f);
-            Vector2 middle = EnemyShooter.FanDirection(Vector2.down, 2, 5, 60f);
-            Vector2 right = EnemyShooter.FanDirection(Vector2.down, 4, 5, 60f);
+            Vector2 left = BulletPatterns.Fan(Vector2.down, 0, 5, 60f);
+            Vector2 middle = BulletPatterns.Fan(Vector2.down, 2, 5, 60f);
+            Vector2 right = BulletPatterns.Fan(Vector2.down, 4, 5, 60f);
             Assert.That(Vector2.Distance(middle, Vector2.down), Is.LessThan(0.001f));
             Assert.That(left.x, Is.EqualTo(-right.x).Within(0.001f));
             Assert.That(Vector2.Angle(left, right), Is.EqualTo(60f).Within(0.01f));

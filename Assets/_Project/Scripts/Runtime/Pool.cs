@@ -5,6 +5,12 @@ using Object = UnityEngine.Object;
 
 namespace Game
 {
+    /// <summary>Instances made by all pools together, so a performance check can see pools growing mid-level.</summary>
+    public static class PoolStats
+    {
+        public static int Instantiated;
+    }
+
     /// <summary>Reuses instances of one prefab. Released instances are deactivated, never destroyed.</summary>
     public class Pool<T> where T : Component
     {
@@ -35,6 +41,7 @@ namespace Game
             T item = Object.Instantiate(_prefab, _parent);
             item.gameObject.SetActive(false);
             Created++;
+            PoolStats.Instantiated++;
             return item;
         }
 

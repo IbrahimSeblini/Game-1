@@ -26,5 +26,14 @@ namespace Game
         [Min(1)] public int bulletCount = 1;
         [Tooltip("Angle between the outermost bullets, in degrees.")]
         [Range(0, 180)] public float spreadAngle;
+        [Tooltip("Aimed: a fan towards the player. Ring: bullets all around the enemy.")]
+        public ShotPattern pattern;
+        [Tooltip("Volleys fired one after another each time it shoots; the aim is set at the first.")]
+        [Min(1)] public int burstCount = 1;
+        [Min(0)] public float burstGap = 0.12f;
+        [Tooltip("A ring turns by this many degrees after each volley, so the gaps move.")]
+        public float ringTwist;
     }
+
+    public enum ShotPattern { Aimed, Ring }
 }

@@ -18,7 +18,7 @@ namespace Game.EditorTools
 
         public static GameScreen Build(DisplayConfig display, Camera gameCamera, LevelDirector director,
             PlayerHealth player, LevelRestart restart, PowerLevel power, SpecialMeter meter, StarLance lance,
-            PickupCollector collector)
+            PickupCollector collector, EnemySpawner spawner)
         {
             _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
@@ -105,8 +105,29 @@ namespace Game.EditorTools
             calloutGroup.blocksRaycasts = false;
             calloutGroup.alpha = 0f;
             Text callout = Label(calloutObject.transform, "Text", Vector2.zero, 64, Gold);
-            LevelBuilder.Set(calloutObject.AddComponent<Callouts>(), ("collector", collector), ("lance", lance),
-                ("label", callout), ("group", calloutGroup));
+            // Boss messages take two lines.
+            callout.verticalOverflow = VerticalWrapMode.Overflow;
+            var callouts = calloutObject.AddComponent<Callouts>();
+            LevelBuilder.Set(callouts, ("collector", collector), ("lance", lance), ("label", callout),
+                ("group", calloutGroup));
+            LevelBuilder.Set(canvasObject.AddComponent<BossCallouts>(), ("director", director), ("spawner", spawner),
+                ("callouts", callouts));
+
+            // ---- Boss name and health, under the HUD while a boss fights.
+            RectTransform bossPanel = Box(area, "BossBar", new Vector2(0.5f, 1f), new Vector2(0, -112), new Vector2(620, 64),
+                new Color(0f, 0f, 0f, 0f));
+            Text bossName = Label(bossPanel, "Name", new Vector2(0, 14), 26, new Color(1f, 0.55f, 0.35f));
+            ((RectTransform)bossName.transform).sizeDelta = new Vector2(620, 34);
+            RectTransform bossTrack = Box(bossPanel, "Track", new Vector2(0.5f, 0.5f), new Vector2(0, -16), new Vector2(600, 18),
+                new Color(0.08f, 0.02f, 0.04f, 0.8f));
+            RectTransform bossFill = Box(bossTrack, "Fill", Vector2.zero, Vector2.zero, Vector2.zero,
+                new Color(0.88f, 0.22f, 0.16f));
+            bossFill.anchorMin = Vector2.zero;
+            bossFill.anchorMax = Vector2.one;
+            bossFill.offsetMin = new Vector2(2, 2);
+            bossFill.offsetMax = new Vector2(-2, -2);
+            LevelBuilder.Set(canvasObject.AddComponent<BossHealthBar>(), ("director", director),
+                ("panel", bossPanel.gameObject), ("title", bossName), ("fill", bossFill));
 
             var hud = canvasObject.AddComponent<LevelHud>();
             LevelBuilder.Set(hud, ("director", director), ("progressFill", fill), ("titleGroup", titleGroup),
@@ -117,7 +138,21 @@ namespace Game.EditorTools
             Button resume = MakeButton(pausePanel.transform, "Resume", new Vector2(0.5f, 0.5f), new Vector2(0, 40));
             Button again = MakeButton(pausePanel.transform, "Restart level", new Vector2(0.5f, 0.5f), new Vector2(0, -70));
             Button quit = MakeButton(pausePanel.transform, "Quit game", new Vector2(0.5f, 0.5f), new Vector2(0, -180));
-            Text help = Label(pausePanel.transform, "Help", new Vector2(0, -330), 24, Ink);
+
+            // Level picker: one button per level, only opened levels can be chosen.
+            Label(pausePanel.transform, "LevelsHeading", new Vector2(0, -275), 28, Gold).text = "LEVELS";
+            RectTransform levelRow = Box(pausePanel.transform, "Levels", new Vector2(0.5f, 0.5f), new Vector2(0, -345),
+                new Vector2(420, 76), new Color(0f, 0f, 0f, 0f));
+            var rowLayout = levelRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+            rowLayout.spacing = 12;
+            rowLayout.childAlignment = TextAnchor.MiddleCenter;
+            rowLayout.childControlWidth = rowLayout.childControlHeight = false;
+            rowLayout.childForceExpandWidth = rowLayout.childForceExpandHeight = false;
+            Button levelButton = MakeButton(levelRow, "1", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(72, 72), 34);
+            LevelBuilder.Set(levelRow.gameObject.AddComponent<LevelSelect>(), ("buttonTemplate", levelButton),
+                ("director", director), ("restart", restart));
+
+            Text help = Label(pausePanel.transform, "Help", new Vector2(0, -460), 24, Ink);
             help.text = "Drag with the mouse or a finger to fly. Keys: WASD or arrows.\n" +
                         "Star Lance: Space, right mouse button or the button. Pause: Esc or P.";
             ((RectTransform)help.transform).sizeDelta = new Vector2(680, 80);
@@ -127,11 +162,13 @@ namespace Game.EditorTools
                 ("player", player));
 
             GameObject donePanel = Panel(area, "CompletePanel", "LEVEL COMPLETE");
-            Button replay = MakeButton(donePanel.transform, "Play again", new Vector2(0.5f, 0.5f), new Vector2(0, 0));
-            Button leave = MakeButton(donePanel.transform, "Quit game", new Vector2(0.5f, 0.5f), new Vector2(0, -110));
+            Button next = MakeButton(donePanel.transform, "Next level", new Vector2(0.5f, 0.5f), new Vector2(0, 40));
+            Button replay = MakeButton(donePanel.transform, "Play again", new Vector2(0.5f, 0.5f), new Vector2(0, -70));
+            Button leave = MakeButton(donePanel.transform, "Quit game", new Vector2(0.5f, 0.5f), new Vector2(0, -180));
             var done = canvasObject.AddComponent<LevelCompleteScreen>();
-            LevelBuilder.Set(done, ("panel", donePanel), ("replayButton", replay), ("quitButton", leave),
-                ("director", director), ("restart", restart));
+            LevelBuilder.Set(done, ("panel", donePanel), ("heading", donePanel.transform.Find("Heading").GetComponent<Text>()),
+                ("nextButton", next), ("replayButton", replay), ("quitButton", leave), ("director", director),
+                ("restart", restart));
             return screen;
         }
 

@@ -83,6 +83,16 @@ namespace Game.EditorTools
             return r > 3.5f ? Hex("#FF9AE4") : Color.white;
         });
 
+        /// <summary>Bigger orange fireball with a white core, for bosses: never confused with the player's cyan shots.</summary>
+        public static Sprite BossBullet() => Paint("bullet_boss", 28, 28, (x, y) =>
+        {
+            float r = Mathf.Sqrt(x * x + y * y);
+            if (r > 13.5f) return Color.clear;
+            if (r > 11.5f) return Hex("#2A0A04");
+            if (r > 8f) return Hex("#FF7A1E");
+            return r > 5f ? Hex("#FFC86A") : Color.white;
+        });
+
         public static Sprite HitboxMarker() => Paint("hitbox_marker", 12, 12, (x, y) =>
         {
             float r = Mathf.Sqrt(x * x + y * y);
@@ -334,6 +344,29 @@ namespace Game.EditorTools
                     else if (nearest == 2) pixels[y * w + x] = new Color32(255, 255, 255, 90);
                 }
             return Save("Sprites", source.name + "_outline", w, h, pixels);
+        }
+
+        /// <summary>
+        /// Copies a rectangular picture with its top and bottom edges dissolving into space over <paramref name="fade"/>
+        /// pixels, dithered so that every pixel stays either solid or clear (pixel-art style).
+        /// </summary>
+        public static Sprite FadeEdges(string sourcePath, string name, int fade)
+        {
+            var source = new Texture2D(2, 2);
+            source.LoadImage(File.ReadAllBytes(sourcePath));
+            int w = source.width, h = source.height;
+            Color32[] pixels = source.GetPixels32();
+            UnityEngine.Object.DestroyImmediate(source);
+
+            int[] bayer = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
+            for (int y = 0; y < h; y++)
+            {
+                float edge = Mathf.Min(y, h - 1 - y) / (float)fade;
+                if (edge >= 1f) continue;
+                for (int x = 0; x < w; x++)
+                    if (edge < (bayer[y % 4 * 4 + x % 4] + 0.5f) / 16f) pixels[y * w + x].a = 0;
+            }
+            return Save("Backgrounds", name, w, h, pixels);
         }
 
         /// <summary>
