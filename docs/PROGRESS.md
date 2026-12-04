@@ -10,9 +10,9 @@ Done (2026-12-04):
 - Git repo with LFS; GitHub CLI installed.
 
 Open items:
-- [ ] Owner: `gh auth login`, then push to github.com/IbrahimSeblini/Game-1.
+- [x] Pushed to github.com/IbrahimSeblini/Game-1 (merged GitHub's initial .gitignore commit, kept ours).
 - [ ] Owner: answer whether they have an ElevenLabs account/plan; create `.env` if so.
-- [ ] New session (so PixelLab tools load): check balance, generate 1 test sprite, import, log.
+- [ ] PixelLab: tools load; Tier 1 plan, 2000 generations/cycle (resets 2027-01-04), $0 credits. No music/SFX on Tier 1. Next: 1 test sprite (owner OK needed), import, log.
 - [ ] Owner: approve docs/WORLD_BIBLE.md, then write docs/STYLE_GUIDE.md.
 
 ## Next: Milestone 1 (Sonnet is fine) — movement, auto-fire, one enemy, death + quick restart, placeholders.
