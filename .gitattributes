@@ -1,0 +1,31 @@
+* text=auto
+
+# Unity YAML: merge with UnityYAMLMerge, never let git normalize them oddly
+*.unity    merge=unityyamlmerge eol=lf
+*.prefab   merge=unityyamlmerge eol=lf
+*.asset    merge=unityyamlmerge eol=lf
+*.meta     merge=unityyamlmerge eol=lf
+*.controller merge=unityyamlmerge eol=lf
+*.anim     merge=unityyamlmerge eol=lf
+*.mat      merge=unityyamlmerge eol=lf
+
+# Binary assets in Git LFS
+*.png  filter=lfs diff=lfs merge=lfs -text
+*.jpg  filter=lfs diff=lfs merge=lfs -text
+*.jpeg filter=lfs diff=lfs merge=lfs -text
+*.psd  filter=lfs diff=lfs merge=lfs -text
+*.aseprite filter=lfs diff=lfs merge=lfs -text
+*.ase  filter=lfs diff=lfs merge=lfs -text
+*.gif  filter=lfs diff=lfs merge=lfs -text
+*.wav  filter=lfs diff=lfs merge=lfs -text
+*.mp3  filter=lfs diff=lfs merge=lfs -text
+*.ogg  filter=lfs diff=lfs merge=lfs -text
+*.flac filter=lfs diff=lfs merge=lfs -text
+*.ttf  filter=lfs diff=lfs merge=lfs -text
+*.otf  filter=lfs diff=lfs merge=lfs -text
+*.zip  filter=lfs diff=lfs merge=lfs -text
+
+# BEGIN unity vcs merge-setup
+# Unity scene and prefab merging. Managed block: edits here are overwritten.
+*.physicMaterial merge=unityyamlmerge
+# END unity vcs merge-setup
