@@ -39,7 +39,7 @@ docs/    GDD, PROGRESS, WORLD_BIBLE, STYLE_GUIDE, ASSET_LOG
 | Run all tests | `.\tools\test.ps1` (or `-Mode EditMode`) |
 | Windows build | `.\tools\build.ps1` -> `Builds\Windows\Game.exe` |
 | Import staged assets | `.\tools\import_assets.ps1` (staging\sprites, sfx, music) |
-| Audio | free licensed packs (CC0 preferred) -> toolsstagingsfx, music; log licence
+| Audio | free licensed packs (CC0 preferred) -> `tools\staging\sfx`, `music`; log licence |
 | Placeholder assets | `python tools\make_placeholders.py` |
 | MCP servers | `claude mcp list` (pixellab must be Connected) |
 
