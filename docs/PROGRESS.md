@@ -21,7 +21,7 @@ Open items:
 - Placeholder art; no sound yet. Balance in `Data/`. Rebuild scene/prefabs: menu Game > Build Milestone 1 Level (keeps Data assets).
 - 9/9 tests pass, Windows build OK. Not checked: gamepad, feel, frame rate, the built exe running.
 
-## Milestone 2 (Complete Level 1) — built, awaiting owner playtest
+## Milestone 2 (Complete Level 1) — done, playtested
 - Earth level, ~5 min: scouts, divers, gunships; progress bar, title, pause (Esc/P/Start), level-complete screen.
 - Art approved by owner: hero = round design "hero_3". Their reference photo of the show's saucer was NOT copied or uploaded.
 - Enemies (PixelLab), backdrop/explosions/bullets (code-drawn). 56/2000 generations used (Milestone budget 200: 55 used).
@@ -32,4 +32,9 @@ Open items:
   (the site refuses scripted downloads).
 - Not checked: gamepad, menu clicks by hand, how it feels/difficulty, GC allocations.
 
-## Next: owner playtest feedback, then agree Milestone 3 (GDD: economy + tech tree).
+## Owner feedback on Level 1
+- Good: gameplay, difficulty for level 1, buttons work, enemy art, "good first prototype".
+- Main problem: art is not harmonious. Hero looks like a sprite sliding over an unrelated background; no animation.
+- Later: tweak hero size; missiles; nicer menu; sound/music/SFX at the end.
+
+## Next: agree orientation, health rule and phone type (GDD "Open"), then an art + animation pass. Use Opus.

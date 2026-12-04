@@ -8,6 +8,13 @@
 - One hit (enemy body or bullet) destroys the ship. Restart the level within ~1 second.
 - Small, clearly marked hitbox. Every attack is telegraphed, readable and dodgeable.
 
+## Direction (owner, 2026-12-04)
+- Built on PC first; must **later be playable on a phone**.
+- Gameplay feel in the genre of mobile vertical shooters (owner's reference: "1945 Air Force"): same kind of mechanics,
+  our own art, levels and content.
+- **Every level MUST be harder than the one before.**
+- Open: portrait or landscape; one-hit death or health bar; which phone.
+
 ## Structure
 - 8 sectors x 5 levels = 40 levels, ~5 minutes each. Boss on every 5th level (8 bosses; sector 7 is a two-boss fight).
 - All bosses must be defeated to finish the game.
