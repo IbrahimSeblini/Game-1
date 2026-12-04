@@ -22,6 +22,7 @@
 - Replays allowed; anti-farming via diminishing replay rewards (exact rule decided in M3 and simulated in M6).
 
 ## Tech tree (Milestone 3)
+- Saqrion is a round-bodied machine; its two side drums are planned missile launchers (later upgrade).
 - Starting hero machine (Saqrion) + 3 branches x tiers I–III of ally ships: Interceptor (speed), Gunship (firepower), Support (drones/utility).
 - Ship unlock requires predecessor ship + required module upgrades. Modules: weapon, fire rate, engine, special.
 - No HP upgrades ever (one-hit rule). Hangar screen: view, buy, equip, compare.

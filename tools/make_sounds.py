@@ -1,0 +1,124 @@
+"""Synthesizes temporary sound effects and a looping tune (our own work, standard library only).
+
+Run from the project root: python tools/make_sounds.py
+They are stand-ins until a licensed sound pack is dropped in.
+"""
+import math
+import random
+import struct
+import wave
+from pathlib import Path
+
+RATE = 22050
+ROOT = Path(__file__).resolve().parent.parent / "Assets" / "_Project" / "Audio"
+random.seed(7)
+
+
+def save(folder, name, samples):
+    peak = max(1.0, max(abs(s) for s in samples))
+    path = ROOT / folder / f"{name}.wav"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with wave.open(str(path), "wb") as out:
+        out.setnchannels(1)
+        out.setsampwidth(2)
+        out.setframerate(RATE)
+        out.writeframes(b"".join(struct.pack("<h", int(s / peak * 30000)) for s in samples))
+    print(path)
+
+
+def square(phase, duty=0.5):
+    return 1.0 if phase % 1.0 < duty else -1.0
+
+
+def triangle(phase):
+    return 4.0 * abs(phase % 1.0 - 0.5) - 1.0
+
+
+def sweep(seconds, start, end, duty, volume=0.5):
+    out, phase = [], 0.0
+    count = int(seconds * RATE)
+    for i in range(count):
+        t = i / count
+        phase += (start + (end - start) * t) / RATE
+        out.append(square(phase, duty) * volume * (1 - t) ** 2)
+    return out
+
+
+def explosion(seconds, rumble):
+    out, held, low, phase = [], 0.0, 0.0, 0.0
+    count = int(seconds * RATE)
+    for i in range(count):
+        t = i / count
+        if i % (3 + int(t * 14)) == 0:
+            held = random.uniform(-1, 1)
+        low += (held - low) * 0.35
+        phase += (rumble * (1 - 0.6 * t)) / RATE
+        out.append((low * 0.8 + math.sin(phase * math.tau) * 0.5) * (1 - t) ** 2)
+    return out
+
+
+def note(midi):
+    return 440.0 * 2 ** ((midi - 69) / 12)
+
+
+def tone(buffer, start, seconds, midi, volume, shape):
+    first = int(start * RATE)
+    count = int(seconds * RATE)
+    freq = note(midi)
+    for i in range(count):
+        if first + i >= len(buffer):
+            break
+        envelope = min(1.0, i / 120) * (1 - i / count)
+        buffer[first + i] += shape(freq * i / RATE) * volume * envelope
+
+
+def fanfare():
+    out = [0.0] * int(RATE * 1.8)
+    for step, midi in enumerate([60, 64, 67, 72]):
+        tone(out, step * 0.16, 0.3, midi, 0.35, lambda p: square(p, 0.25))
+    for midi in [60, 64, 67, 72]:
+        tone(out, 0.66, 1.1, midi, 0.22, triangle)
+    return out
+
+
+def tune():
+    """16 bars in D minor at 140 BPM: bass, arpeggio, lead and drums."""
+    beat = 60 / 140
+    bars = 16
+    out = [0.0] * int(round(bars * 4 * beat * RATE))
+    chords = [(38, (62, 65, 69)), (34, (58, 62, 65)), (36, (60, 64, 67)), (33, (57, 61, 64))]
+    melody = [
+        [(0, 74, 1.5), (1.5, 77, .5), (2, 81, 2)],
+        [(0, 82, 1), (1, 81, 1), (2, 77, 2)],
+        [(0, 79, 1.5), (1.5, 76, .5), (2, 72, 1), (3, 76, 1)],
+        [(0, 76, 1), (1, 73, 1), (2, 69, 2)],
+    ]
+    for bar in range(bars):
+        root, notes = chords[bar % 4]
+        at = bar * 4 * beat
+        for eighth in range(8):
+            tone(out, at + eighth * beat / 2, beat / 2, root + (12 if eighth % 2 else 0), 0.30, triangle)
+        for step in range(16):
+            tone(out, at + step * beat / 4, beat / 4, notes[step % 3], 0.07, lambda p: square(p, 0.125))
+        if bar >= 4:
+            for when, midi, length in melody[bar % 4]:
+                tone(out, at + when * beat, length * beat, midi - (12 if bar >= 12 else 0), 0.16,
+                     lambda p: square(p, 0.5))
+        for quarter in range(4):
+            first = int((at + quarter * beat) * RATE)
+            if quarter % 2 == 0:  # kick
+                for i in range(int(0.11 * RATE)):
+                    t = i / RATE
+                    out[first + i] += math.sin(math.tau * (110 * t - 320 * t * t)) * 0.55 * (1 - i / (0.11 * RATE))
+            else:  # snare
+                for i in range(int(0.09 * RATE)):
+                    out[first + i] += random.uniform(-1, 1) * 0.22 * (1 - i / (0.09 * RATE)) ** 2
+    return out
+
+
+save("SFX", "player_shot", sweep(0.07, 1250, 480, 0.25, 0.35))
+save("SFX", "enemy_shot", sweep(0.18, 420, 190, 0.5, 0.45))
+save("SFX", "enemy_explosion", explosion(0.45, 90))
+save("SFX", "player_explosion", explosion(1.1, 70))
+save("SFX", "level_complete", fanfare())
+save("Music", "level1_loop", tune())

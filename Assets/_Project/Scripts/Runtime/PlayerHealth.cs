@@ -12,6 +12,9 @@ namespace Game
         public event Action Died;
         public bool IsDead { get; private set; }
 
+        /// <summary>Set after the level is won, and by the performance probe.</summary>
+        public bool Invulnerable { get; set; }
+
         void Awake() => hitbox.radius = config.hitRadius;
 
         void OnTriggerEnter2D(Collider2D other)
@@ -27,7 +30,7 @@ namespace Game
 
         public void Kill()
         {
-            if (IsDead) return;
+            if (IsDead || Invulnerable) return;
             IsDead = true;
             gameObject.SetActive(false);
             Died?.Invoke();

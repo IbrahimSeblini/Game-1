@@ -5,15 +5,21 @@ namespace Game
     [CreateAssetMenu(menuName = "Game/Enemy Config")]
     public class EnemyConfig : ScriptableObject
     {
+        [Header("Body")]
         [Min(1)] public int hitPoints;
         [Min(0)] public float fallSpeed;
         [Min(0)] public float swayAmplitude;
         [Min(0)] public float swayFrequency;
+
+        [Header("Shooting (leave the bullet empty for an enemy that never shoots)")]
+        public Bullet bulletPrefab;
         [Min(0)] public float firstShotDelay;
-        [Min(0.1f)] public float shotInterval;
+        [Min(0.1f)] public float shotInterval = 1f;
         [Tooltip("Warning orb shown before each shot.")]
         [Min(0)] public float telegraphTime;
         [Min(0)] public float bulletSpeed;
-        public Bullet bulletPrefab;
+        [Min(1)] public int bulletCount = 1;
+        [Tooltip("Angle between the outermost bullets, in degrees.")]
+        [Range(0, 180)] public float spreadAngle;
     }
 }

@@ -3,12 +3,14 @@
 Look: 1970s super-robot anime spirit in crisp pixel art (see WORLD_BIBLE.md). Heroes warm and bright, enemies cold
 and dark, bullets always the most readable thing on screen.
 
+**Owner requirement:** final art is richly detailed (panel lines, shading, faces, emblems), never flat shapes.
+
 ## Pixels and sizes
-- Game renders at **640x360**, scaled x3 to 1920x1080 (Pixel Perfect Camera). Sprites import at 1 PPU-per-pixel
-  setting chosen in Milestone 1; Point filter, no compression.
-- Sizes (canvas, pixels): player ships 48x48 | small enemies 32x32 | medium enemies 48–64 | bosses 160–256 wide |
-  bullets 6–12 | pickups 16 | UI icons 24.
-- All ships drawn **top-down, nose pointing up**. Black single-colour outline, medium shading, light from top-left.
+- Game renders at **960x540** (Pixel Perfect Camera, stretch-fill; x2 at 1920x1080). Sprites: **48 pixels per unit**,
+  Point filter, no compression.
+- Sizes (canvas, pixels): player ships 128 | small enemies 64 | large enemies 144 | bosses 256-400 |
+  bullets 20-28 | pickups 24 | UI icons 32.
+- Player ships nose **up**, enemies face **down**, all top-down. Black single-colour outline, medium shading, light from top-left.
 
 ## Palette
 | Use | Colours |

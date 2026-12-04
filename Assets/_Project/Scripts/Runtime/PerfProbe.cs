@@ -1,0 +1,89 @@
+using System;
+using System.Globalization;
+using System.IO;
+using Unity.Profiling;
+using UnityEngine;
+
+namespace Game
+{
+    /// <summary>
+    /// Measures frame times in a build. Does nothing unless the game is started with
+    /// "-perftest seconds -perfout file [-perffrom levelSeconds] [-perfuncapped]".
+    /// </summary>
+    public class PerfProbe : MonoBehaviour
+    {
+        [SerializeField] LevelDirector director;
+        [SerializeField] PlayerHealth player;
+        [SerializeField] float warmup = 3f;
+
+        float[] _frames;
+        int _count;
+        float _duration;
+        float _elapsed;
+        string _output;
+        ProfilerRecorder _allocations;
+        long _allocatedBytes;
+
+        void Start()
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            _output = Value(args, "-perfout");
+            if (_output == null || !float.TryParse(Value(args, "-perftest"), NumberStyles.Float,
+                    CultureInfo.InvariantCulture, out _duration))
+            {
+                enabled = false;
+                return;
+            }
+
+            Application.runInBackground = true;
+            player.Invulnerable = true;
+            if (float.TryParse(Value(args, "-perffrom"), NumberStyles.Float, CultureInfo.InvariantCulture, out float from))
+                director.SkipTo(from);
+            if (Array.IndexOf(args, "-perfuncapped") >= 0) Application.targetFrameRate = -1;
+
+            _frames = new float[200000];
+            _allocations = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame");
+        }
+
+        static string Value(string[] args, string name)
+        {
+            int i = Array.IndexOf(args, name);
+            return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
+        }
+
+        void Update()
+        {
+            _elapsed += Time.unscaledDeltaTime;
+            if (_elapsed < warmup) return;
+            if (_count < _frames.Length) _frames[_count++] = Time.unscaledDeltaTime * 1000f;
+            if (_allocations.Valid) _allocatedBytes += _allocations.LastValue;
+            if (_elapsed < warmup + _duration) return;
+
+            Write();
+            enabled = false;
+            Application.Quit();
+        }
+
+        void Write()
+        {
+            Array.Sort(_frames, 0, _count);
+            double total = 0;
+            int slow = 0;
+            for (int i = 0; i < _count; i++)
+            {
+                total += _frames[i];
+                // 60 FPS is 16.7 ms; allow a little timer jitter.
+                if (_frames[i] > 18f) slow++;
+            }
+
+            File.WriteAllText(_output, string.Format(CultureInfo.InvariantCulture,
+                "resolution={0}x{1}\nframes={2}\naverage_fps={3:F1}\naverage_ms={4:F2}\np99_ms={5:F2}\n" +
+                "worst_ms={6:F2}\nframes_over_18ms={7}\ngc_bytes_per_frame={8}\n",
+                Screen.width, Screen.height, _count, 1000.0 * _count / total, total / _count,
+                _frames[(int)((_count - 1) * 0.99f)], _frames[_count - 1], slow,
+                _allocations.Valid ? (_allocatedBytes / _count).ToString() : "unavailable"));
+        }
+
+        void OnDestroy() => _allocations.Dispose();
+    }
+}

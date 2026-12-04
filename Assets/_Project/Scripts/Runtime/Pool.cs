@@ -1,5 +1,7 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace Game
 {
@@ -10,17 +12,29 @@ namespace Game
         readonly Transform _parent;
         readonly Stack<T> _free = new();
 
+        /// <summary>Cached so that launching an object does not allocate a delegate.</summary>
+        public Action<T> ReleaseAction { get; }
+
+        public int Created { get; private set; }
+
         public Pool(T prefab, Transform parent, int prewarm)
         {
             _prefab = prefab;
             _parent = parent;
-            for (int i = 0; i < prewarm; i++) _free.Push(Create());
+            ReleaseAction = Release;
+            Prewarm(prewarm);
+        }
+
+        public void Prewarm(int count)
+        {
+            while (_free.Count < count) _free.Push(Create());
         }
 
         T Create()
         {
             T item = Object.Instantiate(_prefab, _parent);
             item.gameObject.SetActive(false);
+            Created++;
             return item;
         }
 

@@ -16,9 +16,20 @@ Open items:
 - [x] WORLD_BIBLE v2 approved (8 sectors x 5 levels = 40). STYLE_GUIDE.md written.
 - Later: opening/ending dedication to the owner's father (owner writes it near the end).
 
-## Milestone 1 — built, awaiting owner playtest
+## Milestone 1 — done (owner playtested: "great")
 - Scene `Scenes/Level.unity`: move (WASD/arrows/stick/hold left mouse), auto-fire, one enemy type with a warned aimed shot, one-hit death, restart after 0.7 s.
 - Placeholder art; no sound yet. Balance in `Data/`. Rebuild scene/prefabs: menu Game > Build Milestone 1 Level (keeps Data assets).
 - 9/9 tests pass, Windows build OK. Not checked: gamepad, feel, frame rate, the built exe running.
 
-## Next: owner playtest feedback, then Milestone 2.
+## Milestone 2 (Complete Level 1) — built, awaiting owner playtest
+- Earth level, ~5 min: scouts, divers, gunships; progress bar, title, pause (Esc/P/Start), level-complete screen.
+- Art approved by owner: hero = round design "hero_3". Their reference photo of the show's saucer was NOT copied or uploaded.
+- Enemies (PixelLab), backdrop/explosions/bullets (code-drawn). 56/2000 generations used (Milestone budget 200: 55 used).
+- 60 FPS verified in the build at 2560x1440 (owner's screen), finale section: capped 60.0, 0 slow frames; uncapped ~2700.
+  Re-measure: Game.exe -perftest 30 -perfout <file> -perffrom 262 [-perfuncapped].
+- Rebuild: menu Game > Build Level 1 (keeps Data assets). Level timeline lives in Data/Level01.asset.
+- Sounds/music are our own synthesized stand-ins. Owner to download Kenney "Sci-Fi Sounds" (CC0) into tools/staging/
+  (the site refuses scripted downloads).
+- Not checked: gamepad, menu clicks by hand, how it feels/difficulty, GC allocations.
+
+## Next: owner playtest feedback, then agree Milestone 3 (GDD: economy + tech tree).

@@ -1,0 +1,93 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Game
+{
+    /// <summary>Plays the level timeline and reports when the level is won.</summary>
+    public class LevelDirector : MonoBehaviour
+    {
+        struct Spawn
+        {
+            public float Time;
+            public Enemy Enemy;
+            public float X;
+        }
+
+        [SerializeField] LevelDefinition level;
+        [SerializeField] EnemySpawner spawner;
+        [SerializeField] PlayerHealth player;
+
+        readonly List<Spawn> _timeline = new();
+        bool _loaded;
+        int _next;
+        float _clearTimer;
+
+        public LevelDefinition Level => level;
+        public float Elapsed { get; private set; }
+        public bool IsComplete { get; private set; }
+        public float Progress => level.Duration > 0f ? Mathf.Clamp01(Elapsed / level.Duration) : 1f;
+
+        public event Action Completed;
+
+        void Start()
+        {
+            // A test may already have loaded another level.
+            if (!_loaded) Load(level);
+        }
+
+        public void Load(LevelDefinition definition)
+        {
+            _loaded = true;
+            level = definition;
+            Elapsed = 0f;
+            IsComplete = false;
+            _next = 0;
+            _clearTimer = 0f;
+
+            _timeline.Clear();
+            foreach (LevelDefinition.Wave wave in level.waves)
+            {
+                spawner.Prewarm(wave.enemy, level.prewarmPerEnemy);
+                for (int i = 0; i < wave.count; i++)
+                    _timeline.Add(new Spawn
+                    {
+                        Time = wave.time + wave.interval * i,
+                        Enemy = wave.enemy,
+                        X = Mathf.Clamp(wave.x + wave.xStep * i, -1f, 1f)
+                    });
+            }
+            _timeline.Sort((a, b) => a.Time.CompareTo(b.Time));
+        }
+
+        /// <summary>Jumps ahead without spawning what was skipped.</summary>
+        public void SkipTo(float time)
+        {
+            if (!_loaded) Load(level);
+            Elapsed = time;
+            while (_next < _timeline.Count && _timeline[_next].Time < time) _next++;
+        }
+
+        void Update() => Tick(Time.deltaTime);
+
+        public void Tick(float deltaTime)
+        {
+            if (IsComplete || player.IsDead) return;
+            Elapsed += deltaTime;
+
+            while (_next < _timeline.Count && _timeline[_next].Time <= Elapsed)
+            {
+                Spawn spawn = _timeline[_next++];
+                var position = new Vector2(spawn.X * spawner.Config.spawnHalfWidth, spawner.Config.spawnHeight);
+                spawner.Spawn(spawn.Enemy, position);
+            }
+
+            if (_next < _timeline.Count || spawner.Alive.Count > 0) return;
+            _clearTimer += deltaTime;
+            if (_clearTimer < level.completeDelay) return;
+            IsComplete = true;
+            player.Invulnerable = true;
+            Completed?.Invoke();
+        }
+    }
+}

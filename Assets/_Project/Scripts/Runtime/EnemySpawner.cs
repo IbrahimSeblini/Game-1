@@ -1,51 +1,69 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
 namespace Game
 {
+    /// <summary>Creates enemies from pools and tracks the living ones.</summary>
     public class EnemySpawner : MonoBehaviour
     {
         [SerializeField] SpawnConfig config;
         [SerializeField] Transform target;
+        [SerializeField] Pools pools;
 
         readonly List<Enemy> _alive = new();
-        Pool<Enemy> _enemies;
-        Pool<Bullet> _bullets;
-        float _timer;
+        readonly Dictionary<Enemy, Pool<Enemy>> _owners = new();
+        Action<Enemy> _release;
+        Action<Enemy> _kill;
+        Action _shotFired;
 
         public IReadOnlyList<Enemy> Alive => _alive;
+        public SpawnConfig Config => config;
 
-        void Start()
+        public event Action<Vector3, Enemy> Killed;
+        public event Action ShotFired;
+
+        void Awake()
         {
-            _enemies = new Pool<Enemy>(config.enemyPrefab, transform, config.prewarm);
-            _bullets = new Pool<Bullet>(config.enemyPrefab.Config.bulletPrefab, null, config.bulletPrewarm);
-            _timer = config.startDelay;
+            _release = Release;
+            _kill = enemy => Killed?.Invoke(enemy.transform.position, enemy);
+            _shotFired = () => ShotFired?.Invoke();
+        }
+
+        /// <summary>Creates instances up front so that none are created mid-fight.</summary>
+        public void Prewarm(Enemy prefab, int count)
+        {
+            pools.For(prefab).Prewarm(count);
+            if (prefab.Config.bulletPrefab != null)
+                pools.For(prefab.Config.bulletPrefab).Prewarm(config.bulletPrewarm);
+        }
+
+        public Enemy Spawn(Enemy prefab, Vector2 position)
+        {
+            Pool<Enemy> pool = pools.For(prefab);
+            Enemy enemy = pool.Get(position);
+            _owners[enemy] = pool;
+            enemy.transform.rotation = Quaternion.identity;
+            enemy.Spawn(_release, _kill);
+            if (prefab.Config.bulletPrefab != null && enemy.TryGetComponent(out EnemyShooter shooter))
+                shooter.Arm(target, pools.For(prefab.Config.bulletPrefab), _shotFired);
+            if (enemy.TryGetComponent(out DiverMovement diver)) diver.Arm(target);
+            _alive.Add(enemy);
+            return enemy;
         }
 
         void Update()
         {
             for (int i = _alive.Count - 1; i >= 0; i--)
-                if (_alive[i].transform.position.y < -config.despawnHeight) _alive[i].Despawn();
-
-            _timer -= Time.deltaTime;
-            if (_timer > 0f) return;
-            _timer = config.interval;
-            Spawn(new Vector2(Random.Range(-config.spawnHalfWidth, config.spawnHalfWidth), config.spawnHeight));
-        }
-
-        public Enemy Spawn(Vector2 position)
-        {
-            Enemy enemy = _enemies.Get(position);
-            enemy.Spawn(Release);
-            if (enemy.TryGetComponent(out EnemyShooter shooter)) shooter.Arm(target, _bullets);
-            _alive.Add(enemy);
-            return enemy;
+            {
+                Vector3 p = _alive[i].transform.position;
+                if (p.y < -config.despawnHeight || Mathf.Abs(p.x) > config.despawnHalfWidth) _alive[i].Despawn();
+            }
         }
 
         void Release(Enemy enemy)
         {
-            _alive.Remove(enemy);
-            _enemies.Release(enemy);
+            if (_alive.Remove(enemy)) _owners[enemy].Release(enemy);
         }
     }
 }

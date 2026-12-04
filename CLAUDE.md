@@ -8,7 +8,8 @@ Read `docs/PROGRESS.md` first: it says where we are and what is next. Design: `d
 - Never claim something works without verifying it; state what was not checked.
 - Ask before installing software, spending paid credits (PixelLab, ElevenLabs) or deleting files.
 - Balancing data lives in ScriptableObjects under `Assets/_Project/Data`; no magic numbers in code.
-- One responsibility per script. Pool bullets, enemies and VFX. Target 60 FPS at 1920x1080.
+- One responsibility per script. Pool bullets, enemies and VFX. Must always hold 60 FPS at 1920x1080 (owner requirement): measure it each milestone.
+- Final art must be fully detailed (owner requirement); simple shapes are placeholders only.
 - Art/audio: original designs only. Never put a franchise, character, studio or artist name in any generation prompt.
   Log every asset in `docs/ASSET_LOG.md`. Placeholders until the owner approves a sample.
 - Secrets only in `.env` (git-ignored) or environment variables. Never print or commit them.
@@ -41,6 +42,8 @@ docs/    GDD, PROGRESS, WORLD_BIBLE, STYLE_GUIDE, ASSET_LOG
 | Import staged assets | `.\tools\import_assets.ps1` (staging\sprites, sfx, music) |
 | Audio | free licensed packs (CC0 preferred) -> `tools\staging\sfx`, `music`; log licence |
 | Placeholder assets | `python tools\make_placeholders.py` |
+| Temporary sounds | `python tools\make_sounds.py` |
+| Rebuild level | `unity command editor invoke_menu --path "Game/Build Level 1"` |
 | MCP servers | `claude mcp list` (pixellab must be Connected) |
 
 Gotchas: PlayMode tests must run async (`test run --async-tests true`, then `test status`). Multi-line C# for
