@@ -3,7 +3,10 @@ using UnityEngine.UI;
 
 namespace Game
 {
-    /// <summary>A row of numbered buttons, one per level; only levels already opened can be chosen.</summary>
+    /// <summary>
+    /// A row of numbered buttons, one per level; only levels already opened can be chosen,
+    /// unless the catalog opens all levels.
+    /// </summary>
     public class LevelSelect : MonoBehaviour
     {
         [SerializeField] Button buttonTemplate;
@@ -37,7 +40,8 @@ namespace Game
         void Refresh()
         {
             if (_buttons == null) return;
-            for (int i = 0; i < _buttons.Length; i++) _buttons[i].interactable = LevelProgress.IsUnlocked(i);
+            bool allOpen = director.Catalog != null && director.Catalog.allLevelsOpen;
+            for (int i = 0; i < _buttons.Length; i++) _buttons[i].interactable = allOpen || LevelProgress.IsUnlocked(i);
         }
     }
 }

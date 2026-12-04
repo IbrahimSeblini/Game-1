@@ -9,6 +9,9 @@ namespace Game
     {
         public LevelDefinition[] levels = Array.Empty<LevelDefinition>();
 
+        [Tooltip("Every level can be picked from the pause menu, opened or not (owner playtesting).")]
+        public bool allLevelsOpen;
+
         public int Count => levels.Length;
 
         /// <summary>The level at <paramref name="index"/>, clamped to the catalog.</summary>

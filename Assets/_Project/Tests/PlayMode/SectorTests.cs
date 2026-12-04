@@ -114,13 +114,39 @@ namespace Game.Tests.PlayMode
         [UnityTest]
         public IEnumerator LevelPicker_OnlyOffersOpenedLevels()
         {
-            LevelProgress.Unlock(3);
+            bool allOpen = _director.Catalog.allLevelsOpen;
+            _director.Catalog.allLevelsOpen = false;
+            try
+            {
+                LevelProgress.Unlock(3);
+                Object.FindAnyObjectByType<PauseMenu>().SetPaused(true);
+                yield return null; // the picker makes its buttons on its first frame
+                Assert.AreEqual(new[] { true, true, true, false, false }, PickerButtons());
+            }
+            finally
+            {
+                _director.Catalog.allLevelsOpen = allOpen; // the catalog is a project asset: put it back
+                Object.FindAnyObjectByType<PauseMenu>().SetPaused(false);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator LevelPicker_OffersEveryLevel_WhenTheCatalogOpensThemAll()
+        {
+            Assert.IsTrue(_director.Catalog.allLevelsOpen, "owner asked for every level in the pause menu");
+            Assert.AreEqual(1, LevelProgress.Unlocked);
             Object.FindAnyObjectByType<PauseMenu>().SetPaused(true);
             yield return null;
+            Assert.AreEqual(new[] { true, true, true, true, true }, PickerButtons());
+            Object.FindAnyObjectByType<PauseMenu>().SetPaused(false);
+        }
+
+        /// <summary>Which level buttons of the open pause menu can be pressed.</summary>
+        static bool[] PickerButtons()
+        {
             Button[] buttons = GameObject.Find("Levels").GetComponentsInChildren<Button>();
             Assert.AreEqual(5, buttons.Length);
-            Assert.AreEqual(new[] { true, true, true, false, false }, buttons.Select(b => b.interactable).ToArray());
-            Object.FindAnyObjectByType<PauseMenu>().SetPaused(false);
+            return buttons.Select(b => b.interactable).ToArray();
         }
 
         [UnityTest]
