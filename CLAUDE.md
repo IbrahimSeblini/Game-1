@@ -28,7 +28,7 @@ Assets/_Project/
   Data/  Prefabs/  Scenes/  Materials/
   Art/{Sprites,Backgrounds,VFX}   Audio/{Music,SFX}
 tools/   scripts (see below)   tools/staging/ = incoming assets (git-ignored)
-docs/    GDD, PROGRESS, WORLD_BIBLE, STYLE_GUIDE (after bible approval), ASSET_LOG
+docs/    GDD, PROGRESS, WORLD_BIBLE, STYLE_GUIDE, ASSET_LOG
 ```
 
 ## Commands (run from the project root in the VS Code terminal)
@@ -39,7 +39,7 @@ docs/    GDD, PROGRESS, WORLD_BIBLE, STYLE_GUIDE (after bible approval), ASSET_L
 | Run all tests | `.\tools\test.ps1` (or `-Mode EditMode`) |
 | Windows build | `.\tools\build.ps1` -> `Builds\Windows\Game.exe` |
 | Import staged assets | `.\tools\import_assets.ps1` (staging\sprites, sfx, music) |
-| Generate audio | `python tools\gen_audio.py sfx <name> "<prompt>" --seconds 0.6` (needs `.env`) |
+| Audio | free licensed packs (CC0 preferred) -> toolsstagingsfx, music; log licence
 | Placeholder assets | `python tools\make_placeholders.py` |
 | MCP servers | `claude mcp list` (pixellab must be Connected) |
 

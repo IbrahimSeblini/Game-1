@@ -9,10 +9,13 @@
 - Small, clearly marked hitbox. Every attack is telegraphed, readable and dodgeable.
 
 ## Structure
-- 8 sectors x 4 levels = 32 levels, ~5 minutes each. Boss on every 4th level (8 bosses; sector 7 is a two-boss fight).
+- 8 sectors x 5 levels = 40 levels, ~5 minutes each. Boss on every 5th level (8 bosses; sector 7 is a two-boss fight).
 - All bosses must be defeated to finish the game.
 - Each sector: own background, enemy variations, music, boss (lore in WORLD_BIBLE.md).
 - Bosses: 2+ phases with distinct patterns; final boss 3 phases. Art style: 1970s super-robot anime spirit (see WORLD_BIBLE.md). One new idea introduced per level.
+
+## Audio
+- Free packs with clear licences only (CC0 preferred, e.g. Kenney, OpenGameArt CC0, Freesound CC0). Log source + licence in ASSET_LOG.
 
 ## Economy (designed in Milestone 3)
 - Money from kills (kept on death), level completion and first-time completion (lost on death).

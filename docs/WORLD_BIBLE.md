@@ -1,4 +1,4 @@
-# World Bible — DRAFT v2 for approval
+# World Bible — v2, approved by owner 2026-12-04
 
 All names and designs below are invented for this game. Style: the 1970s Japanese **super-robot** anime the owner's
 father grew up with — horned heroic machines, bold red/blue/white/gold, glowing chest emblems, shouted attack names,
@@ -12,7 +12,7 @@ on **Earth**, where he hid under a new name: **Siblini President**, test pilot a
 Now Zharuun has found Earth. Siblini President takes the guardian machine back to the stars and flies a counter-strike
 all the way to the emperor's throne. **Every boss must be defeated to finish the game.**
 
-## Planets and sectors (8 sectors x 4 levels, boss on every 4th level)
+## Planets and sectors (8 sectors x 5 levels, boss on every 5th level)
 | # | Sector | Look | Boss |
 |---|---|---|---|
 | 1 | **Earth** — orbit and the skies over the research base | Blue sky to starry blue, clouds, sunset | Captain Grax |
@@ -59,7 +59,3 @@ Three lines, three tiers each. Each ally machine shares Saqrion's colours so the
 
 **Ending:** the emperor falls, Zharuun's fleets surrender, and Siblini President flies home to Earth.
 (Opening/ending dedication to be written at the end of the project.)
-
-## Open questions for the owner
-1. Approve or change any names?
-2. Is 8 sectors x 4 levels (32 levels) right, or keep 5 levels per sector (40 levels)?
