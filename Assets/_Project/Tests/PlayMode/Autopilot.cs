@@ -48,7 +48,7 @@ namespace Game.Tests.PlayMode
         readonly List<Collider2D> _found = new();
         readonly List<Threat> _threats = new();
         // Marked lines and beams: x, half width, top.
-        readonly List<Vector3> _columns = new();
+        readonly List<ColumnWarning> _columns = new();
         readonly Dictionary<Enemy, float> _columnSeen = new();
         readonly Dictionary<Bullet, float> _firstSeen = new();
         readonly Dictionary<Bullet, int> _seenFrame = new();
@@ -188,7 +188,7 @@ namespace Game.Tests.PlayMode
             foreach (Enemy enemy in _spawner.Alive)
                 if (Column(enemy, out ColumnWarning column) && _columnSeen.TryGetValue(enemy, out float seen) &&
                     now - seen >= _limits.noticeTime - 0.001f)
-                    _columns.Add(new Vector3(column.X, column.HalfWidth, column.Top));
+                    _columns.Add(column);
             foreach (Bullet b in _visible)
             {
                 if (now - _firstSeen[b] < _limits.noticeTime - 0.001f || !b.gameObject.activeInHierarchy) continue;
@@ -232,13 +232,13 @@ namespace Game.Tests.PlayMode
                 }
                 if (nearest < NearDistance) danger += NearCost * (NearDistance - nearest);
             }
-            foreach (Vector3 column in _columns)
+            foreach (ColumnWarning column in _columns)
             {
                 int inside = 0;
                 bool endsInside = false;
                 for (int k = 0; k < _path.Length; k++)
                 {
-                    endsInside = Mathf.Abs(_path[k].x - column.x) < column.y + own && _path[k].y < column.z;
+                    endsInside = column.Contains(_path[k], own);
                     if (endsInside) inside++;
                 }
                 // The way out that leaves the line soonest costs least.

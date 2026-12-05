@@ -55,6 +55,12 @@ namespace Game.Tests.EditMode
                 Assert.IsTrue(boss.phases[0].attacks.Any(a => a.part == head && a.kind == BossAttackKind.Beam));
             // Once both heads are gone, nothing needs them.
             Assert.IsTrue(boss.phases[2].attacks.All(a => a.part == 0));
+            // Laser pressure (owner): both horns fire at once, and the open furnace has a beam of its own.
+            BossConfig.Attack[] first = boss.phases[0].attacks;
+            Assert.IsTrue(Enumerable.Range(0, first.Length - 1).Any(i => first[i].kind == BossAttackKind.Beam &&
+                first[i].overlap && first[i + 1].kind == BossAttackKind.Beam && first[i + 1].part != first[i].part),
+                "a twin beam");
+            Assert.IsTrue(boss.phases[2].attacks.Any(a => a.kind == BossAttackKind.Beam), "the furnace beam");
         }
 
         [Test]

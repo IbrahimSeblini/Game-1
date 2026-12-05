@@ -112,8 +112,10 @@ namespace Game.Tests.PlayMode
             Assert.AreEqual(2, _power.Current);
         }
 
-        IEnumerator PlayWave(int count, bool killAll)
+        /// <summary>Plays one item wave, all destroyed or one escaped, with the ship at <paramref name="power"/>.</summary>
+        IEnumerator PlayWave(int count, bool killAll, int power = 3)
         {
+            while (_power.Current < power && _power.Raise()) { }
             _player.Invulnerable = true;
             _player.GetComponent<PlayerWeapon>().enabled = false;
             var level = ScriptableObject.CreateInstance<LevelDefinition>();
@@ -151,6 +153,14 @@ namespace Game.Tests.PlayMode
         {
             yield return PlayWave(3, false);
             Assert.AreEqual(0, Count<Pickup>(p => p.gameObject.activeInHierarchy));
+        }
+
+        [UnityTest]
+        public IEnumerator WeakShip_WaveWithAnEscapedEnemy_StillDropsItsReward()
+        {
+            // Catch-up: a ship below power 3 is never left without items.
+            yield return PlayWave(3, false, power: 1);
+            Assert.AreEqual(1, Count<Pickup>(p => p.gameObject.activeInHierarchy));
         }
 
         [UnityTest]

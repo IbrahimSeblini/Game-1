@@ -303,13 +303,16 @@ namespace Game.EditorTools
         }
 
         /// <summary>A marked path: dashed orange edges and downward chevrons, hanging from its top.</summary>
-        public static Sprite WarningColumn(string name, float width, float length)
+        public static Sprite WarningColumn(string name, float width, float length, float taper = 0f)
         {
             int w = Mathf.RoundToInt(width * PixelsPerUnit), h = Mathf.RoundToInt(length * PixelsPerUnit);
+            float taperPixels = taper * PixelsPerUnit;
             Color edge = Hex("#FF7A1E");
             return Paint(name, w, h, (x, y) =>
             {
-                float side = w / 2f - Mathf.Abs(x);
+                // Paint's y runs from -h/2 (bottom) to h/2 (top, where the enemy is).
+                float side = w / 2f * TaperShare(h / 2f - y, taperPixels) - Mathf.Abs(x);
+                if (side < 0f) return Color.clear;
                 Color c = edge;
                 if (side < 3f) c.a = Mathf.Repeat(y, 24f) < 15f ? 0.85f : 0.2f;
                 else c.a = Mathf.Repeat(y - Mathf.Abs(x) * 0.8f, 48f) < 7f ? 0.45f : 0.1f;
@@ -317,10 +320,27 @@ namespace Game.EditorTools
             }, "VFX");
         }
 
-        /// <summary>The Lancer's beam: a white-hot core in wavering toxic green, several frames that loop.</summary>
-        public static Sprite[] Beam(string name, float width, float length, int frameCount)
+        /// <summary>
+        /// Width share of a beam or its warning line at <paramref name="fromStart"/> pixels from where it leaves the
+        /// emitter: a point that flares open (a "&lt;" shape) over the first <paramref name="taperPixels"/>.
+        /// </summary>
+        static float TaperShare(float fromStart, float taperPixels)
+        {
+            if (taperPixels <= 0f || fromStart >= taperPixels) return 1f;
+            float t = Mathf.Clamp01(fromStart / taperPixels);
+            return 0.08f + 0.92f * Mathf.Pow(t, 0.7f);
+        }
+
+        /// <summary>
+        /// A beam: a white-hot core in wavering toxic green, several frames that loop. The top end (at the emitter)
+        /// flares open from a point over <paramref name="taper"/> units; a beam that ends on screen fades out over its
+        /// last <paramref name="fadeEnd"/> units.
+        /// </summary>
+        public static Sprite[] Beam(string name, float width, float length, int frameCount, float taper = 0f,
+            float fadeEnd = 0f)
         {
             int w = Mathf.RoundToInt(width * PixelsPerUnit), h = Mathf.RoundToInt(length * PixelsPerUnit);
+            float taperPixels = taper * PixelsPerUnit, fadePixels = fadeEnd * PixelsPerUnit;
             Color inner = Hex("#E6FFD2"), glow = Hex("#7CFF3C"), halo = Hex("#1F8A2E");
             var frames = new Sprite[frameCount];
             for (int f = 0; f < frameCount; f++)
@@ -330,12 +350,16 @@ namespace Game.EditorTools
                 for (int y = 0; y < h; y++)
                 {
                     float wave = Mathf.Sin(y * 0.11f + phase) * 0.07f + Mathf.Sin(y * 0.31f - phase * 2f) * 0.05f;
+                    // Rows are stored bottom first: the top row is at the emitter.
+                    float share = TaperShare(h - 1 - y, taperPixels);
+                    float fade = fadePixels > 0f ? Mathf.Clamp01(y / fadePixels) : 1f;
+                    share *= Mathf.Lerp(0.6f, 1f, fade);
                     for (int x = 0; x < w; x++)
                     {
-                        float d = Mathf.Abs(x + 0.5f - w / 2f) / (w / 2f) + wave;
+                        float d = Mathf.Abs(x + 0.5f - w / 2f) / (w / 2f * share) + wave * share;
                         if (d > 1f) continue;
                         Color c = d < 0.22f ? Color.white : d < 0.42f ? inner : d < 0.7f ? glow : halo;
-                        c.a = d < 0.7f ? 1f : d < 0.88f ? 0.7f : 0.35f;
+                        c.a = (d < 0.7f ? 1f : d < 0.88f ? 0.7f : 0.35f) * fade;
                         pixels[y * w + x] = c;
                     }
                 }

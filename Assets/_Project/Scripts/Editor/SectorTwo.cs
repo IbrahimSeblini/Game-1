@@ -19,27 +19,45 @@ namespace Game.EditorTools
         /// <summary>Warning lines and beams reach this far down: past the bottom of the screen from anywhere.</summary>
         const float ColumnLength = 28f;
         const float BeamPictureWidth = 1.1f, BeamHitWidth = 0.75f;
+        /// <summary>Beams and their warning lines flare open from a point over this length at the emitter.</summary>
+        const float BeamTaper = 1.4f;
+        /// <summary>The Cutter's beam reaches past the middle of the screen, not all the way across.</summary>
+        const float CutLength = 9.5f, CutFade = 1.4f;
 
         static Sprite _warningOrb;
 
         /// <summary>The Sector 2 enemies the waves are made of.</summary>
         public struct Cast
         {
-            public Enemy Rock, RockMedium, Mite, Driller, Sower, Pincer, Warden, Tumbler, Lancer, Boss;
+            public Enemy Rock, RockMedium, RockSide, RockMediumSide, Mite, Driller, Sower, Pincer, Warden, Tumbler,
+                Lancer, Cutter, Boss;
 
             public static Cast Build(Sprite warningOrb, Bullet bullet, Bullet bossBullet)
             {
                 _warningOrb = warningOrb;
-                Enemy small = RockPrefab("EnemyRockSmall", 2, 0.6f, 2, 0.33f, 2.4f, 2, null);
-                Enemy medium = RockPrefab("EnemyRockMedium", 1, 1f, 5, 0.62f, 2f, 4,
-                    Split("RockSplitMedium", small, 2, 0.45f, 1.9f));
-                Enemy big = RockPrefab("EnemyRockBig", 0, 1.5f, 12, 1f, 1.6f, 8,
-                    Split("RockSplitBig", medium, 2, 0.75f, 1.4f));
+                RockConfig drift = Data<RockConfig>("RockDrift", c =>
+                {
+                    c.drift = new Vector2(0.2f, 1.1f); c.spin = 45f; c.fromSide = false;
+                });
+                RockConfig side = Data<RockConfig>("RockDriftSide", c =>
+                {
+                    c.drift = new Vector2(0.2f, 1.1f); c.spin = 45f; c.fromSide = true;
+                    c.sideHeight = new Vector2(3f, 11f); c.sideEntryX = 8.8f; c.sideSpeed = new Vector2(1.7f, 2.7f);
+                });
+                Enemy small = RockPrefab("EnemyRockSmall", 2, 0.6f, 2, 0.33f, 2.4f, 2, null, drift);
+                SplitConfig mediumSplit = Split("RockSplitMedium", small, 2, 0.45f, 1.9f);
+                Enemy medium = RockPrefab("EnemyRockMedium", 1, 1f, 5, 0.62f, 2f, 4, mediumSplit, drift);
+                SplitConfig bigSplit = Split("RockSplitBig", medium, 2, 0.75f, 1.4f);
+                Enemy big = RockPrefab("EnemyRockBig", 0, 1.5f, 12, 1f, 1.6f, 8, bigSplit, drift);
                 var cast = new Cast
                 {
-                    Rock = big, RockMedium = medium, Mite = MitePrefab(bullet), Driller = DrillerPrefab(),
+                    Rock = big, RockMedium = medium,
+                    // The same rocks, coming in from the side (their pieces drift on like any other).
+                    RockSide = RockPrefab("EnemyRockSide", 0, 1.5f, 12, 1f, 1.6f, 8, bigSplit, side),
+                    RockMediumSide = RockPrefab("EnemyRockMediumSide", 1, 1f, 5, 0.62f, 2f, 4, mediumSplit, side),
+                    Mite = MitePrefab(bullet), Driller = DrillerPrefab(),
                     Sower = SowerPrefab(bullet), Pincer = PincerPrefab(bullet), Warden = WardenPrefab(bullet),
-                    Tumbler = TumblerPrefab(bullet), Lancer = LancerPrefab()
+                    Tumbler = TumblerPrefab(bullet), Lancer = LancerPrefab(), Cutter = CutterPrefab()
                 };
                 Enemy mine = cast.Sower.GetComponent<MineLayer>().Config.mine;
                 cast.Boss = BossPrefab("BossSkarvo", SkarvoLook(), SkarvoBody(),
@@ -78,16 +96,12 @@ namespace Game.EditorTools
             Set(go.AddComponent<EnemyShooter>(), ("warning", warning));
 
         static Enemy RockPrefab(string name, int picture, float scale, int hitPoints, float radius, float fallSpeed,
-            int gold, SplitConfig split)
+            int gold, SplitConfig split, RockConfig drift)
         {
             var config = Data<EnemyConfig>(name, c =>
             {
                 c.hitPoints = hitPoints; c.fallSpeed = fallSpeed; c.contactDamage = 2; c.specialCharge = 0.02f;
                 c.gold = gold; c.bulletPrefab = null;
-            });
-            var drift = Data<RockConfig>("RockDrift", c =>
-            {
-                c.drift = new Vector2(0.2f, 1.1f); c.spin = 45f;
             });
             Sprite art = ProceduralArt.Load($"{Art}/Backgrounds/asteroid_{picture}.png");
             return Prefab(name, art, config, radius, scale, (go, body, _) =>
@@ -288,8 +302,8 @@ namespace Game.EditorTools
             {
                 c.firstDelay = 0.4f; c.warnTime = 0.9f; c.fireTime = 0.8f; c.pause = 1.3f;
             });
-            Sprite line = ProceduralArt.WarningColumn("warning_beam", BeamHitWidth, ColumnLength);
-            Sprite[] frames = ProceduralArt.Beam("beam_lancer", BeamPictureWidth, ColumnLength, 6);
+            Sprite line = ProceduralArt.WarningColumn("warning_beam", BeamHitWidth, ColumnLength, BeamTaper);
+            Sprite[] frames = ProceduralArt.Beam("beam_lancer", BeamPictureWidth, ColumnLength, 6, BeamTaper);
             const float muzzle = 0.45f; // the lens, below the centre
             return Prefab("EnemyLancer", Picture("enemy_lancer"), config, 0.7f, 1.7f, (go, body, _) =>
             {
@@ -301,34 +315,77 @@ namespace Game.EditorTools
             });
         }
 
-        /// <summary>A warning line hanging from <paramref name="below"/> units under the enemy, and optionally its beam.</summary>
-        static ColumnWarning Column(GameObject go, Sprite line, float halfWidth, float below, GameObject beam = null)
+        /// <summary>
+        /// A warning line hanging from <paramref name="below"/> units in front of the enemy (under it, unless it is
+        /// turned), <paramref name="length"/> long, and optionally its beam.
+        /// </summary>
+        static ColumnWarning Column(GameObject go, Sprite line, float halfWidth, float below, GameObject beam = null,
+            float length = ColumnLength)
         {
-            GameObject picture = Child(go, "WarningLine", new Vector2(0f, -below - ColumnLength / 2f));
+            GameObject picture = Child(go, "WarningLine", new Vector2(0f, -below - length / 2f));
             AddSprite(picture, line, EnemyOrder - 3);
             picture.SetActive(false);
             var column = go.AddComponent<ColumnWarning>();
-            Set(column, ("line", picture), ("halfWidth", halfWidth), ("beam", beam));
+            Set(column, ("line", picture), ("halfWidth", halfWidth), ("beam", beam), ("length", below + length));
             return column;
         }
 
         /// <summary>
-        /// A beam down the column below the enemy: on the enemy-shot layer, with its own body so that the ship's
-        /// shots hitting the beam are not taken as hits on the enemy. Hidden until fired.
+        /// A beam down the lane in front of the enemy. Its root sits at the emitter and makes the beam shoot out when
+        /// fired; the beam itself is on the enemy-shot layer, with its own body so that the ship's shots hitting the
+        /// beam are not taken as hits on the enemy. The flared tip at the emitter does no harm. Hidden until fired.
         /// </summary>
-        static GameObject BeamObject(GameObject go, Sprite[] frames, float hitWidth, float below)
+        static GameObject BeamObject(GameObject go, Sprite[] frames, float hitWidth, float below,
+            float length = ColumnLength, float fadeEnd = 0f)
         {
-            GameObject beam = Child(go, "Beam", new Vector2(0f, -below - ColumnLength / 2f));
+            GameObject beam = Child(go, "Beam", new Vector2(0f, -below));
             beam.layer = EnemyShot;
-            AddSprite(beam, frames[0], EnemyShotOrder - 1);
-            Set(beam.AddComponent<FrameLoop>(), ("frames", frames));
-            var box = beam.AddComponent<BoxCollider2D>();
+            beam.AddComponent<BeamGrow>();
+            GameObject ray = Child(beam, "Ray", new Vector2(0f, -length / 2f));
+            ray.layer = EnemyShot;
+            AddSprite(ray, frames[0], EnemyShotOrder - 1);
+            Set(ray.AddComponent<FrameLoop>(), ("frames", frames));
+            var box = ray.AddComponent<BoxCollider2D>();
             box.isTrigger = true;
-            box.size = new Vector2(hitWidth, ColumnLength);
-            AddKinematicBody(beam);
-            beam.AddComponent<Hazard>();
+            // The flared tip and a fading end do no harm.
+            box.size = new Vector2(hitWidth, length - BeamTaper / 2f - fadeEnd / 2f);
+            box.offset = new Vector2(0f, (fadeEnd - BeamTaper) / 4f);
+            AddKinematicBody(ray);
+            ray.AddComponent<Hazard>();
             beam.SetActive(false);
             return beam;
+        }
+
+        /// <summary>
+        /// The Cutter: slides in at the edge of the screen, turned to face across it, marks a line and fires a cutting
+        /// beam part-way across. Dodged by going above or below it, or to the far side.
+        /// </summary>
+        static Enemy CutterPrefab()
+        {
+            var config = Data<EnemyConfig>("EnemyCutter", c =>
+            {
+                c.hitPoints = 12; c.fallSpeed = 0f; c.contactDamage = 3; c.specialCharge = 0.15f; c.gold = 22;
+                c.bulletPrefab = null;
+            });
+            var edge = Data<EdgeConfig>("CutterEdge", c =>
+            {
+                c.height = new Vector2(-6.5f, 5f); c.entryX = 8.8f; c.holdX = 6.6f; c.speed = 4.5f; c.stayTime = 6.2f;
+            });
+            var attack = Data<BeamConfig>("CutterBeam", c =>
+            {
+                c.firstDelay = 0.5f; c.warnTime = 1.1f; c.fireTime = 0.9f; c.pause = 1.5f;
+            });
+            Sprite line = ProceduralArt.WarningColumn("warning_cut", BeamHitWidth, CutLength, BeamTaper);
+            Sprite[] frames = ProceduralArt.Beam("beam_cut", BeamPictureWidth, CutLength, 6, BeamTaper, CutFade);
+            const float muzzle = 0.3f; // the green lens of its nozzle, in front of the centre
+            return Prefab("EnemyCutter", Picture("enemy_cutter"), config, 0.6f, 1.5f, (go, body, _) =>
+            {
+                GameObject beam = BeamObject(go, frames, BeamHitWidth, muzzle, CutLength, CutFade);
+                ColumnWarning column = Column(go, line, BeamHitWidth / 2f, muzzle, beam, CutLength);
+                Set(go.AddComponent<EdgeMovement>(), ("config", edge));
+                Set(go.AddComponent<BeamAttack>(), ("config", attack), ("column", column));
+                Bob(go, body);
+            });
         }
 
         // ------------------------------------------------------------------------------------------ Skarvo
@@ -349,6 +406,9 @@ namespace Game.EditorTools
         static Vector2[] Claws => new[] { OnSkarvo(20f, 110f), OnSkarvo(140f, 110f) };
         const float HeadRadius = 13f * SkarvoScale / ProceduralArt.PixelsPerUnit;
         const float HornBeamWidth = 1.3f, HornBeamPicture = 1.8f;
+        /// <summary>The furnace beam, once the core is open: wider, from under the chest between the heads.</summary>
+        const float FurnaceBeamWidth = 1.9f, FurnaceBeamPicture = 2.6f;
+        static float FurnaceMouth => -OnSkarvo(80f, 128f).y;
 
         static LevelBuilder.BossLook SkarvoLook() => new()
         {
@@ -361,13 +421,20 @@ namespace Game.EditorTools
             ExplosionScale = 6f,
             CoreColor = Hex("#7CFF3C"),
             Wrecks = new[] { LeftHead, RightHead },
-            WreckSize = 2.6f
+            WreckSize = 2.6f,
+            Extra = go =>
+            {
+                Sprite line = ProceduralArt.WarningColumn("warning_furnace", FurnaceBeamWidth, ColumnLength, BeamTaper);
+                Sprite[] frames = ProceduralArt.Beam("beam_furnace", FurnaceBeamPicture, ColumnLength, 6, BeamTaper);
+                GameObject beam = BeamObject(go, frames, FurnaceBeamWidth, FurnaceMouth);
+                Column(go, line, FurnaceBeamWidth / 2f, FurnaceMouth, beam);
+            }
         };
 
         /// <summary>Its own body: the furnace core, armoured until both heads are destroyed.</summary>
         static EnemyConfig SkarvoBody() => Data<EnemyConfig>("BossSkarvo", c =>
         {
-            c.hitPoints = 380; c.fallSpeed = 0f; c.contactDamage = 3; c.specialCharge = 0f; c.gold = 2500;
+            c.hitPoints = 330; c.fallSpeed = 0f; c.contactDamage = 3; c.specialCharge = 0f; c.gold = 2500;
             c.bulletPrefab = null;
         });
 
@@ -379,7 +446,7 @@ namespace Game.EditorTools
         {
             var config = Data<EnemyConfig>("BossSkarvoHead", c =>
             {
-                c.hitPoints = 220; c.fallSpeed = 0f; c.contactDamage = 3; c.specialCharge = 0.1f; c.gold = 300;
+                c.hitPoints = 185; c.fallSpeed = 0f; c.contactDamage = 3; c.specialCharge = 0.1f; c.gold = 300;
                 c.bulletPrefab = null;
             });
             const string name = "BossSkarvoHead";
@@ -407,18 +474,19 @@ namespace Game.EditorTools
             warning.SetActive(false);
             Set(go.AddComponent<BossPart>(), ("warning", warning));
 
-            Sprite line = ProceduralArt.WarningColumn("warning_horn", HornBeamWidth, ColumnLength);
-            Sprite[] frames = ProceduralArt.Beam("beam_horn", HornBeamPicture, ColumnLength, 6);
+            Sprite line = ProceduralArt.WarningColumn("warning_horn", HornBeamWidth, ColumnLength, BeamTaper);
+            Sprite[] frames = ProceduralArt.Beam("beam_horn", HornBeamPicture, ColumnLength, 6, BeamTaper);
             GameObject beam = BeamObject(go, frames, HornBeamWidth, HornTip);
             Column(go, line, HornBeamWidth / 2f, HornTip, beam);
             return SavePrefab(go, name).GetComponent<Enemy>();
         }
 
         /// <summary>
-        /// Skarvo fights with the belt itself. While both heads stand, its furnace is sealed: the left head hurls
-        /// asteroids and the right fires its drill beam, each also spits fans of shots, and the claws drop mines.
-        /// Break a head and the other rages (faster beams, rocks rain from above); break both and the furnace opens:
-        /// rings and spirals from the core, falling rocks and drones, until it is destroyed.
+        /// Skarvo fights with the belt itself, and with its beams: a beam keeps cutting while the next attacks come.
+        /// While both heads stand, its furnace is sealed: one head beams while the other spits fans, they hurl
+        /// asteroids, the claws drop mines, and now and then both horns fire at once. Break a head and the other rages
+        /// (longer beams, rocks rain from above); break both and the furnace opens: its own wide beam sweeps as it
+        /// sways, under rings, spirals, falling rocks and drones, until it is destroyed.
         /// </summary>
         static BossConfig SkarvoAttacks(Bullet bullet, Enemy head, Enemy rock, Enemy rockMedium, Enemy mine, Enemy mite)
         {
@@ -432,10 +500,11 @@ namespace Game.EditorTools
                 kind = BossAttackKind.AimedFan, part = head, count = count, angle = angle, bulletSpeed = speed,
                 volleys = volleys, volleyGap = gap, muzzles = new[] { jaws[head - 1] }, telegraph = 0.6f, pauseAfter = pause
             };
-            BossConfig.Attack Beam(int head, float warn, float fire, float pause) => new()
+            // part 0: the furnace beam. overlap: the next attacks start while it is still marked and firing.
+            BossConfig.Attack Beam(int part, float warn, float fire, float pause, bool overlap = false) => new()
             {
-                kind = BossAttackKind.Beam, part = head, count = 1, volleys = 1, telegraph = warn, duration = fire,
-                pauseAfter = pause
+                kind = BossAttackKind.Beam, part = part, count = 1, volleys = 1, telegraph = warn, duration = fire,
+                pauseAfter = pause, overlap = overlap
             };
             BossConfig.Attack Throw(int head, Enemy what, float pause) => new()
             {
@@ -453,6 +522,11 @@ namespace Game.EditorTools
                     kind = BossAttackKind.Ring, count = count, angle = twist, bulletSpeed = speed, volleys = volleys,
                     volleyGap = gap, muzzles = from, telegraph = 0.6f, pauseAfter = pause
                 };
+            BossConfig.Attack CoreFan(float pause) => new()
+            {
+                kind = BossAttackKind.AimedFan, count = 5, angle = 40f, bulletSpeed = 6.2f, volleys = 3,
+                volleyGap = 0.35f, muzzles = core, telegraph = 0.5f, pauseAfter = pause
+            };
 
             return Data<BossConfig>("BossSkarvoAttacks", c =>
             {
@@ -474,44 +548,45 @@ namespace Game.EditorTools
                     {
                         fromHealth = 1f, maxPartsLeft = 2, moveScale = 1f, attacks = new[]
                         {
-                            Fan(1, 5, 50f, 5.2f, 2, 0.45f, 0.9f),
-                            Beam(2, 1.1f, 1.0f, 1.0f),
-                            Throw(1, rock, 1.2f),
-                            Drop(mine, Claws, 1, 0f, 0.5f, 1.3f),
-                            Fan(2, 5, 50f, 5.2f, 2, 0.45f, 0.9f),
-                            Beam(1, 1.1f, 1.0f, 1.0f),
-                            Throw(2, rock, 1.2f)
+                            Beam(2, 1.0f, 1.5f, 0f, overlap: true), Fan(1, 5, 50f, 5.2f, 2, 0.45f, 0.8f),
+                            Throw(1, rock, 0.9f),
+                            Beam(1, 1.0f, 1.5f, 0f, overlap: true), Fan(2, 5, 50f, 5.2f, 2, 0.45f, 0.8f),
+                            Throw(2, rock, 0.9f),
+                            // Mines, which also leave both horns free for the next attack.
+                            Drop(mine, Claws, 1, 0f, 0.5f, 1.0f),
+                            // Both horns at once: stand between them, or outside.
+                            Beam(1, 1.1f, 1.4f, 0f, overlap: true), Beam(2, 1.1f, 1.4f, 1.0f)
                         }
                     },
-                    // One head left: it rages, and rocks fall from above.
+                    // One head left: it rages, its beam cuts longer, and rocks fall from above.
                     new BossConfig.Phase
                     {
                         fromHealth = 1f, maxPartsLeft = 1, moveScale = 1.4f, shout = "ONE HEAD DOWN!\nTWIN-HORN ENRAGED!",
                         attacks = new[]
                         {
-                            Beam(1, 0.9f, 1.3f, 0.6f), Beam(2, 0.9f, 1.3f, 0.6f),
-                            Drop(rockMedium, sky, 1, 0f, 0f, 1.2f),
-                            Fan(1, 7, 60f, 5.6f, 3, 0.4f, 1.0f), Fan(2, 7, 60f, 5.6f, 3, 0.4f, 1.0f),
-                            Drop(mine, Claws, 2, 0.8f, 0.5f, 1.2f),
-                            Throw(1, rock, 1.0f), Throw(2, rock, 1.0f)
+                            Beam(1, 0.9f, 1.8f, 0f, overlap: true), Beam(2, 0.9f, 1.8f, 0f, overlap: true),
+                            Fan(1, 7, 60f, 5.6f, 3, 0.4f, 0.6f), Fan(2, 7, 60f, 5.6f, 3, 0.4f, 0.6f),
+                            Drop(rockMedium, sky, 1, 0f, 0f, 0.8f),
+                            Drop(mine, Claws, 2, 0.8f, 0.5f, 1.0f),
+                            Beam(1, 0.8f, 1.8f, 0f, overlap: true), Beam(2, 0.8f, 1.8f, 0f, overlap: true),
+                            Throw(1, rock, 0.8f), Throw(2, rock, 0.8f),
+                            Fan(1, 5, 50f, 5.6f, 2, 0.4f, 0.8f), Fan(2, 5, 50f, 5.6f, 2, 0.4f, 0.8f)
                         }
                     },
-                    // Both heads gone: the furnace is open, and the core is the target.
+                    // Both heads gone: the furnace is open, the core is the target, and it beams from there.
                     new BossConfig.Phase
                     {
                         fromHealth = 1f, maxPartsLeft = 0, moveScale = 1.8f, shout = "THE FURNACE IS OPEN!\nSHOOT THE CORE!",
                         attacks = new[]
                         {
-                            Ring(12, 15f, 4.2f, 3, 0.5f, 1.2f, core),
-                            Drop(rockMedium, sky, 1, 0f, 0f, 1.0f),
-                            // Twin spirals from the claws, with clear lanes.
-                            Ring(3, -22f, 4.5f, 12, 0.22f, 1.4f, Claws),
-                            Drop(mite, Claws, 1, 0f, 0.5f, 1.0f),
-                            new BossConfig.Attack
-                            {
-                                kind = BossAttackKind.AimedFan, count = 5, angle = 40f, bulletSpeed = 6.2f, volleys = 3,
-                                volleyGap = 0.35f, muzzles = core, telegraph = 0.5f, pauseAfter = 1.2f
-                            }
+                            // The furnace beam sweeps with the sway, under twin spirals from the claws.
+                            Beam(0, 1.1f, 2.4f, 0f, overlap: true),
+                            Ring(3, -22f, 4.5f, 12, 0.22f, 1.0f, Claws),
+                            Ring(12, 15f, 4.2f, 3, 0.5f, 1.0f, core),
+                            Drop(rockMedium, sky, 1, 0f, 0f, 0.8f),
+                            Beam(0, 1.0f, 2.4f, 0f, overlap: true),
+                            CoreFan(1.0f),
+                            Drop(mite, Claws, 1, 0f, 0.5f, 1.0f)
                         }
                     }
                 };
@@ -554,6 +629,11 @@ namespace Game.EditorTools
             foreach (LevelDefinition level in levels) EditorUtility.SetDirty(level);
             EditorUtility.SetDirty(bossTest);
 
+            // Each of Skarvo's heads drops a power item when destroyed.
+            BossConfig skarvo = cast.Boss.GetComponent<BossBrain>().Config;
+            skarvo.partReward = power;
+            EditorUtility.SetDirty(skarvo);
+
             catalog.levels = catalog.levels.Concat(levels).ToArray();
             catalog.bossTests = catalog.bossTests.Append(bossTest).ToArray();
             EditorUtility.SetDirty(catalog);
@@ -594,8 +674,33 @@ namespace Game.EditorTools
             level.sky = Sky(sky);
         }
 
-        // Rewards (power, wingmen) drop from waves destroyed completely. Sweeping enemies (Pincer, Sower) enter from
-        // the side their x points to.
+        // Rewards (power, wingmen) drop from waves destroyed completely. Sweeping enemies (Pincer, Sower), side rocks
+        // and Cutters enter from the side their x points to.
+
+        /// <summary>
+        /// Keeps the belt busy between the set waves (owner: levels felt empty): from <paramref name="from"/> to
+        /// <paramref name="to"/> seconds, every <paramref name="every"/> seconds, a rock from the side (big and medium in
+        /// turn, sides alternating), and every <paramref name="mitesEvery"/> seconds three drones.
+        /// </summary>
+        static void Belt(Waves w, Cast c, float from, float to, float every, float mitesEvery)
+        {
+            int n = 0;
+            for (float t = from; t <= to; t += every, n++)
+                w.Add(t, n % 2 == 0 ? c.RockSide : c.RockMediumSide, 1, 0, n % 4 < 2 ? -1f : 1f);
+            n = 0;
+            for (float t = from + mitesEvery / 2f; t <= to; t += mitesEvery, n++)
+            {
+                float side = n % 2 == 0 ? 0.6f : -0.6f;
+                w.Add(t, c.Mite, 3, 0.5f, side, -side * 0.5f);
+            }
+        }
+
+        /// <summary>A Cutter every <paramref name="every"/> seconds, sides alternating.</summary>
+        static void Cutters(Waves w, Cast c, float from, float to, float every)
+        {
+            int n = 0;
+            for (float t = from; t <= to; t += every, n++) w.Add(t, c.Cutter, 1, 0, n % 2 == 0 ? 1f : -1f);
+        }
 
         /// <summary>Level 6: breakable asteroids, the drone and the Driller.</summary>
         static Wave[] Level6Waves(Cast c, Pickup power, Pickup wingmen)
@@ -643,6 +748,7 @@ namespace Game.EditorTools
             w.Add(274, c.RockMedium, 6, 0.4f, -0.85f, 0.34f);
             w.Add(280, c.Mite, 10, 0.3f, 0.85f, -0.19f);
             w.Add(286, c.Driller, 6, 0.5f, -0.8f, 0.32f);
+            Belt(w, c, 12f, 270f, 11f, 14f);
             return w.ToArray();
         }
 
@@ -685,7 +791,6 @@ namespace Game.EditorTools
             w.Add(212, c.Driller, 5, 0.6f, 0.8f, -0.4f);
             w.Add(220, c.Mite, 8, 0.35f, 0.85f, -0.24f, power);
             w.Add(228, c.Sower, 2, 0.8f, 1f, -2f);
-            w.Add(234, c.Pincer, 4, 0.6f, -1f, 0f);
             w.Add(240, c.Rock, 3, 0.7f, -0.7f, 0.7f);
             // Finale.
             w.Add(250, c.Pincer, 6, 0.6f, 1f, -2f, power);
@@ -694,10 +799,11 @@ namespace Game.EditorTools
             w.Add(270, c.Driller, 6, 0.5f, -0.8f, 0.32f);
             w.Add(278, c.Pincer, 6, 0.5f, -1f, 2f);
             w.Add(286, c.Mite, 10, 0.3f, 0.85f, -0.19f);
+            Belt(w, c, 12f, 272f, 10f, 12f);
             return w.ToArray();
         }
 
-        /// <summary>Level 8: the Warden and the machines it shields.</summary>
+        /// <summary>Level 8: the Warden and the machines it shields, and the Cutter.</summary>
         static Wave[] Level8Waves(Cast c, Pickup power, Pickup wingmen)
         {
             var w = new Waves();
@@ -746,6 +852,17 @@ namespace Game.EditorTools
             w.Add(278, c.Warden, 1, 0, 0f);
             w.Add(280, c.Mite, 10, 0.3f, 0.85f, -0.19f);
             w.Add(288, c.Sower, 2, 0.6f, -1f, 2f);
+            Belt(w, c, 12f, 272f, 10f, 12f);
+            // More gunships for the Wardens to shield (level 8 must press harder than level 7).
+            w.Add(52, c.Pincer, 3, 0.8f, 1f, -2f);
+            w.Add(108, c.Sower, 2, 1f, 1f, -2f);
+            w.Add(164, c.Pincer, 4, 0.7f, -1f, 2f);
+            w.Add(218, c.Pincer, 4, 0.7f, -1f, 2f);
+            w.Add(132, c.Pincer, 3, 0.8f, 1f, -2f);
+            w.Add(244, c.Pincer, 4, 0.6f, -1f, 2f);
+            // The Cutter arrives, alone first.
+            w.Add(32f, c.Cutter, 1, 0, -1f);
+            Cutters(w, c, 54f, 270f, 18f);
             return w.ToArray();
         }
 
@@ -759,11 +876,12 @@ namespace Game.EditorTools
             // The first item comes from a single file straight down the middle, which can be destroyed at power 1.
             w.Add(3, c.Mite, 4, 0.9f, 0f, 0f, power);
             w.Add(8, c.Mite, 6, 0.45f, -0.85f, 0.34f);
-            w.Add(10, c.Pincer, 2, 0.8f, -1f, 2f);
             w.Add(12, c.Driller, 2, 0.8f, 0.6f, -1.2f);
+            w.Add(17, c.Pincer, 2, 0.8f, -1f, 2f);
             w.Add(14, c.Mite, 5, 0.8f, 0f, 0f, power); // a second chance, in case the first item was lost
             w.Add(20, c.Lancer, 1, 0, -0.5f);
             w.Add(23, c.Tumbler, 1, 0, 0.45f, 0f, power);
+            w.Add(25, c.Mite, 4, 0.8f, 0f, 0f, power); // a third chance down the middle
             w.Add(29, c.Sower, 2, 1f, -1f, 2f);
             w.Add(34, c.Mite, 8, 0.35f, -0.85f, 0.24f, power);
             w.Add(41, c.Warden, 1, 0, 0f);
@@ -782,6 +900,9 @@ namespace Game.EditorTools
             w.Add(112, c.Mite, 10, 0.3f, -0.85f, 0.19f, power);
             w.Add(118, c.Rock, 3, 0.7f, 0.7f, -0.7f);
             w.Add(122, c.Pincer, 4, 0.5f, 1f, -2f, power);
+            // The belt and the Cutters hold off until the ship has had a chance to power up.
+            Belt(w, c, 18f, 120f, 9f, 11f);
+            Cutters(w, c, 30f, 118f, 16f);
             // Skarvo.
             w.Add(135, c.Boss, 1, 0, 0f);
             return w.ToArray();
@@ -834,6 +955,8 @@ namespace Game.EditorTools
             w.Add(278, c.Driller, 6, 0.5f, -0.8f, 0.32f);
             w.Add(284, c.Lancer, 2, 0.8f, -0.6f, 1.2f);
             w.Add(290, c.Tumbler, 3, 0.8f, 0.7f, -0.7f);
+            Belt(w, c, 12f, 272f, 9f, 11f);
+            Cutters(w, c, 40f, 270f, 15f);
             return w.ToArray();
         }
     }

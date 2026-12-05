@@ -7,7 +7,7 @@ using UnityEngine.TestTools;
 
 namespace Game.Tests.PlayMode
 {
-    /// <summary>The Sector 2 enemies: rocks, Warden, Sower and its mines, Driller, Tumbler, Lancer.</summary>
+    /// <summary>The Sector 2 enemies: rocks, Warden, Sower and its mines, Driller, Tumbler, Lancer, Cutter.</summary>
     public class SectorTwoTests
     {
         PlayerHealth _player;
@@ -189,6 +189,57 @@ namespace Game.Tests.PlayMode
             // Long enough for shots to enter the beam, too short for them to reach the Lancer.
             yield return new WaitForSeconds(0.2f);
             Assert.AreEqual(health, lancer.HitPoints);
+        }
+
+        [UnityTest]
+        public IEnumerator Cutter_TakesTheEdge_ThenItsBeamCutsAcross()
+        {
+            _player.transform.position = new Vector3(0f, -8f, 0f);
+            Enemy cutter = Spawn("EnemyCutter", -6f, 14f);
+            var column = cutter.GetComponent<ColumnWarning>();
+            yield return WaitUntil(() => column.Active, 5f);
+            Assert.IsTrue(column.Active, "the line is marked first");
+            Vector2 at = cutter.transform.position;
+            Assert.Less(at.x, -5f, "it holds at the left edge");
+            Assert.AreEqual(1f, column.Direction.x, 0.01f, "it faces across the screen");
+            Assert.IsTrue(column.Contains(at + Vector2.right * 4f, 0f), "the lane runs across");
+            Assert.IsFalse(column.Contains(at + Vector2.up * 2f, 0f));
+            Assert.IsFalse(column.Contains(at + Vector2.right * 14f, 0f), "it does not reach the far edge");
+
+            // Put the ship in the lane: the beam hurts it.
+            _player.transform.position = new Vector3(at.x + 4f, at.y, 0f);
+            yield return WaitUntil(() => column.Firing, 3f);
+            Assert.IsTrue(column.Firing);
+            yield return new WaitForSeconds(0.3f);
+            Assert.AreEqual(_player.Max - 1, _player.Current);
+        }
+
+        [UnityTest]
+        public IEnumerator SkarvoHead_Destroyed_DropsAPowerItem()
+        {
+            _player.Invulnerable = true;
+            _player.transform.position = new Vector3(0f, -8f, 0f);
+            Spawn("BossSkarvo", 0f, 14f);
+            yield return null;
+            Enemy head = _spawner.Alive.First(e => e.GetComponent<BossPart>() != null);
+            Destroy(head);
+            yield return null;
+            yield return null;
+            int items = Object.FindObjectsByType<Pickup>()
+                .Count(p => p.gameObject.activeInHierarchy && p.Kind == PickupKind.Power);
+            Assert.AreEqual(1, items, "one power item where the head was");
+        }
+
+        [UnityTest]
+        public IEnumerator SideRock_EntersFromItsSide_AndCrosses()
+        {
+            _player.Invulnerable = true;
+            Enemy rock = Spawn("EnemyRockSide", 6f, 14f);
+            float x = rock.transform.position.x;
+            Assert.Greater(x, 7.5f, "it starts off the right edge");
+            Assert.Less(rock.transform.position.y, 12f, "beside the screen, not above it");
+            yield return new WaitForSeconds(1f);
+            Assert.Less(rock.transform.position.x, x - 1f, "it crosses towards the left");
         }
 
         [UnityTest]

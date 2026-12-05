@@ -4,10 +4,9 @@ using UnityEngine;
 namespace Game
 {
     /// <summary>
-    /// The Lancer: while it hovers, marks the column below it, then fires a beam down it. Higher fire rates shorten
-    /// only the pause, never the warning.
+    /// The Lancer and the Cutter: while it holds still, marks the lane in front of it, then fires a beam down it.
+    /// Higher fire rates shorten only the pause, never the warning.
     /// </summary>
-    [RequireComponent(typeof(HoverMovement))]
     public class BeamAttack : MonoBehaviour, IEnemyPart
     {
         enum Phase { Pause, Warn, Fire }
@@ -15,14 +14,14 @@ namespace Game
         [SerializeField] BeamConfig config;
         [SerializeField] ColumnWarning column;
 
-        HoverMovement _hover;
+        IHoldsStill _hold;
         Action _fired;
         Phase _phase;
         float _timer, _fireRate = 1f;
 
         public bool Firing => column.Firing;
 
-        void Awake() => _hover = GetComponent<HoverMovement>();
+        void Awake() => _hold = GetComponent<IHoldsStill>();
 
         public void Arm(in EnemyContext context)
         {
@@ -34,7 +33,7 @@ namespace Game
 
         void Update()
         {
-            if (!_hover.IsHolding)
+            if (!_hold.IsHolding)
             {
                 column.Show(false);
                 column.Fire(false);

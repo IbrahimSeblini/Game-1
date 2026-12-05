@@ -41,6 +41,8 @@ namespace Game
             public Enemy summon;
             [Tooltip("Beam: how long it fires (the warning line shows for the telegraph time first).")]
             [Min(0)] public float duration;
+            [Tooltip("The attacks after it start at once, while this one is still running (a beam under fire).")]
+            public bool overlap;
         }
 
         [Serializable]
@@ -71,6 +73,8 @@ namespace Game
 
         [Tooltip("Parts with their own health (heads). While any is left, the boss's own weak point is armoured.")]
         public Part[] parts = Array.Empty<Part>();
+        [Tooltip("Item dropped where a part is destroyed (a reward mid-fight, and a way back for a weak ship). Optional.")]
+        public Pickup partReward;
 
         [Header("Attacks")]
         public Bullet bulletPrefab;

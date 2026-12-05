@@ -211,4 +211,19 @@ Owner: "love the background, love everything" (M3 approved).
   refreshes, no pool growth. PerfProbe's boss_health is now the combined health (heads included).
 - Not checked: levels 6-10 by hand, gamepad.
 
+## Milestone 6c (owner: harder Skarvo, beam look, fuller levels) — done, waiting for playtest
+- Beams flare open from the emitter ("<====") and shoot out; the end fades. Warning lines taper the same way.
+- Skarvo: beams keep firing while the next attack starts (horn beam + fan, both horns at once, furnace beam with
+  fans). Health 820 -> 700 (bot fights were 3+ minutes); each destroyed head drops a power item.
+- New enemy Cutter (L8-L10): slides in at a side edge, marks a line across, fires a beam part-way across.
+  Art: enemy_cutter (PixelLab, 10 generations; 140 of the 250 Sector 2 cap).
+- Rocks also come in from the sides; a belt of side rocks and drone trios runs through levels 6-10.
+- Catch-up: below power 3 any wave you hit pays its item, even if some enemies got away.
+- Level 10 opening is calmer (belt from 18 s, Cutters from 30 s, three Mite files down the middle with items).
+- 108/108 tests pass (32 EditMode, 76 PlayMode incl. beatability). Bot wins 6-10 on both seeds; Skarvo in 159 and
+  119 s, health 5/6. Pressure L6 2.0, L7 7.8, L8 8.2, L9 9.7, L10 11.1 (L7/L8 are close: earlier runs flipped once).
+- Build, Skarvo fight at 2560x1440 (-perfarsenal): 0.77 ms average, p99 1.56, worst 3.94, no pool growth. vSync did
+  not engage, so 144 Hz pacing is still not verified.
+- Not checked: levels 6-10 by hand, gamepad.
+
 ## Next: owner playtest of 6-10 and Skarvo art pick; then final Skarvo art.

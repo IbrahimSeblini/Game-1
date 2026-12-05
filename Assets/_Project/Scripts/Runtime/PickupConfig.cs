@@ -18,6 +18,9 @@ namespace Game
         [Tooltip("A wave still drops its item if at most this share of it escaped, rounded down " +
                  "(0.25: waves of 1-3 must be destroyed completely, 4-7 may lose one, 8-11 two).")]
         [Range(0, 1)] public float waveEscapeShare = 0.25f;
+        [Tooltip("Catch-up: while the ship's power is below this, a wave drops its item if any of it was destroyed, so " +
+                 "a weak ship is never stuck without items (0: off).")]
+        [Min(0)] public int catchUpBelowPower = 3;
 
         /// <summary>How many enemies of a wave of <paramref name="count"/> may escape without losing its item.</summary>
         public int EscapesAllowed(int count) => Mathf.FloorToInt(count * waveEscapeShare + 0.0001f);

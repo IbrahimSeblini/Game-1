@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
@@ -213,7 +214,8 @@ namespace Game.EditorTools
                     time = time, enemy = enemy, count = count, interval = interval, x = x, xStep = xStep, reward = reward
                 });
 
-            public Wave[] ToArray() => _waves.ToArray();
+            /// <summary>In time order (OrderBy keeps the order of waves added at the same time).</summary>
+            public Wave[] ToArray() => _waves.OrderBy(w => w.time).ToArray();
         }
 
         // Rewards (power, wingmen) drop from waves destroyed completely.

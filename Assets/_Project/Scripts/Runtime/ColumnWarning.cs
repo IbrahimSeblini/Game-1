@@ -3,22 +3,33 @@ using UnityEngine;
 namespace Game
 {
     /// <summary>
-    /// A marked column below an enemy: where its drill charge or beam is about to come, and for a beam enemy the beam
-    /// itself. The test bot reads it too, as a player would.
+    /// A marked lane in front of an enemy (below it, unless the enemy is turned): where its drill charge or beam is
+    /// about to come, and for a beam enemy the beam itself. The test bot reads it too, as a player would.
     /// </summary>
     public class ColumnWarning : MonoBehaviour, IEnemyPart
     {
         [SerializeField] GameObject line;
-        [Tooltip("The beam fired down the column. Optional.")]
+        [Tooltip("The beam fired down the lane. Optional.")]
         [SerializeField] GameObject beam;
         [SerializeField] float halfWidth = 0.6f;
+        [Tooltip("How far the lane reaches from the enemy.")]
+        [SerializeField, Min(0)] float length = 30f;
 
         /// <summary>The warning line is showing.</summary>
         public bool Active => line.activeSelf;
         public bool Firing => beam != null && beam.activeSelf;
         public float HalfWidth => halfWidth;
-        public float X => transform.position.x;
-        public float Top => transform.position.y;
+        /// <summary>The way the lane runs from the enemy: its own down.</summary>
+        public Vector2 Direction => -transform.up;
+
+        /// <summary>The point is in the lane, or within <paramref name="margin"/> of its sides.</summary>
+        public bool Contains(Vector2 point, float margin)
+        {
+            Vector2 offset = point - (Vector2)transform.position, along = Direction;
+            float forward = Vector2.Dot(offset, along);
+            float aside = Mathf.Abs(offset.x * along.y - offset.y * along.x);
+            return forward > 0f && forward < length && aside < halfWidth + margin;
+        }
 
         public void Show(bool show)
         {

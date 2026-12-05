@@ -4,7 +4,7 @@ namespace Game
 {
     /// <summary>Flies in, brakes, strafes from side to side for a while, then leaves sideways.</summary>
     [RequireComponent(typeof(Enemy))]
-    public class HoverMovement : MonoBehaviour
+    public class HoverMovement : MonoBehaviour, IHoldsStill
     {
         enum Phase { Arrive, Hold, Leave }
 

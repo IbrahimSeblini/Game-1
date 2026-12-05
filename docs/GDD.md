@@ -24,7 +24,8 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
 
 ## Arsenal (owner choices, 2026-12-04)
 - **Power** 1-5 (more bullets, then a wider spread). Power items drop from waves destroyed (almost) completely:
-  waves of 4+ may lose a quarter of their enemies off screen.
+  waves of 4+ may lose a quarter of their enemies off screen. Below power 3 any wave that is cleared from the
+  screen drops its item (catch-up). Each destroyed boss head also drops one.
   Every hit costs 1 power level; power resets each level.
 - **Star Lance**: kills fill a meter; when full, Space / right mouse / gamepad A or RT / on-screen button fires a
   lightning column (hurts enemies in it, clears enemy bullets, ship can't be hurt for 1.6 s).
@@ -60,15 +61,20 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
 - Pincer: enters from the sides, crosses firing downward.
 - Tumbler: armoured rock shell; breaks into two small fast drones.
 - Lancer: hovers, marks a line, fires a beam down it.
+- Cutter (owner 2026-12-05, new): slides in at a screen edge, marks a line across, fires a cutting beam part-way
+  across (dodge above, below, or on the far side).
+- Beams start as a point that flares open ("<====") and shoot out from the emitter.
+- Asteroids also come in from the sides; a steady belt of rocks and drones keeps every level busy.
 - One new idea per level: L6 asteroids + Driller, L7 Sower + Pincer, L8 Warden, L9 Tumbler + Lancer,
-  L10 everything + Skarvo the Twin-Horn (boss designed on Opus).
+  L10 everything + Skarvo the Twin-Horn (boss designed on Opus). Cutter from L8 on.
 - Colours: rust-orange armour, toxic green light. Enemy bullets stay magenta. Built: levels 6-10.
 - Rocks: big splits into 2 medium, each into 2 small. The Star Lance goes through the Warden's shield.
 - Boss Skarvo the Twin-Horn (L10, 135 s): two-headed rock beast. Each head is its own target (green weak point);
   the furnace core in its chest is sealed until both heads are gone. A head down = burnt wreck + new phase.
-  Phase 1 (2 heads): head fans, horn beams down a marked line, thrown big rocks, mines from the claws.
-  Phase 2 (1 head): faster; rocks fall from the sky, more beams and fans. Phase 3 (core open): core rings,
-  twin claw spirals, rock mites, aimed fans. Fights with asteroids, as the lore says.
+  Its beams keep cutting while its next attacks come (owner: more laser pressure).
+  Phase 1 (2 heads): one horn beams while the other head fans, thrown big rocks, mines, both horns at once.
+  Phase 2 (1 head): faster; longer beams, rocks fall from the sky, fans. Phase 3 (core open): a wide furnace beam
+  that sweeps as it sways, core rings, twin claw spirals, rock mites, aimed fans.
 
 ## Audio
 - Free packs with clear licences only (CC0 preferred, e.g. Kenney, OpenGameArt CC0, Freesound CC0). Log source + licence in ASSET_LOG.

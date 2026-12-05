@@ -160,6 +160,9 @@ namespace Game.EditorTools
                 c.overflowCharge = 0.25f;
                 // Owner balance rule (chaos is fun): a wave that loses a straggler still pays out.
                 c.waveEscapeShare = 0.25f;
+                // Owner playtests: levels were too empty and easy. Busier levels must not leave a weak ship stuck at
+                // power 1 (one missed item made every later item wave too hard): below power 3, any hit wave pays.
+                c.catchUpBelowPower = 3;
             });
             var special = Data<SpecialConfig>("StarLance", c =>
             {
@@ -363,7 +366,7 @@ namespace Game.EditorTools
             Set(collector, ("config", pickupConfig), ("health", health), ("power", power), ("wingmen", wingmen),
                 ("meter", meter));
             Set(new GameObject("WaveRewards").AddComponent<WaveRewards>(), ("director", director), ("spawner", spawner),
-                ("pools", pools), ("config", pickupConfig));
+                ("pools", pools), ("config", pickupConfig), ("power", power));
 
             var backdrop = new GameObject("Backdrop").AddComponent<ScrollingBackdrop>();
             Set(backdrop, ("director", director), ("display", display), ("material", _unlit), ("view", camera));
@@ -621,6 +624,8 @@ namespace Game.EditorTools
             [Tooltip("Where each part (head) sits: a scorch and fire appear there once it is destroyed.")]
             public Vector2[] Wrecks;
             public float WreckSize;
+            [Tooltip("Adds anything else the boss carries (a beam from its core). Optional.")]
+            public Action<GameObject> Extra;
         }
 
         /// <summary>
@@ -700,6 +705,7 @@ namespace Game.EditorTools
             Set(go.AddComponent<BossBrain>(), ("config", attacks), ("warning", warning), ("coreMarker", coreGlow),
                 ("wrecks", wrecks.ToArray()));
             Set(go.AddComponent<Hover>(), ("visual", body.transform));
+            look.Extra?.Invoke(go);
             return SavePrefab(go, name).GetComponent<Enemy>();
         }
 

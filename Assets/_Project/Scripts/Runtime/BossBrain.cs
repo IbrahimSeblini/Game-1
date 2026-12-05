@@ -25,6 +25,7 @@ namespace Game
         Collider2D _core;
         Transform _target;
         EnemySpawner _spawner;
+        Pools _pools;
         Pool<Bullet> _bullets;
         Action _fired;
         LevelDefinition.Difficulty _difficulty;
@@ -78,6 +79,7 @@ namespace Game
         {
             _target = target;
             _spawner = spawner;
+            _pools = pools;
             _bullets = pools.For(config.bulletPrefab);
             _fired = fired;
             _difficulty = difficulty;
@@ -127,8 +129,17 @@ namespace Game
             for (int i = 0; i < wrecks.Length && i < _parts.Length; i++)
             {
                 bool gone = !_parts[i].gameObject.activeSelf;
-                if (wrecks[i].activeSelf != gone) wrecks[i].SetActive(gone);
+                if (wrecks[i].activeSelf == gone) continue;
+                wrecks[i].SetActive(gone);
+                if (gone) DropReward(_parts[i].transform.position);
             }
+        }
+
+        void DropReward(Vector3 at)
+        {
+            if (config.partReward == null) return;
+            Pool<Pickup> pool = _pools.For(config.partReward);
+            pool.Get(at).Drop(pool.ReleaseAction);
         }
 
         int DuePhase => config.PhaseFor(Health01, PartsLeft);
@@ -153,8 +164,11 @@ namespace Game
             {
                 BossConfig.Attack[] attacks = config.phases[Phase].attacks;
                 for (int a = 0; a < attacks.Length && !PhaseDue; a++)
-                    if (Performer(attacks[a], out _))
-                        yield return Perform(attacks[a]);
+                {
+                    if (!Performer(attacks[a], out _)) continue;
+                    if (attacks[a].overlap) StartCoroutine(Perform(attacks[a]));
+                    else yield return Perform(attacks[a]);
+                }
                 // At least one frame per cycle, even if every attack is instant or skipped.
                 yield return null;
                 if (!PhaseDue) continue;
@@ -193,11 +207,20 @@ namespace Game
             yield return Wait(attack.pauseAfter / _difficulty.fireRate);
         }
 
-        /// <summary>A part marks the column below it, then fires its beam down it. Only the pause shortens with fire rate.</summary>
+        /// <summary>
+        /// The boss or a part marks the column below it, then fires its beam down it. Only the pause shortens with fire
+        /// rate. A beam still marked or firing from before is let finish first.
+        /// </summary>
         IEnumerator Beam(BossConfig.Attack attack)
         {
             if (!Performer(attack, out Enemy part)) yield break;
             ColumnWarning column = (part != null ? part.gameObject : gameObject).GetComponent<ColumnWarning>();
+            if (column == null) yield break;
+            while (column.Active || column.Firing)
+            {
+                if (PhaseDue || !column.isActiveAndEnabled) yield break;
+                yield return null;
+            }
             column.Show(true);
             for (float t = 0f; t < attack.telegraph && column.isActiveAndEnabled && !PhaseDue; t += Time.deltaTime)
                 yield return null;
