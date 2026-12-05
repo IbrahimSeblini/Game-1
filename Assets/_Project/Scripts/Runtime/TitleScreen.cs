@@ -1,4 +1,5 @@
 using System;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
@@ -14,7 +15,7 @@ namespace Game
     {
         [SerializeField] LevelCatalog catalog;
         [SerializeField] Button playButton;
-        [SerializeField] Text playHint;
+        [SerializeField] TMP_Text playHint;
         [SerializeField] Button hangarButton;
         [SerializeField] Button quitButton;
 

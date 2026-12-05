@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using TMPro;
 using UnityEditor;
 using UnityEngine;
 
@@ -12,7 +13,6 @@ namespace Game.EditorTools
     public static class UiArt
     {
         const string Folder = "Assets/_Project/Art/UI";
-        const string Fonts = "Assets/_Project/Art/Fonts";
         const int PixelsPerUnit = 100; // the interface's own scale: one pixel is one unit of a 720 x 1280 screen
 
         static readonly Color32 Black = Hex("05060F"), Navy = Hex("0E1433"), NavyLight = Hex("1B2658");
@@ -22,11 +22,11 @@ namespace Game.EditorTools
         /// <summary>Everything the interface builders need.</summary>
         public sealed class Kit
         {
-            public Sprite Panel, Plate, HeadingPlate, Track, Fill;
+            public Sprite Panel, Plate, Card, HeadingPlate, Track, Fill;
             public Sprite Button, ButtonHover, ButtonPressed, ButtonDisabled, ButtonCurrent;
             public Sprite PipHealth, PipPower, LanceFrame, LanceCharge, LanceGlow, PauseIcon;
             public Sprite Emblem, IconHealth, IconPower, IconLance, IconBoss, IconHero, IconMedal, IconWing, IconGold;
-            public Font Heading, Body;
+            public TMP_FontAsset Heading, Body;
         }
 
         public static Kit Build()
@@ -34,7 +34,8 @@ namespace Game.EditorTools
             var kit = new Kit
             {
                 Panel = Panel(),
-                Plate = Plate(),
+                Plate = Plate("ui_plate", 215),
+                Card = Plate("ui_card", 255),
                 HeadingPlate = HeadingPlate(),
                 Track = Track(),
                 Fill = Fill(),
@@ -58,8 +59,8 @@ namespace Game.EditorTools
                 IconMedal = Imported("ui_icon_medal"),
                 IconWing = Imported("ui_icon_wing"),
                 IconGold = Coin(),
-                Heading = LoadFont("Rajdhani-Bold"),
-                Body = LoadFont("Rajdhani-SemiBold")
+                Heading = UiFonts.Load("Rajdhani-Bold"),
+                Body = UiFonts.Load("Rajdhani-SemiBold")
             };
             return kit;
         }
@@ -79,14 +80,17 @@ namespace Game.EditorTools
             return Rivet(rx - 18, ry - 18, out Color32 rivet) ? rivet : WithAlpha(Navy, 245);
         });
 
-        /// <summary>Small dark backing plate for the gauges of the HUD.</summary>
-        static Sprite Plate() => Draw("ui_plate", 32, 32, 12, (x, y, w, h) =>
+        /// <summary>
+        /// Small dark plate: see-through behind the gauges of the HUD, solid behind the hangar's cards (no stars between
+        /// the words).
+        /// </summary>
+        static Sprite Plate(string name, byte opacity) => Draw(name, 32, 32, 12, (x, y, w, h) =>
         {
             int d = Depth(x, y, w, h, 8, out bool lit);
             if (d < 0) return default;
             if (d < 2) return Black;
             if (d < 4) return lit ? Steel : SteelDark;
-            return WithAlpha(Navy, 215);
+            return WithAlpha(Navy, opacity);
         });
 
         /// <summary>Red banner with a gold edge, behind a screen's heading.</summary>
@@ -289,13 +293,6 @@ namespace Game.EditorTools
             importer.SetTextureSettings(settings);
             importer.SaveAndReimport();
             return AssetDatabase.LoadAssetAtPath<Sprite>(path);
-        }
-
-        static Font LoadFont(string name)
-        {
-            var font = AssetDatabase.LoadAssetAtPath<Font>($"{Fonts}/{name}.ttf");
-            if (font == null) throw new FileNotFoundException("Missing font: " + name);
-            return font;
         }
 
         static Color32 Hex(string hex)

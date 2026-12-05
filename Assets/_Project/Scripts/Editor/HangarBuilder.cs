@@ -1,4 +1,5 @@
 using UnityEditor.SceneManagement;
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -75,14 +76,14 @@ namespace Game.EditorTools
                 Object.DestroyImmediate(tabs[i].transform.Find("Caption").gameObject);
                 UiFactory.Art(tabs[i].transform, "Icon", category.icon, Middle, Vector2.zero, new Vector2(60, 60));
             }
-            Text categoryTitle = ui.Heading(area, "Category", new Vector2(0, 138), 30, UiFactory.Gold);
-            Text categoryTagline = ui.Body(area, "Tagline", new Vector2(0, 102), 18, UiFactory.Dim);
+            TMP_Text categoryTitle = ui.Heading(area, "Category", new Vector2(0, 138), 30, UiFactory.Gold);
+            TMP_Text categoryTagline = ui.Body(area, "Tagline", new Vector2(0, 102), 18, UiFactory.Dim);
 
             var cards = new UpgradeCard[CardCount];
             for (int i = 0; i < CardCount; i++) cards[i] = Card(ui, area, i, new Vector2(0, 16 - i * 132));
 
             // ---- Back into the game.
-            (Button play, Text hint) = TitleBuilder.PlayButton(ui, area, new Vector2(-170, -526), new Vector2(330, 96));
+            (Button play, TMP_Text hint) = TitleBuilder.PlayButton(ui, area, new Vector2(-170, -526), new Vector2(330, 96));
             Button menu = ui.Button(area, "Main menu", Middle, new Vector2(172, -526), new Vector2(300, 80));
 
             LevelBuilder.Set(canvas.gameObject.AddComponent<HangarScreen>(), ("catalog", upgrades), ("levels", levels),
@@ -99,19 +100,19 @@ namespace Game.EditorTools
         /// </summary>
         static UpgradeCard Card(UiFactory ui, RectTransform parent, int index, Vector2 position)
         {
-            Image plate = UiFactory.Sliced(parent, $"Card{index + 1}", ui.Kit.Plate, Middle, position, CardSize);
+            Image plate = UiFactory.Sliced(parent, $"Card{index + 1}", ui.Kit.Card, Middle, position, CardSize);
             var card = (RectTransform)plate.transform;
             float left = -CardSize.x / 2f + 20f;
 
-            Text title = Left(ui.Heading(card, "Title", Vector2.zero, 26, UiFactory.Gold), new Vector2(left, 32), 300);
+            TMP_Text title = Left(ui.Heading(card, "Title", Vector2.zero, 26, UiFactory.Gold), new Vector2(left, 32), 300);
             PipRow levels = LevelUiBuilder.Pips(card, "Levels", new Vector2(290, -24), ui.Kit.PipPower, -3,
                 UiFactory.Gold);
-            Text description = Left(ui.Body(card, "Description", Vector2.zero, 18, UiFactory.Dim), new Vector2(left, 0),
+            TMP_Text description = Left(ui.Body(card, "Description", Vector2.zero, 18, UiFactory.Dim), new Vector2(left, 0),
                 450);
-            Text effect = Left(ui.Body(card, "Effect", Vector2.zero, 20, UiFactory.Ink), new Vector2(left, -32), 450);
+            TMP_Text effect = Left(ui.Body(card, "Effect", Vector2.zero, 20, UiFactory.Ink), new Vector2(left, -32), 450);
 
             Button buy = ui.Button(card, "Buy", Middle, new Vector2(232, 0), new Vector2(170, 76), 26);
-            var price = buy.transform.Find("Caption").GetComponent<Text>();
+            var price = buy.transform.Find("Caption").GetComponent<TMP_Text>();
             price.rectTransform.anchoredPosition = new Vector2(14, 0);
             Image coin = UiFactory.Art(buy.transform, "Coin", ui.Kit.IconGold, Middle, new Vector2(-52, 0),
                 new Vector2(30, 30));
@@ -123,13 +124,13 @@ namespace Game.EditorTools
         }
 
         /// <summary>Text starting at <paramref name="position"/>, reading rightwards, <paramref name="width"/> wide.</summary>
-        static Text Left(Text text, Vector2 position, float width)
+        static TMP_Text Left(TMP_Text text, Vector2 position, float width)
         {
             RectTransform rect = text.rectTransform;
             rect.pivot = new Vector2(0f, 0.5f);
             rect.sizeDelta = new Vector2(width, rect.sizeDelta.y);
             rect.anchoredPosition = position;
-            text.alignment = TextAnchor.MiddleLeft;
+            text.alignment = TextAlignmentOptions.Left;
             return text;
         }
     }

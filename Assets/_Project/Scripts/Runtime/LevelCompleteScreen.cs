@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -11,7 +12,7 @@ namespace Game
     public class LevelCompleteScreen : MonoBehaviour
     {
         [SerializeField] GameObject panel;
-        [SerializeField] Text heading;
+        [SerializeField] TMP_Text heading;
         [SerializeField] Button nextButton;
         [SerializeField] Button hangarButton;
         [SerializeField] Button replayButton;

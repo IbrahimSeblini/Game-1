@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -6,12 +7,12 @@ namespace Game
     /// <summary>One upgrade in the hangar: name, what it does, its level now and next, and the button that buys it.</summary>
     public class UpgradeCard : MonoBehaviour
     {
-        [SerializeField] Text title;
-        [SerializeField] Text description;
-        [SerializeField] Text effect;
+        [SerializeField] TMP_Text title;
+        [SerializeField] TMP_Text description;
+        [SerializeField] TMP_Text effect;
         [SerializeField] PipRow levels;
         [SerializeField] Button buyButton;
-        [SerializeField] Text price;
+        [SerializeField] TMP_Text price;
         [SerializeField] GameObject priceCoin;
         [SerializeField] string notBought = "none";
         [SerializeField] string maxed = "MAX";

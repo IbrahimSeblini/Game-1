@@ -54,8 +54,8 @@ namespace Game.Tests.PlayMode
             card.BuyButton.onClick.Invoke();
             Assert.AreEqual(1, Profile.LevelOf(UpgradeStat.BeamDamage));
             Assert.AreEqual(1000 - price, Profile.Gold);
-            Assert.AreEqual(GoldLabel.Format(card.Upgrade.costs[1]), card.BuyButton.GetComponentInChildren<UnityEngine.UI.Text>().text);
-            var purse = GameObject.Find("Purse").GetComponentInChildren<GoldLabel>().GetComponent<UnityEngine.UI.Text>();
+            Assert.AreEqual(GoldLabel.Format(card.Upgrade.costs[1]), card.BuyButton.GetComponentInChildren<TMPro.TMP_Text>().text);
+            var purse = GameObject.Find("Purse").GetComponentInChildren<GoldLabel>().GetComponent<TMPro.TMP_Text>();
             Assert.AreEqual(GoldLabel.Format(1000 - price), purse.text);
         }
 

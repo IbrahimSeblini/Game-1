@@ -44,3 +44,6 @@ Every asset that ships in the game. Placeholders are marked and get replaced.
 | Art/Fonts/Rajdhani-Bold.ttf, Rajdhani-SemiBold.ttf | Google Fonts repository (ofl/rajdhani), (c) Indian Type Foundry | headings (Bold), all other text (SemiBold) | 2026-12-05 | SIL Open Font License 1.1 (Rajdhani-OFL.txt beside them) |
 | Art/UI/ui_icon_gold.png | Scripts/Editor/UiArt.cs (code-drawn) | gold coin with a star, for the purse and prices | 2026-12-05 | Own work |
 | Art/Sprites/bullet_player_crit.png | Scripts/Editor/ProceduralArt.cs (code-drawn) | white-hot player bullet for critical shots | 2026-12-05 | Own work |
+| Art/Fonts/Rajdhani-Bold SDF.asset, Rajdhani-SemiBold SDF.asset | Scripts/Editor/UiFonts.cs, generated from the Rajdhani .ttf files (printable ASCII) | sharp interface text | 2026-12-05 | SIL Open Font License 1.1 (from Rajdhani) |
+| Art/UI/ui_card.png | Scripts/Editor/UiArt.cs (code-drawn) | solid plate behind the hangar cards | 2026-12-05 | Own work |
+| Assets/TextMesh Pro/ (TMP Essential Resources: shaders, settings, LiberationSans) | bundled with the uGUI 2.0 package, imported unchanged | needed by the sharp text; LiberationSans unused | 2026-12-05 | Unity Companion License; LiberationSans SIL OFL 1.1 |

@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -8,7 +9,7 @@ namespace Game
     {
         [SerializeField] LevelDirector director;
         [SerializeField] GameObject panel;
-        [SerializeField] Text title;
+        [SerializeField] TMP_Text title;
         [SerializeField] RectTransform fill;
 
         Enemy _boss;

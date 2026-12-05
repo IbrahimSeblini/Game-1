@@ -1,4 +1,5 @@
 using System.Globalization;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -7,7 +8,7 @@ namespace Game
     /// <summary>A gold amount on screen: in a level, what it has earned; on the title and in the hangar, the purse.</summary>
     public class GoldLabel : MonoBehaviour
     {
-        [SerializeField] Text label;
+        [SerializeField] TMP_Text label;
         [Tooltip("In a level: shows its earnings. Leave empty to show the saved purse.")]
         [SerializeField] LevelGold level;
 

@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -13,11 +14,11 @@ namespace Game
         [SerializeField] Button[] tabs;
         [SerializeField] Sprite tabSprite;
         [SerializeField] Sprite currentTabSprite;
-        [SerializeField] Text categoryTitle;
-        [SerializeField] Text categoryTagline;
+        [SerializeField] TMP_Text categoryTitle;
+        [SerializeField] TMP_Text categoryTagline;
         [SerializeField] UpgradeCard[] cards;
         [SerializeField] Button playButton;
-        [SerializeField] Text playHint;
+        [SerializeField] TMP_Text playHint;
         [SerializeField] Button menuButton;
 
         /// <summary>The tab shown, from 0.</summary>

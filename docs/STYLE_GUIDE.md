@@ -34,6 +34,8 @@ Najmara green-gold/ash · Dark Moon black/bone · Outer Rings steel-blue/violet 
 - Navy metal plates with cut corners, gold bevel, rivets; red heading banner. Buttons: blue, red when selected,
   gold for the level being played. Slanted armour segments for health (red) and power (gold).
 - Fonts: Rajdhani Bold (headings, shouts), Rajdhani SemiBold (everything else), SIL OFL. Clean, not arcade (owner).
+  Drawn as sharp text (TextMeshPro SDF, Art/Fonts/*SDF.asset) with a soft dark shadow, no pixel outline.
+  Text sits on solid plates where the background would show through it (hangar cards).
 - Code-drawn in `Scripts/Editor/UiArt.cs` at 1 pixel = 1 unit of the 720x1280 screen; emblem and icons from PixelLab.
 
 ## Generation prompts (PixelLab)

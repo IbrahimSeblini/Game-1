@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -70,8 +71,8 @@ namespace Game.EditorTools
             titleObject.transform.SetParent(area, false);
             var titleGroup = titleObject.GetComponent<CanvasGroup>();
             titleGroup.blocksRaycasts = false;
-            Text title = ui.Heading(titleObject.transform, "Title", new Vector2(0, 160), 56, UiFactory.Gold);
-            Text subtitle = ui.Body(titleObject.transform, "Subtitle", new Vector2(0, 90), 28, UiFactory.Ink);
+            TMP_Text title = ui.Heading(titleObject.transform, "Title", new Vector2(0, 160), 56, UiFactory.Gold);
+            TMP_Text subtitle = ui.Body(titleObject.transform, "Subtitle", new Vector2(0, 90), 28, UiFactory.Ink);
 
             // ---- Star Lance button, bottom right: a gold socket that fills as the charge builds, and glows when ready.
             Vector2 corner = new(-90, 90);
@@ -103,8 +104,8 @@ namespace Game.EditorTools
             var calloutGroup = calloutObject.GetComponent<CanvasGroup>();
             calloutGroup.blocksRaycasts = false;
             calloutGroup.alpha = 0f;
-            Text callout = ui.Heading(calloutObject.transform, "Text", Vector2.zero, 40, UiFactory.Gold);
-            callout.lineSpacing = 1.4f; // boss messages take two lines
+            TMP_Text callout = ui.Heading(calloutObject.transform, "Text", Vector2.zero, 40, UiFactory.Gold);
+            callout.lineSpacing = 20f; // boss messages take two lines
             var callouts = calloutObject.AddComponent<Callouts>();
             LevelBuilder.Set(callouts, ("collector", collector), ("lance", lance), ("health", player), ("repair", repair),
                 ("wingmen", wingmen), ("recall", recall), ("label", callout), ("group", calloutGroup));
@@ -122,7 +123,7 @@ namespace Game.EditorTools
             RectTransform bossFill = Bar(kit, bossTrack.rectTransform, new Color(0.92f, 0.24f, 0.18f));
             UiFactory.Art(bossPanel, "Skull", kit.IconBoss, Middle, new Vector2(-290, -4), new Vector2(64, 64));
             LevelBuilder.Set(canvasObject.AddComponent<BossHealthBar>(), ("director", director),
-                ("panel", bossPanel.gameObject), ("title", bossPanel.Find("Name").GetComponent<Text>()),
+                ("panel", bossPanel.gameObject), ("title", bossPanel.Find("Name").GetComponent<TMP_Text>()),
                 ("fill", bossFill));
 
             var hud = canvasObject.AddComponent<LevelHud>();
@@ -141,9 +142,9 @@ namespace Game.EditorTools
             ui.Body(pause, "LevelsHeading", new Vector2(0, -80), 28, UiFactory.Gold).text = "LEVELS";
             LevelPicker(ui, pause, new Vector2(0, -148), null, director);
 
-            Text help = ui.Body(pause, "Help", new Vector2(0, -282), 18, UiFactory.Dim);
+            TMP_Text help = ui.Body(pause, "Help", new Vector2(0, -282), 18, UiFactory.Dim);
             help.text = "Fly: drag, WASD or arrows\nStar Lance: Space or right click\nPause: Esc or P";
-            help.lineSpacing = 1.3f;
+            help.lineSpacing = 15f;
             ((RectTransform)help.transform).sizeDelta = new Vector2(600, 100);
 
             var pauseMenu = canvasObject.AddComponent<PauseMenu>();
@@ -155,8 +156,8 @@ namespace Game.EditorTools
                 "LEVEL COMPLETE", new Vector2(0, 230));
             Transform completed = donePanel.transform;
             UiFactory.Art(completed, "Medal", kit.IconMedal, Middle, new Vector2(0, 356), new Vector2(128, 128));
-            Text goldTotal = ui.Heading(completed, "GoldTotal", new Vector2(0, 152), 34, UiFactory.Gold);
-            Text goldDetail = ui.Body(completed, "GoldDetail", new Vector2(0, 112), 20, UiFactory.Dim);
+            TMP_Text goldTotal = ui.Heading(completed, "GoldTotal", new Vector2(0, 152), 34, UiFactory.Gold);
+            TMP_Text goldDetail = ui.Body(completed, "GoldDetail", new Vector2(0, 112), 20, UiFactory.Dim);
             LevelBuilder.Set(canvasObject.AddComponent<GoldSummary>(), ("gold", gold), ("total", goldTotal),
                 ("detail", goldDetail));
             Button next = ui.Button(completed, "Next level", Middle, new Vector2(0, 40));
@@ -165,7 +166,7 @@ namespace Game.EditorTools
             Button leaveToTitle = ui.Button(completed, "Main menu", Middle, new Vector2(0, -236));
             Button leave = ui.Button(completed, "Quit game", Middle, new Vector2(0, -328));
             var done = canvasObject.AddComponent<LevelCompleteScreen>();
-            LevelBuilder.Set(done, ("panel", donePanel), ("heading", completed.Find("Heading").GetComponent<Text>()),
+            LevelBuilder.Set(done, ("panel", donePanel), ("heading", completed.Find("Heading").GetComponent<TMP_Text>()),
                 ("nextButton", next), ("hangarButton", hangar), ("replayButton", replay), ("menuButton", leaveToTitle),
                 ("quitButton", leave), ("director", director), ("restart", restart));
             return screen;
@@ -175,12 +176,12 @@ namespace Game.EditorTools
         /// A coin and an amount of gold, left-aligned in <paramref name="parent"/>: the level's earnings when
         /// <paramref name="level"/> is given, otherwise the saved purse.
         /// </summary>
-        public static Text GoldLine(UiFactory ui, Transform parent, LevelGold level, float coinSize, int fontSize)
+        public static TMP_Text GoldLine(UiFactory ui, Transform parent, LevelGold level, float coinSize, int fontSize)
         {
             UiFactory.Art(parent, "Coin", ui.Kit.IconGold, new Vector2(0f, 0.5f), new Vector2(6 + coinSize / 2f, 0),
                 new Vector2(coinSize, coinSize));
-            Text amount = ui.Heading(parent, "Gold", Vector2.zero, fontSize, UiFactory.Gold);
-            amount.alignment = TextAnchor.MiddleLeft;
+            TMP_Text amount = ui.Heading(parent, "Gold", Vector2.zero, fontSize, UiFactory.Gold);
+            amount.alignment = TextAlignmentOptions.Left;
             // From just right of the coin to the plate's right edge.
             RectTransform rect = amount.rectTransform;
             float height = rect.sizeDelta.y;

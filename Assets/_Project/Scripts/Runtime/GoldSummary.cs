@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -7,8 +8,8 @@ namespace Game
     public class GoldSummary : MonoBehaviour
     {
         [SerializeField] LevelGold gold;
-        [SerializeField] Text total;
-        [SerializeField] Text detail;
+        [SerializeField] TMP_Text total;
+        [SerializeField] TMP_Text detail;
 
         void OnEnable() => gold.Settled += Show;
 

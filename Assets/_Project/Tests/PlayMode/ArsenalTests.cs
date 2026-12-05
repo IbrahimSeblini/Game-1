@@ -87,7 +87,7 @@ namespace Game.Tests.PlayMode
             _collector.Collect(PickupKind.Power);
             yield return null;
             yield return null;
-            Assert.AreEqual("POWER UP!", callout.GetComponentInChildren<UnityEngine.UI.Text>().text);
+            Assert.AreEqual("POWER UP!", callout.GetComponentInChildren<TMPro.TMP_Text>().text);
             Assert.Greater(callout.GetComponent<CanvasGroup>().alpha, 0.5f);
         }
 

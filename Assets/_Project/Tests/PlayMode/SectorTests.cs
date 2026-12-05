@@ -79,7 +79,7 @@ namespace Game.Tests.PlayMode
             Assert.AreSame(_director.Catalog.levels[2], _director.Level);
             Assert.AreEqual(2, _director.Index);
             yield return null; // titles are filled in on the first frame
-            Assert.AreEqual("LEVEL 3", GameObject.Find("Title").GetComponent<Text>().text);
+            Assert.AreEqual("LEVEL 3", GameObject.Find("Title").GetComponent<TMPro.TMP_Text>().text);
         }
 
         [UnityTest]
@@ -93,7 +93,7 @@ namespace Game.Tests.PlayMode
             Assert.AreEqual(2, LevelProgress.Unlocked);
 
             var next = GameObject.Find("Next level").GetComponent<Button>();
-            Assert.AreEqual("LEVEL 1 COMPLETE", GameObject.Find("CompletePanel/Heading").GetComponent<Text>().text);
+            Assert.AreEqual("LEVEL 1 COMPLETE", GameObject.Find("CompletePanel/Heading").GetComponent<TMPro.TMP_Text>().text);
             next.onClick.Invoke();
             yield return null;
             yield return null;
@@ -239,7 +239,7 @@ namespace Game.Tests.PlayMode
             var brain = boss.GetComponent<BossBrain>();
             var bar = Object.FindAnyObjectByType<BossHealthBar>();
             Assert.IsTrue(bar.IsShown);
-            StringAssert.Contains("CAPTAIN GRAX", GameObject.Find("BossBar/Name").GetComponent<Text>().text);
+            StringAssert.Contains("CAPTAIN GRAX", GameObject.Find("BossBar/Name").GetComponent<TMPro.TMP_Text>().text);
 
             yield return WaitUntil(() => brain.Engaged, 8f);
             Assert.IsTrue(brain.Engaged, "flies in and stops");

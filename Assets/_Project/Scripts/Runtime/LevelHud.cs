@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -9,8 +10,8 @@ namespace Game
         [SerializeField] LevelDirector director;
         [SerializeField] RectTransform progressFill;
         [SerializeField] CanvasGroup titleGroup;
-        [SerializeField] Text title;
-        [SerializeField] Text subtitle;
+        [SerializeField] TMP_Text title;
+        [SerializeField] TMP_Text subtitle;
         [SerializeField] float titleTime = 3f;
         [SerializeField] float titleFade = 0.5f;
 

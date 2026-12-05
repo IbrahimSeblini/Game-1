@@ -166,4 +166,8 @@ Owner: "love the background, love everything" (M3 approved).
   and reset PlayerPrefs, so the father starts with 0 gold.
 - Not checked: buying and playing with upgrades by hand, the economy over real replays, gamepad in the hangar.
 
+- Owner: hangar text looked "cheap in pixels". All game text now sharp (TextMeshPro, same Rajdhani font, soft
+  shadow instead of the 1-pixel outline); hangar cards solid so stars no longer show through the words. No
+  PixelLab: it only makes pixel fonts (owner agreed). Reviewed: hangar, title, HUD, pause, complete, intro, callout.
+
 ## Next: owner playtest of M5; then sound, or Sector 2, as the owner chooses.

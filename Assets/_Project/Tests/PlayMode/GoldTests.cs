@@ -74,7 +74,7 @@ namespace Game.Tests.PlayMode
             Assert.Greater(expected, 0);
             Assert.AreEqual(expected, _gold.FromKills);
             Assert.AreEqual(expected, Profile.Gold);
-            var counter = GameObject.Find("GoldPlate").GetComponentInChildren<GoldLabel>().GetComponent<Text>();
+            var counter = GameObject.Find("GoldPlate").GetComponentInChildren<GoldLabel>().GetComponent<TMPro.TMP_Text>();
             Assert.AreEqual(GoldLabel.Format(expected), counter.text);
 
             _player.Kill();
@@ -93,7 +93,7 @@ namespace Game.Tests.PlayMode
             Assert.AreEqual(bonus, _gold.WinBonus);
             Assert.IsTrue(Profile.HasWon(0));
             Assert.AreEqual(bonus, Store.Saved.gold, "saved at once");
-            Assert.AreEqual($"+{GoldLabel.Format(bonus)} GOLD", GameObject.Find("GoldTotal").GetComponent<Text>().text);
+            Assert.AreEqual($"+{GoldLabel.Format(bonus)} GOLD", GameObject.Find("GoldTotal").GetComponent<TMPro.TMP_Text>().text);
 
             yield return LoadLevel();
             yield return Win();

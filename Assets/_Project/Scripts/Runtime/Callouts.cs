@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -14,7 +15,7 @@ namespace Game
         [SerializeField] HullRepair repair;
         [SerializeField] Wingmen wingmen;
         [SerializeField] WingmanRecall recall;
-        [SerializeField] Text label;
+        [SerializeField] TMP_Text label;
         [SerializeField] CanvasGroup group;
         [SerializeField] float showTime = 1.1f;
         [SerializeField] float popScale = 1.4f;

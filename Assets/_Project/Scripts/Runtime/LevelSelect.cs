@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -37,7 +38,7 @@ namespace Game
                 Button button = i == 0 ? buttonTemplate : Instantiate(buttonTemplate, buttonTemplate.transform.parent);
                 bool bossTest = i == levels;
                 button.name = bossTest ? "BossTest" : $"Level{i + 1}";
-                button.GetComponentInChildren<Text>().text = bossTest ? bossTestLabel : (i + 1).ToString();
+                button.GetComponentInChildren<TMP_Text>().text = bossTest ? bossTestLabel : (i + 1).ToString();
                 if (bossTest)
                 {
                     var rect = (RectTransform)button.transform;

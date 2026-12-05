@@ -1,5 +1,6 @@
 using UnityEditor;
 using UnityEditor.SceneManagement;
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -60,7 +61,7 @@ namespace Game.EditorTools
             Image ship = Picture(area, "Hero", Sprites + "hero_saqrion.png", new Vector2(0, 66), 2f, Color.white);
             ship.gameObject.AddComponent<UiBob>();
 
-            (Button play, Text hint) = PlayButton(ui, area, new Vector2(0, -158), new Vector2(420, 96));
+            (Button play, TMP_Text hint) = PlayButton(ui, area, new Vector2(0, -158), new Vector2(420, 96));
             Button hangar = ui.Button(area, "Hangar", Middle, new Vector2(0, -258));
 
             ui.Body(area, "LevelsHeading", new Vector2(0, -338), 28, UiFactory.Gold).text = "LEVELS";
@@ -77,12 +78,12 @@ namespace Game.EditorTools
         }
 
         /// <summary>The big Play button, with the level it starts written under its caption.</summary>
-        internal static (Button play, Text hint) PlayButton(UiFactory ui, Transform parent, Vector2 position, Vector2 size)
+        internal static (Button play, TMP_Text hint) PlayButton(UiFactory ui, Transform parent, Vector2 position, Vector2 size)
         {
             Button play = ui.Button(parent, "Play", Middle, position, size, 40);
             var caption = (RectTransform)play.transform.Find("Caption");
             caption.anchoredPosition = new Vector2(0, 14);
-            Text hint = ui.Body(play.transform, "Hint", new Vector2(0, -24), 20, UiFactory.Gold);
+            TMP_Text hint = ui.Body(play.transform, "Hint", new Vector2(0, -24), 20, UiFactory.Gold);
             return (play, hint);
         }
 

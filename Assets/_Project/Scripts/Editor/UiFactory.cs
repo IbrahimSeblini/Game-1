@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
@@ -94,32 +95,29 @@ namespace Game.EditorTools
         }
 
         /// <summary>Regular text (menus, hints).</summary>
-        public Text Body(Transform parent, string name, Vector2 position, int size, Color color) =>
+        public TMP_Text Body(Transform parent, string name, Vector2 position, int size, Color color) =>
             Label(parent, name, position, size, color, Kit.Body);
 
         /// <summary>Bold text (headings and shouts).</summary>
-        public Text Heading(Transform parent, string name, Vector2 position, int size, Color color) =>
+        public TMP_Text Heading(Transform parent, string name, Vector2 position, int size, Color color) =>
             Label(parent, name, position, size, color, Kit.Heading);
 
-        static Text Label(Transform parent, string name, Vector2 position, int size, Color color, Font font)
+        /// <summary>Sharp text; its soft dark edge comes from the font's material (see <see cref="UiFonts"/>).</summary>
+        static TMP_Text Label(Transform parent, string name, Vector2 position, int size, Color color, TMP_FontAsset font)
         {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Text), typeof(Outline));
+            var go = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI));
             var rect = (RectTransform)go.transform;
             rect.SetParent(parent, false);
             rect.anchoredPosition = position;
             rect.sizeDelta = new Vector2(700, size * 1.6f);
-            var text = go.GetComponent<Text>();
+            var text = go.GetComponent<TextMeshProUGUI>();
             text.font = font;
-            text.fontSize = Mathf.RoundToInt(size * TypeScale);
-            text.alignment = TextAnchor.MiddleCenter;
-            text.horizontalOverflow = HorizontalWrapMode.Overflow;
-            text.verticalOverflow = VerticalWrapMode.Overflow;
+            text.fontSize = Mathf.Round(size * TypeScale);
+            text.alignment = TextAlignmentOptions.Center;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.overflowMode = TextOverflowModes.Overflow;
             text.color = color;
             text.raycastTarget = false;
-            var outline = go.GetComponent<Outline>();
-            // A thin dark edge: enough to read over the action without looking heavy.
-            outline.effectColor = new Color(0f, 0f, 0f, 0.7f);
-            outline.effectDistance = size >= 40 ? new Vector2(2, -2) : new Vector2(1, -1);
             return text;
         }
 
