@@ -10,7 +10,9 @@ namespace Game
         [SerializeField] PlayerHealth health;
 
         public int Current { get; private set; } = 1;
-        public int Max => weapon.MaxLevel;
+        /// <summary>Power levels past the standard ones (Overdrive upgrade).</summary>
+        public int ExtraLevels { get; set; }
+        public int Max => Mathf.Clamp(weapon.standardLevels + ExtraLevels, 1, weapon.MaxLevel);
         public bool IsMax => Current >= Max;
 
         public event Action<int> Changed;

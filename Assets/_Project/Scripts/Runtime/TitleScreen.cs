@@ -7,20 +7,21 @@ using UnityEngine.UI;
 namespace Game
 {
     /// <summary>
-    /// The first screen: Play carries on at the latest level opened, the level row picks one, or quit. Test launches
-    /// ("-level", "-perftest") go straight into the game.
+    /// The first screen: Play carries on at the latest level opened, the hangar sells upgrades, the level row picks a
+    /// level, or quit. Test launches ("-level", "-perftest") go straight into the game.
     /// </summary>
     public class TitleScreen : MonoBehaviour
     {
         [SerializeField] LevelCatalog catalog;
         [SerializeField] Button playButton;
         [SerializeField] Text playHint;
+        [SerializeField] Button hangarButton;
         [SerializeField] Button quitButton;
 
         static bool _launched;
 
         /// <summary>The level Play starts, from 0.</summary>
-        public int ContinueIndex => Mathf.Min(LevelProgress.Unlocked, catalog.Count) - 1;
+        public int ContinueIndex => LevelProgress.ContinueIndex(catalog);
 
         void Awake()
         {
@@ -35,6 +36,7 @@ namespace Game
             }
             playHint.text = $"LEVEL {ContinueIndex + 1}";
             playButton.onClick.AddListener(() => GameScenes.PlayLevel(ContinueIndex));
+            hangarButton.onClick.AddListener(GameScenes.OpenHangar);
             quitButton.onClick.AddListener(Application.Quit);
         }
 

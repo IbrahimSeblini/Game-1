@@ -84,6 +84,10 @@ namespace Game
         [Tooltip("Pause after the last enemy is gone before the level counts as won.")]
         [Min(0)] public float completeDelay = 2f;
         [Min(0)] public int prewarmPerEnemy = 8;
+        [Tooltip("Multiplies the gold of every enemy destroyed (later levels pay more). 0 = no gold.")]
+        [Min(0)] public float goldScale = 1f;
+        [Tooltip("Gold for winning the level the first time; replays pay a share of it (EconomyConfig).")]
+        [Min(0)] public int winGold;
         public Wave[] waves = Array.Empty<Wave>();
 
         [Header("Start (the developer boss test)")]

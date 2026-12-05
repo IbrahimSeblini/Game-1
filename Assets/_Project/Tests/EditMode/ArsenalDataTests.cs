@@ -10,10 +10,11 @@ namespace Game.Tests.EditMode
         static T Data<T>(string name) where T : Object => AssetDatabase.LoadAssetAtPath<T>($"Assets/_Project/Data/{name}.asset");
 
         [Test]
-        public void Weapon_HasFivePowerLevels_EachAtLeastAsStrongAsTheLast()
+        public void Weapon_HasFivePowerLevels_PlusTwoForOverdrive_EachAtLeastAsStrongAsTheLast()
         {
             WeaponConfig weapon = Data<WeaponConfig>("PlayerWeapon");
-            Assert.AreEqual(5, weapon.MaxLevel);
+            Assert.AreEqual(5, weapon.standardLevels);
+            Assert.AreEqual(7, weapon.MaxLevel);
             for (int i = 1; i < weapon.stages.Length; i++)
                 Assert.GreaterOrEqual(weapon.stages[i].barrels.Length, weapon.stages[i - 1].barrels.Length);
         }
@@ -43,7 +44,7 @@ namespace Game.Tests.EditMode
             int power = waves.Count(w => w.reward != null && w.reward.Kind == PickupKind.Power);
             int wingmen = waves.Count(w => w.reward != null && w.reward.Kind == PickupKind.Wingmen);
             // Enough power items to reach the top level even after a few hits.
-            Assert.GreaterOrEqual(power, Data<WeaponConfig>("PlayerWeapon").MaxLevel + 2);
+            Assert.GreaterOrEqual(power, Data<WeaponConfig>("PlayerWeapon").standardLevels + 2);
             Assert.GreaterOrEqual(wingmen, 2);
         }
 

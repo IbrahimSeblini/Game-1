@@ -3,17 +3,28 @@ using UnityEngine;
 
 namespace Game
 {
-    /// <summary>The pair of wingmen: they join from a pickup and leave as soon as the ship is hit.</summary>
+    /// <summary>
+    /// The pair of wingmen: they join from a pickup and leave as soon as the ship is hit, unless their armour (an
+    /// upgrade) holds.
+    /// </summary>
     public class Wingmen : MonoBehaviour
     {
         [SerializeField] WingmanConfig config;
         [SerializeField] PlayerHealth health;
         [SerializeField] Wingman[] craft;
 
+        int _armourLeft;
+
         public bool Active { get; private set; }
+        /// <summary>Hits they stay through before leaving, renewed each time they join (Wingman armour upgrade).</summary>
+        public int Armour { get; set; }
+        /// <summary>Multiplies their damage (Wingman guns upgrade).</summary>
+        public float DamageScale { get; set; } = 1f;
 
         /// <summary>True when they join, false when they leave.</summary>
         public event Action<bool> Changed;
+        /// <summary>The ship was hit and their armour kept them flying.</summary>
+        public event Action HeldOn;
 
         void Awake()
         {
@@ -22,13 +33,13 @@ namespace Game
 
         void OnEnable()
         {
-            health.Damaged += Dismiss;
+            health.Damaged += OnHit;
             health.Died += Dismiss;
         }
 
         void OnDisable()
         {
-            health.Damaged -= Dismiss;
+            health.Damaged -= OnHit;
             health.Died -= Dismiss;
             // The ship is switched off when it dies, before Died is raised. No event: the level is ending.
             Hide();
@@ -39,9 +50,26 @@ namespace Game
         {
             if (Active || health.IsDead) return false;
             Active = true;
-            for (int i = 0; i < craft.Length; i++) craft[i].Join(transform, config.offsets[i % config.offsets.Length]);
+            _armourLeft = Armour;
+            for (int i = 0; i < craft.Length; i++)
+            {
+                craft[i].DamageScale = DamageScale;
+                craft[i].Join(transform, config.offsets[i % config.offsets.Length]);
+            }
             Changed?.Invoke(true);
             return true;
+        }
+
+        void OnHit()
+        {
+            if (!Active) return;
+            if (_armourLeft <= 0)
+            {
+                Dismiss();
+                return;
+            }
+            _armourLeft--;
+            HeldOn?.Invoke();
         }
 
         public void Dismiss()

@@ -73,7 +73,8 @@ namespace Game.EditorTools
             Sprite orbArt = ProceduralArt.Load($"{Root}/Art/Sprites/enemy_orb.png");
             Sprite enemyShotArt = ProceduralArt.EnemyBullet();
 
-            Bullet playerBullet = BulletPrefab("PlayerBullet", ProceduralArt.PlayerBullet(), false);
+            Bullet playerBullet = BulletPrefab("PlayerBullet", ProceduralArt.PlayerBullet(), false,
+                critical: ProceduralArt.PlayerBulletCritical());
             Bullet enemyBullet = BulletPrefab("EnemyBullet", enemyShotArt, true);
             Bullet bossBullet = BulletPrefab("BossBullet", ProceduralArt.BossBullet(), true, 0.2f);
             SpriteAnimation smallBlast = EffectPrefab("EnemyExplosion", ProceduralArt.Explosion("blast_small", 96, 10, 3), 24f);
@@ -84,20 +85,20 @@ namespace Game.EditorTools
             var scoutConfig = Data<EnemyConfig>("EnemyScout", c =>
             {
                 c.hitPoints = 3; c.fallSpeed = 2.6f; c.swayAmplitude = 1.4f; c.swayFrequency = 1.6f; c.contactDamage = 2;
-                c.specialCharge = 0.05f;
+                c.specialCharge = 0.05f; c.gold = 6;
                 c.firstShotDelay = 0.9f; c.shotInterval = 1.8f; c.telegraphTime = 0.35f;
                 c.bulletSpeed = 6f; c.bulletDamage = 1; c.bulletCount = 1; c.spreadAngle = 0f; c.bulletPrefab = enemyBullet;
             });
             var diverConfig = Data<EnemyConfig>("EnemyDiver", c =>
             {
                 c.hitPoints = 2; c.fallSpeed = 4.5f; c.swayAmplitude = 0f; c.swayFrequency = 0f; c.contactDamage = 2;
-                c.specialCharge = 0.05f;
+                c.specialCharge = 0.05f; c.gold = 5;
                 c.bulletPrefab = null;
             });
             var gunshipConfig = Data<EnemyConfig>("EnemyGunship", c =>
             {
                 c.hitPoints = 26; c.fallSpeed = 1.1f; c.swayAmplitude = 0.8f; c.swayFrequency = 0.7f; c.contactDamage = 3;
-                c.specialCharge = 0.2f;
+                c.specialCharge = 0.2f; c.gold = 20;
                 c.firstShotDelay = 2f; c.shotInterval = 2.3f; c.telegraphTime = 0.6f;
                 c.bulletSpeed = 5.2f; c.bulletDamage = 1; c.bulletCount = 7; c.spreadAngle = 70f; c.bulletPrefab = enemyBullet;
             });
@@ -114,7 +115,7 @@ namespace Game.EditorTools
             // Raider (from Level 2): stops high up, strafes and fires bursts of aimed shots, then leaves.
             var raiderConfig = Data<EnemyConfig>("EnemyRaider", c =>
             {
-                c.hitPoints = 8; c.fallSpeed = 6f; c.contactDamage = 2; c.specialCharge = 0.08f;
+                c.hitPoints = 8; c.fallSpeed = 6f; c.contactDamage = 2; c.specialCharge = 0.08f; c.gold = 12;
                 c.firstShotDelay = 1.2f; c.shotInterval = 2.2f; c.telegraphTime = 0.45f;
                 c.bulletSpeed = 7f; c.bulletDamage = 1; c.bulletCount = 1; c.spreadAngle = 0f; c.bulletPrefab = enemyBullet;
                 c.pattern = ShotPattern.Aimed; c.burstCount = 3; c.burstGap = 0.13f;
@@ -128,7 +129,7 @@ namespace Game.EditorTools
             var orbConfig = Data<EnemyConfig>("EnemyOrb", c =>
             {
                 c.hitPoints = 14; c.fallSpeed = 1.5f; c.swayAmplitude = 0.5f; c.swayFrequency = 0.6f; c.contactDamage = 3;
-                c.specialCharge = 0.12f;
+                c.specialCharge = 0.12f; c.gold = 15;
                 c.firstShotDelay = 1.5f; c.shotInterval = 2.4f; c.telegraphTime = 0.5f;
                 c.bulletSpeed = 4.2f; c.bulletDamage = 1; c.bulletCount = 10; c.spreadAngle = 0f; c.bulletPrefab = enemyBullet;
                 c.pattern = ShotPattern.Ring; c.burstCount = 1; c.ringTwist = 18f;
@@ -147,8 +148,10 @@ namespace Game.EditorTools
             var weapon = Data<WeaponConfig>("PlayerWeapon", c =>
             {
                 c.shotsPerSecond = 7f; c.bulletSpeed = 24f; c.damage = 1; c.muzzleOffset = 1.2f;
-                c.bulletPrefab = playerBullet; c.prewarm = 90;
+                // Top power with Overdrive and Rapid fire keeps about 130 bullets in the air.
+                c.bulletPrefab = playerBullet; c.prewarm = 160;
                 c.stages = PowerStages();
+                c.standardLevels = 5; c.criticalMultiplier = 2f;
             });
             var pickupConfig = Data<PickupConfig>("Pickups", c =>
             {
@@ -178,6 +181,9 @@ namespace Game.EditorTools
             });
             var config = Data<LevelConfig>("Level", c => { c.restartDelay = 0.7f; c.maxFrameRate = 0; });
             var sounds = Data<SoundBank>("Sounds", FillSounds);
+            UiArt.Kit kit = UiArt.Build();
+            EconomyConfig economy = UpgradeData.Economy();
+            UpgradeCatalog upgrades = UpgradeData.Catalog(kit);
 
             var cast = new SectorOne.Cast
             {
@@ -187,11 +193,15 @@ namespace Game.EditorTools
             LevelCatalog catalog = SectorOne.Build(display, cast);
 
             BuildScene(scene, display, hero, playerConfig, weapon, area, config, catalog, sounds, smallBlast, bigBlast, spark,
-                pickupConfig, special, wingmanConfig);
+                pickupConfig, special, wingmanConfig, kit, economy, upgrades);
             TitleBuilder.Build();
+            HangarBuilder.Build();
             // The title screen is first: it is where the game starts.
             EditorBuildSettings.scenes = new[]
-                { new EditorBuildSettingsScene(TitleBuilder.ScenePath, true), new EditorBuildSettingsScene(ScenePath, true) };
+            {
+                new EditorBuildSettingsScene(TitleBuilder.ScenePath, true), new EditorBuildSettingsScene(ScenePath, true),
+                new EditorBuildSettingsScene(HangarBuilder.ScenePath, true)
+            };
             AssetDatabase.SaveAssets();
             EditorSceneManager.OpenScene(ScenePath);
             Debug.Log("Sector 1 built: " + ScenePath);
@@ -229,7 +239,8 @@ namespace Game.EditorTools
         static void BuildScene(UnityEngine.SceneManagement.Scene scene, DisplayConfig display, Sprite hero,
             PlayerConfig playerConfig, WeaponConfig weapon, SpawnConfig area, LevelConfig config, LevelCatalog catalog,
             SoundBank sounds, SpriteAnimation smallBlast, SpriteAnimation bigBlast, SpriteAnimation spark,
-            PickupConfig pickupConfig, SpecialConfig special, WingmanConfig wingmanConfig)
+            PickupConfig pickupConfig, SpecialConfig special, WingmanConfig wingmanConfig, UiArt.Kit kit,
+            EconomyConfig economy, UpgradeCatalog upgrades)
         {
             // Draws the game into a texture (see GameScreen).
             var cameraObject = new GameObject("GameCamera") { tag = "MainCamera" };
@@ -330,6 +341,19 @@ namespace Game.EditorTools
 
             var collector = player.AddComponent<PickupCollector>();
             Set(player.AddComponent<StartingLoadout>(), ("director", director), ("power", power), ("wingmen", wingmen));
+
+            // ---- Gold and the upgrades bought in the hangar
+            var gold = new GameObject("LevelGold").AddComponent<LevelGold>();
+            Set(gold, ("config", economy), ("director", director), ("spawner", spawner));
+            var repair = player.AddComponent<HullRepair>();
+            Set(repair, ("health", health));
+            var magnet = player.AddComponent<ItemMagnet>();
+            Set(magnet, ("health", health), ("items", (LayerMask)(1 << Pickups)));
+            var recall = player.AddComponent<WingmanRecall>();
+            Set(recall, ("wingmen", wingmen), ("health", health));
+            Set(player.AddComponent<ShipUpgrades>(), ("catalog", upgrades), ("weapon", gun), ("power", power),
+                ("health", health), ("repair", repair), ("movement", movement), ("magnet", magnet), ("gold", gold),
+                ("meter", meter), ("lance", lance), ("wingmen", wingmen), ("recall", recall));
             Set(collector, ("config", pickupConfig), ("health", health), ("power", power), ("wingmen", wingmen),
                 ("meter", meter));
             Set(new GameObject("WaveRewards").AddComponent<WaveRewards>(), ("director", director), ("spawner", spawner),
@@ -362,8 +386,8 @@ namespace Game.EditorTools
             Set(flow.AddComponent<PerfProbe>(), ("director", director), ("player", health), ("collector", collector),
                 ("spawner", spawner));
 
-            GameScreen screen = LevelUiBuilder.Build(new UiFactory(UiArt.Build()), display, camera, director, health,
-                restart, power, meter, lance, collector, spawner);
+            GameScreen screen = LevelUiBuilder.Build(new UiFactory(kit), display, camera, director, health,
+                restart, power, meter, lance, collector, spawner, gold, repair, wingmen, recall);
             Set(movement, ("config", playerConfig), ("screen", screen));
 
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -467,7 +491,12 @@ namespace Game.EditorTools
                 S(B(-0.3f, 0f), B(0.3f, 0f)),
                 S(B(0f, 0.1f), B(-0.45f, 0f, -6f), B(0.45f, 0f, 6f)),
                 S(B(-0.25f, 0.1f), B(0.25f, 0.1f), B(-0.6f, -0.1f, -10f), B(0.6f, -0.1f, 10f)),
-                S(B(0f, 0.15f), B(-0.35f, 0.05f), B(0.35f, 0.05f), B(-0.7f, -0.1f, -14f), B(0.7f, -0.1f, 14f))
+                S(B(0f, 0.15f), B(-0.35f, 0.05f), B(0.35f, 0.05f), B(-0.7f, -0.1f, -14f), B(0.7f, -0.1f, 14f)),
+                // Overdrive (upgrade): power 6 and 7.
+                S(B(-0.2f, 0.15f), B(0.2f, 0.15f), B(-0.55f, 0.05f, -5f), B(0.55f, 0.05f, 5f), B(-0.85f, -0.1f, -13f),
+                    B(0.85f, -0.1f, 13f)),
+                S(B(0f, 0.2f), B(-0.35f, 0.1f), B(0.35f, 0.1f), B(-0.65f, 0f, -6f), B(0.65f, 0f, 6f),
+                    B(-0.9f, -0.1f, -14f), B(0.9f, -0.1f, 14f), B(-1.1f, -0.2f, -24f), B(1.1f, -0.2f, 24f))
             };
         }
 
@@ -486,7 +515,7 @@ namespace Game.EditorTools
             return shadow;
         }
 
-        static Bullet BulletPrefab(string name, Sprite sprite, bool hostile, float radius = 0.15f)
+        static Bullet BulletPrefab(string name, Sprite sprite, bool hostile, float radius = 0.15f, Sprite critical = null)
         {
             var go = new GameObject(name) { layer = hostile ? EnemyShot : PlayerShot };
             AddSprite(go, sprite, hostile ? EnemyShotOrder : PlayerShotOrder);
@@ -508,6 +537,7 @@ namespace Game.EditorTools
             serialized.FindProperty("despawnHalfWidth").floatValue = 8.5f;
             serialized.FindProperty("despawnHalfHeight").floatValue = 14.2f;
             serialized.FindProperty("hostile").boolValue = hostile;
+            serialized.FindProperty("criticalSprite").objectReferenceValue = critical;
             serialized.ApplyModifiedPropertiesWithoutUndo();
             return SavePrefab(go, name).GetComponent<Bullet>();
         }

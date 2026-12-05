@@ -56,6 +56,17 @@ namespace Game.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator HangarButton_OpensTheHangar_AndItsPlayButtonCarriesOn()
+        {
+            LevelProgress.Unlock(2);
+            yield return Open(GameScenes.Title);
+            yield return Press("Hangar", GameScenes.Hangar);
+            yield return null;
+            yield return Press("Play", GameScenes.Level);
+            Assert.AreEqual(1, LevelPlayed);
+        }
+
+        [UnityTest]
         public IEnumerator LevelButton_StartsThatLevel()
         {
             yield return Open(GameScenes.Title);

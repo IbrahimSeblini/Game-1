@@ -148,4 +148,22 @@ Owner: "love the background, love everything" (M3 approved).
 - Crest 1 recoloured to the owner's colours; owner kept wings version A.
 - Open: dedication text and final game name, later.
 
-## Next: M5 money + upgrades, when the owner asks.
+## Milestone 5 (gold, hangar, 20 upgrades) — done, waiting for playtest
+- Owner choices: money + hangar + upgrades now (ally ships, new weapons later); gold counted automatically; about 20
+  upgrades of my design for the owner to judge; ship look later. "Coin magnet" became an Item magnet (no coins).
+- Gold: kills pay at once (kept on death), win bonus in full once, 25% on replays. Shown in the HUD, on the
+  level-complete screen (+N GOLD, enemies / bonus), on the title and in the hangar.
+- Hangar scene: 5 tabs (Weapon, Hull, Systems, Star Lance, Wingmen) x 4 upgrades, level pips, Now/Next, price
+  button. Reached from the title and from the level-complete screen. List in GDD.
+- Saved game: persistentDataPath/profile.json (+ .bak). Editor: profile-editor.json; tests: in memory;
+  -perftest runs: nothing saved.
+- Economy (test log): Sector 1 first clear with every enemy ~14,200 gold; all first levels 21,400; everything
+  160,700 (about 11 replays of the sector, fewer once later sectors exist). Tune after the owner plays.
+- 89/89 tests pass (27 EditMode, 62 PlayMode). Build OK, no errors in Player.log.
+- Boss fight frame cost (top power, wingmen): 1.50 ms average, p99 3.7, worst 13.3. vSync still does not engage in
+  automated runs, so 144 Hz pacing was not re-verified.
+- Before the gift: delete profile.json (+ .bak) in %USERPROFILE%\AppData\LocalLow\Family\Untitled Space Shooter
+  and reset PlayerPrefs, so the father starts with 0 gold.
+- Not checked: buying and playing with upgrades by hand, the economy over real replays, gamepad in the hangar.
+
+## Next: owner playtest of M5; then sound, or Sector 2, as the owner chooses.

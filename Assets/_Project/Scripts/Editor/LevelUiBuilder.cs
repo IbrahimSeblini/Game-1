@@ -16,7 +16,8 @@ namespace Game.EditorTools
 
         public static GameScreen Build(UiFactory ui, DisplayConfig display, Camera gameCamera, LevelDirector director,
             PlayerHealth player, LevelRestart restart, PowerLevel power, SpecialMeter meter, StarLance lance,
-            PickupCollector collector, EnemySpawner spawner)
+            PickupCollector collector, EnemySpawner spawner, LevelGold gold, HullRepair repair, Wingmen wingmen,
+            WingmanRecall recall)
         {
             UiArt.Kit kit = ui.Kit;
             Canvas canvas = UiFactory.Canvas("Interface");
@@ -35,16 +36,21 @@ namespace Game.EditorTools
             var screen = canvasObject.AddComponent<GameScreen>();
             LevelBuilder.Set(screen, ("config", display), ("gameCamera", gameCamera), ("view", view), ("scaler", scaler));
 
-            // ---- Top of the screen: armour (health) and weapon power on the left, level progress, pause button.
-            Gauge(ui, area, "HealthPlate", new Vector2(14, -14), new Vector2(236, 56), kit.IconHealth, 48);
-            PipRow healthPips = Pips(area, "Health", new Vector2(72, -30), kit.PipHealth, -6, HealthRed);
+            // ---- Top of the screen: armour (health) and weapon power on the left, level progress, pause button, gold.
+            // The plates widen when upgrades add pips (up to 8 health and 7 power).
+            Image healthPlate = Gauge(ui, area, "HealthPlate", new Vector2(14, -14), new Vector2(236, 56), kit.IconHealth,
+                48);
+            PipRow healthPips = Pips(area, "Health", new Vector2(72, -30), kit.PipHealth, -6, HealthRed,
+                healthPlate.rectTransform);
             LevelBuilder.Set(healthPips.gameObject.AddComponent<HealthBar>(), ("health", player), ("pips", healthPips));
 
-            Gauge(ui, area, "PowerPlate", new Vector2(14, -74), new Vector2(190, 38), kit.IconPower, 32);
-            PipRow powerPips = Pips(area, "Power", new Vector2(60, -86), kit.PipPower, -3, UiFactory.Gold);
+            Image powerPlate = Gauge(ui, area, "PowerPlate", new Vector2(14, -74), new Vector2(190, 38), kit.IconPower, 32);
+            PipRow powerPips = Pips(area, "Power", new Vector2(60, -86), kit.PipPower, -3, UiFactory.Gold,
+                powerPlate.rectTransform);
             LevelBuilder.Set(powerPips.gameObject.AddComponent<PowerBar>(), ("power", power), ("pips", powerPips));
 
-            Image track = UiFactory.Sliced(area, "Progress", kit.Track, Top, new Vector2(80, -42), new Vector2(250, 18));
+            // Right of the widest health plate, left of the pause button.
+            Image track = UiFactory.Sliced(area, "Progress", kit.Track, Top, new Vector2(110, -42), new Vector2(240, 18));
             RectTransform fill = Bar(kit, track.rectTransform, UiFactory.Gold);
             fill.anchorMax = new Vector2(0f, 1f);
             // The hero's falcon rides the tip of the bar.
@@ -53,6 +59,12 @@ namespace Game.EditorTools
             Button pauseButton = ui.Button(area, "Pause", TopRight, new Vector2(-48, -44), new Vector2(64, 64));
             Object.DestroyImmediate(pauseButton.transform.Find("Caption").gameObject);
             UiFactory.Art(pauseButton.transform, "Icon", kit.PauseIcon, Middle, Vector2.zero);
+
+            // Gold earned in this level, under the pause button.
+            Image goldPlate = UiFactory.Sliced(area, "GoldPlate", kit.Plate, TopRight, new Vector2(-14, -86),
+                new Vector2(150, 38));
+            goldPlate.rectTransform.pivot = TopRight;
+            GoldLine(ui, goldPlate.transform, gold, 28, 24);
 
             var titleObject = new GameObject("LevelTitle", typeof(RectTransform), typeof(CanvasGroup));
             titleObject.transform.SetParent(area, false);
@@ -94,13 +106,13 @@ namespace Game.EditorTools
             Text callout = ui.Heading(calloutObject.transform, "Text", Vector2.zero, 40, UiFactory.Gold);
             callout.lineSpacing = 1.4f; // boss messages take two lines
             var callouts = calloutObject.AddComponent<Callouts>();
-            LevelBuilder.Set(callouts, ("collector", collector), ("lance", lance), ("label", callout),
-                ("group", calloutGroup));
+            LevelBuilder.Set(callouts, ("collector", collector), ("lance", lance), ("health", player), ("repair", repair),
+                ("wingmen", wingmen), ("recall", recall), ("label", callout), ("group", calloutGroup));
             LevelBuilder.Set(canvasObject.AddComponent<BossCallouts>(), ("director", director), ("spawner", spawner),
                 ("callouts", callouts));
 
-            // ---- Boss name and health, under the gauges while a boss fights.
-            RectTransform bossPanel = UiFactory.Box(area, "BossBar", Top, new Vector2(0, -150), new Vector2(640, 64),
+            // ---- Boss name and health, under the gauges and the gold while a boss fights.
+            RectTransform bossPanel = UiFactory.Box(area, "BossBar", Top, new Vector2(0, -166), new Vector2(640, 64),
                 Color.clear);
             // A dark plate so the name reads over the boss itself.
             UiFactory.Sliced(bossPanel, "NamePlate", kit.Plate, Middle, new Vector2(24, 18), new Vector2(460, 40));
@@ -139,19 +151,47 @@ namespace Game.EditorTools
                 ("restartButton", again), ("menuButton", toTitle), ("quitButton", quit), ("restart", restart),
                 ("director", director), ("player", player));
 
-            GameObject donePanel = Menu(ui, area, "CompletePanel", new Vector2(0, 20), new Vector2(660, 740),
-                "LEVEL COMPLETE", new Vector2(0, 150));
+            GameObject donePanel = Menu(ui, area, "CompletePanel", new Vector2(0, 0), new Vector2(660, 900),
+                "LEVEL COMPLETE", new Vector2(0, 230));
             Transform completed = donePanel.transform;
-            UiFactory.Art(completed, "Medal", kit.IconMedal, Middle, new Vector2(0, 284), new Vector2(128, 128));
-            Button next = ui.Button(completed, "Next level", Middle, new Vector2(0, 36));
-            Button replay = ui.Button(completed, "Play again", Middle, new Vector2(0, -60));
-            Button leaveToTitle = ui.Button(completed, "Main menu", Middle, new Vector2(0, -156));
-            Button leave = ui.Button(completed, "Quit game", Middle, new Vector2(0, -252));
+            UiFactory.Art(completed, "Medal", kit.IconMedal, Middle, new Vector2(0, 356), new Vector2(128, 128));
+            Text goldTotal = ui.Heading(completed, "GoldTotal", new Vector2(0, 152), 34, UiFactory.Gold);
+            Text goldDetail = ui.Body(completed, "GoldDetail", new Vector2(0, 112), 20, UiFactory.Dim);
+            LevelBuilder.Set(canvasObject.AddComponent<GoldSummary>(), ("gold", gold), ("total", goldTotal),
+                ("detail", goldDetail));
+            Button next = ui.Button(completed, "Next level", Middle, new Vector2(0, 40));
+            Button hangar = ui.Button(completed, "Hangar", Middle, new Vector2(0, -52));
+            Button replay = ui.Button(completed, "Play again", Middle, new Vector2(0, -144));
+            Button leaveToTitle = ui.Button(completed, "Main menu", Middle, new Vector2(0, -236));
+            Button leave = ui.Button(completed, "Quit game", Middle, new Vector2(0, -328));
             var done = canvasObject.AddComponent<LevelCompleteScreen>();
             LevelBuilder.Set(done, ("panel", donePanel), ("heading", completed.Find("Heading").GetComponent<Text>()),
-                ("nextButton", next), ("replayButton", replay), ("menuButton", leaveToTitle), ("quitButton", leave),
-                ("director", director), ("restart", restart));
+                ("nextButton", next), ("hangarButton", hangar), ("replayButton", replay), ("menuButton", leaveToTitle),
+                ("quitButton", leave), ("director", director), ("restart", restart));
             return screen;
+        }
+
+        /// <summary>
+        /// A coin and an amount of gold, left-aligned in <paramref name="parent"/>: the level's earnings when
+        /// <paramref name="level"/> is given, otherwise the saved purse.
+        /// </summary>
+        public static Text GoldLine(UiFactory ui, Transform parent, LevelGold level, float coinSize, int fontSize)
+        {
+            UiFactory.Art(parent, "Coin", ui.Kit.IconGold, new Vector2(0f, 0.5f), new Vector2(6 + coinSize / 2f, 0),
+                new Vector2(coinSize, coinSize));
+            Text amount = ui.Heading(parent, "Gold", Vector2.zero, fontSize, UiFactory.Gold);
+            amount.alignment = TextAnchor.MiddleLeft;
+            // From just right of the coin to the plate's right edge.
+            RectTransform rect = amount.rectTransform;
+            float height = rect.sizeDelta.y;
+            rect.anchorMin = new Vector2(0f, 0.5f);
+            rect.anchorMax = new Vector2(1f, 0.5f);
+            rect.pivot = new Vector2(0f, 0.5f);
+            rect.sizeDelta = new Vector2(-(coinSize + 20), height);
+            rect.anchoredPosition = new Vector2(coinSize + 14, 1);
+            amount.text = "0";
+            LevelBuilder.Set(amount.gameObject.AddComponent<GoldLabel>(), ("label", amount), ("level", level));
+            return amount;
         }
 
         /// <summary>
@@ -187,18 +227,22 @@ namespace Game.EditorTools
         }
 
         /// <summary>A small plate with an icon, behind a row of pips.</summary>
-        static void Gauge(UiFactory ui, Transform parent, string name, Vector2 position, Vector2 size, Sprite icon,
+        static Image Gauge(UiFactory ui, Transform parent, string name, Vector2 position, Vector2 size, Sprite icon,
             float iconSize)
         {
             Image plate = UiFactory.Sliced(parent, name, ui.Kit.Plate, TopLeft, position, size);
             plate.rectTransform.pivot = TopLeft;
             UiFactory.Art(plate.transform, "Icon", icon, new Vector2(0f, 0.5f), new Vector2(6 + iconSize / 2f, 0),
                 new Vector2(iconSize, iconSize));
+            return plate;
         }
 
-        /// <summary>A row of slanted segments, anchored top-left; the first segment is copied for the rest.</summary>
-        static PipRow Pips(RectTransform parent, string name, Vector2 position, Sprite segment, float spacing,
-            Color full)
+        /// <summary>
+        /// A row of slanted segments, anchored top-left; the first segment is copied for the rest. The plate given
+        /// widens when the row needs more room.
+        /// </summary>
+        internal static PipRow Pips(RectTransform parent, string name, Vector2 position, Sprite segment, float spacing,
+            Color full, RectTransform plate = null)
         {
             Vector2 size = segment.rect.size;
             RectTransform strip = UiFactory.Box(parent, name, TopLeft, position, new Vector2(170, size.y), Color.clear);
@@ -214,6 +258,7 @@ namespace Game.EditorTools
             var serialized = new UnityEditor.SerializedObject(row);
             serialized.FindProperty("full").colorValue = full;
             serialized.FindProperty("empty").colorValue = EmptyPip;
+            serialized.FindProperty("frame").objectReferenceValue = plate;
             serialized.ApplyModifiedPropertiesWithoutUndo();
             return row;
         }

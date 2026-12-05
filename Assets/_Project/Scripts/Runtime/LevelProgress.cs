@@ -32,6 +32,9 @@ namespace Game
 
         public static bool IsUnlocked(int index) => index < Unlocked;
 
+        /// <summary>The level "Play" carries on with: the latest one opened, from 0.</summary>
+        public static int ContinueIndex(LevelCatalog catalog) => Mathf.Min(Unlocked, catalog.Count) - 1;
+
         /// <summary>Opens the first <paramref name="count"/> levels. Never closes any.</summary>
         public static void Unlock(int count)
         {

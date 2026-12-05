@@ -25,7 +25,7 @@ namespace Game.EditorTools
             public Sprite Panel, Plate, HeadingPlate, Track, Fill;
             public Sprite Button, ButtonHover, ButtonPressed, ButtonDisabled, ButtonCurrent;
             public Sprite PipHealth, PipPower, LanceFrame, LanceCharge, LanceGlow, PauseIcon;
-            public Sprite Emblem, IconHealth, IconPower, IconLance, IconBoss, IconHero, IconMedal;
+            public Sprite Emblem, IconHealth, IconPower, IconLance, IconBoss, IconHero, IconMedal, IconWing, IconGold;
             public Font Heading, Body;
         }
 
@@ -56,6 +56,8 @@ namespace Game.EditorTools
                 IconBoss = Imported("ui_icon_boss"),
                 IconHero = Imported("ui_icon_hero"),
                 IconMedal = Imported("ui_icon_medal"),
+                IconWing = Imported("ui_icon_wing"),
+                IconGold = Coin(),
                 Heading = LoadFont("Rajdhani-Bold"),
                 Body = LoadFont("Rajdhani-SemiBold")
             };
@@ -176,6 +178,53 @@ namespace Game.EditorTools
             if (lx == 0 || lx == 8 || y < 2 || y >= h - 2) return Black;
             return lx < 4 ? GoldLight : Gold;
         });
+
+        // ------------------------------------------------------------------------------------------ gold
+
+        /// <summary>A gold coin with a raised star, lit from the top left like the other icons, with a dark outline.</summary>
+        static Sprite Coin() => Draw("ui_icon_gold", 64, 64, 0, (x, y, w, h) =>
+        {
+            float cx = x - 31.5f, cy = y - 31.5f; // y points up
+            float r = Mathf.Sqrt(cx * cx + cy * cy);
+            if (r > 27.5f) return default;
+            if (r > 25.2f) return Black;
+            float light = (cy - cx) / Mathf.Max(r, 0.001f) * 0.7071f; // +1 facing the top left
+            if (r > 20.5f)
+            {
+                // The rim, with a glint at the top left.
+                bool glint = r < 24f && light > 0.93f;
+                if (glint) return Grey(255);
+                return light > 0.35f ? GoldLight : light > -0.45f ? Gold : GoldDark;
+            }
+            if (r > 18.8f) return light > 0f ? GoldDark : GoldLight; // groove: the inner bevel faces the other way
+            if (InStar(cx, cy))
+            {
+                if (!InStar(cx - 1.2f, cy + 1.2f)) return GoldLight;
+                if (!InStar(cx + 1.2f, cy - 1.2f)) return GoldDark;
+                return Hex("FFD54A");
+            }
+            return light < -0.4f && r > 11f ? Hex("D29A1E") : Gold;
+        });
+
+        /// <summary>Inside a five-pointed star pointing up, 14 px to its points and 6 px to its notches.</summary>
+        static bool InStar(float x, float y)
+        {
+            const float outer = 14f, inner = 6f;
+            bool inside = false;
+            for (int i = 0, j = 9; i < 10; j = i++)
+            {
+                Vector2 a = StarCorner(i, outer, inner), b = StarCorner(j, outer, inner);
+                if (a.y > y != b.y > y && x < (b.x - a.x) * (y - a.y) / (b.y - a.y) + a.x) inside = !inside;
+            }
+            return inside;
+        }
+
+        static Vector2 StarCorner(int i, float outer, float inner)
+        {
+            float angle = Mathf.PI / 2f + i * Mathf.PI / 5f;
+            float radius = i % 2 == 0 ? outer : inner;
+            return new Vector2(Mathf.Cos(angle) * radius, Mathf.Sin(angle) * radius - 0.5f);
+        }
 
         // ------------------------------------------------------------------------------------------ helpers
 

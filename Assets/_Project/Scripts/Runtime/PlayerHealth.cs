@@ -3,19 +3,27 @@ using UnityEngine;
 
 namespace Game
 {
-    /// <summary>Health bar rules: bullets and collisions cost health, then a short recovery during which nothing hurts.</summary>
+    /// <summary>
+    /// Health bar rules: bullets and collisions cost health, then a short recovery during which nothing hurts.
+    /// Upgrades add health points, lengthen the recovery and turn deadly hits into near misses (Last stand).
+    /// </summary>
     public class PlayerHealth : MonoBehaviour
     {
         [SerializeField] PlayerConfig config;
         [SerializeField] CircleCollider2D hitbox;
 
         float _recovery;
+        int _armour;
 
         public int Current { get; private set; }
-        public int Max => config.maxHealth;
+        public int Max => config.maxHealth + _armour;
         public bool IsDead { get; private set; }
         public bool IsRecovering => _recovery > 0f;
-        public float RecoveryTime => config.recoveryTime;
+        public float RecoveryTime => config.recoveryTime + ExtraRecovery;
+        /// <summary>Seconds added to the recovery after a hit (Shock absorbers upgrade).</summary>
+        public float ExtraRecovery { get; set; }
+        /// <summary>Hits left this level that would destroy the ship but leave it at 1 health instead.</summary>
+        public int LastStands { get; set; }
 
         /// <summary>Set after the level is won, and by tests and the performance probe.</summary>
         public bool Invulnerable { get; set; }
@@ -26,11 +34,21 @@ namespace Game
         public event Action<int> HealthChanged;
         public event Action Damaged;
         public event Action Died;
+        /// <summary>A Last stand saved the ship (raised after Damaged).</summary>
+        public event Action Rescued;
 
         void Awake()
         {
             hitbox.radius = config.hitRadius;
-            Current = config.maxHealth;
+            Current = Max;
+        }
+
+        /// <summary>Health points added to the standard ones (Armour plating upgrade). Refills the health.</summary>
+        public void SetArmour(int points)
+        {
+            _armour = Mathf.Max(0, points);
+            Current = Max;
+            HealthChanged?.Invoke(Current);
         }
 
         void Update()
@@ -50,7 +68,7 @@ namespace Game
                 // While blinking, bullets pass through, which is easier to read than vanishing.
                 if (!bullet.Hostile || !bullet.gameObject.activeSelf || !CanBeHurt) return;
                 bullet.Despawn();
-                TakeDamage(bullet.Damage);
+                TakeDamage(Mathf.CeilToInt(bullet.Damage));
             }
             else if (other.TryGetComponent(out Enemy enemy)) TakeDamage(enemy.Config.contactDamage);
         }
@@ -60,15 +78,27 @@ namespace Game
         public void TakeDamage(int amount)
         {
             if (!CanBeHurt || amount <= 0) return;
-            Current = Mathf.Max(0, Current - amount);
+            bool rescued = amount >= Current && LastStands > 0;
+            if (rescued) LastStands--;
+            Current = rescued ? 1 : Mathf.Max(0, Current - amount);
             HealthChanged?.Invoke(Current);
             if (Current == 0)
             {
                 Die();
                 return;
             }
-            _recovery = config.recoveryTime;
+            _recovery = RecoveryTime;
             Damaged?.Invoke();
+            if (rescued) Rescued?.Invoke();
+        }
+
+        /// <summary>Gives back health, up to the most. Returns false when nothing was given.</summary>
+        public bool Heal(int amount)
+        {
+            if (IsDead || amount <= 0 || Current >= Max) return false;
+            Current = Mathf.Min(Max, Current + amount);
+            HealthChanged?.Invoke(Current);
+            return true;
         }
 
         public void Kill()

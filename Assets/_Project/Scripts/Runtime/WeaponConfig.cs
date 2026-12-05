@@ -29,7 +29,12 @@ namespace Game
         [Min(0)] public int prewarm;
         [Tooltip("One entry per power level, weakest first.")]
         public Stage[] stages;
+        [Tooltip("Power levels open without the Overdrive upgrade; the stages after them need it.")]
+        [Min(1)] public int standardLevels = 5;
+        [Tooltip("Damage of a critical shot (Critical shots upgrade), as a multiple of a normal one.")]
+        [Min(1)] public float criticalMultiplier = 2f;
 
+        /// <summary>The most power levels there are, with every Overdrive level bought.</summary>
         public int MaxLevel => Mathf.Max(1, stages?.Length ?? 0);
 
         /// <summary>Bullet direction for a barrel: straight up turned by its angle.</summary>

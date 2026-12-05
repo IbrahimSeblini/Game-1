@@ -3,11 +3,17 @@ using UnityEngine.UI;
 
 namespace Game
 {
-    /// <summary>Short shouted messages in the middle of the screen: items picked up and the Star Lance.</summary>
+    /// <summary>
+    /// Short shouted messages in the middle of the screen: items picked up, the Star Lance, and upgrades at work.
+    /// </summary>
     public class Callouts : MonoBehaviour
     {
         [SerializeField] PickupCollector collector;
         [SerializeField] StarLance lance;
+        [SerializeField] PlayerHealth health;
+        [SerializeField] HullRepair repair;
+        [SerializeField] Wingmen wingmen;
+        [SerializeField] WingmanRecall recall;
         [SerializeField] Text label;
         [SerializeField] CanvasGroup group;
         [SerializeField] float showTime = 1.1f;
@@ -15,6 +21,8 @@ namespace Game
         [SerializeField] Color powerColor = new(1f, 0.82f, 0.25f);
         [SerializeField] Color wingmenColor = new(0.5f, 0.92f, 1f);
         [SerializeField] Color lanceColor = new(1f, 0.95f, 0.6f);
+        [SerializeField] Color rescueColor = new(1f, 0.5f, 0.3f);
+        [SerializeField] Color repairColor = new(0.55f, 1f, 0.6f);
 
         float _age = float.MaxValue;
 
@@ -22,6 +30,10 @@ namespace Game
         {
             collector.Collected += OnCollected;
             lance.Activated += OnLance;
+            health.Rescued += OnRescued;
+            repair.Repaired += OnRepaired;
+            wingmen.HeldOn += OnWingmenHeld;
+            recall.Returned += OnWingmenBack;
             group.alpha = 0f;
         }
 
@@ -29,7 +41,16 @@ namespace Game
         {
             collector.Collected -= OnCollected;
             lance.Activated -= OnLance;
+            health.Rescued -= OnRescued;
+            repair.Repaired -= OnRepaired;
+            wingmen.HeldOn -= OnWingmenHeld;
+            recall.Returned -= OnWingmenBack;
         }
+
+        void OnRescued() => Show("LAST STAND!", rescueColor);
+        void OnRepaired() => Show("REPAIRED +1", repairColor);
+        void OnWingmenHeld() => Show("WINGMEN HOLD!", wingmenColor);
+        void OnWingmenBack() => Show("WINGMEN BACK!", wingmenColor);
 
         void OnCollected(PickupKind kind, bool used)
         {

@@ -13,6 +13,8 @@ namespace Game
         Pool<Bullet> _pool;
         float _cooldown;
 
+        public float DamageScale { get; set; } = 1f;
+
         public void Join(Transform leader, Vector2 offset)
         {
             _leader = leader;
@@ -35,7 +37,7 @@ namespace Game
             _pool ??= pools.For(config.bulletPrefab);
             Bullet bullet = _pool.Get(transform.position + Vector3.up * config.muzzleOffset);
             bullet.transform.rotation = Quaternion.identity;
-            bullet.Launch(Vector2.up * config.bulletSpeed, config.damage, _pool.ReleaseAction);
+            bullet.Launch(Vector2.up * config.bulletSpeed, config.damage * DamageScale, _pool.ReleaseAction);
         }
     }
 }

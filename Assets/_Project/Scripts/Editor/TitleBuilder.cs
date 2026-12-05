@@ -14,8 +14,8 @@ namespace Game.EditorTools
         public const string ScenePath = LevelBuilder.Root + "/Scenes/Title.unity";
         // The title is a working one: the owner picks the game's name at the end.
         const string GameName = "SAQRION";
-        const string Backgrounds = LevelBuilder.Root + "/Art/Backgrounds/";
-        const string Sprites = LevelBuilder.Root + "/Art/Sprites/";
+        internal const string Backgrounds = LevelBuilder.Root + "/Art/Backgrounds/";
+        internal const string Sprites = LevelBuilder.Root + "/Art/Sprites/";
         static readonly Vector2 Middle = new(0.5f, 0.5f);
 
         public static void Build()
@@ -60,29 +60,50 @@ namespace Game.EditorTools
             Image ship = Picture(area, "Hero", Sprites + "hero_saqrion.png", new Vector2(0, 66), 2f, Color.white);
             ship.gameObject.AddComponent<UiBob>();
 
-            Button play = ui.Button(area, "Play", Middle, new Vector2(0, -158), new Vector2(420, 96), 40);
-            var caption = (RectTransform)play.transform.Find("Caption");
-            caption.anchoredPosition = new Vector2(0, 14);
-            Text hint = ui.Body(play.transform, "Hint", new Vector2(0, -24), 20, UiFactory.Gold);
+            (Button play, Text hint) = PlayButton(ui, area, new Vector2(0, -158), new Vector2(420, 96));
+            Button hangar = ui.Button(area, "Hangar", Middle, new Vector2(0, -258));
 
-            ui.Body(area, "LevelsHeading", new Vector2(0, -258), 28, UiFactory.Gold).text = "LEVELS";
-            LevelUiBuilder.LevelPicker(ui, area, new Vector2(0, -324), catalog, null);
-            Button quit = ui.Button(area, "Quit game", Middle, new Vector2(0, -438));
+            ui.Body(area, "LevelsHeading", new Vector2(0, -338), 28, UiFactory.Gold).text = "LEVELS";
+            LevelUiBuilder.LevelPicker(ui, area, new Vector2(0, -402), catalog, null);
+            Button quit = ui.Button(area, "Quit game", Middle, new Vector2(0, -502));
+
+            Purse(ui, area);
 
             var title = canvas.gameObject.AddComponent<TitleScreen>();
             LevelBuilder.Set(title, ("catalog", catalog), ("playButton", play), ("playHint", hint),
-                ("quitButton", quit));
+                ("hangarButton", hangar), ("quitButton", quit));
 
             EditorSceneManager.SaveScene(scene, ScenePath);
         }
 
-        static T Data<T>(string name) where T : ScriptableObject =>
+        /// <summary>The big Play button, with the level it starts written under its caption.</summary>
+        internal static (Button play, Text hint) PlayButton(UiFactory ui, Transform parent, Vector2 position, Vector2 size)
+        {
+            Button play = ui.Button(parent, "Play", Middle, position, size, 40);
+            var caption = (RectTransform)play.transform.Find("Caption");
+            caption.anchoredPosition = new Vector2(0, 14);
+            Text hint = ui.Body(play.transform, "Hint", new Vector2(0, -24), 20, UiFactory.Gold);
+            return (play, hint);
+        }
+
+        /// <summary>The saved gold, on a plate in the top right corner.</summary>
+        internal static void Purse(UiFactory ui, RectTransform area)
+        {
+            var corner = new Vector2(1f, 1f);
+            Image plate = UiFactory.Sliced(area, "Purse", ui.Kit.Plate, corner, new Vector2(-16, -16),
+                new Vector2(190, 48));
+            plate.rectTransform.pivot = corner;
+            LevelUiBuilder.GoldLine(ui, plate.transform, null, 36, 28);
+        }
+
+        internal static T Data<T>(string name) where T : ScriptableObject =>
             AssetDatabase.LoadAssetAtPath<T>($"{LevelBuilder.Root}/Data/{name}.asset");
 
         // The level build has already set up these pictures' import settings.
         static Sprite Load(string path) => AssetDatabase.LoadAssetAtPath<Sprite>(path);
 
-        static Image Picture(Transform parent, string name, string path, Vector2 position, float scale, Color tint)
+        internal static Image Picture(Transform parent, string name, string path, Vector2 position, float scale,
+            Color tint)
         {
             Sprite sprite = Load(path);
             Image image = UiFactory.Art(parent, name, sprite, Middle, position, sprite.rect.size * scale);
@@ -91,7 +112,8 @@ namespace Game.EditorTools
         }
 
         /// <summary>A screen-high star picture, twice over, that drifts down forever.</summary>
-        static void Scrolling(Transform parent, string name, string path, float speed, Color tint, DisplayConfig display)
+        internal static void Scrolling(Transform parent, string name, string path, float speed, Color tint,
+            DisplayConfig display)
         {
             Sprite sprite = Load(path);
             var size = new Vector2(display.referenceWidth, display.referenceHeight);

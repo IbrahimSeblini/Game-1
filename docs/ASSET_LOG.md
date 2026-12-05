@@ -42,3 +42,5 @@ Every asset that ships in the game. Placeholders are marked and get replaced.
 | Art/Fonts/PressStart2P-Regular.ttf | Google Fonts repository (ofl/pressstart2p), (c) The Press Start 2P Project Authors | unused since 2026-12-05 (replaced by Rajdhani) | 2026-12-05 | SIL Open Font License 1.1 (OFL file beside it) |
 | Art/Fonts/Silkscreen-Bold.ttf | Google Fonts repository (ofl/silkscreen), (c) The Silkscreen Project Authors | unused since 2026-12-05 (replaced by Rajdhani) | 2026-12-05 | SIL Open Font License 1.1 (OFL file beside it) |
 | Art/Fonts/Rajdhani-Bold.ttf, Rajdhani-SemiBold.ttf | Google Fonts repository (ofl/rajdhani), (c) Indian Type Foundry | headings (Bold), all other text (SemiBold) | 2026-12-05 | SIL Open Font License 1.1 (Rajdhani-OFL.txt beside them) |
+| Art/UI/ui_icon_gold.png | Scripts/Editor/UiArt.cs (code-drawn) | gold coin with a star, for the purse and prices | 2026-12-05 | Own work |
+| Art/Sprites/bullet_player_crit.png | Scripts/Editor/ProceduralArt.cs (code-drawn) | white-hot player bullet for critical shots | 2026-12-05 | Own work |

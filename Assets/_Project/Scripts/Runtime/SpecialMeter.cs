@@ -9,6 +9,8 @@ namespace Game
         [SerializeField] EnemySpawner spawner;
 
         public float Charge { get; private set; }
+        /// <summary>Multiplies the charge each kill gives (Lance capacitor upgrade).</summary>
+        public float ChargeScale { get; set; } = 1f;
         public bool IsFull => Charge >= 1f;
 
         /// <summary>Set while the Star Lance fires.</summary>
@@ -20,7 +22,7 @@ namespace Game
 
         void OnDisable() => spawner.Killed -= OnKilled;
 
-        void OnKilled(Vector3 position, Enemy enemy) => Add(enemy.Config.specialCharge);
+        void OnKilled(Vector3 position, Enemy enemy) => Add(enemy.Config.specialCharge * ChargeScale);
 
         public void Add(float amount)
         {

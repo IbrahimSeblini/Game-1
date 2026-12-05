@@ -49,9 +49,11 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
 ## Audio
 - Free packs with clear licences only (CC0 preferred, e.g. Kenney, OpenGameArt CC0, Freesound CC0). Log source + licence in ASSET_LOG.
 
-## Economy (designed in Milestone 3)
-- Money from kills (kept on death), level completion and first-time completion (lost on death).
-- Replays allowed; anti-farming via diminishing replay rewards (exact rule decided in M3 and simulated in M6).
+## Economy (built in M5; numbers in Data/Economy, Data/Level0x, Data/Enemy*)
+- Gold is counted automatically (no coins to collect): each kill pays the enemy's gold x the level's goldScale
+  (L1 x1 .. L5 x1.6), kept even when the ship is lost.
+- Win bonus (L1 400 .. L5 1500): in full on the first win, 25% on replays (anti-farming).
+- Profile saved in persistentDataPath/profile.json (+ .bak); the Editor uses profile-editor.json.
 
 ## Tech tree (Milestone 3)
 - Saqrion is a round-bodied machine; its two side drums are planned missile launchers (later upgrade).
@@ -59,13 +61,16 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
 - Ship unlock requires predecessor ship + required module upgrades. Modules: weapon, fire rate, engine, special.
 - Hangar screen: view, buy, equip, compare.
 
-## Upgrades (owner list + proposals; designed in the upgrades milestone)
-- Stats: attack speed, damage, a little movement speed, armour (more health / less damage taken).
-- Damage types vs enemy armour: e.g. energy (good vs shields), explosive (good vs heavy armour), piercing (goes through).
-- New attacks: spread shot, beam, homing missiles from Saqrion's side drums, returning crescent blades.
-- Visual tiers: upgraded ship art and new animations as the ship levels up.
-- Proposals: special attack (Star Lance) with charge and upgrades, wingmen (the ally pilots) as support slots,
-  pickup magnet range, critical hits, shield that recharges between waves, starting power level.
+## Upgrades (built in M5; 20 upgrades, 4 per tab, data in Data/Upgrades; owner to review)
+- Weapon: Beam power, Rapid fire, Critical shots (white shots, x2 damage), Overdrive (power past level 5, up to 7).
+- Hull: Armour (+health), Shock absorbers (longer safe time after a hit), Self-repair, Last stand (survive one
+  deadly hit per level).
+- Systems: Thrusters (speed), Item magnet (pulls items in; gold needs none), Hot start (begin at power 2-3),
+  Salvage (+gold).
+- Star Lance: Charge rate, Duration, Voltage (damage), Pre-charge (start with the meter part full).
+- Wingmen: Guns, Armour (survive hits), Escort (start each level with them), Recall beacon (they come back).
+- Later (owner): ally ships, new weapons (spread, missiles from the side drums, crescent blades), damage types,
+  upgraded ship looks.
 
 ## Required screens
 Main menu, level select, pause, settings (audio, resolution, rebinding, screen shake, flash reduction),

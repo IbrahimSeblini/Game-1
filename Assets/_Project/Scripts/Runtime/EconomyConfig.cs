@@ -1,0 +1,15 @@
+using UnityEngine;
+
+namespace Game
+{
+    /// <summary>
+    /// Gold rules. Kills pay their enemy's gold (EnemyConfig) times the level's gold scale (LevelDefinition), kept even
+    /// when the ship is lost; winning pays the level's win bonus, in full only the first time.
+    /// </summary>
+    [CreateAssetMenu(menuName = "Game/Economy Config")]
+    public class EconomyConfig : ScriptableObject
+    {
+        [Tooltip("Share of a level's win bonus paid when it is won again.")]
+        [Range(0, 1)] public float replayWinShare = 0.25f;
+    }
+}

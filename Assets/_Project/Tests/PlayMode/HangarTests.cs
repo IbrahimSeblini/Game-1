@@ -1,0 +1,79 @@
+using System.Collections;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+
+namespace Game.Tests.PlayMode
+{
+    /// <summary>The hangar: tabs show their upgrades, cards buy them with gold from the profile.</summary>
+    public class HangarTests
+    {
+        HangarScreen _hangar;
+
+        [SetUp]
+        public void FreshProfile() => Profile.Clear();
+
+        [TearDown]
+        public void Restore() => Profile.Clear();
+
+        IEnumerator Open()
+        {
+            yield return SceneManager.LoadSceneAsync(GameScenes.Hangar);
+            yield return null;
+            _hangar = Object.FindAnyObjectByType<HangarScreen>();
+        }
+
+        static UpgradeCard[] Cards() =>
+            Object.FindObjectsByType<UpgradeCard>().Where(c => c.gameObject.activeInHierarchy).ToArray();
+
+        [UnityTest]
+        public IEnumerator EveryTab_ShowsItsFourUpgrades()
+        {
+            yield return Open();
+            UpgradeCatalog catalog = Resources.FindObjectsOfTypeAll<UpgradeCatalog>().First();
+            for (int tab = 0; tab < catalog.categories.Length; tab++)
+            {
+                _hangar.Select(tab);
+                UpgradeCard[] cards = Cards();
+                Assert.AreEqual(4, cards.Length);
+                Assert.IsTrue(cards.All(c => c.Upgrade.category == catalog.categories[tab].category));
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator BuyButton_SpendsGoldAndRaisesTheUpgrade()
+        {
+            Profile.AddGold(1000);
+            yield return Open();
+            UpgradeCard card = Cards().First(c => c.Upgrade.stat == UpgradeStat.BeamDamage);
+            int price = card.Upgrade.costs[0];
+            Assert.IsTrue(card.BuyButton.interactable);
+
+            card.BuyButton.onClick.Invoke();
+            Assert.AreEqual(1, Profile.LevelOf(UpgradeStat.BeamDamage));
+            Assert.AreEqual(1000 - price, Profile.Gold);
+            Assert.AreEqual(GoldLabel.Format(card.Upgrade.costs[1]), card.BuyButton.GetComponentInChildren<UnityEngine.UI.Text>().text);
+            var purse = GameObject.Find("Purse").GetComponentInChildren<GoldLabel>().GetComponent<UnityEngine.UI.Text>();
+            Assert.AreEqual(GoldLabel.Format(1000 - price), purse.text);
+        }
+
+        [UnityTest]
+        public IEnumerator WithoutGold_NothingCanBeBought()
+        {
+            yield return Open();
+            Assert.IsTrue(Cards().All(c => !c.BuyButton.interactable));
+        }
+
+        [UnityTest]
+        public IEnumerator MainMenu_ReturnsToTheTitle()
+        {
+            yield return Open();
+            GameObject.Find("Main menu").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+            yield return null;
+            yield return null;
+            Assert.AreEqual(GameScenes.Title, SceneManager.GetActiveScene().name);
+        }
+    }
+}

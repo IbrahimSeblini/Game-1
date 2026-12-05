@@ -1,0 +1,233 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b97544f31c539a440a99e8dacdc106a1, type: 3}
+  m_Name: Upgrades
+  m_EditorClassIdentifier: Game.Runtime::Game.UpgradeCatalog
+  categories:
+  - category: 0
+    title: Weapon
+    tagline: 'The Falcon Beam: Saqrion''s main guns.'
+    icon: {fileID: 21300000, guid: 15225147724eab44088a84e831649637, type: 3}
+  - category: 1
+    title: Hull
+    tagline: 'Armour and repairs: stay in the fight.'
+    icon: {fileID: 21300000, guid: 0f26920b3b999b544bbb8c049eaa754e, type: 3}
+  - category: 2
+    title: Systems
+    tagline: Engines, item magnet, start-up and salvage.
+    icon: {fileID: 21300000, guid: c567d3ed9143fff43ac8a94e561e5c5e, type: 3}
+  - category: 3
+    title: Star Lance
+    tagline: The lightning column from the horns.
+    icon: {fileID: 21300000, guid: 84afb50b858503f40a399e31b1485eac, type: 3}
+  - category: 4
+    title: Wingmen
+    tagline: The two escort craft that fly beside you.
+    icon: {fileID: 21300000, guid: f7711e2b99b95214aa7b75763a114b8b, type: 3}
+  upgrades:
+  - stat: 0
+    category: 0
+    title: Beam power
+    description: Every bullet hits harder.
+    effect: +{0:0%} damage
+    values:
+    - 0.15
+    - 0.3
+    - 0.5
+    - 0.75
+    - 1
+    costs: 2c0100002003000008070000a00f0000401f0000
+  - stat: 1
+    category: 0
+    title: Rapid fire
+    description: The guns fire faster.
+    effect: +{0:0%} fire rate
+    values:
+    - 0.1
+    - 0.2
+    - 0.3
+    - 0.45
+    - 0.6
+    costs: 2c0100002003000008070000a00f0000401f0000
+  - stat: 2
+    category: 0
+    title: Critical shots
+    description: Some shots glow white and hit twice as hard.
+    effect: '{0:0%} of shots'
+    values:
+    - 0.05
+    - 0.1
+    - 0.15
+    - 0.2
+    costs: f4010000dc050000ac0d0000581b0000
+  - stat: 3
+    category: 0
+    title: Overdrive
+    description: Power items push the guns past level 5.
+    effect: top power +{0:0}
+    values:
+    - 1
+    - 2
+    costs: b80b000028230000
+  - stat: 4
+    category: 1
+    title: Armour plating
+    description: More health points.
+    effect: +{0:0} health
+    values:
+    - 1
+    - 2
+    - 3
+    costs: 58020000d007000070170000
+  - stat: 5
+    category: 1
+    title: Shock absorbers
+    description: Longer safe blinking after a hit.
+    effect: +{0:0.0} s
+    values:
+    - 0.3
+    - 0.6
+    - 0.9
+    costs: 90010000b0040000b80b0000
+  - stat: 6
+    category: 1
+    title: Self-repair
+    description: Regain 1 health when not hit for a while.
+    effect: every {0:0} s
+    values:
+    - 45
+    - 35
+    - 25
+    costs: e8030000b80b0000581b0000
+  - stat: 7
+    category: 1
+    title: Last stand
+    description: Survive a deadly hit with 1 health left.
+    effect: '{0:0} per level'
+    values:
+    - 1
+    - 2
+    costs: c4090000401f0000
+  - stat: 8
+    category: 2
+    title: Thrusters
+    description: Fly a little faster (keys and gamepad).
+    effect: +{0:0%} speed
+    values:
+    - 0.06
+    - 0.12
+    - 0.18
+    costs: 2c01000084030000c4090000
+  - stat: 9
+    category: 2
+    title: Item magnet
+    description: Power and wingmen items fly to you.
+    effect: reach {0:0.#} m
+    values:
+    - 2.5
+    - 4
+    - 6
+    costs: 90010000b0040000b80b0000
+  - stat: 10
+    category: 2
+    title: Hot start
+    description: Start every level with more power.
+    effect: power {0:0}
+    values:
+    - 2
+    - 3
+    costs: dc05000088130000
+  - stat: 11
+    category: 2
+    title: Salvage
+    description: More gold from enemies and wins.
+    effect: +{0:0%} gold
+    values:
+    - 0.1
+    - 0.2
+    - 0.35
+    costs: 20030000c409000070170000
+  - stat: 12
+    category: 3
+    title: Capacitor
+    description: Kills charge the Star Lance faster.
+    effect: +{0:0%} charge
+    values:
+    - 0.2
+    - 0.4
+    - 0.6
+    costs: f4010000dc050000a00f0000
+  - stat: 13
+    category: 3
+    title: Long strike
+    description: The lightning and its shield last longer.
+    effect: +{0:0.0} s
+    values:
+    - 0.4
+    - 0.8
+    - 1.2
+    costs: 580200000807000094110000
+  - stat: 14
+    category: 3
+    title: High voltage
+    description: The lightning hits harder.
+    effect: +{0:0%} damage
+    values:
+    - 0.3
+    - 0.6
+    - 1
+    costs: f4010000dc050000a00f0000
+  - stat: 15
+    category: 3
+    title: Pre-charge
+    description: Start every level with the Lance charged.
+    effect: '{0:0%} charged'
+    values:
+    - 0.5
+    - 1
+    costs: b0040000a00f0000
+  - stat: 16
+    category: 4
+    title: Wingman guns
+    description: Wingmen hit harder.
+    effect: +{0:0%} damage
+    values:
+    - 0.3
+    - 0.6
+    - 1
+    costs: f4010000dc050000a00f0000
+  - stat: 17
+    category: 4
+    title: Wingman armour
+    description: Wingmen stay through hits on your ship.
+    effect: armour {0:0}
+    values:
+    - 1
+    - 2
+    costs: dc05000088130000
+  - stat: 18
+    category: 4
+    title: Escort
+    description: Every level starts with your wingmen.
+    effect: on
+    values:
+    - 1
+    costs: b80b0000
+  - stat: 19
+    category: 4
+    title: Recall beacon
+    description: Lost wingmen fly back in after a while.
+    effect: back in {0:0} s
+    values:
+    - 40
+    - 25
+    costs: d007000070170000

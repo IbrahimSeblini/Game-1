@@ -13,6 +13,8 @@ namespace Game
         public float despawnHeight = 14.5f;
         [Tooltip("Star Lance charge given instead when the item can't be used (already at top power or with wingmen).")]
         [Range(0, 1)] public float overflowCharge = 0.25f;
+        [Tooltip("Units per second of an item pulled in by the Item magnet upgrade.")]
+        [Min(0)] public float magnetSpeed = 16f;
         [Tooltip("A wave still drops its item if at most this share of it escaped, rounded down " +
                  "(0.25: waves of 1-3 must be destroyed completely, 4-7 may lose one, 8-11 two).")]
         [Range(0, 1)] public float waveEscapeShare = 0.25f;

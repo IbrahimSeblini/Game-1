@@ -14,6 +14,8 @@ namespace Game
         [Min(0)] public int contactDamage = 2;
         [Tooltip("Share of the Star Lance meter (0-1) filled when the player destroys this enemy.")]
         [Range(0, 1)] public float specialCharge = 0.04f;
+        [Tooltip("Gold paid when the player destroys it, before the level's gold scale.")]
+        [Min(0)] public int gold;
 
         [Header("Shooting (leave the bullet empty for an enemy that never shoots)")]
         public Bullet bulletPrefab;

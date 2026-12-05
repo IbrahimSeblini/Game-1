@@ -1,0 +1,136 @@
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+namespace Game.EditorTools
+{
+    /// <summary>
+    /// Builds the hangar: the purse, Saqrion, a tab per kind of upgrade, four upgrade cards, Play and Main menu.
+    /// </summary>
+    internal static class HangarBuilder
+    {
+        public const string ScenePath = LevelBuilder.Root + "/Scenes/Hangar.unity";
+        const int CardCount = 4;
+        static readonly Vector2 Middle = new(0.5f, 0.5f);
+        static readonly Vector2 CardSize = new(660, 120);
+
+        public static void Build()
+        {
+            // Must come first: opening a scene unloads assets, which would null references loaded earlier.
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var display = TitleBuilder.Data<DisplayConfig>("Display");
+            var levels = TitleBuilder.Data<LevelCatalog>("Levels");
+            var upgrades = TitleBuilder.Data<UpgradeCatalog>("Upgrades");
+            var ui = new UiFactory(UiArt.Build());
+            UiArt.Kit kit = ui.Kit;
+
+            var setup = new GameObject("Setup");
+            setup.AddComponent<NativeResolution>();
+            LevelBuilder.Set(setup.AddComponent<FramePacing>(), ("config", TitleBuilder.Data<LevelConfig>("Level")));
+
+            var camera = new GameObject("Camera").AddComponent<Camera>();
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = Color.black;
+            camera.cullingMask = 0;
+            camera.gameObject.AddComponent<AudioListener>();
+
+            Canvas canvas = UiFactory.Canvas("Interface");
+            var scaler = canvas.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(display.referenceWidth, display.referenceHeight);
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
+
+            RectTransform area = ui.PlayArea(canvas.transform, display);
+            area.GetComponent<Image>().enabled = true;
+            area.gameObject.AddComponent<RectMask2D>();
+
+            // Quiet space behind the menu: slow stars and a dim nebula.
+            TitleBuilder.Scrolling(area, "StarsFar", TitleBuilder.Backgrounds + "stars_far.png", 8f,
+                new Color(1f, 1f, 1f, 0.7f), display);
+            // Behind the ship, clear of the texts.
+            TitleBuilder.Picture(area, "Nebula", TitleBuilder.Backgrounds + "nebula_1.png", new Vector2(170, 420), 3.4f,
+                new Color(1f, 1f, 1f, 0.22f));
+            TitleBuilder.Scrolling(area, "StarsNear", TitleBuilder.Backgrounds + "stars_near.png", 20f,
+                new Color(1f, 1f, 1f, 0.8f), display);
+
+            UiFactory.Sliced(area, "Banner", kit.HeadingPlate, Middle, new Vector2(0, 572), new Vector2(600, 96));
+            ui.Heading(area, "Heading", new Vector2(0, 572), 40, UiFactory.Gold).text = "HANGAR";
+
+            Image purse = UiFactory.Sliced(area, "Purse", kit.Plate, Middle, new Vector2(0, 478), new Vector2(240, 54));
+            LevelUiBuilder.GoldLine(ui, purse.transform, null, 40, 30);
+
+            Image ship = TitleBuilder.Picture(area, "Hero", TitleBuilder.Sprites + "hero_saqrion.png",
+                new Vector2(0, 350), 1.2f, Color.white);
+            ship.gameObject.AddComponent<UiBob>();
+
+            // ---- Tabs: one per kind of upgrade, the current one in gold.
+            var tabs = new Button[upgrades.categories.Length];
+            float tabStep = 136f, firstTab = -tabStep * (tabs.Length - 1) / 2f;
+            for (int i = 0; i < tabs.Length; i++)
+            {
+                UpgradeCatalog.Category category = upgrades.categories[i];
+                tabs[i] = ui.Button(area, $"Tab{category.category}", Middle, new Vector2(firstTab + i * tabStep, 212),
+                    new Vector2(124, 84));
+                Object.DestroyImmediate(tabs[i].transform.Find("Caption").gameObject);
+                UiFactory.Art(tabs[i].transform, "Icon", category.icon, Middle, Vector2.zero, new Vector2(60, 60));
+            }
+            Text categoryTitle = ui.Heading(area, "Category", new Vector2(0, 138), 30, UiFactory.Gold);
+            Text categoryTagline = ui.Body(area, "Tagline", new Vector2(0, 102), 18, UiFactory.Dim);
+
+            var cards = new UpgradeCard[CardCount];
+            for (int i = 0; i < CardCount; i++) cards[i] = Card(ui, area, i, new Vector2(0, 16 - i * 132));
+
+            // ---- Back into the game.
+            (Button play, Text hint) = TitleBuilder.PlayButton(ui, area, new Vector2(-170, -526), new Vector2(330, 96));
+            Button menu = ui.Button(area, "Main menu", Middle, new Vector2(172, -526), new Vector2(300, 80));
+
+            LevelBuilder.Set(canvas.gameObject.AddComponent<HangarScreen>(), ("catalog", upgrades), ("levels", levels),
+                ("tabs", tabs), ("tabSprite", kit.Button), ("currentTabSprite", kit.ButtonCurrent),
+                ("categoryTitle", categoryTitle), ("categoryTagline", categoryTagline), ("cards", cards),
+                ("playButton", play), ("playHint", hint), ("menuButton", menu));
+
+            EditorSceneManager.SaveScene(scene, ScenePath);
+        }
+
+        /// <summary>
+        /// A dark plate: name and level pips on top, what it does, its effect now and next, and on the right the button
+        /// with the price of the next level.
+        /// </summary>
+        static UpgradeCard Card(UiFactory ui, RectTransform parent, int index, Vector2 position)
+        {
+            Image plate = UiFactory.Sliced(parent, $"Card{index + 1}", ui.Kit.Plate, Middle, position, CardSize);
+            var card = (RectTransform)plate.transform;
+            float left = -CardSize.x / 2f + 20f;
+
+            Text title = Left(ui.Heading(card, "Title", Vector2.zero, 26, UiFactory.Gold), new Vector2(left, 32), 300);
+            PipRow levels = LevelUiBuilder.Pips(card, "Levels", new Vector2(290, -24), ui.Kit.PipPower, -3,
+                UiFactory.Gold);
+            Text description = Left(ui.Body(card, "Description", Vector2.zero, 18, UiFactory.Dim), new Vector2(left, 0),
+                450);
+            Text effect = Left(ui.Body(card, "Effect", Vector2.zero, 20, UiFactory.Ink), new Vector2(left, -32), 450);
+
+            Button buy = ui.Button(card, "Buy", Middle, new Vector2(232, 0), new Vector2(170, 76), 26);
+            var price = buy.transform.Find("Caption").GetComponent<Text>();
+            price.rectTransform.anchoredPosition = new Vector2(14, 0);
+            Image coin = UiFactory.Art(buy.transform, "Coin", ui.Kit.IconGold, Middle, new Vector2(-52, 0),
+                new Vector2(30, 30));
+
+            var upgradeCard = plate.gameObject.AddComponent<UpgradeCard>();
+            LevelBuilder.Set(upgradeCard, ("title", title), ("description", description), ("effect", effect),
+                ("levels", levels), ("buyButton", buy), ("price", price), ("priceCoin", coin.gameObject));
+            return upgradeCard;
+        }
+
+        /// <summary>Text starting at <paramref name="position"/>, reading rightwards, <paramref name="width"/> wide.</summary>
+        static Text Left(Text text, Vector2 position, float width)
+        {
+            RectTransform rect = text.rectTransform;
+            rect.pivot = new Vector2(0f, 0.5f);
+            rect.sizeDelta = new Vector2(width, rect.sizeDelta.y);
+            rect.anchoredPosition = position;
+            text.alignment = TextAnchor.MiddleLeft;
+            return text;
+        }
+    }
+}

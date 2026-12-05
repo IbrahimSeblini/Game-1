@@ -12,6 +12,8 @@ namespace Game
         InputAction _move;
 
         public PlayerConfig Config => config;
+        /// <summary>Multiplies the keyboard and stick speed (Thrusters upgrade); dragging follows the finger anyway.</summary>
+        public float SpeedScale { get; set; } = 1f;
 
         void Awake() => _move = InputSystem.actions.FindAction("Player/Move", true);
 
@@ -32,7 +34,7 @@ namespace Game
 
         public void Move(Vector2 input, float deltaTime)
         {
-            Vector2 step = Vector2.ClampMagnitude(input, 1f) * (config.moveSpeed * deltaTime);
+            Vector2 step = Vector2.ClampMagnitude(input, 1f) * (config.moveSpeed * SpeedScale * deltaTime);
             SetPosition((Vector2)transform.position + step);
         }
 

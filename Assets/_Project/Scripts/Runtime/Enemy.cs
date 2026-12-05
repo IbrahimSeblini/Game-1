@@ -12,14 +12,18 @@ namespace Game
         Action<Enemy> _despawned;
         Action<Enemy> _killed;
         Action<Vector3> _hit;
-        int _hitPoints;
+        // Fractional: upgraded shots deal fractions of a point.
+        float _hitPoints;
+
+        // A hit that leaves less than this counts as a kill, so float rounding never needs one more shot.
+        const float Dead = 0.001f;
 
         public EnemyConfig Config => config;
         public float ExplosionScale => explosionScale;
-        public int HitPoints => _hitPoints;
+        public float HitPoints => _hitPoints;
         public int MaxHitPoints { get; private set; }
         /// <summary>Health left, from 1 (untouched) to 0.</summary>
-        public float Health01 => MaxHitPoints > 0 ? Mathf.Clamp01((float)_hitPoints / MaxHitPoints) : 0f;
+        public float Health01 => MaxHitPoints > 0 ? Mathf.Clamp01(_hitPoints / MaxHitPoints) : 0f;
 
         public event Action Damaged;
 
@@ -29,7 +33,8 @@ namespace Game
             _despawned = despawned;
             _killed = killed;
             _hit = hit;
-            MaxHitPoints = _hitPoints = Mathf.Max(1, Mathf.RoundToInt(config.hitPoints * healthScale));
+            MaxHitPoints = Mathf.Max(1, Mathf.RoundToInt(config.hitPoints * healthScale));
+            _hitPoints = MaxHitPoints;
         }
 
         public void Despawn() => _despawned?.Invoke(this);
@@ -39,18 +44,18 @@ namespace Game
             if (!gameObject.activeSelf) return;
             if (!other.TryGetComponent(out Bullet bullet) || bullet.Hostile || !bullet.gameObject.activeSelf) return;
             Vector3 at = bullet.transform.position;
-            int damage = bullet.Damage;
+            float damage = bullet.Damage;
             bullet.Despawn();
             TakeDamage(damage, at);
         }
 
         /// <summary>Hurts the enemy; at zero hit points it is destroyed. <paramref name="at"/> is where the hit lands.</summary>
-        public void TakeDamage(int amount, Vector3 at)
+        public void TakeDamage(float amount, Vector3 at)
         {
-            if (!gameObject.activeSelf || _hitPoints <= 0) return;
+            if (!gameObject.activeSelf || _hitPoints <= 0f) return;
             _hit?.Invoke(at);
             _hitPoints -= amount;
-            if (_hitPoints > 0)
+            if (_hitPoints > Dead)
             {
                 Damaged?.Invoke();
                 return;

@@ -1,0 +1,67 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Game
+{
+    /// <summary>One upgrade in the hangar: name, what it does, its level now and next, and the button that buys it.</summary>
+    public class UpgradeCard : MonoBehaviour
+    {
+        [SerializeField] Text title;
+        [SerializeField] Text description;
+        [SerializeField] Text effect;
+        [SerializeField] PipRow levels;
+        [SerializeField] Button buyButton;
+        [SerializeField] Text price;
+        [SerializeField] GameObject priceCoin;
+        [SerializeField] string notBought = "none";
+        [SerializeField] string maxed = "MAX";
+        [SerializeField] Color nextColor = new(0.98f, 0.79f, 0.22f);
+        [Tooltip("Price colours: can buy, too dear, and the upgrade complete.")]
+        [SerializeField] Color affordable = new(0.95f, 0.95f, 0.94f);
+        [SerializeField] Color tooDear = new(0.55f, 0.58f, 0.7f);
+        [SerializeField] Color complete = new(0.98f, 0.79f, 0.22f);
+
+        UpgradeCatalog.Upgrade _upgrade;
+        Vector2 _pricePosition;
+
+        public UpgradeCatalog.Upgrade Upgrade => _upgrade;
+        public Button BuyButton => buyButton;
+
+        void Awake()
+        {
+            buyButton.onClick.AddListener(Buy);
+            _pricePosition = price.rectTransform.anchoredPosition;
+        }
+
+        public void Show(UpgradeCatalog.Upgrade upgrade)
+        {
+            _upgrade = upgrade;
+            title.text = upgrade.title.ToUpperInvariant();
+            description.text = upgrade.description;
+            levels.Build(upgrade.MaxLevel);
+            Refresh();
+        }
+
+        public void Refresh()
+        {
+            if (_upgrade == null) return;
+            int level = UpgradeShop.LevelOf(_upgrade);
+            bool done = level >= _upgrade.MaxLevel;
+            bool canBuy = UpgradeShop.CanBuy(_upgrade);
+            levels.Show(level);
+            string now = level > 0 ? _upgrade.Describe(level) : notBought;
+            effect.text = done
+                ? $"Now {now}"
+                : $"Now {now}      <color=#{ColorUtility.ToHtmlStringRGB(nextColor)}>Next {_upgrade.Describe(level + 1)}</color>";
+            price.text = done ? maxed : GoldLabel.Format(UpgradeShop.PriceOf(_upgrade));
+            price.color = done ? complete : canBuy ? affordable : tooDear;
+            // Without the coin, MAX sits in the middle.
+            price.rectTransform.anchoredPosition = done ? new Vector2(0f, _pricePosition.y) : _pricePosition;
+            priceCoin.SetActive(!done);
+            buyButton.interactable = canBuy;
+        }
+
+        // The profile announces the change, and the hangar refreshes every card.
+        void Buy() => UpgradeShop.Buy(_upgrade);
+    }
+}

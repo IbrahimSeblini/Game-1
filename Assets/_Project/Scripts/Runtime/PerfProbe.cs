@@ -28,6 +28,14 @@ namespace Game
         long _allocatedBytes;
         float _worst, _worstAt;
 
+        /// <summary>A frame-time run plays a fresh ship and must not change the player's saved game.</summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void LeaveTheSavedGameAlone()
+        {
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-perftest") >= 0)
+                Profile.Store = new TransientProfileStore();
+        }
+
         void Awake()
         {
             string[] args = Environment.GetCommandLineArgs();

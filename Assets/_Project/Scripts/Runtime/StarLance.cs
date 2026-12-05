@@ -28,6 +28,11 @@ namespace Game
 
         public bool IsActive => _remaining > 0f;
         public SpecialConfig Config => config;
+        /// <summary>Seconds added to each strike (Lance duration upgrade).</summary>
+        public float ExtraDuration { get; set; }
+        /// <summary>Multiplies the damage (High voltage upgrade).</summary>
+        public float DamageScale { get; set; } = 1f;
+        public float Duration => config.duration + ExtraDuration;
 
         public event Action Activated;
 
@@ -55,7 +60,7 @@ namespace Game
         public bool Activate()
         {
             if (IsActive || health.IsDead || Time.timeScale <= 0f || !meter.Spend()) return false;
-            _remaining = config.duration;
+            _remaining = Duration;
             _tick = 0f;
             meter.Locked = true;
             health.Shielded = true;
@@ -97,7 +102,7 @@ namespace Game
             Physics2D.OverlapBox(centre, new Vector2(config.width, WholeScreen.y), 0f, filter, _found);
             foreach (Collider2D found in _found)
                 if (found.TryGetComponent(out Enemy enemy) && enemy.gameObject.activeSelf)
-                    enemy.TakeDamage(config.damagePerTick, found.transform.position);
+                    enemy.TakeDamage(config.damagePerTick * DamageScale, found.transform.position);
         }
 
         void Stop()

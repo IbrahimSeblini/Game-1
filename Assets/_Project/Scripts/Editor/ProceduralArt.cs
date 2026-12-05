@@ -73,6 +73,22 @@ namespace Game.EditorTools
             return glow;
         });
 
+        /// <summary>
+        /// A critical shot: the same twin bolts, longer, wider and white-hot, so it stands out from the normal shots and
+        /// is never taken for an enemy's (magenta or orange) bullet.
+        /// </summary>
+        public static Sprite PlayerBulletCritical() => Paint("bullet_player_crit", 24, 36, (x, y) =>
+        {
+            float dx = Mathf.Abs(Mathf.Abs(x) - 7f);
+            float tip = 1f - Mathf.Clamp01((y - 8f) / 10f);
+            float tail = Mathf.Clamp01((y + 18f) / 16f);
+            if (dx > 4f * tip + 0.5f) return Color.clear;
+            if (dx < 2f && y > -10f) return Color.white;
+            Color glow = dx < 3f ? Hex("#E6FDFF") : Hex("#5FE6FF");
+            glow.a = tail;
+            return glow;
+        });
+
         /// <summary>Magenta orb with a white core, so it reads against any background.</summary>
         public static Sprite EnemyBullet() => Paint("bullet_enemy", 20, 20, (x, y) =>
         {
