@@ -110,6 +110,20 @@ namespace Game.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator UpgradedShip_MeetsTougherEnemies()
+        {
+            yield return LoadLevel();
+            var spawner = Object.FindAnyObjectByType<EnemySpawner>();
+            float designed = _director.Level.difficulty.health;
+            Assert.AreEqual(designed, spawner.Difficulty.health, 0.001f, "standard ship: as designed");
+
+            foreach (UpgradeStat stat in Enum.GetValues(typeof(UpgradeStat))) Profile.SetLevel(stat, 99);
+            yield return LoadLevel();
+            spawner = Object.FindAnyObjectByType<EnemySpawner>();
+            Assert.Greater(spawner.Difficulty.health, designed);
+        }
+
+        [UnityTest]
         public IEnumerator Overdrive_LetsPowerClimbPastFive()
         {
             yield return LoadLevel();

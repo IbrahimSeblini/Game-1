@@ -13,6 +13,8 @@ namespace Game.EditorTools
     /// </summary>
     internal static class UpgradeData
     {
+        public static BalanceConfig Balance() => Data<BalanceConfig>("Balance", _ => { });
+
         public static EconomyConfig Economy() => Data<EconomyConfig>("Economy", c =>
         {
             c.replayWinShare = 0.25f;

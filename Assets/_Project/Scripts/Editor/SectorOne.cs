@@ -31,22 +31,22 @@ namespace Game.EditorTools
             var levels = new[]
             {
                 Level("Level01", "LEVEL 1", "Earth orbit - to the Moon", Hard(1f, 1f, 1f), 2f, Level1Waves(cast),
-                    Pay(1f, 400)),
+                    Pay(1f, 400), Built(1f, 1f)),
                 Level("Level02", "LEVEL 2", "High orbit - the satellite graveyard", Hard(1.15f, 1.05f, 1.1f), 2f,
-                    Level2Waves(cast), Pay(1.15f, 600)),
+                    Level2Waves(cast), Pay(1.15f, 600), Built(1.1f, 1f)),
                 Level("Level03", "LEVEL 3", "The wreck of a Zharuun cruiser", Hard(1.3f, 1.1f, 1.2f), 2f,
-                    Level3Waves(cast), Pay(1.3f, 800)),
+                    Level3Waves(cast), Pay(1.3f, 800), Built(1.25f, 1.1f)),
                 Level("Level04", "LEVEL 4", "Lunar approach - enemy outposts", Hard(1.45f, 1.15f, 1.3f), 2f,
-                    Level4Waves(cast), Pay(1.45f, 1000)),
+                    Level4Waves(cast), Pay(1.45f, 1000), Built(1.4f, 1.2f)),
                 // Owner playtests: L5 got easy once powered up: 7 power items (was 8). Health x1.6 or 6 items left a test run
                 // under-powered, so health stays x1.5.
                 Level("Level05", "LEVEL 5", "Far side of the Moon - Captain Grax", Level5Difficulty, 4f, Level5Waves(cast),
-                    Pay(1.6f, 1500))
+                    Pay(1.6f, 1500), Level5Strength)
             };
             // Developer level (owner request): Level 5 from just before Captain Grax, powered up as a good run arrives.
             // It pays nothing, so it can't be used to farm gold.
             LevelDefinition bossTest = Level("LevelBossTest", "BOSS TEST", "Developer level - Captain Grax",
-                Level5Difficulty, 4f, Level5Waves(cast), Pay(0f, 0));
+                Level5Difficulty, 4f, Level5Waves(cast), Pay(0f, 0), Level5Strength);
             bossTest.startTime = 131f;
             bossTest.startPower = 5;
             bossTest.startWingmen = true;
@@ -75,11 +75,17 @@ namespace Game.EditorTools
 
         static Difficulty Level5Difficulty => Hard(1.5f, 1.2f, 1.4f);
 
+        /// <summary>The ship strength a level is built for: firepower and toughness (1 = no upgrades).</summary>
+        static (float offence, float defence) Built(float offence, float defence) => (offence, defence);
+
+        static (float offence, float defence) Level5Strength => Built(1.6f, 1.3f);
+
         /// <summary>What a level pays: its gold scale (on every kill) and its first-win bonus.</summary>
         static (float scale, int win) Pay(float goldScale, int winGold) => (goldScale, winGold);
 
         static LevelDefinition Level(string asset, string title, string subtitle, Difficulty difficulty, float completeDelay,
-            Wave[] waves, (float scale, int win) pay) => Data<LevelDefinition>(asset, c =>
+            Wave[] waves, (float scale, int win) pay, (float offence, float defence) built) =>
+            Data<LevelDefinition>(asset, c =>
         {
             c.title = title;
             c.subtitle = subtitle;
@@ -88,6 +94,8 @@ namespace Game.EditorTools
             c.waves = waves;
             c.goldScale = pay.scale;
             c.winGold = pay.win;
+            c.expectedOffence = built.offence;
+            c.expectedDefence = built.defence;
         });
 
         // ------------------------------------------------------------------------------------------ Captain Grax

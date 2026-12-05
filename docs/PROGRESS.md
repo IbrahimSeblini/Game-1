@@ -176,4 +176,11 @@ Owner: "love the background, love everything" (M3 approved).
 - Developer button "+1,000" beside the hangar purse (owner request; amount in Data/Economy). Remove before the gift,
   with the BOSS TEST button.
 
-## Next: Sector 2 (owner choice), on Sonnet.
+## Milestone 6 (Sector 2) — in progress
+- Owner choices: hybrid difficulty; breakable asteroids, shield carrier, mine layer, at least 6 new enemies; art
+  sample first, about 200 PixelLab generations (cap 250).
+- Done: hybrid difficulty system. Art sample (20 generations): tools/staging/sector2/samples.png, shield carrier
+  A1-A4 and mining wreck B1-B4 — waiting for the owner's pick.
+
+## Next: after the sample is approved, the rest of the art, the 6 enemies and asteroids, levels 6-9; then Skarvo and
+level 10 on Opus.

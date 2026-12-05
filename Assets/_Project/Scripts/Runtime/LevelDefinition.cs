@@ -81,6 +81,10 @@ namespace Game
         public string title;
         public string subtitle;
         public Difficulty difficulty = Difficulty.Normal;
+        [Tooltip("Ship strength the level is built for (1 = no upgrades; see ShipStrength). A stronger ship meets " +
+                 "tougher enemies (BalanceConfig).")]
+        [Min(1)] public float expectedOffence = 1f;
+        [Min(1)] public float expectedDefence = 1f;
         [Tooltip("Pause after the last enemy is gone before the level counts as won.")]
         [Min(0)] public float completeDelay = 2f;
         [Min(0)] public int prewarmPerEnemy = 8;

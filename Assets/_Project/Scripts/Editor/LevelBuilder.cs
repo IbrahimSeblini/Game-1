@@ -314,7 +314,11 @@ namespace Game.EditorTools
             Set(spawner, ("config", area), ("target", player.transform), ("pools", pools));
 
             var director = new GameObject("LevelDirector").AddComponent<LevelDirector>();
-            Set(director, ("level", catalog.levels[0]), ("catalog", catalog), ("spawner", spawner), ("player", health));
+            var adaptive = director.gameObject.AddComponent<AdaptiveDifficulty>();
+            Set(adaptive, ("balance", UpgradeData.Balance()), ("upgrades", upgrades), ("player", playerConfig),
+                ("weapon", weapon));
+            Set(director, ("level", catalog.levels[0]), ("catalog", catalog), ("spawner", spawner), ("player", health),
+                ("adaptive", adaptive));
             Set(director.gameObject.AddComponent<LevelUnlocker>(), ("director", director));
             Set(new GameObject("BossDefeat").AddComponent<BossDefeat>(), ("spawner", spawner));
 

@@ -20,6 +20,8 @@ namespace Game
         [SerializeField] LevelCatalog catalog;
         [SerializeField] EnemySpawner spawner;
         [SerializeField] PlayerHealth player;
+        [Tooltip("Raises the difficulty for an upgraded ship. Optional.")]
+        [SerializeField] AdaptiveDifficulty adaptive;
 
         readonly List<Spawn> _timeline = new();
         bool _loaded;
@@ -65,7 +67,7 @@ namespace Game
             _clearTimer = 0f;
 
             _timeline.Clear();
-            spawner.Difficulty = level.difficulty;
+            spawner.Difficulty = adaptive != null ? adaptive.For(level) : level.difficulty;
             for (int w = 0; w < level.waves.Length; w++)
             {
                 LevelDefinition.Wave wave = level.waves[w];

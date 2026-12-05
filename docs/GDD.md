@@ -46,6 +46,23 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
 - Beatability test: a bot with human limits (reaction 0.25 s, keyboard, margin) plays every level from power 1;
   it must win with 2+ health, reach power 2+ on average, and each level must keep more bullets on screen.
 
+## Difficulty and upgrades (owner choice 2026-12-05: hybrid)
+- Each level states the ship strength it is built for (expectedOffence/Defence in Data/Level*). A stronger ship meets
+  tougher enemies: health gets half of the extra firepower, fire rate a quarter of the extra toughness, both capped
+  (Data/Balance). Never easier than designed, and firepower always grows faster than enemy health.
+- Fine balancing happens at the end (owner).
+
+## Sector 2: Pallas, the asteroid belt (levels 6-10; owner 2026-12-05: at least 6 new enemies)
+- Breakable asteroids: drift across, soak up shots, hurt on contact, split into smaller rocks.
+- Warden (shield carrier): shields the enemies near it until destroyed.
+- Sower (mine layer): crosses the screen dropping mines that burst into bullets.
+- Driller: stops, marks its path, then charges straight down.
+- Pincer: enters from the sides, crosses firing downward.
+- Tumbler: armoured rock shell; breaks into two small fast drones.
+- Lancer: hovers, marks a line, fires a beam down it.
+- One new idea per level: L6 asteroids + Driller, L7 Sower + Pincer, L8 Warden, L9 Tumbler + Lancer,
+  L10 everything + Skarvo the Twin-Horn (boss designed on Opus).
+
 ## Audio
 - Free packs with clear licences only (CC0 preferred, e.g. Kenney, OpenGameArt CC0, Freesound CC0). Log source + licence in ASSET_LOG.
 
