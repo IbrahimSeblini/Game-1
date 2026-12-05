@@ -23,6 +23,7 @@ namespace Game.EditorTools
             var display = TitleBuilder.Data<DisplayConfig>("Display");
             var levels = TitleBuilder.Data<LevelCatalog>("Levels");
             var upgrades = TitleBuilder.Data<UpgradeCatalog>("Upgrades");
+            var economy = TitleBuilder.Data<EconomyConfig>("Economy");
             var ui = new UiFactory(UiArt.Build());
             UiArt.Kit kit = ui.Kit;
 
@@ -60,6 +61,7 @@ namespace Game.EditorTools
 
             Image purse = UiFactory.Sliced(area, "Purse", kit.Plate, Middle, new Vector2(0, 478), new Vector2(240, 54));
             LevelUiBuilder.GoldLine(ui, purse.transform, null, 40, 30);
+            DeveloperGold(ui, area, economy);
 
             Image ship = TitleBuilder.Picture(area, "Hero", TitleBuilder.Sprites + "hero_saqrion.png",
                 new Vector2(0, 350), 1.2f, Color.white);
@@ -121,6 +123,17 @@ namespace Game.EditorTools
             LevelBuilder.Set(upgradeCard, ("title", title), ("description", description), ("effect", effect),
                 ("levels", levels), ("buyButton", buy), ("price", price), ("priceCoin", coin.gameObject));
             return upgradeCard;
+        }
+
+        /// <summary>Developer button beside the purse (owner request): each press adds gold, to try the upgrades.</summary>
+        static void DeveloperGold(UiFactory ui, RectTransform parent, EconomyConfig economy)
+        {
+            Button button = ui.Button(parent, "Developer gold", Middle, new Vector2(222, 478), new Vector2(150, 58), 24);
+            var caption = button.transform.Find("Caption").GetComponent<TMP_Text>();
+            caption.text = "+" + GoldLabel.Format(economy.developerGold);
+            caption.rectTransform.anchoredPosition = new Vector2(12, 0);
+            UiFactory.Art(button.transform, "Coin", ui.Kit.IconGold, Middle, new Vector2(-44, 0), new Vector2(26, 26));
+            LevelBuilder.Set(button.gameObject.AddComponent<DeveloperGold>(), ("economy", economy), ("button", button));
         }
 
         /// <summary>Text starting at <paramref name="position"/>, reading rightwards, <paramref name="width"/> wide.</summary>

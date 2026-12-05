@@ -67,6 +67,20 @@ namespace Game.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator DeveloperGold_AddsGoldOnEveryPress_AndSaves()
+        {
+            yield return Open();
+            var economy = Resources.FindObjectsOfTypeAll<EconomyConfig>().First();
+            var button = GameObject.Find("Developer gold").GetComponent<UnityEngine.UI.Button>();
+            button.onClick.Invoke();
+            button.onClick.Invoke();
+            Assert.AreEqual(2 * economy.developerGold, Profile.Gold);
+            Assert.AreEqual(2 * economy.developerGold, ((MemoryProfileStore)Profile.Store).Saved.gold);
+            Assert.IsTrue(Cards().First(c => c.Upgrade.stat == UpgradeStat.BeamDamage).BuyButton.interactable,
+                "the cards see the new gold");
+        }
+
+        [UnityTest]
         public IEnumerator MainMenu_ReturnsToTheTitle()
         {
             yield return Open();

@@ -11,5 +11,8 @@ namespace Game
     {
         [Tooltip("Share of a level's win bonus paid when it is won again.")]
         [Range(0, 1)] public float replayWinShare = 0.25f;
+
+        [Tooltip("Developer button in the hangar (owner request, for testing upgrades): gold added per press.")]
+        [Min(0)] public int developerGold = 1000;
     }
 }

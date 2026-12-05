@@ -54,6 +54,7 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
   (L1 x1 .. L5 x1.6), kept even when the ship is lost.
 - Win bonus (L1 400 .. L5 1500): in full on the first win, 25% on replays (anti-farming).
 - Profile saved in persistentDataPath/profile.json (+ .bak); the Editor uses profile-editor.json.
+- Balancing (gold pace, prices) is tuned at the end, once the design is finished (owner).
 
 ## Tech tree (Milestone 3)
 - Saqrion is a round-bodied machine; its two side drums are planned missile launchers (later upgrade).

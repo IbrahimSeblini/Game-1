@@ -171,4 +171,9 @@ Owner: "love the background, love everything" (M3 approved).
   PixelLab: it only makes pixel fonts (owner agreed). Reviewed: hangar, title, HUD, pause, complete, intro, callout.
   Owner: "it's good" (2026-12-05).
 
-## Next: owner playtest of M5; then sound, or Sector 2, as the owner chooses.
+- Owner (2026-12-05): upgrades good for now (may add or tweak later). Gold pace and all balancing: at the end,
+  once the game design is finished. Saved gold from the speed test deleted.
+- Developer button "+1,000" beside the hangar purse (owner request; amount in Data/Economy). Remove before the gift,
+  with the BOSS TEST button.
+
+## Next: Sector 2 (owner choice), on Sonnet.

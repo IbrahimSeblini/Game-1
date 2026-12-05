@@ -13,7 +13,11 @@ namespace Game.EditorTools
     /// </summary>
     internal static class UpgradeData
     {
-        public static EconomyConfig Economy() => Data<EconomyConfig>("Economy", c => c.replayWinShare = 0.25f);
+        public static EconomyConfig Economy() => Data<EconomyConfig>("Economy", c =>
+        {
+            c.replayWinShare = 0.25f;
+            c.developerGold = 1000;
+        });
 
         public static UpgradeCatalog Catalog(UiArt.Kit kit)
         {
