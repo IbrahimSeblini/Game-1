@@ -121,7 +121,7 @@ namespace Game.Tests.PlayMode
                 LevelProgress.Unlock(3);
                 Object.FindAnyObjectByType<PauseMenu>().SetPaused(true);
                 yield return null; // the picker makes its buttons on its first frame
-                Assert.AreEqual(Enumerable.Range(0, 9).Select(i => i < 3).ToArray(), PickerButtons(9));
+                Assert.AreEqual(Enumerable.Range(0, 10).Select(i => i < 3).ToArray(), PickerButtons(10));
             }
             finally
             {
@@ -137,10 +137,10 @@ namespace Game.Tests.PlayMode
             Assert.AreEqual(1, LevelProgress.Unlocked);
             Object.FindAnyObjectByType<PauseMenu>().SetPaused(true);
             yield return null;
-            // The nine levels, then the developer boss test.
-            Assert.AreEqual(Enumerable.Repeat(true, 10).ToArray(), PickerButtons(10));
+            // The ten levels, then the developer boss tests, one per boss.
+            Assert.AreEqual(Enumerable.Repeat(true, 12).ToArray(), PickerButtons(12));
             Button[] buttons = GameObject.Find("Levels").GetComponentsInChildren<Button>();
-            Assert.AreEqual("BossTest", buttons.Last().name);
+            CollectionAssert.AreEqual(new[] { "BossTest1", "BossTest2" }, buttons.Skip(10).Select(b => b.name).ToArray());
             Sprite plain = buttons.Last().image.sprite;
             Assert.AreEqual(new[] { "Level1" }, buttons.Where(b => b.image.sprite != plain).Select(b => b.name).ToArray(),
                 "only the level being played is marked");
@@ -161,7 +161,7 @@ namespace Game.Tests.PlayMode
             LevelProgress.Current = LevelProgress.BossTest;
             yield return Load();
             yield return null; // loadout and unlocker run on the first frame
-            LevelDefinition test = _director.Catalog.bossTest;
+            LevelDefinition test = _director.Catalog.bossTests.Last();
             Assert.AreSame(test, _director.Level);
             Assert.GreaterOrEqual(_director.Elapsed, test.startTime);
             Assert.IsTrue(_player.GetComponent<PowerLevel>().IsMax);
@@ -173,9 +173,9 @@ namespace Game.Tests.PlayMode
             float bossTime = test.waves.Where(w => w.enemy.GetComponent<BossBrain>() != null).Min(w => w.time);
             yield return WaitUntil(() => _spawner.Alive.Any(e => e.GetComponent<BossBrain>() != null),
                 bossTime - test.startTime + 2f);
-            Assert.IsTrue(_spawner.Alive.Any(e => e.GetComponent<BossBrain>() != null), "Captain Grax arrives");
-            // The waves before the start time were skipped: he arrives alone.
-            Assert.AreEqual(1, _spawner.Alive.Count);
+            Assert.IsTrue(_spawner.Alive.Any(e => e.GetComponent<BossBrain>() != null), "the latest boss arrives");
+            // The waves before the start time were skipped: it arrives alone (with its own heads).
+            Assert.IsTrue(_spawner.Alive.All(e => e.GetComponent<BossBrain>() != null || e.GetComponent<BossPart>() != null));
         }
 
         [UnityTest]

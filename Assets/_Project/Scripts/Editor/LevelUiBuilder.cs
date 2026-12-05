@@ -139,10 +139,10 @@ namespace Game.EditorTools
             Button toTitle = ui.Button(pause, "Main menu", Middle, new Vector2(0, 108));
             Button quit = ui.Button(pause, "Quit game", Middle, new Vector2(0, 12));
 
-            ui.Body(pause, "LevelsHeading", new Vector2(0, -80), 28, UiFactory.Gold).text = "LEVELS";
-            LevelPicker(ui, pause, new Vector2(0, -188), null, director);
+            ui.Body(pause, "LevelsHeading", new Vector2(0, -68), 28, UiFactory.Gold).text = "LEVELS";
+            LevelPicker(ui, pause, new Vector2(0, -192), null, director);
 
-            TMP_Text help = ui.Body(pause, "Help", new Vector2(0, -332), 18, UiFactory.Dim);
+            TMP_Text help = ui.Body(pause, "Help", new Vector2(0, -346), 18, UiFactory.Dim);
             help.text = "Fly: drag, WASD or arrows\nStar Lance: Space or right click\nPause: Esc or P";
             help.lineSpacing = 15f;
             ((RectTransform)help.transform).sizeDelta = new Vector2(600, 100);
@@ -196,16 +196,16 @@ namespace Game.EditorTools
         }
 
         /// <summary>
-        /// Level buttons, five to a row (one row per sector). Give the catalog on the title screen; in a level, the
-        /// director (to mark the level being played).
+        /// Level buttons, five to a row (one row per sector, then the developer boss tests). Give the catalog on the
+        /// title screen; in a level, the director (to mark the level being played).
         /// </summary>
         public static void LevelPicker(UiFactory ui, Transform parent, Vector2 position, LevelCatalog catalog,
             LevelDirector director)
         {
-            RectTransform rows = UiFactory.Box(parent, "Levels", Middle, position, new Vector2(560, 146), Color.clear);
+            RectTransform rows = UiFactory.Box(parent, "Levels", Middle, position, new Vector2(560, 196), Color.clear);
             var layout = rows.gameObject.AddComponent<GridLayoutGroup>();
-            layout.cellSize = new Vector2(96, 68);
-            layout.spacing = new Vector2(12, 10);
+            layout.cellSize = new Vector2(96, 60);
+            layout.spacing = new Vector2(12, 8);
             layout.childAlignment = TextAnchor.MiddleCenter;
             layout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             layout.constraintCount = 5;

@@ -19,16 +19,42 @@ namespace Game.Tests.EditMode
         const int SectorOneLevels = 5;
 
         [Test]
-        public void Catalog_HasNineLevels_SectorOneEndingWithCaptainGrax()
+        public void Catalog_HasTenLevels_EachSectorEndingWithItsBoss()
         {
             LevelCatalog catalog = Catalog();
-            Assert.AreEqual(9, catalog.Count);
+            Assert.AreEqual(10, catalog.Count);
             Assert.IsTrue(catalog.levels.All(l => l != null));
-            Enemy last = catalog.levels[4].waves.OrderBy(w => w.time).Last().enemy;
-            Assert.IsTrue(last.TryGetComponent(out BossBrain boss), "Sector 1 ends with a boss");
-            Assert.AreEqual("CAPTAIN GRAX", boss.Config.pilotName);
-            Assert.AreEqual(1, catalog.levels.Sum(l => l.waves.Count(w => w.enemy.GetComponent<BossBrain>() != null)),
-                "only one boss so far: Sector 2's comes with level 10");
+            string[] bosses = { "CAPTAIN GRAX", "SKARVO" };
+            for (int sector = 0; sector < bosses.Length; sector++)
+            {
+                Enemy last = catalog.levels[sector * 5 + 4].waves.OrderBy(w => w.time).Last().enemy;
+                Assert.IsTrue(last.TryGetComponent(out BossBrain boss), $"sector {sector + 1} ends with a boss");
+                Assert.AreEqual(bosses[sector], boss.Config.pilotName);
+                Assert.AreEqual(bosses[sector], catalog.bossTests[sector].waves.Last().enemy.GetComponent<BossBrain>()
+                    .Config.pilotName, "one boss test per boss, in order");
+            }
+            Assert.AreEqual(2, catalog.levels.Sum(l => l.waves.Count(w => w.enemy.GetComponent<BossBrain>() != null)),
+                "one boss per sector");
+        }
+
+        [Test]
+        public void Skarvo_HasTwoHeads_AndEachHeadDownStartsAPhase()
+        {
+            BossConfig boss = Catalog().levels[9].waves.Last().enemy.GetComponent<BossBrain>().Config;
+            Assert.AreEqual(2, boss.parts.Length);
+            Assert.IsTrue(boss.parts.All(p => p.enemy.GetComponent<BossPart>() != null));
+            Assert.AreEqual(-boss.parts[0].offset.x, boss.parts[1].offset.x, 0.01f, "one head on each side");
+            Assert.AreEqual(3, boss.phases.Length);
+            Assert.AreEqual(0, boss.PhaseFor(0.9f, 2));
+            Assert.AreEqual(1, boss.PhaseFor(0.6f, 1));
+            Assert.AreEqual(2, boss.PhaseFor(0.4f, 0));
+            // Every head attack belongs to a head that exists; each head has a beam of its own.
+            foreach (BossConfig.Phase phase in boss.phases)
+                Assert.IsTrue(phase.attacks.All(a => a.part <= boss.parts.Length));
+            for (int head = 1; head <= 2; head++)
+                Assert.IsTrue(boss.phases[0].attacks.Any(a => a.part == head && a.kind == BossAttackKind.Beam));
+            // Once both heads are gone, nothing needs them.
+            Assert.IsTrue(boss.phases[2].attacks.All(a => a.part == 0));
         }
 
         [Test]

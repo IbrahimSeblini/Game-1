@@ -62,8 +62,13 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
 - Lancer: hovers, marks a line, fires a beam down it.
 - One new idea per level: L6 asteroids + Driller, L7 Sower + Pincer, L8 Warden, L9 Tumbler + Lancer,
   L10 everything + Skarvo the Twin-Horn (boss designed on Opus).
-- Colours: rust-orange armour, toxic green light. Enemy bullets stay magenta. Built: levels 6-9; level 10 not yet.
+- Colours: rust-orange armour, toxic green light. Enemy bullets stay magenta. Built: levels 6-10.
 - Rocks: big splits into 2 medium, each into 2 small. The Star Lance goes through the Warden's shield.
+- Boss Skarvo the Twin-Horn (L10, 135 s): two-headed rock beast. Each head is its own target (green weak point);
+  the furnace core in its chest is sealed until both heads are gone. A head down = burnt wreck + new phase.
+  Phase 1 (2 heads): head fans, horn beams down a marked line, thrown big rocks, mines from the claws.
+  Phase 2 (1 head): faster; rocks fall from the sky, more beams and fans. Phase 3 (core open): core rings,
+  twin claw spirals, rock mites, aimed fans. Fights with asteroids, as the lore says.
 
 ## Audio
 - Free packs with clear licences only (CC0 preferred, e.g. Kenney, OpenGameArt CC0, Freesound CC0). Log source + licence in ASSET_LOG.

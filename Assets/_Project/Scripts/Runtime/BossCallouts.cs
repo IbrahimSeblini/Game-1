@@ -33,7 +33,11 @@ namespace Game
             callouts.Show($"WARNING!\n{boss.Config.pilotName}", warningColor);
         }
 
-        void OnPhase(int phase) => callouts.Show($"{_boss.Config.machineName}\nENRAGED!", warningColor);
+        void OnPhase(int phase)
+        {
+            string shout = _boss.Config.phases[phase].shout;
+            callouts.Show(string.IsNullOrEmpty(shout) ? $"{_boss.Config.machineName}\nENRAGED!" : shout, warningColor);
+        }
 
         void OnKilled(Vector3 position, Enemy enemy)
         {

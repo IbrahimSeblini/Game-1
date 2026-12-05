@@ -62,6 +62,7 @@ namespace Game
                 pools.For(fuse.Config.bulletPrefab).Prewarm(config.bulletPrewarm);
             if (!prefab.TryGetComponent(out BossBrain boss)) return;
             pools.For(boss.Config.bulletPrefab).Prewarm(boss.Config.bulletPrewarm);
+            foreach (BossConfig.Part part in boss.Config.parts) Prewarm(part.enemy, 1);
             foreach (BossConfig.Phase phase in boss.Config.phases)
                 foreach (BossConfig.Attack attack in phase.attacks)
                     if (attack.summon != null) Prewarm(attack.summon, count);

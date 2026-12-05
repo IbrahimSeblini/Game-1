@@ -63,8 +63,12 @@ namespace Game.Tests.EditMode
                 Assert.Greater(levels.levels[i].goldScale, levels.levels[i - 1].goldScale, levels.levels[i].title);
                 Assert.Greater(levels.levels[i].winGold, levels.levels[i - 1].winGold, levels.levels[i].title);
             }
-            Assert.AreEqual(0f, levels.bossTest.goldScale);
-            Assert.AreEqual(0, levels.bossTest.winGold);
+            Assert.IsNotEmpty(levels.bossTests);
+            foreach (LevelDefinition test in levels.bossTests)
+            {
+                Assert.AreEqual(0f, test.goldScale, test.title);
+                Assert.AreEqual(0, test.winGold, test.title);
+            }
         }
 
         [Test]
@@ -73,7 +77,8 @@ namespace Game.Tests.EditMode
             foreach (string name in new[]
                      {
                          "EnemyScout", "EnemyDiver", "EnemyGunship", "EnemyRaider", "EnemyOrb", "BossGraxHorn", "EnemyRockBig",
-                         "EnemyMite", "EnemyDriller", "EnemySower", "EnemyPincer", "EnemyWarden", "EnemyTumbler", "EnemyLancer"
+                         "EnemyMite", "EnemyDriller", "EnemySower", "EnemyPincer", "EnemyWarden", "EnemyTumbler", "EnemyLancer",
+                         "BossSkarvo", "BossSkarvoHead"
                      })
                 Assert.Greater(Data<EnemyConfig>(name).gold, 0, name);
         }

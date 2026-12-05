@@ -344,6 +344,25 @@ namespace Game.EditorTools
             return frames;
         }
 
+        /// <summary>Where a boss's head was: a ragged black scorch with glowing embers, for a fire glow to sit on.</summary>
+        public static Sprite Scorch(string name, int size, int seed)
+        {
+            Color soot = Hex("#14100E"), char_ = Hex("#2A1C16"), ember = Hex("#FF7A1E"), hot = Hex("#FFD84A");
+            return Paint(name, size, size, (x, y) =>
+            {
+                float r = Mathf.Sqrt(x * x + y * y) / (size / 2f);
+                float lumps = Fractal(x * 0.12f + seed, y * 0.12f - seed, 3);
+                float edge = 0.55f + 0.45f * lumps;
+                if (r > edge) return Color.clear;
+                // Glowing cracks through black soot: burnt out, not a light to shoot at.
+                float crack = Mathf.Abs(Fractal(x * 0.18f - seed, y * 0.18f + seed, 2) - 0.5f);
+                if (crack < 0.025f && r < edge * 0.85f) return r < edge * 0.4f ? hot : ember;
+                Color c = r < edge * 0.7f ? soot : char_;
+                c.a = r < edge * 0.85f ? 1f : 0.7f;
+                return c;
+            }, "VFX");
+        }
+
         // ---------------------------------------------------------------- space
 
         /// <summary>Repeating star field on a transparent layer, so the sky colour shows through.</summary>

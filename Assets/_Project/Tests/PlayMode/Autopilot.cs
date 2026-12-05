@@ -142,7 +142,7 @@ namespace Game.Tests.PlayMode
         static bool Column(Enemy enemy, out ColumnWarning column)
         {
             if (!enemy.TryGetComponent(out column)) return false;
-            return column.Active || enemy.TryGetComponent(out BeamAttack beam) && beam.Firing;
+            return column.Active || column.Firing;
         }
 
         void Measure(Transform t)
@@ -256,7 +256,12 @@ namespace Game.Tests.PlayMode
             {
                 // Aim at the part that can be hit (a boss's core).
                 Vector2 p = enemy.transform.position;
-                if (enemy.TryGetComponent(out CircleCollider2D body)) p += body.offset;
+                if (enemy.TryGetComponent(out CircleCollider2D body))
+                {
+                    // An armoured weak point (a boss whose heads still stand) cannot be hit.
+                    if (!body.enabled) continue;
+                    p += body.offset;
+                }
                 if (p.y < from.y + AimClearance || p.y > _movement.Config.boundsHalfSize.y + 1f) continue;
                 if (enemy.TryGetComponent(out ShieldAura _))
                 {
@@ -292,9 +297,14 @@ namespace Game.Tests.PlayMode
             if (!_meter.IsFull || _lance.IsActive) return;
             bool bossInPath = false;
             foreach (Enemy enemy in _spawner.Alive)
-                if (enemy.TryGetComponent(out BossBrain boss) && boss.Engaged &&
-                    Mathf.Abs(enemy.transform.position.x - from.x) < _lanceWidth / 2f)
-                    bossInPath = true;
+            {
+                // A boss's weak point that can be hit, or one of its heads.
+                bool boss = enemy.TryGetComponent(out BossBrain brain) && brain.Engaged ||
+                            enemy.TryGetComponent(out BossPart part) && part.Boss != null &&
+                            part.Boss.GetComponent<BossBrain>().Engaged;
+                if (!boss || !enemy.TryGetComponent(out CircleCollider2D body) || !body.enabled) continue;
+                if (Mathf.Abs(enemy.transform.position.x + body.offset.x - from.x) < _lanceWidth / 2f) bossInPath = true;
+            }
             if ((cornered || bossInPath) && _lance.Activate()) LancesFired++;
         }
 

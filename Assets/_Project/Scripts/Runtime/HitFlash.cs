@@ -26,7 +26,7 @@ namespace Game
 
         void OnDisable() => _enemy.Damaged -= Flash;
 
-        void Flash()
+        public void Flash()
         {
             if (_ready > 0f) return;
             _timer = duration;

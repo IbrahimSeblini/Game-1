@@ -12,7 +12,7 @@ namespace Game
         [SerializeField] TMP_Text title;
         [SerializeField] RectTransform fill;
 
-        Enemy _boss;
+        BossBrain _boss;
         float _shown = -1f;
 
         public bool IsShown => panel.activeSelf;
@@ -24,7 +24,7 @@ namespace Game
         void OnSpawned(Enemy enemy, int wave)
         {
             if (!enemy.TryGetComponent(out BossBrain brain)) return;
-            _boss = enemy;
+            _boss = brain;
             _shown = -1f;
             title.text = $"{brain.Config.pilotName}  -  {brain.Config.machineName}";
             panel.SetActive(true);

@@ -3,16 +3,27 @@ using UnityEngine;
 
 namespace Game
 {
-    public enum BossAttackKind { AimedFan, Ring, Summon }
+    public enum BossAttackKind { AimedFan, Ring, Summon, Beam }
 
     /// <summary>A boss: how it enters and moves, and the attacks of each phase. Hit points are in its EnemyConfig.</summary>
     [CreateAssetMenu(menuName = "Game/Boss Config")]
     public class BossConfig : ScriptableObject
     {
+        /// <summary>A part of the boss with its own health (a head) that can be destroyed on its own.</summary>
+        [Serializable]
+        public struct Part
+        {
+            public Enemy enemy;
+            [Tooltip("Where it sits, from the boss centre (world units).")]
+            public Vector2 offset;
+        }
+
         [Serializable]
         public struct Attack
         {
             public BossAttackKind kind;
+            [Tooltip("0: the boss itself. 1, 2...: that part does it, and the attack is skipped once the part is destroyed.")]
+            [Min(0)] public int part;
             [Tooltip("Bullets per volley, or enemies summoned.")]
             [Min(1)] public int count;
             [Tooltip("Fan: angle between the outermost bullets. Ring: turn added after each volley (a spiral).")]
@@ -28,6 +39,8 @@ namespace Game
             [Min(0)] public float pauseAfter;
             [Tooltip("Summon: the enemy that is launched.")]
             public Enemy summon;
+            [Tooltip("Beam: how long it fires (the warning line shows for the telegraph time first).")]
+            [Min(0)] public float duration;
         }
 
         [Serializable]
@@ -35,8 +48,12 @@ namespace Game
         {
             [Tooltip("The phase starts once health drops to this share (the first phase uses 1).")]
             [Range(0, 1)] public float fromHealth;
+            [Tooltip("...and only once at most this many parts are left (bosses without parts ignore it).")]
+            [Min(0)] public int maxPartsLeft;
             [Tooltip("Speed of the side-to-side movement in this phase, as a multiple of the base speed.")]
             [Min(0)] public float moveScale;
+            [Tooltip("Shouted when the phase starts (empty: the machine is enraged).")]
+            public string shout;
             public Attack[] attacks;
         }
 
@@ -52,6 +69,9 @@ namespace Game
         [Min(0)] public float swayAmplitude;
         [Min(0)] public float swayFrequency;
 
+        [Tooltip("Parts with their own health (heads). While any is left, the boss's own weak point is armoured.")]
+        public Part[] parts = Array.Empty<Part>();
+
         [Header("Attacks")]
         public Bullet bulletPrefab;
         [Min(1)] public int bulletDamage = 1;
@@ -66,12 +86,15 @@ namespace Game
         public Vector2 blastArea = new(2.4f, 2.4f);
         [Min(0)] public float finalBlastScale = 2.6f;
 
-        /// <summary>The phase for a share of health left (phases are in order, from full health down).</summary>
-        public int PhaseFor(float health01)
+        /// <summary>
+        /// The phase for a share of health left and the parts still standing (phases are in order, from full health
+        /// down).
+        /// </summary>
+        public int PhaseFor(float health01, int partsLeft = 0)
         {
             int phase = 0;
             for (int i = 1; i < phases.Length; i++)
-                if (health01 <= phases[i].fromHealth) phase = i;
+                if (health01 <= phases[i].fromHealth && partsLeft <= phases[i].maxPartsLeft) phase = i;
             return phase;
         }
     }

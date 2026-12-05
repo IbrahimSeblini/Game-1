@@ -61,12 +61,12 @@ namespace Game.EditorTools
             Image ship = Picture(area, "Hero", Sprites + "hero_saqrion.png", new Vector2(0, 66), 2f, Color.white);
             ship.gameObject.AddComponent<UiBob>();
 
-            (Button play, TMP_Text hint) = PlayButton(ui, area, new Vector2(0, -158), new Vector2(420, 96));
-            Button hangar = ui.Button(area, "Hangar", Middle, new Vector2(0, -258));
+            (Button play, TMP_Text hint) = PlayButton(ui, area, new Vector2(0, -130), new Vector2(420, 96));
+            Button hangar = ui.Button(area, "Hangar", Middle, new Vector2(0, -226));
 
-            ui.Body(area, "LevelsHeading", new Vector2(0, -338), 28, UiFactory.Gold).text = "LEVELS";
-            LevelUiBuilder.LevelPicker(ui, area, new Vector2(0, -440), catalog, null);
-            Button quit = ui.Button(area, "Quit game", Middle, new Vector2(0, -570));
+            ui.Body(area, "LevelsHeading", new Vector2(0, -298), 28, UiFactory.Gold).text = "LEVELS";
+            LevelUiBuilder.LevelPicker(ui, area, new Vector2(0, -412), catalog, null);
+            Button quit = ui.Button(area, "Quit game", Middle, new Vector2(0, -572));
 
             Purse(ui, area);
 

@@ -192,7 +192,7 @@ namespace Game.EditorTools
                 Power = powerItem, Wingmen = wingmenItem
             };
             LevelCatalog catalog = SectorOne.Build(display, cast);
-            SectorTwo.Build(display, catalog, SectorTwo.Cast.Build(enemyShotArt, enemyBullet), cast);
+            SectorTwo.Build(display, catalog, SectorTwo.Cast.Build(enemyShotArt, enemyBullet, bossBullet), cast);
 
             BuildScene(scene, display, hero, playerConfig, weapon, area, config, catalog, sounds, smallBlast, bigBlast, spark,
                 pickupConfig, special, wingmanConfig, kit, economy, upgrades);
@@ -616,13 +616,18 @@ namespace Game.EditorTools
             public Vector2[] Warnings;
             public float WarningSize;
             public float ExplosionScale;
+            [Tooltip("Colour of the glow over the weak point (clear: gold).")]
+            public Color CoreColor;
+            [Tooltip("Where each part (head) sits: a scorch and fire appear there once it is destroyed.")]
+            public Vector2[] Wrecks;
+            public float WreckSize;
         }
 
         /// <summary>
         /// A boss: a giant body with a small glowing weak point (its only hitbox), warning glows where its attacks
         /// come from, and the brain that moves it and runs its attacks.
         /// </summary>
-        static Enemy BossPrefab(string name, BossLook look, EnemyConfig config, BossConfig attacks)
+        internal static Enemy BossPrefab(string name, BossLook look, EnemyConfig config, BossConfig attacks)
         {
             var go = new GameObject(name) { layer = EnemyShip };
             // Scaled here, above the picture, because Hover sets the picture's own scale when it breathes.
@@ -640,8 +645,11 @@ namespace Game.EditorTools
             // The weak point pulses so it is clear where to shoot.
             GameObject coreGlow = Child(go, "CoreGlow", look.Core);
             coreGlow.transform.localScale = Vector3.one * (look.CoreRadius * 3f);
-            SpriteRenderer coreRenderer = AddSprite(coreGlow, ProceduralArt.Glow("glow_core", 32, Hex("#FFC23A")),
-                EnemyOrder + 1);
+            bool gold = look.CoreColor.a <= 0f;
+            Sprite coreArt = gold
+                ? ProceduralArt.Glow("glow_core", 32, Hex("#FFC23A"))
+                : ProceduralArt.Glow($"glow_core_{name}", 32, look.CoreColor);
+            SpriteRenderer coreRenderer = AddSprite(coreGlow, coreArt, EnemyOrder + 1);
             coreRenderer.color = new Color(1f, 1f, 1f, 0.55f);
             Set(go.AddComponent<Flicker>(), ("targets", new[] { coreRenderer }));
 
@@ -674,7 +682,23 @@ namespace Game.EditorTools
             SerializedProperty offset = shadowSettings.FindProperty("offset");
             offset.vector2Value *= look.Scale;
             shadowSettings.ApplyModifiedPropertiesWithoutUndo();
-            Set(go.AddComponent<BossBrain>(), ("config", attacks), ("warning", warning));
+            // Destroyed parts leave a burning scorch on the body.
+            var wrecks = new List<GameObject>();
+            Vector2[] wreckSpots = look.Wrecks ?? Array.Empty<Vector2>();
+            for (int i = 0; i < wreckSpots.Length; i++)
+            {
+                GameObject wreck = Child(go, $"Wreck{i + 1}", wreckSpots[i]);
+                wreck.transform.localScale = Vector3.one * look.WreckSize;
+                AddSprite(wreck, ProceduralArt.Scorch($"scorch_{i}", 48, 7 + i * 13), EnemyOrder + 1);
+                GameObject fire = Child(wreck, "Fire", new Vector2(0.15f, 0.1f));
+                fire.transform.localScale = Vector3.one * 0.3f;
+                SpriteRenderer flame = AddSprite(fire, ProceduralArt.Glow("glow_fire", 32, Hex("#FF5A1E")), EnemyOrder + 2);
+                Set(wreck.AddComponent<Flicker>(), ("targets", new[] { flame }));
+                wreck.SetActive(false);
+                wrecks.Add(wreck);
+            }
+            Set(go.AddComponent<BossBrain>(), ("config", attacks), ("warning", warning), ("coreMarker", coreGlow),
+                ("wrecks", wrecks.ToArray()));
             Set(go.AddComponent<Hover>(), ("visual", body.transform));
             return SavePrefab(go, name).GetComponent<Enemy>();
         }

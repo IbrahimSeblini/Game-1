@@ -65,7 +65,7 @@ namespace Game.EditorTools
             var catalog = Data<LevelCatalog>("Levels", _ => { });
             catalog.levels = levels;
             catalog.allLevelsOpen = true; // owner request: pick any level from the pause menu while playtesting
-            catalog.bossTest = bossTest;
+            catalog.bossTests = new[] { bossTest };
             EditorUtility.SetDirty(catalog);
             return catalog;
         }

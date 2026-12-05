@@ -19,15 +19,19 @@ MonoBehaviour:
   entrySpeed: 2.5
   swayAmplitude: 1.2
   swayFrequency: 0.5
+  parts: []
   bulletPrefab: {fileID: 818987287659600859, guid: 060546f43102b07439e3ca9a80af4c84, type: 3}
   bulletDamage: 1
   bulletPrewarm: 400
   phaseChangePause: 1.4
   phases:
   - fromHealth: 1
+    maxPartsLeft: 0
     moveScale: 1
+    shout: 
     attacks:
     - kind: 0
+      part: 0
       count: 5
       angle: 50
       bulletSpeed: 5.5
@@ -39,7 +43,9 @@ MonoBehaviour:
       telegraph: 0.6
       pauseAfter: 1.4
       summon: {fileID: 0}
+      duration: 0
     - kind: 1
+      part: 0
       count: 12
       angle: 15
       bulletSpeed: 4
@@ -50,7 +56,9 @@ MonoBehaviour:
       telegraph: 0.6
       pauseAfter: 1.6
       summon: {fileID: 0}
+      duration: 0
     - kind: 2
+      part: 0
       count: 1
       angle: 0
       bulletSpeed: 0
@@ -62,10 +70,14 @@ MonoBehaviour:
       telegraph: 0
       pauseAfter: 1.2
       summon: {fileID: 8087170420791637054, guid: 29c2dd03b4e0a7c4c99ca04a28910c45, type: 3}
+      duration: 0
   - fromHealth: 0.66
+    maxPartsLeft: 0
     moveScale: 1.4
+    shout: 
     attacks:
     - kind: 1
+      part: 0
       count: 5
       angle: 14
       bulletSpeed: 4.2
@@ -76,7 +88,9 @@ MonoBehaviour:
       telegraph: 0.5
       pauseAfter: 1.4
       summon: {fileID: 0}
+      duration: 0
     - kind: 0
+      part: 0
       count: 6
       angle: 60
       bulletSpeed: 6
@@ -88,7 +102,9 @@ MonoBehaviour:
       telegraph: 0.5
       pauseAfter: 1.4
       summon: {fileID: 0}
+      duration: 0
     - kind: 2
+      part: 0
       count: 1
       angle: 0
       bulletSpeed: 0
@@ -100,10 +116,14 @@ MonoBehaviour:
       telegraph: 0
       pauseAfter: 1.2
       summon: {fileID: 5725739283768739977, guid: 415bc936e095f1643a640a67e67a09db, type: 3}
+      duration: 0
   - fromHealth: 0.33
+    maxPartsLeft: 0
     moveScale: 1.9
+    shout: 
     attacks:
     - kind: 1
+      part: 0
       count: 12
       angle: 12
       bulletSpeed: 4.4
@@ -114,7 +134,9 @@ MonoBehaviour:
       telegraph: 0.5
       pauseAfter: 1.2
       summon: {fileID: 0}
+      duration: 0
     - kind: 0
+      part: 0
       count: 3
       angle: 24
       bulletSpeed: 7
@@ -126,7 +148,9 @@ MonoBehaviour:
       telegraph: 0.5
       pauseAfter: 1.2
       summon: {fileID: 0}
+      duration: 0
     - kind: 1
+      part: 0
       count: 3
       angle: -24
       bulletSpeed: 4.6
@@ -138,7 +162,9 @@ MonoBehaviour:
       telegraph: 0.5
       pauseAfter: 1.6
       summon: {fileID: 0}
+      duration: 0
     - kind: 2
+      part: 0
       count: 1
       angle: 0
       bulletSpeed: 0
@@ -150,6 +176,7 @@ MonoBehaviour:
       telegraph: 0
       pauseAfter: 1.2
       summon: {fileID: 6797415757356686001, guid: e7d5afebb38429745b13903fca394af9, type: 3}
+      duration: 0
   blasts: 24
   blastArea: {x: 5.5, y: 4}
   finalBlastScale: 5

@@ -6,33 +6,73 @@ namespace Game
 {
     /// <summary>
     /// Flies in from above the screen, sways along the top and runs the attacks of its current phase in a loop.
-    /// A new phase starts when its health drops far enough: a short roar, then the new attacks.
+    /// A new phase starts when its health drops far enough, or when one of its parts (heads) is destroyed: a short
+    /// roar, then the new attacks. While any part is left, its own weak point is armoured (cannot be hit).
     /// </summary>
     [RequireComponent(typeof(Enemy))]
     public class BossBrain : MonoBehaviour
     {
         [SerializeField] BossConfig config;
         [SerializeField] GameObject warning;
+        [Tooltip("Marks the weak point; shown only while it can be hit.")]
+        [SerializeField] GameObject coreMarker;
+        [Tooltip("Shown where each part was once it is destroyed (smoke, fire), in the order of the config's parts.")]
+        [SerializeField] GameObject[] wrecks = Array.Empty<GameObject>();
 
         static readonly Vector2[] Centre = { Vector2.zero };
 
         Enemy _enemy;
+        Collider2D _core;
         Transform _target;
         EnemySpawner _spawner;
         Pool<Bullet> _bullets;
         Action _fired;
         LevelDefinition.Difficulty _difficulty;
+        Enemy[] _parts = Array.Empty<Enemy>();
         float _sway, _swayScale = 1f;
 
         public BossConfig Config => config;
         public int Phase { get; private set; }
         /// <summary>True once it has flown in and started fighting.</summary>
         public bool Engaged { get; private set; }
+        /// <summary>Its own weak point can be hit (no part is left to protect it).</summary>
+        public bool CoreExposed => PartsLeft == 0;
+
+        /// <summary>Health of the boss and its parts together, from 1 to 0.</summary>
+        public float Health01
+        {
+            get
+            {
+                float left = Mathf.Max(0f, _enemy.HitPoints), most = _enemy.MaxHitPoints;
+                foreach (Enemy part in _parts)
+                {
+                    if (part == null) continue;
+                    most += part.MaxHitPoints;
+                    if (part.gameObject.activeSelf) left += Mathf.Max(0f, part.HitPoints);
+                }
+                return most > 0f ? Mathf.Clamp01(left / most) : 0f;
+            }
+        }
+
+        public int PartsLeft
+        {
+            get
+            {
+                int left = 0;
+                foreach (Enemy part in _parts)
+                    if (part != null && part.gameObject.activeSelf) left++;
+                return left;
+            }
+        }
 
         /// <summary>A new phase started (its index).</summary>
         public event Action<int> PhaseChanged;
 
-        void Awake() => _enemy = GetComponent<Enemy>();
+        void Awake()
+        {
+            _enemy = GetComponent<Enemy>();
+            _core = GetComponent<Collider2D>();
+        }
 
         public void Arm(Transform target, Pools pools, EnemySpawner spawner, Action fired, LevelDefinition.Difficulty difficulty)
         {
@@ -47,6 +87,17 @@ namespace Game
             _swayScale = config.phases.Length > 0 ? config.phases[0].moveScale : 1f;
             transform.position = new Vector3(0f, config.entryHeight, 0f);
             warning.SetActive(false);
+
+            _parts = new Enemy[config.parts.Length];
+            for (int i = 0; i < _parts.Length; i++)
+            {
+                BossConfig.Part part = config.parts[i];
+                _parts[i] = spawner.Spawn(part.enemy, (Vector2)transform.position + part.offset);
+                _parts[i].GetComponent<BossPart>().Attach(transform, part.offset);
+            }
+            foreach (GameObject wreck in wrecks) wreck.SetActive(false);
+            UpdateArmour();
+
             StopAllCoroutines();
             StartCoroutine(Fight());
         }
@@ -65,11 +116,35 @@ namespace Game
                 p.x = Mathf.Sin(_sway) * config.swayAmplitude;
             }
             transform.position = p;
+            UpdateArmour();
         }
 
-        bool PhaseDue => config.PhaseFor(_enemy.Health01) > Phase;
+        void UpdateArmour()
+        {
+            bool exposed = CoreExposed;
+            if (_core.enabled != exposed) _core.enabled = exposed;
+            if (coreMarker != null && coreMarker.activeSelf != exposed) coreMarker.SetActive(exposed);
+            for (int i = 0; i < wrecks.Length && i < _parts.Length; i++)
+            {
+                bool gone = !_parts[i].gameObject.activeSelf;
+                if (wrecks[i].activeSelf != gone) wrecks[i].SetActive(gone);
+            }
+        }
+
+        int DuePhase => config.PhaseFor(Health01, PartsLeft);
+        bool PhaseDue => DuePhase > Phase;
 
         bool TargetAlive => _target != null && _target.gameObject.activeSelf;
+
+        /// <summary>The part doing an attack, or null for the boss itself; false if that part is gone.</summary>
+        bool Performer(BossConfig.Attack attack, out Enemy part)
+        {
+            part = null;
+            if (attack.part <= 0) return true;
+            if (attack.part > _parts.Length) return false;
+            part = _parts[attack.part - 1];
+            return part.gameObject.activeSelf;
+        }
 
         IEnumerator Fight()
         {
@@ -78,12 +153,13 @@ namespace Game
             {
                 BossConfig.Attack[] attacks = config.phases[Phase].attacks;
                 for (int a = 0; a < attacks.Length && !PhaseDue; a++)
-                    yield return Perform(attacks[a]);
-                // At least one frame per cycle, even if every attack is instant.
+                    if (Performer(attacks[a], out _))
+                        yield return Perform(attacks[a]);
+                // At least one frame per cycle, even if every attack is instant or skipped.
                 yield return null;
                 if (!PhaseDue) continue;
 
-                Phase = config.PhaseFor(_enemy.Health01);
+                Phase = DuePhase;
                 _swayScale = config.phases[Phase].moveScale;
                 PhaseChanged?.Invoke(Phase);
                 warning.SetActive(true);
@@ -94,18 +170,44 @@ namespace Game
 
         IEnumerator Perform(BossConfig.Attack attack)
         {
-            if (attack.telegraph > 0f)
+            if (attack.kind == BossAttackKind.Beam)
             {
-                warning.SetActive(true);
+                yield return Beam(attack);
+                yield break;
+            }
+            if (attack.telegraph > 0f && Performer(attack, out Enemy part))
+            {
+                // A part's attack glows on that part.
+                GameObject glow = part != null ? part.GetComponent<BossPart>().Warning : warning;
+                glow.SetActive(true);
                 yield return Wait(attack.telegraph);
-                warning.SetActive(false);
+                glow.SetActive(false);
             }
             float turn = 0f;
-            for (int v = 0; v < attack.volleys && !PhaseDue; v++)
+            for (int v = 0; v < attack.volleys && !PhaseDue && Performer(attack, out _); v++)
             {
                 if (TargetAlive) Volley(attack, turn);
                 turn += attack.angle;
                 if (v + 1 < attack.volleys) yield return Wait(attack.volleyGap / _difficulty.fireRate);
+            }
+            yield return Wait(attack.pauseAfter / _difficulty.fireRate);
+        }
+
+        /// <summary>A part marks the column below it, then fires its beam down it. Only the pause shortens with fire rate.</summary>
+        IEnumerator Beam(BossConfig.Attack attack)
+        {
+            if (!Performer(attack, out Enemy part)) yield break;
+            ColumnWarning column = (part != null ? part.gameObject : gameObject).GetComponent<ColumnWarning>();
+            column.Show(true);
+            for (float t = 0f; t < attack.telegraph && column.isActiveAndEnabled && !PhaseDue; t += Time.deltaTime)
+                yield return null;
+            column.Show(false);
+            if (column.isActiveAndEnabled && !PhaseDue && TargetAlive)
+            {
+                column.Fire(true);
+                _fired?.Invoke();
+                for (float t = 0f; t < attack.duration && column.isActiveAndEnabled; t += Time.deltaTime) yield return null;
+                column.Fire(false);
             }
             yield return Wait(attack.pauseAfter / _difficulty.fireRate);
         }

@@ -14,14 +14,13 @@ namespace Game
 
         [SerializeField] BeamConfig config;
         [SerializeField] ColumnWarning column;
-        [SerializeField] GameObject beam;
 
         HoverMovement _hover;
         Action _fired;
         Phase _phase;
         float _timer, _fireRate = 1f;
 
-        public bool Firing => beam.activeSelf;
+        public bool Firing => column.Firing;
 
         void Awake() => _hover = GetComponent<HoverMovement>();
 
@@ -31,8 +30,6 @@ namespace Game
             _fireRate = context.Difficulty.fireRate;
             _phase = Phase.Pause;
             _timer = config.firstDelay;
-            column.Show(false);
-            beam.SetActive(false);
         }
 
         void Update()
@@ -40,7 +37,7 @@ namespace Game
             if (!_hover.IsHolding)
             {
                 column.Show(false);
-                beam.SetActive(false);
+                column.Fire(false);
                 _phase = Phase.Pause;
                 return;
             }
@@ -57,13 +54,13 @@ namespace Game
                     _phase = Phase.Fire;
                     _timer = config.fireTime;
                     column.Show(false);
-                    beam.SetActive(true);
+                    column.Fire(true);
                     _fired?.Invoke();
                     break;
                 default:
                     _phase = Phase.Pause;
                     _timer = config.pause / Mathf.Max(0.1f, _fireRate);
-                    beam.SetActive(false);
+                    column.Fire(false);
                     break;
             }
         }

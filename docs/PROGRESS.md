@@ -194,4 +194,21 @@ Owner: "love the background, love everything" (M3 approved).
   growth, no GC): watch for hitches while playing.
 - Not checked: levels 6-9 played by hand, gamepad.
 
-## Next: owner playtest of 6-9; then Skarvo and level 10 on Opus.
+## Milestone 6b (level 10 and Skarvo the Twin-Horn) — done, waiting for playtest and art pick
+- Skarvo (GDD): each head is a separate target; the chest core is sealed until both heads are destroyed. A head
+  destroyed = burnt wreck and a new phase; 3 phases. Fights with rocks (throws, rocks from the sky), horn beams,
+  mines, mites, fans, rings and spirals. Boss parts, beams, phase shouts and the combined health bar are reusable for
+  later bosses.
+- Level 10: about 2 minutes of every Sector 2 enemy, then Skarvo at 135 s. Developer boss tests are now BOSS 1 (Grax)
+  and BOSS 2 (Skarvo) in the pickers; `-level boss` = latest (the Boss Test shortcut now starts Skarvo), `-level bossN`.
+- Art: Skarvo is a placeholder concept (A2 of tools/staging/skarvo/concepts.png); final 512 px art after the owner
+  picks (about 25 generations). PixelLab: 130 of the 250 Sector 2 cap.
+- Difficulty deferred (owner). Level 10 enemy health is x2.05 like level 9 (x2.2 left the test bot stuck at power 1),
+  and its first two items come from Mite columns down the middle that can be destroyed at power 1.
+- 104/104 tests pass (32 EditMode, 72 PlayMode). Bot wins level 10 on both seeds (health 5/6 and 6/6, Skarvo in 82 and
+  94 s); pressure L9 8.8 -> L10 10.1. The bot runs vary a little from run to run (level 8 once failed to power up).
+- Build at 2560x1440 / 144 Hz, Skarvo fight (-perfarsenal -perffrom 134): 143.8 average, worst 7.06 ms, 0 missed
+  refreshes, no pool growth. PerfProbe's boss_health is now the combined health (heads included).
+- Not checked: levels 6-10 by hand, gamepad.
+
+## Next: owner playtest of 6-10 and Skarvo art pick; then final Skarvo art.

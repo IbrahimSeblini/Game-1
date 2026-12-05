@@ -121,11 +121,11 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2473347676137840712}
-  - {fileID: 4655119573370456709}
-  - {fileID: 8080117935187804462}
+  - {fileID: 6106848688836110197}
+  - {fileID: 4207405037549599694}
   m_Father: {fileID: 4232500352957112281}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1079019441034711797
+--- !u!1 &1021403658376753611
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -133,8 +133,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 4655119573370456709}
-  - component: {fileID: 5195310670316407435}
+  - component: {fileID: 6106848688836110197}
+  - component: {fileID: 283628230968415488}
   m_Layer: 10
   m_Name: Glow
   m_TagString: Untagged
@@ -142,13 +142,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &4655119573370456709
+--- !u!4 &6106848688836110197
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1079019441034711797}
+  m_GameObject: {fileID: 1021403658376753611}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -4.3875003, y: -5.35, z: 0}
@@ -157,14 +157,14 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1888325517872733356}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!212 &5195310670316407435
+--- !u!212 &283628230968415488
 SpriteRenderer:
   serializedVersion: 2
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1079019441034711797}
+  m_GameObject: {fileID: 1021403658376753611}
   m_Enabled: 1
   m_CastShadows: 0
   m_ReceiveShadows: 0
@@ -521,6 +521,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game.Runtime::Game.BossBrain
   config: {fileID: 11400000, guid: 93ccf8b33e0c0fd479f35731a1251a99, type: 2}
   warning: {fileID: 375373489714299845}
+  coreMarker: {fileID: 1559321288468496363}
+  wrecks: []
 --- !u!114 &3224176213584095960
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -537,7 +539,7 @@ MonoBehaviour:
   height: 0.06
   speed: 2.6
   breathe: 0.025
---- !u!1 &5259520071036082395
+--- !u!1 &4045778588186717966
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -545,8 +547,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 8080117935187804462}
-  - component: {fileID: 213125761945603589}
+  - component: {fileID: 4207405037549599694}
+  - component: {fileID: 1338150914991584297}
   m_Layer: 10
   m_Name: Glow
   m_TagString: Untagged
@@ -554,13 +556,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &8080117935187804462
+--- !u!4 &4207405037549599694
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5259520071036082395}
+  m_GameObject: {fileID: 4045778588186717966}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 4.3625, y: -5.35, z: 0}
@@ -569,14 +571,14 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1888325517872733356}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!212 &213125761945603589
+--- !u!212 &1338150914991584297
 SpriteRenderer:
   serializedVersion: 2
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5259520071036082395}
+  m_GameObject: {fileID: 4045778588186717966}
   m_Enabled: 1
   m_CastShadows: 0
   m_ReceiveShadows: 0

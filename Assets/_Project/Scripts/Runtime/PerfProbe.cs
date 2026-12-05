@@ -149,7 +149,7 @@ namespace Game
         string BossHealth()
         {
             foreach (Enemy enemy in spawner.Alive)
-                if (enemy.TryGetComponent(out BossBrain _)) return enemy.Health01.ToString("F2", CultureInfo.InvariantCulture);
+                if (enemy.TryGetComponent(out BossBrain boss)) return boss.Health01.ToString("F2", CultureInfo.InvariantCulture);
             return "none";
         }
 

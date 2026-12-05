@@ -10,7 +10,8 @@ namespace Game.EditorTools
 {
     /// <summary>
     /// Sector 2, Pallas, the asteroid belt: breakable asteroids, six machines of the Zharuun mining fleet (rust-orange
-    /// armour, toxic green light) and levels 6 to 9. Each level adds one new idea. Level 10 and its boss come later.
+    /// armour, toxic green light) and levels 6 to 10. Each level adds one new idea; level 10 ends with Skarvo the
+    /// Twin-Horn (see SkarvoAttacks).
     /// </summary>
     public static class SectorTwo
     {
@@ -24,9 +25,9 @@ namespace Game.EditorTools
         /// <summary>The Sector 2 enemies the waves are made of.</summary>
         public struct Cast
         {
-            public Enemy Rock, RockMedium, Mite, Driller, Sower, Pincer, Warden, Tumbler, Lancer;
+            public Enemy Rock, RockMedium, Mite, Driller, Sower, Pincer, Warden, Tumbler, Lancer, Boss;
 
-            public static Cast Build(Sprite warningOrb, Bullet bullet)
+            public static Cast Build(Sprite warningOrb, Bullet bullet, Bullet bossBullet)
             {
                 _warningOrb = warningOrb;
                 Enemy small = RockPrefab("EnemyRockSmall", 2, 0.6f, 2, 0.33f, 2.4f, 2, null);
@@ -34,12 +35,16 @@ namespace Game.EditorTools
                     Split("RockSplitMedium", small, 2, 0.45f, 1.9f));
                 Enemy big = RockPrefab("EnemyRockBig", 0, 1.5f, 12, 1f, 1.6f, 8,
                     Split("RockSplitBig", medium, 2, 0.75f, 1.4f));
-                return new Cast
+                var cast = new Cast
                 {
                     Rock = big, RockMedium = medium, Mite = MitePrefab(bullet), Driller = DrillerPrefab(),
                     Sower = SowerPrefab(bullet), Pincer = PincerPrefab(bullet), Warden = WardenPrefab(bullet),
                     Tumbler = TumblerPrefab(bullet), Lancer = LancerPrefab()
                 };
+                Enemy mine = cast.Sower.GetComponent<MineLayer>().Config.mine;
+                cast.Boss = BossPrefab("BossSkarvo", SkarvoLook(), SkarvoBody(),
+                    SkarvoAttacks(bossBullet, SkarvoHead(), big, medium, mine, cast.Mite));
+                return cast;
             }
         }
 
@@ -288,40 +293,234 @@ namespace Game.EditorTools
             const float muzzle = 0.45f; // the lens, below the centre
             return Prefab("EnemyLancer", Picture("enemy_lancer"), config, 0.7f, 1.7f, (go, body, _) =>
             {
-                ColumnWarning column = Column(go, line, BeamHitWidth / 2f, muzzle);
-
-                // Its own body, so that the ship's bullets hitting the beam are not taken as hits on the Lancer.
-                GameObject beam = Child(go, "Beam", new Vector2(0f, -muzzle - ColumnLength / 2f));
-                beam.layer = EnemyShot;
-                AddSprite(beam, frames[0], EnemyShotOrder - 1);
-                Set(beam.AddComponent<FrameLoop>(), ("frames", frames));
-                var box = beam.AddComponent<BoxCollider2D>();
-                box.isTrigger = true;
-                box.size = new Vector2(BeamHitWidth, ColumnLength);
-                AddKinematicBody(beam);
-                beam.AddComponent<Hazard>();
-                beam.SetActive(false);
-
+                GameObject beam = BeamObject(go, frames, BeamHitWidth, muzzle);
+                ColumnWarning column = Column(go, line, BeamHitWidth / 2f, muzzle, beam);
                 Set(go.AddComponent<HoverMovement>(), ("config", hover));
-                Set(go.AddComponent<BeamAttack>(), ("config", attack), ("column", column), ("beam", beam));
+                Set(go.AddComponent<BeamAttack>(), ("config", attack), ("column", column));
                 Bob(go, body);
             });
         }
 
-        /// <summary>A warning line hanging from <paramref name="below"/> units under the enemy.</summary>
-        static ColumnWarning Column(GameObject go, Sprite line, float halfWidth, float below)
+        /// <summary>A warning line hanging from <paramref name="below"/> units under the enemy, and optionally its beam.</summary>
+        static ColumnWarning Column(GameObject go, Sprite line, float halfWidth, float below, GameObject beam = null)
         {
             GameObject picture = Child(go, "WarningLine", new Vector2(0f, -below - ColumnLength / 2f));
             AddSprite(picture, line, EnemyOrder - 3);
             picture.SetActive(false);
             var column = go.AddComponent<ColumnWarning>();
-            Set(column, ("line", picture), ("halfWidth", halfWidth));
+            Set(column, ("line", picture), ("halfWidth", halfWidth), ("beam", beam));
             return column;
+        }
+
+        /// <summary>
+        /// A beam down the column below the enemy: on the enemy-shot layer, with its own body so that the ship's
+        /// shots hitting the beam are not taken as hits on the enemy. Hidden until fired.
+        /// </summary>
+        static GameObject BeamObject(GameObject go, Sprite[] frames, float hitWidth, float below)
+        {
+            GameObject beam = Child(go, "Beam", new Vector2(0f, -below - ColumnLength / 2f));
+            beam.layer = EnemyShot;
+            AddSprite(beam, frames[0], EnemyShotOrder - 1);
+            Set(beam.AddComponent<FrameLoop>(), ("frames", frames));
+            var box = beam.AddComponent<BoxCollider2D>();
+            box.isTrigger = true;
+            box.size = new Vector2(hitWidth, ColumnLength);
+            AddKinematicBody(beam);
+            beam.AddComponent<Hazard>();
+            beam.SetActive(false);
+            return beam;
+        }
+
+        // ------------------------------------------------------------------------------------------ Skarvo
+
+        // Skarvo the Twin-Horn: a two-headed rock beast, the miner-warlord of Pallas. Placeholder picture: concept A2
+        // (160 px), drawn 3.84 times its size so it is as big as Grax-Horn; the points below are measured on it, in
+        // pixels from the top left. The final picture (512 px, after the owner's pick) needs them measured again.
+        const string SkarvoPicture = "boss_skarvo_concept";
+        const float SkarvoScale = 3.84f, SkarvoPictureCentre = 80f;
+        static Vector2 OnSkarvo(float px, float py) =>
+            new Vector2(px - SkarvoPictureCentre, SkarvoPictureCentre - py) * (SkarvoScale / ProceduralArt.PixelsPerUnit);
+        static Vector2 SkarvoCore => OnSkarvo(80f, 70f);
+        static Vector2 LeftHead => OnSkarvo(55f, 106f);
+        static Vector2 RightHead => OnSkarvo(105f, 106f);
+        /// <summary>From a head's centre: its jaws, and the tip of its drill horn (where its beam starts).</summary>
+        static Vector2 Jaws => OnSkarvo(80f, 113f) - OnSkarvo(80f, 106f);
+        static float HornTip => (OnSkarvo(80f, 106f) - OnSkarvo(80f, 150f)).y;
+        static Vector2[] Claws => new[] { OnSkarvo(20f, 110f), OnSkarvo(140f, 110f) };
+        const float HeadRadius = 13f * SkarvoScale / ProceduralArt.PixelsPerUnit;
+        const float HornBeamWidth = 1.3f, HornBeamPicture = 1.8f;
+
+        static LevelBuilder.BossLook SkarvoLook() => new()
+        {
+            Sprite = Picture(SkarvoPicture),
+            Scale = SkarvoScale,
+            Core = SkarvoCore,
+            CoreRadius = 12f * SkarvoScale / ProceduralArt.PixelsPerUnit, // the green furnace and its ring
+            Warnings = new[] { SkarvoCore, Claws[0], Claws[1] },
+            WarningSize = 2.6f,
+            ExplosionScale = 6f,
+            CoreColor = Hex("#7CFF3C"),
+            Wrecks = new[] { LeftHead, RightHead },
+            WreckSize = 2.6f
+        };
+
+        /// <summary>Its own body: the furnace core, armoured until both heads are destroyed.</summary>
+        static EnemyConfig SkarvoBody() => Data<EnemyConfig>("BossSkarvo", c =>
+        {
+            c.hitPoints = 380; c.fallSpeed = 0f; c.contactDamage = 3; c.specialCharge = 0f; c.gold = 2500;
+            c.bulletPrefab = null;
+        });
+
+        /// <summary>
+        /// One head (used twice): a hit zone with a green pulse that shows it can be hit, a glow on its jaws before it
+        /// attacks, and a beam down from its drill horn.
+        /// </summary>
+        static Enemy SkarvoHead()
+        {
+            var config = Data<EnemyConfig>("BossSkarvoHead", c =>
+            {
+                c.hitPoints = 220; c.fallSpeed = 0f; c.contactDamage = 3; c.specialCharge = 0.1f; c.gold = 300;
+                c.bulletPrefab = null;
+            });
+            const string name = "BossSkarvoHead";
+            var go = new GameObject(name) { layer = EnemyShip };
+            var circle = go.AddComponent<CircleCollider2D>();
+            circle.isTrigger = true;
+            circle.radius = HeadRadius;
+            AddKinematicBody(go);
+            var enemy = go.AddComponent<Enemy>();
+            Set(enemy, ("config", config));
+            var settings = new SerializedObject(enemy);
+            settings.FindProperty("explosionScale").floatValue = 3.5f;
+            settings.ApplyModifiedPropertiesWithoutUndo();
+
+            GameObject mark = Child(go, "WeakPoint");
+            mark.transform.localScale = Vector3.one * (HeadRadius * 2.4f);
+            SpriteRenderer glow = AddSprite(mark, ProceduralArt.Glow("glow_core_BossSkarvo", 32, Hex("#7CFF3C")),
+                EnemyOrder + 1);
+            glow.color = new Color(1f, 1f, 1f, 0.45f);
+            Set(go.AddComponent<Flicker>(), ("targets", new[] { glow }));
+
+            GameObject warning = Child(go, "AttackWarning", Jaws);
+            warning.transform.localScale = Vector3.one * 2.4f;
+            AddSprite(warning, ProceduralArt.Glow("glow_boss", 32, Hex("#FF7A1E")), EnemyOrder + 3);
+            warning.SetActive(false);
+            Set(go.AddComponent<BossPart>(), ("warning", warning));
+
+            Sprite line = ProceduralArt.WarningColumn("warning_horn", HornBeamWidth, ColumnLength);
+            Sprite[] frames = ProceduralArt.Beam("beam_horn", HornBeamPicture, ColumnLength, 6);
+            GameObject beam = BeamObject(go, frames, HornBeamWidth, HornTip);
+            Column(go, line, HornBeamWidth / 2f, HornTip, beam);
+            return SavePrefab(go, name).GetComponent<Enemy>();
+        }
+
+        /// <summary>
+        /// Skarvo fights with the belt itself. While both heads stand, its furnace is sealed: the left head hurls
+        /// asteroids and the right fires its drill beam, each also spits fans of shots, and the claws drop mines.
+        /// Break a head and the other rages (faster beams, rocks rain from above); break both and the furnace opens:
+        /// rings and spirals from the core, falling rocks and drones, until it is destroyed.
+        /// </summary>
+        static BossConfig SkarvoAttacks(Bullet bullet, Enemy head, Enemy rock, Enemy rockMedium, Enemy mine, Enemy mite)
+        {
+            Vector2[] jaws = { LeftHead + Jaws, RightHead + Jaws };
+            var core = new[] { SkarvoCore };
+            // From above the screen, over the left, middle and right.
+            Vector2[] sky = { new(-4.6f, 7f), new(0.2f, 7.5f), new(4.4f, 7f) };
+
+            BossConfig.Attack Fan(int head, int count, float angle, float speed, int volleys, float gap, float pause) => new()
+            {
+                kind = BossAttackKind.AimedFan, part = head, count = count, angle = angle, bulletSpeed = speed,
+                volleys = volleys, volleyGap = gap, muzzles = new[] { jaws[head - 1] }, telegraph = 0.6f, pauseAfter = pause
+            };
+            BossConfig.Attack Beam(int head, float warn, float fire, float pause) => new()
+            {
+                kind = BossAttackKind.Beam, part = head, count = 1, volleys = 1, telegraph = warn, duration = fire,
+                pauseAfter = pause
+            };
+            BossConfig.Attack Throw(int head, Enemy what, float pause) => new()
+            {
+                kind = BossAttackKind.Summon, part = head, count = 1, volleys = 1, muzzles = new[] { jaws[head - 1] },
+                telegraph = 0.5f, pauseAfter = pause, summon = what
+            };
+            BossConfig.Attack Drop(Enemy what, Vector2[] from, int volleys, float gap, float telegraph, float pause) => new()
+            {
+                kind = BossAttackKind.Summon, count = 1, volleys = volleys, volleyGap = gap, muzzles = from,
+                telegraph = telegraph, pauseAfter = pause, summon = what
+            };
+            BossConfig.Attack Ring(int count, float twist, float speed, int volleys, float gap, float pause, Vector2[] from) =>
+                new()
+                {
+                    kind = BossAttackKind.Ring, count = count, angle = twist, bulletSpeed = speed, volleys = volleys,
+                    volleyGap = gap, muzzles = from, telegraph = 0.6f, pauseAfter = pause
+                };
+
+            return Data<BossConfig>("BossSkarvoAttacks", c =>
+            {
+                c.pilotName = "SKARVO";
+                c.machineName = "TWIN-HORN";
+                c.entryHeight = 20f; c.hoverHeight = 8.3f; c.entrySpeed = 2.5f;
+                c.swayAmplitude = 1.4f; c.swayFrequency = 0.45f;
+                c.bulletPrefab = bullet; c.bulletDamage = 1; c.bulletPrewarm = 400; c.phaseChangePause = 1.6f;
+                c.blasts = 26; c.blastArea = new Vector2(5.5f, 4.5f); c.finalBlastScale = 5.5f;
+                c.parts = new[]
+                {
+                    new BossConfig.Part { enemy = head, offset = LeftHead },
+                    new BossConfig.Part { enemy = head, offset = RightHead }
+                };
+                c.phases = new[]
+                {
+                    // Both heads: the furnace is sealed.
+                    new BossConfig.Phase
+                    {
+                        fromHealth = 1f, maxPartsLeft = 2, moveScale = 1f, attacks = new[]
+                        {
+                            Fan(1, 5, 50f, 5.2f, 2, 0.45f, 0.9f),
+                            Beam(2, 1.1f, 1.0f, 1.0f),
+                            Throw(1, rock, 1.2f),
+                            Drop(mine, Claws, 1, 0f, 0.5f, 1.3f),
+                            Fan(2, 5, 50f, 5.2f, 2, 0.45f, 0.9f),
+                            Beam(1, 1.1f, 1.0f, 1.0f),
+                            Throw(2, rock, 1.2f)
+                        }
+                    },
+                    // One head left: it rages, and rocks fall from above.
+                    new BossConfig.Phase
+                    {
+                        fromHealth = 1f, maxPartsLeft = 1, moveScale = 1.4f, shout = "ONE HEAD DOWN!\nTWIN-HORN ENRAGED!",
+                        attacks = new[]
+                        {
+                            Beam(1, 0.9f, 1.3f, 0.6f), Beam(2, 0.9f, 1.3f, 0.6f),
+                            Drop(rockMedium, sky, 1, 0f, 0f, 1.2f),
+                            Fan(1, 7, 60f, 5.6f, 3, 0.4f, 1.0f), Fan(2, 7, 60f, 5.6f, 3, 0.4f, 1.0f),
+                            Drop(mine, Claws, 2, 0.8f, 0.5f, 1.2f),
+                            Throw(1, rock, 1.0f), Throw(2, rock, 1.0f)
+                        }
+                    },
+                    // Both heads gone: the furnace is open, and the core is the target.
+                    new BossConfig.Phase
+                    {
+                        fromHealth = 1f, maxPartsLeft = 0, moveScale = 1.8f, shout = "THE FURNACE IS OPEN!\nSHOOT THE CORE!",
+                        attacks = new[]
+                        {
+                            Ring(12, 15f, 4.2f, 3, 0.5f, 1.2f, core),
+                            Drop(rockMedium, sky, 1, 0f, 0f, 1.0f),
+                            // Twin spirals from the claws, with clear lanes.
+                            Ring(3, -22f, 4.5f, 12, 0.22f, 1.4f, Claws),
+                            Drop(mite, Claws, 1, 0f, 0.5f, 1.0f),
+                            new BossConfig.Attack
+                            {
+                                kind = BossAttackKind.AimedFan, count = 5, angle = 40f, bulletSpeed = 6.2f, volleys = 3,
+                                volleyGap = 0.35f, muzzles = core, telegraph = 0.5f, pauseAfter = 1.2f
+                            }
+                        }
+                    }
+                };
+            });
         }
 
         // ------------------------------------------------------------------------------------------ levels
 
-        /// <summary>Adds levels 6-9 after Sector 1's in the catalog.</summary>
+        /// <summary>Adds levels 6-10 after Sector 1's in the catalog, and Skarvo's boss test.</summary>
         public static void Build(DisplayConfig display, LevelCatalog catalog, Cast cast, SectorOne.Cast items)
         {
             Pickup power = items.Power, wingmen = items.Wingmen;
@@ -334,18 +533,39 @@ namespace Game.EditorTools
                 Level("Level08", "LEVEL 8", "The Zharuun mining colony", Hard(1.9f, 1.25f, 1.45f), 2f,
                     Level8Waves(cast, power, wingmen), Pay(2.05f, 2400), Built(2.05f, 1.45f)),
                 Level("Level09", "LEVEL 9", "The foundry yards", Hard(2.05f, 1.28f, 1.5f), 2f,
-                    Level9Waves(cast, power, wingmen), Pay(2.2f, 2600), Built(2.2f, 1.5f))
+                    Level9Waves(cast, power, wingmen), Pay(2.2f, 2600), Built(2.2f, 1.5f)),
+                Level("Level10", "LEVEL 10", "Skarvo's quarry - the Twin-Horn", Level10Difficulty, 4f,
+                    Level10Waves(cast, power, wingmen), Pay(2.4f, 3500), Level10Strength)
             };
+            // Developer level (owner request): Level 10 from just before Skarvo, powered up. Pays nothing.
+            LevelDefinition bossTest = Level("LevelBossTest2", "BOSS TEST 2", "Developer level - Skarvo",
+                Level10Difficulty, 4f, Level10Waves(cast, power, wingmen), Pay(0f, 0), Level10Strength);
+            bossTest.startTime = 131f;
+            bossTest.startPower = 5;
+            bossTest.startWingmen = true;
 
             var stars = new Stars(display);
             Scenery(levels[0], display, stars, 0, 7, "#14100F", "#0F0C0D", "#0A090C");
             Scenery(levels[1], display, stars, 1, 8, "#17110D", "#100C0C", "#0A080B");
             Scenery(levels[2], display, stars, 2, 6, "#130F11", "#0E0B0E", "#09070B");
             Scenery(levels[3], display, stars, 3, 9, "#1A100C", "#120B0B", "#0B0709");
+            Level10Scenery(levels[4], display, stars);
+            Level10Scenery(bossTest, display, stars);
             foreach (LevelDefinition level in levels) EditorUtility.SetDirty(level);
+            EditorUtility.SetDirty(bossTest);
 
             catalog.levels = catalog.levels.Concat(levels).ToArray();
+            catalog.bossTests = catalog.bossTests.Append(bossTest).ToArray();
             EditorUtility.SetDirty(catalog);
+        }
+
+        static LevelDefinition.Difficulty Level10Difficulty => Hard(2.05f, 1.3f, 1.55f);
+        static (float offence, float defence) Level10Strength => Built(2.35f, 1.55f);
+
+        /// <summary>Skarvo's quarry: a wreck field, dust, and the darkest, reddest sky of the sector.</summary>
+        static void Level10Scenery(LevelDefinition level, DisplayConfig display, Stars stars)
+        {
+            Scenery(level, display, stars, 1, 9, "#1C0F0B", "#140A09", "#0C0607");
         }
 
         static readonly Color DustNebula = new(0.62f, 0.55f, 0.26f);
@@ -526,6 +746,44 @@ namespace Game.EditorTools
             w.Add(278, c.Warden, 1, 0, 0f);
             w.Add(280, c.Mite, 10, 0.3f, 0.85f, -0.19f);
             w.Add(288, c.Sower, 2, 0.6f, -1f, 2f);
+            return w.ToArray();
+        }
+
+        /// <summary>
+        /// Level 10: everything at once in a shorter, denser run with items to power up, then Skarvo (as Level 5 does
+        /// for Grax).
+        /// </summary>
+        static Wave[] Level10Waves(Cast c, Pickup power, Pickup wingmen)
+        {
+            var w = new Waves();
+            // The first item comes from a single file straight down the middle, which can be destroyed at power 1.
+            w.Add(3, c.Mite, 4, 0.9f, 0f, 0f, power);
+            w.Add(8, c.Mite, 6, 0.45f, -0.85f, 0.34f);
+            w.Add(10, c.Pincer, 2, 0.8f, -1f, 2f);
+            w.Add(12, c.Driller, 2, 0.8f, 0.6f, -1.2f);
+            w.Add(14, c.Mite, 5, 0.8f, 0f, 0f, power); // a second chance, in case the first item was lost
+            w.Add(20, c.Lancer, 1, 0, -0.5f);
+            w.Add(23, c.Tumbler, 1, 0, 0.45f, 0f, power);
+            w.Add(29, c.Sower, 2, 1f, -1f, 2f);
+            w.Add(34, c.Mite, 8, 0.35f, -0.85f, 0.24f, power);
+            w.Add(41, c.Warden, 1, 0, 0f);
+            w.Add(43, c.Pincer, 4, 0.6f, 1f, -2f, wingmen);
+            w.Add(50, c.Rock, 3, 0.8f, -0.7f, 0.7f);
+            w.Add(55, c.Lancer, 2, 1f, 0.65f, -1.3f, power);
+            w.Add(61, c.Driller, 4, 0.6f, -0.75f, 0.5f);
+            w.Add(67, c.Tumbler, 2, 0.9f, -0.5f, 1f);
+            w.Add(72, c.Mite, 9, 0.3f, 0.85f, -0.21f, power);
+            w.Add(79, c.Warden, 1, 0, -0.4f);
+            w.Add(81, c.Pincer, 5, 0.5f, -1f, 2f);
+            w.Add(88, c.Sower, 2, 0.8f, 1f, -2f);
+            w.Add(93, c.Lancer, 2, 0.8f, -0.7f, 1.4f);
+            w.Add(99, c.Tumbler, 2, 0.8f, 0.55f, -1.1f, wingmen);
+            w.Add(106, c.Driller, 5, 0.5f, 0.8f, -0.4f);
+            w.Add(112, c.Mite, 10, 0.3f, -0.85f, 0.19f, power);
+            w.Add(118, c.Rock, 3, 0.7f, 0.7f, -0.7f);
+            w.Add(122, c.Pincer, 4, 0.5f, 1f, -2f, power);
+            // Skarvo.
+            w.Add(135, c.Boss, 1, 0, 0f);
             return w.ToArray();
         }
 
