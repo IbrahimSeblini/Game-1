@@ -21,6 +21,12 @@ namespace Game
         Vector2 _aim;
         float _ringTurn;
 
+        /// <summary>A volley was fired.</summary>
+        public event Action Fired;
+
+        /// <summary>Seconds until the next volley (0 during a burst).</summary>
+        public float TimeToShot => _volleysLeft > 0 ? 0f : _timer;
+
         void Awake() => _enemy = GetComponent<Enemy>();
 
         public void Arm(Transform target, Pool<Bullet> bullets, Action fired, LevelDefinition.Difficulty difficulty)
@@ -73,6 +79,7 @@ namespace Game
             }
             _ringTurn += config.ringTwist;
             _fired?.Invoke();
+            Fired?.Invoke();
         }
     }
 }

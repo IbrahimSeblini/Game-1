@@ -231,12 +231,32 @@ Owner: "the boss is good like this" (6c approved).
 ## Milestone 6d (final Skarvo art) — done, waiting for playtest
 - Owner picked A2. Final 512 px picture `Art/Sprites/boss_skarvo.png` (25 generations; Sector 2: 165 of 250).
   Heads, drill tips, claws, core and furnace mouth re-measured on it (SectorTwo.cs); beams leave the drill tips.
-- The concept files boss_skarvo_concept(_outline).png are no longer used (kept until the owner agrees to delete).
+- The concept files boss_skarvo_concept(_outline).png are no longer used.
 - 108/108 tests pass; bot wins level 10 on both seeds (Skarvo in 180 and 118 s, health 4/6 and 5/6). Build OK.
 - Frame time, Skarvo fight at 2560x1440 (-perfarsenal), 4 runs: two clean (worst 3.8 ms, 0 missed), two with a few
   20-48 ms stalls (no pool growth, no GC; twice near level time 161 s, when the second head falls). Level 9 control
   clean. Cause not found; to profile with a development build if the owner sees hitches.
 - Not checked: the fight by hand.
 
-## Next: Sector 3, Ruby (levels 11-15, Commander Ruvane). Owner choices (2026-12-05): 8 new enemies; shatter
-crystals (burst into shards when shot) and mirror shields (bounce shots back); art cap 250 generations, sample first.
+Owner agreed; the concept files were deleted (2026-12-05).
+
+## Milestone 7a (Sector 3, levels 11-12) — done, waiting for playtest and art check
+- Owner choices (2026-12-05): 8 new enemies; shatter crystals and mirror shields; cap 250 generations; colours B
+  (deep crimson armour, gold trim, pink crystal); Mirrorback C12 (redrawn in B); crystal K5.
+- Art for all 8 enemies, the crystal, the ruby planet and 4 crystal formations (PixelLab, 135 of the 250 cap).
+  My picks from `tools/staging/sector3/sheet_*.png`, swappable by label: Mirrorback M12, Glint G13, Needler N7,
+  Bladewing W3, Spinner S1, Pylon P2, Geode E9, planet R1, formations F1-F4.
+- Built: shatter crystals (big ones split in two; every crystal bursts into shards), Glint (swaying darts, divers),
+  Mirrorback (its mirror sends your shots back as shards; it can be hurt only while it opens to fire), Needler (its
+  line follows you, locks, then a fast needle flies down it). Level 11 "the crystal fields", level 12 "the mirror
+  lines" (`Scripts/Editor/SectorThree.cs`). Level pickers have 12 levels plus BOSS 1 and BOSS 2.
+- Bladewing, Spinner, Pylon and Geode have art only (7b).
+- 113/113 tests pass (33 EditMode, 80 PlayMode). Bot (loadout BeamDamage 3, FireRate 3, CriticalShots 2, Armour 2,
+  ShockAbsorbers 1) wins 11 and 12 on both seeds with 7/7 health: may be easy. Pressure L10 11.0, L11 8.7, L12 12.8.
+- Frame time at 2560x1440 (-perfarsenal): about 1 ms average. Some runs of levels 10 and 12 have 20-46 ms stalls (all
+  main thread, no GPU wait, pool growth or GC); level 9 was clean. Every run where vSync engaged (level 12 finale,
+  level 4) had 0 missed refreshes. Not proven: the stalls may come from running uncapped at ~1000 FPS with the
+  Editor, Discord and Chrome open. PerfProbe now names the main-thread and GPU-wait time of each stall.
+- Not checked: levels 11-12 by hand, gamepad.
+
+## Next: 7b (Bladewing, Spinner, mirror pylons, Geode; levels 13-14), then 7c (level 15, Commander Ruvane).

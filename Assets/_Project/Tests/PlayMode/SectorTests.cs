@@ -121,7 +121,7 @@ namespace Game.Tests.PlayMode
                 LevelProgress.Unlock(3);
                 Object.FindAnyObjectByType<PauseMenu>().SetPaused(true);
                 yield return null; // the picker makes its buttons on its first frame
-                Assert.AreEqual(Enumerable.Range(0, 10).Select(i => i < 3).ToArray(), PickerButtons(10));
+                Assert.AreEqual(Enumerable.Range(0, 12).Select(i => i < 3).ToArray(), PickerButtons(12));
             }
             finally
             {
@@ -137,10 +137,10 @@ namespace Game.Tests.PlayMode
             Assert.AreEqual(1, LevelProgress.Unlocked);
             Object.FindAnyObjectByType<PauseMenu>().SetPaused(true);
             yield return null;
-            // The ten levels, then the developer boss tests, one per boss.
-            Assert.AreEqual(Enumerable.Repeat(true, 12).ToArray(), PickerButtons(12));
+            // The twelve levels, then the developer boss tests, one per boss.
+            Assert.AreEqual(Enumerable.Repeat(true, 14).ToArray(), PickerButtons(14));
             Button[] buttons = GameObject.Find("Levels").GetComponentsInChildren<Button>();
-            CollectionAssert.AreEqual(new[] { "BossTest1", "BossTest2" }, buttons.Skip(10).Select(b => b.name).ToArray());
+            CollectionAssert.AreEqual(new[] { "BossTest1", "BossTest2" }, buttons.Skip(12).Select(b => b.name).ToArray());
             Sprite plain = buttons.Last().image.sprite;
             Assert.AreEqual(new[] { "Level1" }, buttons.Where(b => b.image.sprite != plain).Select(b => b.name).ToArray(),
                 "only the level being played is marked");

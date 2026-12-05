@@ -109,6 +109,38 @@ namespace Game.EditorTools
             return r > 5f ? Hex("#FFC86A") : Color.white;
         });
 
+        /// <summary>A crystal shard (Sector 3): a magenta diamond with a white core, the enemy colour in a new shape.</summary>
+        public static Sprite ShardBullet() => Paint("bullet_shard", 20, 20, (x, y) =>
+        {
+            float d = Mathf.Abs(x) + Mathf.Abs(y) * 0.8f;
+            if (d > 9.5f) return Color.clear;
+            if (d > 7.8f) return Hex("#2A0522");
+            if (d > 5f) return Hex("#FF3CC8");
+            return d > 2.8f ? Hex("#FFA8E8") : Color.white;
+        });
+
+        /// <summary>The Needler's needle: long and thin, pointing down its flight (turned when fired).</summary>
+        public static Sprite NeedleBullet() => Paint("bullet_needle", 8, 32, (x, y) =>
+        {
+            // Widest near the back (top), narrowing to a point at the front (bottom).
+            float half = Mathf.Lerp(0.6f, 4f, Mathf.InverseLerp(-16f, 10f, y));
+            if (y > 14f) half *= Mathf.InverseLerp(16f, 14f, y);
+            float a = Mathf.Abs(x);
+            if (a > half) return Color.clear;
+            if (a > half - 1.2f) return Hex("#3A0630");
+            return a < half * 0.4f ? Color.white : Hex("#FF5AD2");
+        });
+
+        /// <summary>A pink shine laid over a closed mirror: when it is showing, the mirror sends shots back.</summary>
+        public static Sprite MirrorGleam() => Paint("glow_mirror", 72, 24, (x, y) =>
+        {
+            float r = Mathf.Sqrt(x * x / (36f * 36f) + y * y / (12f * 12f));
+            if (r > 1f) return Color.clear;
+            Color c = Color.Lerp(Color.white, Hex("#FF7AD8"), r);
+            c.a = Mathf.Lerp(0.75f, 0f, r);
+            return c;
+        });
+
         public static Sprite HitboxMarker() => Paint("hitbox_marker", 12, 12, (x, y) =>
         {
             float r = Mathf.Sqrt(x * x + y * y);

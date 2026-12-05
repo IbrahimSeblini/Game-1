@@ -25,6 +25,17 @@ namespace Game
         float _elapsed;
         string _output;
         ProfilerRecorder _allocations;
+        /// <summary>Where a slow frame's time went (those the player build offers; the others are left out).</summary>
+        static readonly (ProfilerCategory category, string marker, string label)[] Parts =
+        {
+            (ProfilerCategory.Internal, "Main Thread", "main"),
+            (ProfilerCategory.Render, "Render Thread", "render"),
+            (ProfilerCategory.Internal, "Gfx.WaitForPresentOnGfxThread", "wait_gpu"),
+            (ProfilerCategory.Scripts, "BehaviourUpdate", "scripts"),
+            (ProfilerCategory.Physics, "Physics2D.Simulate", "physics"),
+            (ProfilerCategory.Render, "PostLateUpdate.FinishFrameRendering", "draw")
+        };
+        ProfilerRecorder[] _parts;
         long _allocatedBytes;
         float _worst, _worstAt;
 
@@ -72,6 +83,8 @@ namespace Game
 
             _frames = new float[200000];
             _allocations = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame");
+            _parts = new ProfilerRecorder[Parts.Length];
+            for (int i = 0; i < Parts.Length; i++) _parts[i] = ProfilerRecorder.StartNew(Parts[i].category, Parts[i].marker);
         }
 
         static string Value(string[] args, string name)
@@ -114,6 +127,12 @@ namespace Game
                 _spikes.AppendFormat(CultureInfo.InvariantCulture,
                     "spike: at={0:F2}s level_time={1:F1}s ms={2:F1} pool_new={3} gc={4} alive={5}\n",
                     _elapsed - warmup, director.Elapsed, ms, created - _prevCreated, gc - _prevGc, spawner.Alive.Count);
+                _spikes.Length--; // the line break: the frame's parts follow
+                for (int i = 0; i < _parts.Length; i++)
+                    if (_parts[i].Valid)
+                        _spikes.AppendFormat(CultureInfo.InvariantCulture, " {0}={1:F1}", Parts[i].label,
+                            _parts[i].LastValue / 1e6);
+                _spikes.Append('\n');
             }
             _prevCreated = _lastCreated;
             _lastCreated = created;
@@ -153,6 +172,11 @@ namespace Game
             return "none";
         }
 
-        void OnDestroy() => _allocations.Dispose();
+        void OnDestroy()
+        {
+            _allocations.Dispose();
+            if (_parts == null) return;
+            foreach (ProfilerRecorder part in _parts) part.Dispose();
+        }
     }
 }

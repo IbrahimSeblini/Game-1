@@ -8,7 +8,8 @@ if ($LASTEXITCODE -ne 0) { Write-Host "Compile errors - fix them first." -Foregr
 
 $exe = Join-Path $ProjectRoot (Join-Path $Output 'Game.exe')
 $cmd = @('build', 'run', '--target', 'StandaloneWindows64', '--output-path', $exe, '--confirm', 'true')
-if ($Development) { $cmd += @('--options', 'Development') }
+# A JSON list; PowerShell 5.1 drops unescaped inner quotes when it calls a program.
+if ($Development) { $cmd += @('--options', '[\"Development\"]') }
 Invoke-UnityJson $cmd | Out-Null
 Write-Host "Build queued -> $exe"
 Start-Sleep -Seconds 3

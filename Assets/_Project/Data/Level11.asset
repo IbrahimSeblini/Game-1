@@ -1,0 +1,658 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 58b762c76b497b540b8ccd83b03b6380, type: 3}
+  m_Name: Level11
+  m_EditorClassIdentifier: Game.Runtime::Game.LevelDefinition
+  title: LEVEL 11
+  subtitle: Ruby - the crystal fields
+  difficulty:
+    health: 2.2
+    bulletSpeed: 1.3
+    fireRate: 1.55
+  expectedOffence: 2.4
+  expectedDefence: 1.6
+  completeDelay: 2
+  prewarmPerEnemy: 8
+  goldScale: 2.5
+  winGold: 3800
+  waves:
+  - time: 3
+    enemy: {fileID: 4371642545029612149, guid: 47dc542f43707494ba69d40b675eba00, type: 3}
+    count: 5
+    interval: 0.5
+    x: -0.5
+    xStep: 0
+    reward: {fileID: 2705663095581434461, guid: 3122c2b7028d29144b4d166be8d531b7, type: 3}
+  - time: 9
+    enemy: {fileID: 4371642545029612149, guid: 47dc542f43707494ba69d40b675eba00, type: 3}
+    count: 5
+    interval: 0.5
+    x: 0.5
+    xStep: 0
+    reward: {fileID: 0}
+  - time: 14
+    enemy: {fileID: 2788734343076939662, guid: 825a2b19793425f4a8b41b7acf1990c0, type: 3}
+    count: 1
+    interval: 0
+    x: 0
+    xStep: 0
+    reward: {fileID: 0}
+  - time: 20
+    enemy: {fileID: 4371642545029612149, guid: 47dc542f43707494ba69d40b675eba00, type: 3}
+    count: 6
+    interval: 0.45
+    x: 0
+    xStep: 0
+    reward: {fileID: 2705663095581434461, guid: 3122c2b7028d29144b4d166be8d531b7, type: 3}
+  - time: 26
+    enemy: {fileID: 2788734343076939662, guid: 825a2b19793425f4a8b41b7acf1990c0, type: 3}
+    count: 2
+    interval: 1.6
+    x: -0.6
+    xStep: 1.2
+    reward: {fileID: 0}
+  - time: 32
+    enemy: {fileID: 4760034996362590195, guid: 4bbd1180135379a42b5ff343b9982737, type: 3}
+    count: 3
+    interval: 0.6
+    x: -0.6
+    xStep: 0.6
+    reward: {fileID: 0}
+  - time: 38
+    enemy: {fileID: 4371642545029612149, guid: 47dc542f43707494ba69d40b675eba00, type: 3}
+    count: 7
+    interval: 0.4
+    x: 0.6
+    xStep: 0
+    reward: {fileID: 2705663095581434461, guid: 3122c2b7028d29144b4d166be8d531b7, type: 3}
+  - time: 44
+    enemy: {fileID: 1723537322415020951, guid: 1d9af304aa9a2754c9be546b4831c2bb, type: 3}
+    count: 1
+    interval: 0
+    x: -1
+    xStep: 0
+    reward: {fileID: 0}
+  - time: 48
+    enemy: {fileID: 4760034996362590195, guid: 4bbd1180135379a42b5ff343b9982737, type: 3}
+    count: 4
+    interval: 0.5
+    x: 0.7
+    xStep: -0.45
+    reward: {fileID: 0}
+  - time: 54
+    enemy: {fileID: 4371642545029612149, guid: 47dc542f43707494ba69d40b675eba00, type: 3}
+    count: 7
+    interval: 0.4
+    x: -0.6
+    xStep: 0
+    reward: {fileID: 0}
+  - time: 60
+    enemy: {fileID: 2788734343076939662, guid: 825a2b19793425f4a8b41b7acf1990c0, type: 3}
+    count: 3
+    interval: 1
+    x: -0.7
+    xStep: 0.7
+    reward: {fileID: 1404742350841634045, guid: 0527e32fe95e0f0458f62219a07d847b, type: 3}
+  - time: 68
+    enemy: {fileID: 4371642545029612149, guid: 47dc542f43707494ba69d40b675eba00, type: 3}
+    count: 8
+    interval: 0.35
+    x: 0
+    xStep: 0
+    reward: {fileID: 2705663095581434461, guid: 3122c2b7028d29144b4d166be8d531b7, type: 3}
+  - time: 70
+    enemy: {fileID: 1723537322415020951, guid: 1d9af304aa9a2754c9be546b4831c2bb, type: 3}
+    count: 1
+    interval: 0
+    x: -1
+    xStep: 0
+    reward: {fileID: 0}
+  - time: 76
+    enemy: {fileID: 4760034996362590195, guid: 4bbd1180135379a42b5ff343b9982737, type: 3}
+    count: 5
+    interval: 0.45
+    x: -0.8
+    xStep: 0.4
+    reward: {fileID: 0}
+  - time: 77
+    enemy: {fileID: 4371642545029612149, guid: 47dc542f43707494ba69d40b675eba00, type: 3}
+    count: 3
+    interval: 0.45
+    x: 0.55
+    xStep: 0
+    reward: {fileID: 0}
+  - time: 82
+    enemy: {fileID: 1723537322415020951, guid: 1d9af304aa9a2754c9be546b4831c2bb, type: 3}
+    count: 1
+    interval: 0
+    x: 1
+    xStep: 0
+    reward: {fileID: 0}
+  - time: 84
+    enemy: {fileID: 2788734343076939662, guid: 825a2b19793425f4a8b41b7acf1990c0, type: 3}
+    count: 2
+    interval: 0.8
+    x: 0.5
+    xStep: -1
+    reward: {fileID: 0}
+  - time: 90
+    enemy: {fileID: 4371642545029612149, guid: 47dc542f43707494ba69d40b675eba00, type: 3}
+    count: 8
+    interval: 0.35
+    x: 0.6
+    xStep: 0
+    reward: {fileID: 0}
+  - time: 91
+    enemy: {fileID: 4371642545029612149, guid: 47dc542f43707494ba69d40b675eba00, type: 3}
+    count: 3
+    interval: 0.45
+    x: -0.55
+    xStep: 0
+    reward: {fileID: 0}
+  - time: 94
+    enemy: {fileID: 1723537322415020951, guid: 1d9af304aa9a2754c9be546b4831c2bb, type: 3}
+    count: 1
+    interval: 0
+    x: -1
+    xStep: 0
+    reward: {fileID: 0}
+  - time: 96
+    enemy: {fileID: 4371642545029612149, guid: 47dc542f43707494ba69d40b675eba00, type: 3}
+    count: 8
+    interval: 0.35
+    x: -0.6
+    xStep: 0
+    reward: {fileID: 2705663095581434461, guid: 3122c2b7028d29144b4d166be8d531b7, type: 3}
+  - time: 104
+    enemy: {fileID: 4760034996362590195, guid: 4bbd1180135379a42b5ff343b9982737, type: 3}
+    count: 5
+    interval: 0.45
+    x: 0.8
+    xStep: -0.4
+    reward: {fileID: 0}
+  - time: 105
+    enemy: {fileID: 4371642545029612149, guid: 47dc542f43707494ba69d40b675eba00, type: 3}
+    count: 3
+    interval: 0.45
+    x: 0.55
+    xStep: 0
+    reward: {fileID: 0}
+  - time: 106
+    enemy: {fileID: 1723537322415020951, guid: 1d9af304aa9a2754c9be546b4831c2bb, type: 3}
+    count: 1
+    interval: 0
+    x: 1
+    xStep: 0
+    reward: {fileID: 0}
+  - time: 112
+    enemy: {fileID: 2788734343076939662, guid: 825a2b19793425f4a8b41b7acf1990c0, type: 3}
+    count: 3
+    interval: 0.8
+    x: 0.7
+    xStep: -0.7
+    reward: {fileID: 0}
+  - time: 118
+    enemy: {fileID: 1723537322415020951, guid: 1d9af304aa9a2754c9be546b4831c2bb, type: 3}
+    count: 1
+    interval: 0
+    x: -1
+    xStep: 0
+    reward: {fileID: 0}
+  - time: 119
+    enemy: {fileID: 4371642545029612149, guid: 47dc542f43707494ba69d40b675eba00, type: 3}
+    count: 3
+    interval: 0.45
+    x: -0.55
+    xStep: 0
+    reward: {fileID: 0}
+  - time: 120
+    enemy: {fileID: 4371642545029612149, guid: 47dc542f43707494ba69d40b675eba00, type: 3}
+    count: 9
+    interval: 0.32
+    x: 0
+    xStep: 0
+    reward: {fileID: 2705663095581434461, guid: 3122c2b7028d29144b4d166be8d531b7, type: 3}
+  - time: 128
+    enemy: {fileID: 4760034996362590195, guid: 4bbd1180135379a42b5ff343b9982737, type: 3}
+    count: 6
+    interval: 0.4
+    x: -0.8
+    xStep: 0.32
+    reward: {fileID: 0}
+  - time: 130
+    enemy: {fileID: 1723537322415020951, guid: 1d9af304aa9a2754c9be546b4831c2bb, type: 3}
+    count: 1
+    interval: 0
+    x: 1
+    xStep: 0
+    reward: {fileID: 0}
+  - time: 133
+    enemy: {fileID: 4371642545029612149, guid: 47dc542f43707494ba69d40b675eba00, type: 3}
+    count: 3
+    interval: 0.45
+    x: 0.55
+    xStep: 0
+    reward: {fileID: 0}
+  - time: 136
+    enemy: {fileID: 2788734343076939662, guid: 825a2b19793425f4a8b41b7acf1990c0, type: 3}
+    count: 3
+    interval: 0.7
+    x: -0.7
+    xStep: 0.7
+    reward: {fileID: 0}
+  - time: 142
+    enemy: {fileID: 4371642545029612149, guid: 47dc542f43707494ba69d40b675eba00, type: 3}
+    count: 8
+    interval: 0.32
+    x: 0.6
+    xStep: 0
+    reward: {fileID: 1404742350841634045, guid: 0527e32fe95e0f0458f62219a07d847b, type: 3}
+  - time: 142
+    enemy: {fileID: 1723537322415020951, guid: 1d9af304aa9a2754c9be546b4831c2bb, type: 3}
+    count: 1
+    interval: 0
+    x: -1
+    xStep: 0
+    reward: {fileID: 0}
+  - time: 147
+    enemy: {fileID: 4371642545029612149, guid: 47dc542f43707494ba69d40b675eba00, type: 3}
+    count: 3
+    interval: 0.45
+    x: -0.55
+    xStep: 0
+    reward: {fileID: 0}
+  - time: 150
+    enemy: {fileID: 4371642545029612149, guid: 47dc542f43707494ba69d40b675eba00, type: 3}
+    count: 8
+    interval: 0.32
+    x: -0.6
+    xStep: 0
+    reward: {fileID: 0}
+  - time: 154
+    enemy: {fileID: 1723537322415020951, guid: 1d9af304aa9a2754c9be546b4831c2bb, type: 3}
+    count: 1
+    interval: 0
+    x: 1
+    xStep: 0
+    reward: {fileID: 0}
+  - time: 158
+    enemy: {fileID: 4760034996362590195, guid: 4bbd1180135379a42b5ff343b9982737, type: 3}
+    count: 6
+    interval: 0.4
+    x: 0.8
+    xStep: -0.32
+    reward: {fileID: 2705663095581434461, guid: 3122c2b7028d29144b4d166be8d531b7, type: 3}
+  - time: 161
+    enemy: {fileID: 4371642545029612149, guid: 47dc542f43707494ba69d40b675eba00, type: 3}
+    count: 3
+    interval: 0.45
+    x: 0.55
+    xStep: 0
+    reward: {fileID: 0}
+  - time: 166
+    enemy: {fileID: 2788734343076939662, guid: 825a2b19793425f4a8b41b7acf1990c0, type: 3}
+    count: 4
+    interval: 0.6
+    x: -0.75
+    xStep: 0.5
+    reward: {fileID: 0}
+  - time: 166
+    enemy: {fileID: 1723537322415020951, guid: 1d9af304aa9a2754c9be546b4831c2bb, type: 3}
+    count: 1
+    interval: 0
+    x: -1
+    xStep: 0
+    reward: {fileID: 0}
+  - time: 174
+    enemy: {fileID: 4371642545029612149, guid: 47dc542f43707494ba69d40b675eba00, type: 3}
+    count: 10
+    interval: 0.3
+    x: 0
+    xStep: 0
+    reward: {fileID: 0}
+  - time: 175
+    enemy: {fileID: 4371642545029612149, guid: 47dc542f43707494ba69d40b675eba00, type: 3}
+    count: 3
+    interval: 0.45
+    x: -0.55
+    xStep: 0
+    reward: {fileID: 0}
+  - time: 178
+    enemy: {fileID: 1723537322415020951, guid: 1d9af304aa9a2754c9be546b4831c2bb, type: 3}
+    count: 1
+    interval: 0
+    x: 1
+    xStep: 0
+    reward: {fileID: 0}
+  - time: 182
+    enemy: {fileID: 4760034996362590195, guid: 4bbd1180135379a42b5ff343b9982737, type: 3}
+    count: 6
+    interval: 0.35
+    x: -0.8
+    xStep: 0.32
+    reward: {fileID: 2705663095581434461, guid: 3122c2b7028d29144b4d166be8d531b7, type: 3}
+  - time: 189
+    enemy: {fileID: 4371642545029612149, guid: 47dc542f43707494ba69d40b675eba00, type: 3}
+    count: 3
+    interval: 0.45
+    x: 0.55
+    xStep: 0
+    reward: {fileID: 0}
+  - time: 190
+    enemy: {fileID: 2788734343076939662, guid: 825a2b19793425f4a8b41b7acf1990c0, type: 3}
+    count: 3
+    interval: 0.6
+    x: 0.7
+    xStep: -0.7
+    reward: {fileID: 0}
+  - time: 190
+    enemy: {fileID: 1723537322415020951, guid: 1d9af304aa9a2754c9be546b4831c2bb, type: 3}
+    count: 1
+    interval: 0
+    x: -1
+    xStep: 0
+    reward: {fileID: 0}
+  - time: 198
+    enemy: {fileID: 4371642545029612149, guid: 47dc542f43707494ba69d40b675eba00, type: 3}
+    count: 9
+    interval: 0.3
+    x: 0.6
+    xStep: 0
+    reward: {fileID: 0}
+  - time: 202
+    enemy: {fileID: 1723537322415020951, guid: 1d9af304aa9a2754c9be546b4831c2bb, type: 3}
+    count: 1
+    interval: 0
+    x: 1
+    xStep: 0
+    reward: {fileID: 0}
+  - time: 203
+    enemy: {fileID: 4371642545029612149, guid: 47dc542f43707494ba69d40b675eba00, type: 3}
+    count: 3
+    interval: 0.45
+    x: -0.55
+    xStep: 0
+    reward: {fileID: 0}
+  - time: 204
+    enemy: {fileID: 4371642545029612149, guid: 47dc542f43707494ba69d40b675eba00, type: 3}
+    count: 9
+    interval: 0.3
+    x: -0.6
+    xStep: 0
+    reward: {fileID: 2705663095581434461, guid: 3122c2b7028d29144b4d166be8d531b7, type: 3}
+  - time: 212
+    enemy: {fileID: 4760034996362590195, guid: 4bbd1180135379a42b5ff343b9982737, type: 3}
+    count: 7
+    interval: 0.35
+    x: 0.8
+    xStep: -0.27
+    reward: {fileID: 0}
+  - time: 214
+    enemy: {fileID: 1723537322415020951, guid: 1d9af304aa9a2754c9be546b4831c2bb, type: 3}
+    count: 1
+    interval: 0
+    x: -1
+    xStep: 0
+    reward: {fileID: 0}
+  - time: 217
+    enemy: {fileID: 4371642545029612149, guid: 47dc542f43707494ba69d40b675eba00, type: 3}
+    count: 3
+    interval: 0.45
+    x: 0.55
+    xStep: 0
+    reward: {fileID: 0}
+  - time: 220
+    enemy: {fileID: 2788734343076939662, guid: 825a2b19793425f4a8b41b7acf1990c0, type: 3}
+    count: 4
+    interval: 0.55
+    x: -0.75
+    xStep: 0.5
+    reward: {fileID: 0}
+  - time: 226
+    enemy: {fileID: 1723537322415020951, guid: 1d9af304aa9a2754c9be546b4831c2bb, type: 3}
+    count: 1
+    interval: 0
+    x: 1
+    xStep: 0
+    reward: {fileID: 0}
+  - time: 228
+    enemy: {fileID: 4371642545029612149, guid: 47dc542f43707494ba69d40b675eba00, type: 3}
+    count: 10
+    interval: 0.28
+    x: 0
+    xStep: 0
+    reward: {fileID: 2705663095581434461, guid: 3122c2b7028d29144b4d166be8d531b7, type: 3}
+  - time: 231
+    enemy: {fileID: 4371642545029612149, guid: 47dc542f43707494ba69d40b675eba00, type: 3}
+    count: 3
+    interval: 0.45
+    x: -0.55
+    xStep: 0
+    reward: {fileID: 0}
+  - time: 236
+    enemy: {fileID: 4760034996362590195, guid: 4bbd1180135379a42b5ff343b9982737, type: 3}
+    count: 7
+    interval: 0.35
+    x: -0.8
+    xStep: 0.27
+    reward: {fileID: 0}
+  - time: 238
+    enemy: {fileID: 1723537322415020951, guid: 1d9af304aa9a2754c9be546b4831c2bb, type: 3}
+    count: 1
+    interval: 0
+    x: -1
+    xStep: 0
+    reward: {fileID: 0}
+  - time: 244
+    enemy: {fileID: 2788734343076939662, guid: 825a2b19793425f4a8b41b7acf1990c0, type: 3}
+    count: 3
+    interval: 0.5
+    x: 0.7
+    xStep: -0.7
+    reward: {fileID: 0}
+  - time: 245
+    enemy: {fileID: 4371642545029612149, guid: 47dc542f43707494ba69d40b675eba00, type: 3}
+    count: 3
+    interval: 0.45
+    x: 0.55
+    xStep: 0
+    reward: {fileID: 0}
+  - time: 250
+    enemy: {fileID: 1723537322415020951, guid: 1d9af304aa9a2754c9be546b4831c2bb, type: 3}
+    count: 1
+    interval: 0
+    x: 1
+    xStep: 0
+    reward: {fileID: 0}
+  - time: 252
+    enemy: {fileID: 4371642545029612149, guid: 47dc542f43707494ba69d40b675eba00, type: 3}
+    count: 10
+    interval: 0.28
+    x: 0.6
+    xStep: 0
+    reward: {fileID: 1404742350841634045, guid: 0527e32fe95e0f0458f62219a07d847b, type: 3}
+  - time: 258
+    enemy: {fileID: 4371642545029612149, guid: 47dc542f43707494ba69d40b675eba00, type: 3}
+    count: 10
+    interval: 0.28
+    x: -0.6
+    xStep: 0
+    reward: {fileID: 0}
+  - time: 259
+    enemy: {fileID: 4371642545029612149, guid: 47dc542f43707494ba69d40b675eba00, type: 3}
+    count: 3
+    interval: 0.45
+    x: -0.55
+    xStep: 0
+    reward: {fileID: 0}
+  - time: 262
+    enemy: {fileID: 1723537322415020951, guid: 1d9af304aa9a2754c9be546b4831c2bb, type: 3}
+    count: 1
+    interval: 0
+    x: -1
+    xStep: 0
+    reward: {fileID: 0}
+  - time: 264
+    enemy: {fileID: 4760034996362590195, guid: 4bbd1180135379a42b5ff343b9982737, type: 3}
+    count: 8
+    interval: 0.3
+    x: -0.8
+    xStep: 0.23
+    reward: {fileID: 2705663095581434461, guid: 3122c2b7028d29144b4d166be8d531b7, type: 3}
+  - time: 272
+    enemy: {fileID: 2788734343076939662, guid: 825a2b19793425f4a8b41b7acf1990c0, type: 3}
+    count: 5
+    interval: 0.45
+    x: -0.8
+    xStep: 0.4
+    reward: {fileID: 0}
+  - time: 280
+    enemy: {fileID: 4371642545029612149, guid: 47dc542f43707494ba69d40b675eba00, type: 3}
+    count: 12
+    interval: 0.25
+    x: 0
+    xStep: 0
+    reward: {fileID: 0}
+  - time: 288
+    enemy: {fileID: 4760034996362590195, guid: 4bbd1180135379a42b5ff343b9982737, type: 3}
+    count: 8
+    interval: 0.3
+    x: 0.8
+    xStep: -0.23
+    reward: {fileID: 0}
+  startTime: 0
+  startPower: 1
+  startWingmen: 0
+  sky:
+    serializedVersion: 2
+    key0: {r: 0.101960786, g: 0.039215688, b: 0.07058824, a: 1}
+    key1: {r: 0.07058824, g: 0.02745098, b: 0.05490196, a: 1}
+    key2: {r: 0.039215688, g: 0.019607844, b: 0.03529412, a: 0}
+    key3: {r: 0, g: 0, b: 0, a: 0}
+    key4: {r: 0, g: 0, b: 0, a: 0}
+    key5: {r: 0, g: 0, b: 0, a: 0}
+    key6: {r: 0, g: 0, b: 0, a: 0}
+    key7: {r: 0, g: 0, b: 0, a: 0}
+    ctime0: 0
+    ctime1: 32768
+    ctime2: 65535
+    ctime3: 0
+    ctime4: 0
+    ctime5: 0
+    ctime6: 0
+    ctime7: 0
+    atime0: 0
+    atime1: 65535
+    atime2: 0
+    atime3: 0
+    atime4: 0
+    atime5: 0
+    atime6: 0
+    atime7: 0
+    m_Mode: 0
+    m_ColorSpace: -1
+    m_NumColorKeys: 3
+    m_NumAlphaKeys: 2
+  layers:
+  - sprite: {fileID: 21300000, guid: c89f8bda2e3ca6d4fae0ee87bbd82a83, type: 3}
+    repeat: 1
+    start: {x: 0, y: 0}
+    speed: 0.25
+    scale: 1
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    sortingOrder: -120
+    visibleFrom: 0
+    visibleUntil: 100000
+    fadeTime: 1
+  - sprite: {fileID: 21300000, guid: a17e8db0f81c64849b9c2e99e049f1ad, type: 3}
+    repeat: 1
+    start: {x: 0, y: 0}
+    speed: 0.7
+    scale: 1
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    sortingOrder: -110
+    visibleFrom: 0
+    visibleUntil: 100000
+    fadeTime: 1
+  - sprite: {fileID: 21300000, guid: 8b6bd7e64207743458870cb5072aeac8, type: 3}
+    repeat: 0
+    start: {x: 5.6, y: 18.733334}
+    speed: 0.35
+    scale: 2.4
+    tint: {r: 0.42, g: 0.34, b: 0.42, a: 1}
+    sortingOrder: -105
+    visibleFrom: 0
+    visibleUntil: 100000
+    fadeTime: 1
+  - sprite: {fileID: 21300000, guid: 43e2ba1f1b9bd284eb3a5adacff372cd, type: 3}
+    repeat: 0
+    start: {x: -3.4, y: 43.466667}
+    speed: 0.7
+    scale: 1.6
+    tint: {r: 0.5, g: 0.42, b: 0.5, a: 1}
+    sortingOrder: -95
+    visibleFrom: 0
+    visibleUntil: 100000
+    fadeTime: 1
+  - sprite: {fileID: 21300000, guid: 4e4d9c376fdcfdc45b0cbc246d04ae93, type: 3}
+    repeat: 0
+    start: {x: 3.2, y: 106.86667}
+    speed: 0.7
+    scale: 1.9
+    tint: {r: 0.5, g: 0.42, b: 0.5, a: 1}
+    sortingOrder: -95
+    visibleFrom: 0
+    visibleUntil: 100000
+    fadeTime: 1
+  - sprite: {fileID: 21300000, guid: e5efa07aa27100c44a6d06c839721e2f, type: 3}
+    repeat: 0
+    start: {x: -2.4, y: 169.33333}
+    speed: 0.7
+    scale: 1.5
+    tint: {r: 0.5, g: 0.42, b: 0.5, a: 1}
+    sortingOrder: -95
+    visibleFrom: 0
+    visibleUntil: 100000
+    fadeTime: 1
+  clouds:
+  - sprites:
+    - {fileID: 21300000, guid: 7554e57228ab3b747aa8148f5750eaed, type: 3}
+    - {fileID: 21300000, guid: a46f0908002a8374688e2e2d03c1cde7, type: 3}
+    - {fileID: 21300000, guid: 29ae7078651c5f042b3af7f79cb4767f, type: 3}
+    - {fileID: 21300000, guid: 704cca7a2dd89e2498c9ba9f2284c76c, type: 3}
+    count: 3
+    speed: 0.3
+    alpha: 0.26
+    sortingOrder: -115
+    scaleRange: {x: 3, y: 4}
+    tint: {r: 0.85, g: 0.32, b: 0.55, a: 1}
+    spin: 0
+    shadow: 0
+    visibleFrom: 0
+    visibleUntil: 100000
+    fadeTime: 25
+  - sprites:
+    - {fileID: 21300000, guid: 43e2ba1f1b9bd284eb3a5adacff372cd, type: 3}
+    - {fileID: 21300000, guid: 4e4d9c376fdcfdc45b0cbc246d04ae93, type: 3}
+    - {fileID: 21300000, guid: e5efa07aa27100c44a6d06c839721e2f, type: 3}
+    - {fileID: 21300000, guid: b56212d898200584982474a4e02a5d4e, type: 3}
+    count: 6
+    speed: 1.3
+    alpha: 1
+    sortingOrder: -100
+    scaleRange: {x: 0.45, y: 0.7}
+    tint: {r: 0.32, g: 0.34, b: 0.44, a: 1}
+    spin: 12
+    shadow: 0
+    visibleFrom: 0
+    visibleUntil: 100000
+    fadeTime: 5

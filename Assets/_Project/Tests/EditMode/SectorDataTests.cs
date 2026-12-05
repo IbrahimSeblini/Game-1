@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Game.Tests.EditMode
 {
-    /// <summary>The levels of sectors 1 and 2, their difficulty, Sector 2's new enemies and the boss data.</summary>
+    /// <summary>The levels of sectors 1 to 3, their difficulty, each sector's new enemies and the boss data.</summary>
     public class SectorDataTests
     {
         static LevelCatalog Catalog() => AssetDatabase.LoadAssetAtPath<LevelCatalog>("Assets/_Project/Data/Levels.asset");
@@ -19,10 +19,10 @@ namespace Game.Tests.EditMode
         const int SectorOneLevels = 5;
 
         [Test]
-        public void Catalog_HasTenLevels_EachSectorEndingWithItsBoss()
+        public void Catalog_HasTwelveLevels_EachFinishedSectorEndingWithItsBoss()
         {
             LevelCatalog catalog = Catalog();
-            Assert.AreEqual(10, catalog.Count);
+            Assert.AreEqual(12, catalog.Count);
             Assert.IsTrue(catalog.levels.All(l => l != null));
             string[] bosses = { "CAPTAIN GRAX", "SKARVO" };
             for (int sector = 0; sector < bosses.Length; sector++)
@@ -127,7 +127,8 @@ namespace Game.Tests.EditMode
         {
             LevelDefinition[] levels = Catalog().levels;
             var old = levels.Take(SectorOneLevels).SelectMany(l => l.waves).Select(w => w.enemy).ToHashSet();
-            var added = levels.Skip(SectorOneLevels).SelectMany(l => l.waves).Select(w => w.enemy).Distinct().ToList();
+            var added = levels.Skip(SectorOneLevels).Take(5).SelectMany(l => l.waves).Select(w => w.enemy).Distinct()
+                .ToList();
             Assert.IsFalse(added.Any(old.Contains), "Sector 2 has its own enemies");
             // Owner: at least six new enemies, besides the rocks.
             Assert.GreaterOrEqual(added.Count(e => e.GetComponent<RockDrift>() == null), 6);
@@ -142,6 +143,19 @@ namespace Game.Tests.EditMode
                 seen.UnionWith(level.waves.Select(w => w.enemy));
                 Assert.Greater(seen.Count, before, $"{level.title} adds something new");
             }
+        }
+
+        [Test]
+        public void SectorThree_BringsItsOwnEnemies_ShatterCrystalsAndMirrors()
+        {
+            LevelDefinition[] levels = Catalog().levels;
+            var old = levels.Take(10).SelectMany(l => l.waves).Select(w => w.enemy).ToHashSet();
+            var added = levels.Skip(10).SelectMany(l => l.waves).Select(w => w.enemy).Distinct().ToList();
+            Assert.IsFalse(added.Any(old.Contains), "Sector 3 has its own enemies");
+            Assert.IsTrue(added.Any(e => e.GetComponent<ShardBurst>() != null && e.GetComponent<SplitOnDeath>() != null),
+                "shatter crystals that break into smaller ones");
+            Assert.IsTrue(added.Any(e => e.GetComponent<MirrorShield>() != null), "mirror shield (owner idea)");
+            Assert.IsTrue(added.Any(e => e.GetComponent<NeedleAttack>() != null), "needle sniper");
         }
 
         [Test]

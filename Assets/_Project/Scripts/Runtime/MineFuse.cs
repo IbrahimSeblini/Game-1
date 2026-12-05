@@ -4,7 +4,7 @@ namespace Game
 {
     /// <summary>A mine: shoot it, or after its fuse it bursts into a ring of bullets.</summary>
     [RequireComponent(typeof(Enemy))]
-    public class MineFuse : MonoBehaviour, IEnemyPart
+    public class MineFuse : MonoBehaviour, IEnemyPart, IFiresBullets
     {
         [SerializeField] MineConfig config;
         [SerializeField] GameObject warning;
@@ -15,6 +15,7 @@ namespace Game
         float _remaining;
 
         public MineConfig Config => config;
+        public Bullet BulletPrefab => config.bulletPrefab;
 
         void Awake() => _enemy = GetComponent<Enemy>();
 

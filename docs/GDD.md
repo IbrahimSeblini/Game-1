@@ -76,6 +76,22 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
   Phase 2 (1 head): faster; longer beams, rocks fall from the sky, fans. Phase 3 (core open): a wide furnace beam
   that sweeps as it sways, core rings, twin claw spirals, rock mites, aimed fans.
 
+## Sector 3: Ruby, the crimson crystal world (levels 11-15; owner 2026-12-05: 8 new enemies, art cap 250)
+- Shatter crystals (owner idea): floating crystals that soak up shots and burst into a ring of shards when broken;
+  big ones break into small ones. Break them far away, or fly past.
+- Mirrorback (owner idea, mirror shields): a gunship behind a crystal mirror (shining while closed) that blocks shots
+  from below and sends one back as a shard every 0.25 s, straight down; it opens around each volley it fires: hit it
+  then, or with angled shots from the side. The Star Lance goes through.
+- Glint: small crystal-winged moths in curving swarms (fodder).
+- Needler: hovers, a thin glint line warns, then one fast aimed needle.
+- Bladewing: mantis drone that dashes sideways across the screen, slashing.
+- Spinner: a turning crystal that sprays a spiral of shards.
+- Mirror pylons: two pylons with a mirror wall between them; destroy one to drop the wall.
+- Geode: armoured shell that grows crystals while alive and fires more the longer it lives.
+- One new idea per level: L11 shatter crystals + Glint, L12 Mirrorback + Needler, L13 Bladewing + Spinner,
+  L14 Mirror pylons + Geode, L15 everything + Commander Ruvane (Crimson Mantis, crystal-blade beast; boss on Opus).
+- Colours: owner pick B (deep crimson armour, gold trim, pink crystal). Shots are magenta crystal shards.
+
 ## Audio
 - Free packs with clear licences only (CC0 preferred, e.g. Kenney, OpenGameArt CC0, Freesound CC0). Log source + licence in ASSET_LOG.
 
@@ -108,5 +124,5 @@ Main menu, level select, pause, settings (audio, resolution, rebinding, screen s
 save system (versioned + backup), tutorial, credits, victory screen.
 
 ## Release (changed from the original brief)
-Private gift played locally: no Steam. Milestone 7 becomes "final Windows build + desktop shortcut + polish";
+Private gift played locally: no Steam. the last milestone is "final Windows build + desktop shortcut + polish";
 achievements/cloud saves only if the owner still wants local versions of them.

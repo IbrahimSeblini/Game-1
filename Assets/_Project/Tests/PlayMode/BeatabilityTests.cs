@@ -13,7 +13,7 @@ namespace Game.Tests.PlayMode
     /// <summary>
     /// Is every level humanly beatable, and harder than the one before? A bot with human limits
     /// (<see cref="Autopilot"/>) plays every level in turn, boss included, starting each at power 1 like a real
-    /// player. Sector 1 is played without upgrades, Sector 2 with the few a player has bought by then. It must win each
+    /// player. Sector 1 is played without upgrades, later sectors with the few a player has bought by then. It must win each
     /// level with health to spare and be able to power up, and within a sector each level's run must keep more enemy
     /// bullets on screen than the level before. The game runs much faster than real time (60 fixed steps per game
     /// second, nothing drawn), so this is the same game logic a player sees. Results: Logs/beatability.txt.
@@ -34,6 +34,12 @@ namespace Game.Tests.PlayMode
         {
             (UpgradeStat.BeamDamage, 2), (UpgradeStat.FireRate, 2), (UpgradeStat.CriticalShots, 1),
             (UpgradeStat.Armour, 1), (UpgradeStat.ShockAbsorbers, 1)
+        };
+        /// <summary>A little more after Sector 2.</summary>
+        static readonly (UpgradeStat stat, int level)[] SectorThreeUpgrades =
+        {
+            (UpgradeStat.BeamDamage, 3), (UpgradeStat.FireRate, 3), (UpgradeStat.CriticalShots, 2),
+            (UpgradeStat.Armour, 2), (UpgradeStat.ShockAbsorbers, 1)
         };
 
         int _savedUnlocked, _savedVSync, _savedFrameRate;
@@ -102,7 +108,9 @@ namespace Game.Tests.PlayMode
             LevelProgress.Current = level - 1;
             Profile.Clear();
             if (level > LevelsPerSector)
-                foreach ((UpgradeStat stat, int bought) in SectorTwoUpgrades) Profile.SetLevel(stat, bought);
+                foreach ((UpgradeStat stat, int bought) in level > 2 * LevelsPerSector ? SectorThreeUpgrades
+                             : SectorTwoUpgrades)
+                    Profile.SetLevel(stat, bought);
             yield return SceneManager.LoadSceneAsync("Level");
             yield return null; // let every Start run
 

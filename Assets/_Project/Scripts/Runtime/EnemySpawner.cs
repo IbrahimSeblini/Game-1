@@ -58,8 +58,8 @@ namespace Game
                 pools.For(prefab.Config.bulletPrefab).Prewarm(config.bulletPrewarm);
             if (prefab.TryGetComponent(out SplitOnDeath split)) Prewarm(split.Config.piece, count * split.Config.count);
             if (prefab.TryGetComponent(out MineLayer layer)) Prewarm(layer.Config.mine, count * 3);
-            if (prefab.TryGetComponent(out MineFuse fuse))
-                pools.For(fuse.Config.bulletPrefab).Prewarm(config.bulletPrewarm);
+            foreach (IFiresBullets part in prefab.GetComponents<IFiresBullets>())
+                if (part.BulletPrefab != null) pools.For(part.BulletPrefab).Prewarm(config.bulletPrewarm);
             if (!prefab.TryGetComponent(out BossBrain boss)) return;
             pools.For(boss.Config.bulletPrefab).Prewarm(boss.Config.bulletPrewarm);
             foreach (BossConfig.Part part in boss.Config.parts) Prewarm(part.enemy, 1);

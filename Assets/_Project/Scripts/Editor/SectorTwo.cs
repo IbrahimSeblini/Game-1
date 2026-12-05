@@ -68,9 +68,9 @@ namespace Game.EditorTools
 
         // ------------------------------------------------------------------------------------------ enemies
 
-        static Sprite Picture(string name) => ProceduralArt.Load($"{Art}/Sprites/{name}.png");
+        internal static Sprite Picture(string name) => ProceduralArt.Load($"{Art}/Sprites/{name}.png");
 
-        static SplitConfig Split(string name, Enemy piece, int count, float spread, float push) =>
+        internal static SplitConfig Split(string name, Enemy piece, int count, float spread, float push) =>
             Data<SplitConfig>(name, c =>
             {
                 c.count = count; c.spread = spread; c.pushSpeed = push;
@@ -84,18 +84,18 @@ namespace Game.EditorTools
             return config;
         }
 
-        static Enemy Prefab(string name, Sprite picture, EnemyConfig config, float radius, float explosionScale,
+        internal static Enemy Prefab(string name, Sprite picture, EnemyConfig config, float radius, float explosionScale,
             System.Action<GameObject, SpriteRenderer, GameObject> behaviour) =>
             EnemyPrefab(name, picture, _warningOrb, config, radius, new Vector2(0f, -0.35f), explosionScale,
                 behaviour: behaviour);
 
         /// <summary>The idle bob every flying machine has.</summary>
-        static void Bob(GameObject go, SpriteRenderer body) => Set(go.AddComponent<Hover>(), ("visual", body.transform));
+        internal static void Bob(GameObject go, SpriteRenderer body) => Set(go.AddComponent<Hover>(), ("visual", body.transform));
 
-        static void Shooter(GameObject go, GameObject warning) =>
+        internal static void Shooter(GameObject go, GameObject warning) =>
             Set(go.AddComponent<EnemyShooter>(), ("warning", warning));
 
-        static Enemy RockPrefab(string name, int picture, float scale, int hitPoints, float radius, float fallSpeed,
+        internal static Enemy RockPrefab(string name, int picture, float scale, int hitPoints, float radius, float fallSpeed,
             int gold, SplitConfig split, RockConfig drift)
         {
             var config = Data<EnemyConfig>(name, c =>
@@ -319,7 +319,7 @@ namespace Game.EditorTools
         /// A warning line hanging from <paramref name="below"/> units in front of the enemy (under it, unless it is
         /// turned), <paramref name="length"/> long, and optionally its beam.
         /// </summary>
-        static ColumnWarning Column(GameObject go, Sprite line, float halfWidth, float below, GameObject beam = null,
+        internal static ColumnWarning Column(GameObject go, Sprite line, float halfWidth, float below, GameObject beam = null,
             float length = ColumnLength)
         {
             GameObject picture = Child(go, "WarningLine", new Vector2(0f, -below - length / 2f));
@@ -784,14 +784,12 @@ namespace Game.EditorTools
             w.Add(154, c.Mite, 8, 0.35f, 0.85f, -0.24f, wingmen);
             w.Add(162, c.Sower, 2, 0.8f, 1f, -2f);
             w.Add(168, c.Driller, 5, 0.6f, -0.8f, 0.4f);
-            w.Add(176, c.Pincer, 4, 0.6f, -1f, 2f);
             w.Add(184, c.Rock, 3, 0.8f, 0.6f, -0.6f);
             w.Add(190, c.Mite, 9, 0.35f, -0.85f, 0.21f, power);
             w.Add(198, c.Sower, 2, 1f, -1f, 2f);
             w.Add(204, c.Pincer, 5, 0.6f, 1f, -2f);
             w.Add(212, c.Driller, 5, 0.6f, 0.8f, -0.4f);
             w.Add(220, c.Mite, 8, 0.35f, 0.85f, -0.24f, power);
-            w.Add(228, c.Sower, 2, 0.8f, 1f, -2f);
             w.Add(240, c.Rock, 3, 0.7f, -0.7f, 0.7f);
             // Finale.
             w.Add(250, c.Pincer, 6, 0.6f, 1f, -2f, power);

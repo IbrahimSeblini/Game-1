@@ -196,6 +196,9 @@ namespace Game.EditorTools
             };
             LevelCatalog catalog = SectorOne.Build(display, cast);
             SectorTwo.Build(display, catalog, SectorTwo.Cast.Build(enemyShotArt, enemyBullet, bossBullet), cast);
+            Bullet shard = BulletPrefab("EnemyShard", ProceduralArt.ShardBullet(), true, 0.14f);
+            Bullet needle = BulletPrefab("EnemyNeedle", ProceduralArt.NeedleBullet(), true, 0.12f);
+            SectorThree.Build(display, catalog, SectorThree.Cast.Build(shard, needle), cast);
 
             BuildScene(scene, display, hero, playerConfig, weapon, area, config, catalog, sounds, smallBlast, bigBlast, spark,
                 pickupConfig, special, wingmanConfig, kit, economy, upgrades);
@@ -209,7 +212,7 @@ namespace Game.EditorTools
             };
             AssetDatabase.SaveAssets();
             EditorSceneManager.OpenScene(ScenePath);
-            Debug.Log("Sectors 1 and 2 built: " + ScenePath);
+            Debug.Log("Sectors 1 to 3 built: " + ScenePath);
         }
 
         internal static Sprite[] Numbered(string prefix, int count)
