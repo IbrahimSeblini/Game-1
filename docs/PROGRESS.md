@@ -226,4 +226,17 @@ Owner: "love the background, love everything" (M3 approved).
   not engage, so 144 Hz pacing is still not verified.
 - Not checked: levels 6-10 by hand, gamepad.
 
-## Next: owner playtest of 6-10 and Skarvo art pick; then final Skarvo art.
+Owner: "the boss is good like this" (6c approved).
+
+## Milestone 6d (final Skarvo art) — done, waiting for playtest
+- Owner picked A2. Final 512 px picture `Art/Sprites/boss_skarvo.png` (25 generations; Sector 2: 165 of 250).
+  Heads, drill tips, claws, core and furnace mouth re-measured on it (SectorTwo.cs); beams leave the drill tips.
+- The concept files boss_skarvo_concept(_outline).png are no longer used (kept until the owner agrees to delete).
+- 108/108 tests pass; bot wins level 10 on both seeds (Skarvo in 180 and 118 s, health 4/6 and 5/6). Build OK.
+- Frame time, Skarvo fight at 2560x1440 (-perfarsenal), 4 runs: two clean (worst 3.8 ms, 0 missed), two with a few
+  20-48 ms stalls (no pool growth, no GC; twice near level time 161 s, when the second head falls). Level 9 control
+  clean. Cause not found; to profile with a development build if the owner sees hitches.
+- Not checked: the fight by hand.
+
+## Next: Sector 3, Ruby (levels 11-15, Commander Ruvane). Owner choices (2026-12-05): 8 new enemies; shatter
+crystals (burst into shards when shot) and mirror shields (bounce shots back); art cap 250 generations, sample first.

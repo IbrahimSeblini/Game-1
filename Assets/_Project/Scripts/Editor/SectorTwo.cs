@@ -390,32 +390,33 @@ namespace Game.EditorTools
 
         // ------------------------------------------------------------------------------------------ Skarvo
 
-        // Skarvo the Twin-Horn: a two-headed rock beast, the miner-warlord of Pallas. Placeholder picture: concept A2
-        // (160 px), drawn 3.84 times its size so it is as big as Grax-Horn; the points below are measured on it, in
-        // pixels from the top left. The final picture (512 px, after the owner's pick) needs them measured again.
-        const string SkarvoPicture = "boss_skarvo_concept";
-        const float SkarvoScale = 3.84f, SkarvoPictureCentre = 80f;
+        // Skarvo the Twin-Horn: a two-headed rock beast, the miner-warlord of Pallas. Final picture (512 px, from the
+        // owner's pick A2), drawn 1.2 times its size like Grax-Horn; the points below are measured on it, in pixels
+        // from the top left.
+        const string SkarvoPicture = "boss_skarvo";
+        const float SkarvoScale = 1.2f, SkarvoPictureCentre = 256f;
         static Vector2 OnSkarvo(float px, float py) =>
             new Vector2(px - SkarvoPictureCentre, SkarvoPictureCentre - py) * (SkarvoScale / ProceduralArt.PixelsPerUnit);
-        static Vector2 SkarvoCore => OnSkarvo(80f, 70f);
-        static Vector2 LeftHead => OnSkarvo(55f, 106f);
-        static Vector2 RightHead => OnSkarvo(105f, 106f);
+        static Vector2 SkarvoCore => OnSkarvo(256f, 248f);
+        // Each head sits between its face and the tip of its (slightly inward) drill, so the beam leaves the tip.
+        static Vector2 LeftHead => OnSkarvo(184f, 334f);
+        static Vector2 RightHead => OnSkarvo(328f, 334f);
         /// <summary>From a head's centre: its jaws, and the tip of its drill horn (where its beam starts).</summary>
-        static Vector2 Jaws => OnSkarvo(80f, 113f) - OnSkarvo(80f, 106f);
-        static float HornTip => (OnSkarvo(80f, 106f) - OnSkarvo(80f, 150f)).y;
-        static Vector2[] Claws => new[] { OnSkarvo(20f, 110f), OnSkarvo(140f, 110f) };
-        const float HeadRadius = 13f * SkarvoScale / ProceduralArt.PixelsPerUnit;
+        static Vector2 Jaws => OnSkarvo(256f, 358f) - OnSkarvo(256f, 334f);
+        static float HornTip => (OnSkarvo(256f, 334f) - OnSkarvo(256f, 478f)).y;
+        static Vector2[] Claws => new[] { OnSkarvo(78f, 335f), OnSkarvo(434f, 335f) };
+        const float HeadRadius = 42f * SkarvoScale / ProceduralArt.PixelsPerUnit;
         const float HornBeamWidth = 1.3f, HornBeamPicture = 1.8f;
         /// <summary>The furnace beam, once the core is open: wider, from under the chest between the heads.</summary>
         const float FurnaceBeamWidth = 1.9f, FurnaceBeamPicture = 2.6f;
-        static float FurnaceMouth => -OnSkarvo(80f, 128f).y;
+        static float FurnaceMouth => -OnSkarvo(256f, 326f).y;
 
         static LevelBuilder.BossLook SkarvoLook() => new()
         {
             Sprite = Picture(SkarvoPicture),
             Scale = SkarvoScale,
             Core = SkarvoCore,
-            CoreRadius = 12f * SkarvoScale / ProceduralArt.PixelsPerUnit, // the green furnace and its ring
+            CoreRadius = 36f * SkarvoScale / ProceduralArt.PixelsPerUnit, // the green furnace and its iron ring
             Warnings = new[] { SkarvoCore, Claws[0], Claws[1] },
             WarningSize = 2.6f,
             ExplosionScale = 6f,
