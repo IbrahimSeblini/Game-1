@@ -13,9 +13,10 @@ namespace Game.Tests.PlayMode
     /// <summary>
     /// Is every level humanly beatable, and harder than the one before? A bot with human limits
     /// (<see cref="Autopilot"/>) plays every level in turn, boss included, starting each at power 1 like a real
-    /// player. It must win each with health to spare and be able to power up, and each level's run must keep more
-    /// enemy bullets on screen than the level before. The game runs much faster than real time (60 fixed steps per
-    /// game second, nothing drawn), so this is the same game logic a player sees. Results: Logs/beatability.txt.
+    /// player. Sector 1 is played without upgrades, Sector 2 with the few a player has bought by then. It must win each
+    /// level with health to spare and be able to power up, and within a sector each level's run must keep more enemy
+    /// bullets on screen than the level before. The game runs much faster than real time (60 fixed steps per game
+    /// second, nothing drawn), so this is the same game logic a player sees. Results: Logs/beatability.txt.
     /// </summary>
     public class BeatabilityTests
     {
@@ -27,6 +28,13 @@ namespace Game.Tests.PlayMode
         const float GiveUpAfter = 900f;
         const string ReportFile = "Logs/beatability.txt";
         static readonly int[] Seeds = { 1, 2 };
+        const int LevelsPerSector = 5;
+        /// <summary>A modest hangar after one clear of Sector 1.</summary>
+        static readonly (UpgradeStat stat, int level)[] SectorTwoUpgrades =
+        {
+            (UpgradeStat.BeamDamage, 2), (UpgradeStat.FireRate, 2), (UpgradeStat.CriticalShots, 1),
+            (UpgradeStat.Armour, 1), (UpgradeStat.ShockAbsorbers, 1)
+        };
 
         int _savedUnlocked, _savedVSync, _savedFrameRate;
         float _savedVolume;
@@ -52,6 +60,7 @@ namespace Game.Tests.PlayMode
             AudioListener.volume = _savedVolume;
             Physics2D.simulationMode = _savedPhysics;
             LevelProgress.Current = 0;
+            Profile.Clear();
             PlayerPrefs.SetInt(LevelProgress.UnlockedKey, _savedUnlocked);
         }
 
@@ -78,7 +87,7 @@ namespace Game.Tests.PlayMode
             }
             float Pressure(int level) => reports.Where(r => r.Level == level).Average(r => r.RunAverageBullets);
             for (int level = 2; level <= _levelCount; level++)
-                if (Pressure(level) <= Pressure(level - 1))
+                if ((level - 1) % LevelsPerSector != 0 && Pressure(level) <= Pressure(level - 1))
                     problems.Add($"Level {level} is not harder than level {level - 1}: average enemy bullets on screen " +
                                  $"{Pressure(level):F1} vs {Pressure(level - 1):F1}.");
             File.AppendAllText(ReportFile, "Pressure (bullets on screen before any boss, average over seeds): " +
@@ -91,6 +100,9 @@ namespace Game.Tests.PlayMode
             // One physics step per frame, so collisions happen at the same moments in every run.
             Physics2D.simulationMode = SimulationMode2D.Update;
             LevelProgress.Current = level - 1;
+            Profile.Clear();
+            if (level > LevelsPerSector)
+                foreach ((UpgradeStat stat, int bought) in SectorTwoUpgrades) Profile.SetLevel(stat, bought);
             yield return SceneManager.LoadSceneAsync("Level");
             yield return null; // let every Start run
 

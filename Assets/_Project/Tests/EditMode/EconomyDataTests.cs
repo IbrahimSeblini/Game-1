@@ -70,7 +70,11 @@ namespace Game.Tests.EditMode
         [Test]
         public void EveryEnemy_PaysGold()
         {
-            foreach (string name in new[] { "EnemyScout", "EnemyDiver", "EnemyGunship", "EnemyRaider", "EnemyOrb", "BossGraxHorn" })
+            foreach (string name in new[]
+                     {
+                         "EnemyScout", "EnemyDiver", "EnemyGunship", "EnemyRaider", "EnemyOrb", "BossGraxHorn", "EnemyRockBig",
+                         "EnemyMite", "EnemyDriller", "EnemySower", "EnemyPincer", "EnemyWarden", "EnemyTumbler", "EnemyLancer"
+                     })
                 Assert.Greater(Data<EnemyConfig>(name).gold, 0, name);
         }
 
@@ -83,7 +87,7 @@ namespace Game.Tests.EditMode
         {
             LevelCatalog levels = Data<LevelCatalog>("Levels");
             int firstClear = 0;
-            foreach (LevelDefinition level in levels.levels)
+            foreach (LevelDefinition level in levels.levels.Take(5))
             {
                 int kills = level.waves.Sum(w => w.count * w.enemy.Config.gold);
                 firstClear += Mathf.RoundToInt(kills * level.goldScale) + level.winGold;

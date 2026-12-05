@@ -56,6 +56,10 @@ namespace Game
             pools.For(prefab).Prewarm(count);
             if (prefab.Config.bulletPrefab != null)
                 pools.For(prefab.Config.bulletPrefab).Prewarm(config.bulletPrewarm);
+            if (prefab.TryGetComponent(out SplitOnDeath split)) Prewarm(split.Config.piece, count * split.Config.count);
+            if (prefab.TryGetComponent(out MineLayer layer)) Prewarm(layer.Config.mine, count * 3);
+            if (prefab.TryGetComponent(out MineFuse fuse))
+                pools.For(fuse.Config.bulletPrefab).Prewarm(config.bulletPrewarm);
             if (!prefab.TryGetComponent(out BossBrain boss)) return;
             pools.For(boss.Config.bulletPrefab).Prewarm(boss.Config.bulletPrewarm);
             foreach (BossConfig.Phase phase in boss.Config.phases)
@@ -74,6 +78,11 @@ namespace Game
                 shooter.Arm(target, pools.For(prefab.Config.bulletPrefab), _shotFired, _difficulty);
             if (enemy.TryGetComponent(out DiverMovement diver)) diver.Arm(target);
             if (enemy.TryGetComponent(out BossBrain boss)) boss.Arm(target, pools, this, _shotFired, _difficulty);
+            var context = new EnemyContext
+            {
+                Target = target, Spawner = this, Pools = pools, ShotFired = _shotFired, Difficulty = _difficulty
+            };
+            foreach (IEnemyPart part in enemy.Parts) part.Arm(context);
             _alive.Add(enemy);
             return enemy;
         }

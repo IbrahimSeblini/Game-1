@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace Game
 {
     /// <summary>
-    /// A row of numbered buttons, one per level; only levels already opened can be chosen,
+    /// Numbered buttons, one per level; only levels already opened can be chosen,
     /// unless the catalog opens all levels. Then a last button starts the developer boss test.
     /// Used in the pause menu and on the title screen.
     /// </summary>
@@ -19,7 +19,7 @@ namespace Game
         [Tooltip("Button plate of the level being played.")]
         [SerializeField] Sprite currentSprite;
         [SerializeField] string bossTestLabel = "BOSS";
-        [SerializeField] float bossTestWidth = 150f;
+        [SerializeField] float bossTestFontSize = 24f;
 
         Button[] _buttons;
 
@@ -38,12 +38,9 @@ namespace Game
                 Button button = i == 0 ? buttonTemplate : Instantiate(buttonTemplate, buttonTemplate.transform.parent);
                 bool bossTest = i == levels;
                 button.name = bossTest ? "BossTest" : $"Level{i + 1}";
-                button.GetComponentInChildren<TMP_Text>().text = bossTest ? bossTestLabel : (i + 1).ToString();
-                if (bossTest)
-                {
-                    var rect = (RectTransform)button.transform;
-                    rect.sizeDelta = new Vector2(bossTestWidth, rect.sizeDelta.y);
-                }
+                var caption = button.GetComponentInChildren<TMP_Text>();
+                caption.text = bossTest ? bossTestLabel : (i + 1).ToString();
+                if (bossTest) caption.fontSize = bossTestFontSize;
                 int index = i;
                 button.onClick.AddListener(() => GameScenes.PlayLevel(index));
                 bool current = director != null && (bossTest ? director.Level == catalog.bossTest : i == director.Index);

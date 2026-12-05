@@ -18,6 +18,11 @@ namespace Game
         // A hit that leaves less than this counts as a kill, so float rounding never needs one more shot.
         const float Dead = 0.001f;
 
+        // Long before frame 0, and small enough that "frames since" cannot overflow.
+        const int NeverShielded = -1000;
+        int _shieldFrame = NeverShielded;
+        IEnemyPart[] _parts;
+
         public EnemyConfig Config => config;
         public float ExplosionScale => explosionScale;
         public float HitPoints => _hitPoints;
@@ -25,7 +30,18 @@ namespace Game
         /// <summary>Health left, from 1 (untouched) to 0.</summary>
         public float Health01 => MaxHitPoints > 0 ? Mathf.Clamp01(_hitPoints / MaxHitPoints) : 0f;
 
+        /// <summary>A Warden's shield covers it: shots do no harm.</summary>
+        public bool IsShielded => Time.frameCount - _shieldFrame <= 1;
+
+        /// <summary>The parts the spawner readies (looked up once per instance).</summary>
+        public IEnemyPart[] Parts => _parts ??= GetComponents<IEnemyPart>();
+
         public event Action Damaged;
+        /// <summary>Destroyed by the player (not merely gone off screen).</summary>
+        public event Action Destroyed;
+
+        /// <summary>Covers it with a shield for this frame; a shield keeps calling.</summary>
+        public void Shield() => _shieldFrame = Time.frameCount;
 
         /// <param name="healthScale">The level's difficulty: hit points are multiplied by it.</param>
         public void Spawn(Action<Enemy> despawned, Action<Enemy> killed, Action<Vector3> hit, float healthScale = 1f)
@@ -35,6 +51,7 @@ namespace Game
             _hit = hit;
             MaxHitPoints = Mathf.Max(1, Mathf.RoundToInt(config.hitPoints * healthScale));
             _hitPoints = MaxHitPoints;
+            _shieldFrame = NeverShielded;
         }
 
         public void Despawn() => _despawned?.Invoke(this);
@@ -50,10 +67,12 @@ namespace Game
         }
 
         /// <summary>Hurts the enemy; at zero hit points it is destroyed. <paramref name="at"/> is where the hit lands.</summary>
-        public void TakeDamage(float amount, Vector3 at)
+        /// <param name="pierce">Goes through a shield (the Star Lance).</param>
+        public void TakeDamage(float amount, Vector3 at, bool pierce = false)
         {
             if (!gameObject.activeSelf || _hitPoints <= 0f) return;
             _hit?.Invoke(at);
+            if (IsShielded && !pierce) return;
             _hitPoints -= amount;
             if (_hitPoints > Dead)
             {
@@ -61,6 +80,7 @@ namespace Game
                 return;
             }
             _killed?.Invoke(this);
+            Destroyed?.Invoke();
             Despawn();
         }
     }

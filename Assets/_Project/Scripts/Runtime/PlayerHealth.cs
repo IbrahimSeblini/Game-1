@@ -71,6 +71,7 @@ namespace Game
                 TakeDamage(Mathf.CeilToInt(bullet.Damage));
             }
             else if (other.TryGetComponent(out Enemy enemy)) TakeDamage(enemy.Config.contactDamage);
+            else if (other.TryGetComponent(out Hazard hazard)) TakeDamage(hazard.Damage);
         }
 
         bool CanBeHurt => !IsDead && !Invulnerable && !Shielded && !IsRecovering;

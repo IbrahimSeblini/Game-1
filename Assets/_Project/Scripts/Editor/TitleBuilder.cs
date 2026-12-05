@@ -65,8 +65,8 @@ namespace Game.EditorTools
             Button hangar = ui.Button(area, "Hangar", Middle, new Vector2(0, -258));
 
             ui.Body(area, "LevelsHeading", new Vector2(0, -338), 28, UiFactory.Gold).text = "LEVELS";
-            LevelUiBuilder.LevelPicker(ui, area, new Vector2(0, -402), catalog, null);
-            Button quit = ui.Button(area, "Quit game", Middle, new Vector2(0, -502));
+            LevelUiBuilder.LevelPicker(ui, area, new Vector2(0, -440), catalog, null);
+            Button quit = ui.Button(area, "Quit game", Middle, new Vector2(0, -570));
 
             Purse(ui, area);
 

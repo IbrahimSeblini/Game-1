@@ -13,7 +13,8 @@ using CloudLayer = Game.LevelDefinition.CloudLayer;
 namespace Game.EditorTools
 {
     /// <summary>
-    /// Creates the data assets, prefabs and the one scene that plays every level (portrait). Level content: SectorOne.
+    /// Creates the data assets, prefabs and the one scene that plays every level (portrait). Level content: SectorOne and
+    /// SectorTwo.
     /// Existing data assets are kept unless the "reset balance" menu is used, so hand-tuned values survive.
     /// </summary>
     public static class LevelBuilder
@@ -22,7 +23,7 @@ namespace Game.EditorTools
         const string ScenePath = Root + "/Scenes/Level.unity";
 
         // Physics layers, so that only pairs which can actually hit each other are tested.
-        const int PlayerShip = 8, PlayerShot = 9, EnemyShip = 10, EnemyShot = 11, Pickups = 12;
+        internal const int PlayerShip = 8, PlayerShot = 9, EnemyShip = 10, EnemyShot = 11, Pickups = 12;
 
         // Drawing order, back to front.
         internal const int FarStarsOrder = -120, NebulaOrder = -115, NearStarsOrder = -110, PlanetOrder = -105,
@@ -31,7 +32,7 @@ namespace Game.EditorTools
 
         // Ship outlines: friend and foe read at a glance on any background.
         static readonly Color HeroOutline = new(0.62f, 0.95f, 1f, 0.9f);
-        static readonly Color EnemyOutline = new(1f, 0.36f, 0.22f, 0.85f);
+        internal static readonly Color EnemyOutline = new(1f, 0.36f, 0.22f, 0.85f);
 
         // Scenery is kept darker than the ships.
         internal static readonly Color SceneryTint = new(0.62f, 0.66f, 0.76f);
@@ -191,6 +192,7 @@ namespace Game.EditorTools
                 Power = powerItem, Wingmen = wingmenItem
             };
             LevelCatalog catalog = SectorOne.Build(display, cast);
+            SectorTwo.Build(display, catalog, SectorTwo.Cast.Build(enemyShotArt, enemyBullet), cast);
 
             BuildScene(scene, display, hero, playerConfig, weapon, area, config, catalog, sounds, smallBlast, bigBlast, spark,
                 pickupConfig, special, wingmanConfig, kit, economy, upgrades);
@@ -204,7 +206,7 @@ namespace Game.EditorTools
             };
             AssetDatabase.SaveAssets();
             EditorSceneManager.OpenScene(ScenePath);
-            Debug.Log("Sector 1 built: " + ScenePath);
+            Debug.Log("Sectors 1 and 2 built: " + ScenePath);
         }
 
         internal static Sprite[] Numbered(string prefix, int count)
@@ -433,7 +435,7 @@ namespace Game.EditorTools
             return profile;
         }
 
-        static GameObject Child(GameObject parent, string name, Vector2 position = default)
+        internal static GameObject Child(GameObject parent, string name, Vector2 position = default)
         {
             var go = new GameObject(name) { layer = parent.layer };
             go.transform.SetParent(parent.transform, false);
@@ -505,7 +507,7 @@ namespace Game.EditorTools
         }
 
         /// <summary>A coloured edge drawn just behind the ship, moving with its visual.</summary>
-        static SpriteRenderer Outline(SpriteRenderer body, int order, Color color)
+        internal static SpriteRenderer Outline(SpriteRenderer body, int order, Color color)
         {
             SpriteRenderer outline = AddSprite(Child(body.gameObject, "Outline"), ProceduralArt.Outline(body.sprite), order);
             outline.color = color;
@@ -519,7 +521,7 @@ namespace Game.EditorTools
             return shadow;
         }
 
-        static Bullet BulletPrefab(string name, Sprite sprite, bool hostile, float radius = 0.15f, Sprite critical = null)
+        internal static Bullet BulletPrefab(string name, Sprite sprite, bool hostile, float radius = 0.15f, Sprite critical = null)
         {
             var go = new GameObject(name) { layer = hostile ? EnemyShot : PlayerShot };
             AddSprite(go, sprite, hostile ? EnemyShotOrder : PlayerShotOrder);
@@ -560,8 +562,13 @@ namespace Game.EditorTools
             return SavePrefab(go, name).GetComponent<SpriteAnimation>();
         }
 
-        static Enemy EnemyPrefab(string name, Sprite sprite, Sprite warningSprite, EnemyConfig config, float radius,
-            Vector2 warningPosition, float explosionScale, DiverConfig dive = null, HoverConfig hover = null)
+        /// <summary>
+        /// An enemy: picture, outline, shadow, round hitbox and a hidden warning orb. <paramref name="behaviour"/> adds
+        /// its own components instead of the usual movement and shooter.
+        /// </summary>
+        internal static Enemy EnemyPrefab(string name, Sprite sprite, Sprite warningSprite, EnemyConfig config, float radius,
+            Vector2 warningPosition, float explosionScale, DiverConfig dive = null, HoverConfig hover = null,
+            Action<GameObject, SpriteRenderer, GameObject> behaviour = null)
         {
             var go = new GameObject(name) { layer = EnemyShip };
             SpriteRenderer body = AddSprite(Child(go, "Visual"), sprite, EnemyOrder);
@@ -584,7 +591,8 @@ namespace Game.EditorTools
             Set(go.AddComponent<HitFlash>(), ("body", body));
             Set(go.AddComponent<DropShadow>(), ("source", body), ("shadow", shadow));
 
-            if (dive != null) Set(go.AddComponent<DiverMovement>(), ("config", dive), ("warning", warning));
+            if (behaviour != null) behaviour(go, body, warning);
+            else if (dive != null) Set(go.AddComponent<DiverMovement>(), ("config", dive), ("warning", warning));
             else
             {
                 if (hover != null) Set(go.AddComponent<HoverMovement>(), ("config", hover));
@@ -671,14 +679,14 @@ namespace Game.EditorTools
             return SavePrefab(go, name).GetComponent<Enemy>();
         }
 
-        static GameObject SavePrefab(GameObject go, string name)
+        internal static GameObject SavePrefab(GameObject go, string name)
         {
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(go, $"{Root}/Prefabs/{name}.prefab");
             UnityEngine.Object.DestroyImmediate(go);
             return prefab;
         }
 
-        static SpriteRenderer AddSprite(GameObject go, Sprite sprite, int order)
+        internal static SpriteRenderer AddSprite(GameObject go, Sprite sprite, int order)
         {
             var renderer = go.AddComponent<SpriteRenderer>();
             renderer.sprite = sprite;
@@ -688,7 +696,7 @@ namespace Game.EditorTools
             return renderer;
         }
 
-        static void AddKinematicBody(GameObject go)
+        internal static void AddKinematicBody(GameObject go)
         {
             var body = go.AddComponent<Rigidbody2D>();
             body.bodyType = RigidbodyType2D.Kinematic;

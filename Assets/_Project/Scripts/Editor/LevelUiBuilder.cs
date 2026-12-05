@@ -140,9 +140,9 @@ namespace Game.EditorTools
             Button quit = ui.Button(pause, "Quit game", Middle, new Vector2(0, 12));
 
             ui.Body(pause, "LevelsHeading", new Vector2(0, -80), 28, UiFactory.Gold).text = "LEVELS";
-            LevelPicker(ui, pause, new Vector2(0, -148), null, director);
+            LevelPicker(ui, pause, new Vector2(0, -188), null, director);
 
-            TMP_Text help = ui.Body(pause, "Help", new Vector2(0, -282), 18, UiFactory.Dim);
+            TMP_Text help = ui.Body(pause, "Help", new Vector2(0, -332), 18, UiFactory.Dim);
             help.text = "Fly: drag, WASD or arrows\nStar Lance: Space or right click\nPause: Esc or P";
             help.lineSpacing = 15f;
             ((RectTransform)help.transform).sizeDelta = new Vector2(600, 100);
@@ -196,20 +196,21 @@ namespace Game.EditorTools
         }
 
         /// <summary>
-        /// A row of level buttons. Give the catalog on the title screen; in a level, the director (to mark the level
-        /// being played).
+        /// Level buttons, five to a row (one row per sector). Give the catalog on the title screen; in a level, the
+        /// director (to mark the level being played).
         /// </summary>
         public static void LevelPicker(UiFactory ui, Transform parent, Vector2 position, LevelCatalog catalog,
             LevelDirector director)
         {
-            RectTransform row = UiFactory.Box(parent, "Levels", Middle, position, new Vector2(560, 72), Color.clear);
-            var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.spacing = 10;
+            RectTransform rows = UiFactory.Box(parent, "Levels", Middle, position, new Vector2(560, 146), Color.clear);
+            var layout = rows.gameObject.AddComponent<GridLayoutGroup>();
+            layout.cellSize = new Vector2(96, 68);
+            layout.spacing = new Vector2(12, 10);
             layout.childAlignment = TextAnchor.MiddleCenter;
-            layout.childControlWidth = layout.childControlHeight = false;
-            layout.childForceExpandWidth = layout.childForceExpandHeight = false;
-            Button template = ui.Button(row, "1", Middle, Vector2.zero, new Vector2(72, 72), 32);
-            LevelBuilder.Set(row.gameObject.AddComponent<LevelSelect>(), ("buttonTemplate", template),
+            layout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            layout.constraintCount = 5;
+            Button template = ui.Button(rows, "1", Middle, Vector2.zero, layout.cellSize, 32);
+            LevelBuilder.Set(rows.gameObject.AddComponent<LevelSelect>(), ("buttonTemplate", template),
                 ("catalog", catalog), ("director", director), ("currentSprite", ui.Kit.ButtonCurrent));
         }
 

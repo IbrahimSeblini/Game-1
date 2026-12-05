@@ -102,7 +102,7 @@ namespace Game
             Physics2D.OverlapBox(centre, new Vector2(config.width, WholeScreen.y), 0f, filter, _found);
             foreach (Collider2D found in _found)
                 if (found.TryGetComponent(out Enemy enemy) && enemy.gameObject.activeSelf)
-                    enemy.TakeDamage(config.damagePerTick * DamageScale, found.transform.position);
+                    enemy.TakeDamage(config.damagePerTick * DamageScale, found.transform.position, pierce: true);
         }
 
         void Stop()

@@ -6,8 +6,9 @@ namespace Game.Tests.PlayMode
     /// <summary>
     /// Flies the ship like a careful human player, for the beatability tests. It sees what is on screen (no
     /// knowledge of what comes next), notices a new bullet only after a moment, decides where to go only a few
-    /// times a second, keeps a little distance from bullets, flies at keyboard speed, lines up under enemies,
-    /// picks up items and fires the Star Lance when cornered or when the boss is in its path.
+    /// times a second, keeps a little distance from bullets, flies at keyboard speed, stays out of marked lines and
+    /// beams, lines up under enemies (the shield carrier first), picks up items and fires the Star Lance when cornered
+    /// or when the boss is in its path.
     /// </summary>
     public class Autopilot : MonoBehaviour
     {
@@ -46,6 +47,9 @@ namespace Game.Tests.PlayMode
 
         readonly List<Collider2D> _found = new();
         readonly List<Threat> _threats = new();
+        // Marked lines and beams: x, half width, top.
+        readonly List<Vector3> _columns = new();
+        readonly Dictionary<Enemy, float> _columnSeen = new();
         readonly Dictionary<Bullet, float> _firstSeen = new();
         readonly Dictionary<Bullet, int> _seenFrame = new();
         readonly List<Bullet> _stale = new();
@@ -124,9 +128,21 @@ namespace Game.Tests.PlayMode
                 _firstSeen.Remove(gone);
             }
 
-            foreach (Enemy enemy in _spawner.Alive) Measure(enemy.transform);
+            foreach (Enemy enemy in _spawner.Alive)
+            {
+                Measure(enemy.transform);
+                if (!Column(enemy, out _)) _columnSeen.Remove(enemy);
+                else if (!_columnSeen.ContainsKey(enemy)) _columnSeen[enemy] = _clock;
+            }
             Physics2D.OverlapBox(Vector2.zero, WholeScreen, 0f, _pickupFilter, _found);
             foreach (Collider2D c in _found) Measure(c.transform);
+        }
+
+        /// <summary>An enemy's marked line or firing beam, if it shows one.</summary>
+        static bool Column(Enemy enemy, out ColumnWarning column)
+        {
+            if (!enemy.TryGetComponent(out column)) return false;
+            return column.Active || enemy.TryGetComponent(out BeamAttack beam) && beam.Firing;
         }
 
         void Measure(Transform t)
@@ -167,7 +183,12 @@ namespace Game.Tests.PlayMode
         void GatherThreats()
         {
             _threats.Clear();
+            _columns.Clear();
             float now = _clock;
+            foreach (Enemy enemy in _spawner.Alive)
+                if (Column(enemy, out ColumnWarning column) && _columnSeen.TryGetValue(enemy, out float seen) &&
+                    now - seen >= _limits.noticeTime - 0.001f)
+                    _columns.Add(new Vector3(column.X, column.HalfWidth, column.Top));
             foreach (Bullet b in _visible)
             {
                 if (now - _firstSeen[b] < _limits.noticeTime - 0.001f || !b.gameObject.activeInHierarchy) continue;
@@ -211,10 +232,22 @@ namespace Game.Tests.PlayMode
                 }
                 if (nearest < NearDistance) danger += NearCost * (NearDistance - nearest);
             }
+            foreach (Vector3 column in _columns)
+            {
+                int inside = 0;
+                bool endsInside = false;
+                for (int k = 0; k < _path.Length; k++)
+                {
+                    endsInside = Mathf.Abs(_path[k].x - column.x) < column.y + own && _path[k].y < column.z;
+                    if (endsInside) inside++;
+                }
+                // The way out that leaves the line soonest costs least.
+                if (inside > 0) danger += HitCost * ((endsInside ? 1f : 0f) + 2f * inside / _path.Length);
+            }
             return danger;
         }
 
-        /// <summary>The x of the lowest enemy above the ship (the one to shoot first).</summary>
+        /// <summary>The x of the enemy to shoot first: a shield carrier, else the lowest unshielded one above the ship.</summary>
         float AimTarget(Vector2 from, out bool found)
         {
             found = false;
@@ -224,7 +257,13 @@ namespace Game.Tests.PlayMode
                 // Aim at the part that can be hit (a boss's core).
                 Vector2 p = enemy.transform.position;
                 if (enemy.TryGetComponent(out CircleCollider2D body)) p += body.offset;
-                if (p.y < from.y + AimClearance || p.y > _movement.Config.boundsHalfSize.y + 1f || p.y >= lowest) continue;
+                if (p.y < from.y + AimClearance || p.y > _movement.Config.boundsHalfSize.y + 1f) continue;
+                if (enemy.TryGetComponent(out ShieldAura _))
+                {
+                    found = true;
+                    return p.x;
+                }
+                if (enemy.IsShielded || p.y >= lowest) continue;
                 lowest = p.y;
                 x = p.x;
                 found = true;

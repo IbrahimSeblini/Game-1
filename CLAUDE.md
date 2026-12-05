@@ -38,7 +38,7 @@ docs/    GDD, PROGRESS, WORLD_BIBLE, STYLE_GUIDE, ASSET_LOG
 |---|---|
 | Is Unity connected? | `unity status` |
 | Compile + show errors | `unity recompile` ; `unity command console get --level error` |
-| Run all tests | `.\tools\test.ps1` (or `-Mode EditMode`, `-Filter <name>`); ~5 min: a bot plays every level |
+| Run all tests | `.\tools\test.ps1` (or `-Mode EditMode`, `-Filter <name>`); ~12 min: a bot plays every level |
 | Windows build | `.\tools\build.ps1` -> `Builds\Windows\Game.exe` |
 | Import staged assets | `.\tools\import_assets.ps1` (staging\sprites, sfx, music) |
 | Audio | free licensed packs (CC0 preferred) -> `tools\staging\sfx`, `music`; log licence |

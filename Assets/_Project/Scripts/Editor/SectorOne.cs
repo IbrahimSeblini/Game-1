@@ -23,7 +23,7 @@ namespace Game.EditorTools
             public Pickup Power, Wingmen;
         }
 
-        const float Forever = 100000f;
+        internal const float Forever = 100000f;
         const string Art = Root + "/Art";
 
         public static LevelCatalog Build(DisplayConfig display, Cast cast)
@@ -70,20 +70,20 @@ namespace Game.EditorTools
             return catalog;
         }
 
-        static Difficulty Hard(float health, float bulletSpeed, float fireRate) =>
+        internal static Difficulty Hard(float health, float bulletSpeed, float fireRate) =>
             new() { health = health, bulletSpeed = bulletSpeed, fireRate = fireRate };
 
         static Difficulty Level5Difficulty => Hard(1.5f, 1.2f, 1.4f);
 
         /// <summary>The ship strength a level is built for: firepower and toughness (1 = no upgrades).</summary>
-        static (float offence, float defence) Built(float offence, float defence) => (offence, defence);
+        internal static (float offence, float defence) Built(float offence, float defence) => (offence, defence);
 
         static (float offence, float defence) Level5Strength => Built(1.6f, 1.3f);
 
         /// <summary>What a level pays: its gold scale (on every kill) and its first-win bonus.</summary>
-        static (float scale, int win) Pay(float goldScale, int winGold) => (goldScale, winGold);
+        internal static (float scale, int win) Pay(float goldScale, int winGold) => (goldScale, winGold);
 
-        static LevelDefinition Level(string asset, string title, string subtitle, Difficulty difficulty, float completeDelay,
+        internal static LevelDefinition Level(string asset, string title, string subtitle, Difficulty difficulty, float completeDelay,
             Wave[] waves, (float scale, int win) pay, (float offence, float defence) built) =>
             Data<LevelDefinition>(asset, c =>
         {
@@ -202,7 +202,7 @@ namespace Game.EditorTools
         // ------------------------------------------------------------------------------------------ waves
 
         /// <summary>Collects waves: time, enemy, count, seconds between them, first x (-1..1), x step, reward.</summary>
-        sealed class Waves
+        internal sealed class Waves
         {
             readonly List<Wave> _waves = new();
 
@@ -446,7 +446,7 @@ namespace Game.EditorTools
         // ------------------------------------------------------------------------------------------ scenery
 
         /// <summary>The two star layers every level shares.</summary>
-        sealed class Stars
+        internal sealed class Stars
         {
             public readonly Layer Far, Near;
 
@@ -467,7 +467,7 @@ namespace Game.EditorTools
         }
 
         /// <summary>A picture that drifts down through the screen, its top edge entering at <paramref name="arrive"/> seconds.</summary>
-        static Layer Landmark(Sprite sprite, DisplayConfig display, float x, float arrive, float speed, float scale,
+        internal static Layer Landmark(Sprite sprite, DisplayConfig display, float x, float arrive, float speed, float scale,
             Color tint, int order)
         {
             float top = display.WorldHeight / 2f + sprite.bounds.extents.y * scale;
@@ -478,7 +478,7 @@ namespace Game.EditorTools
             };
         }
 
-        static Gradient Sky(params string[] colours)
+        internal static Gradient Sky(params string[] colours)
         {
             var keys = new GradientColorKey[colours.Length];
             for (int i = 0; i < colours.Length; i++) keys[i] = new GradientColorKey(Hex(colours[i]), i / (colours.Length - 1f));
@@ -488,16 +488,16 @@ namespace Game.EditorTools
         }
 
         static Sprite[] Nebulae => Numbered($"{Art}/Backgrounds/nebula_", 4);
-        static Sprite[] Asteroids => Numbered($"{Art}/Backgrounds/asteroid_", 4);
+        internal static Sprite[] Asteroids => Numbered($"{Art}/Backgrounds/asteroid_", 4);
         static Sprite[] Debris => Numbered($"{Art}/Backgrounds/debris_", 4);
 
-        static CloudLayer Nebula(int count, float alpha, Color tint, float from) => new()
+        internal static CloudLayer Nebula(int count, float alpha, Color tint, float from) => new()
         {
             sprites = Nebulae, count = count, speed = 0.3f, alpha = alpha, sortingOrder = NebulaOrder,
             scaleRange = new Vector2(3f, 4f), tint = tint, visibleFrom = from, visibleUntil = Forever, fadeTime = 25f
         };
 
-        static CloudLayer Rocks(Sprite[] sprites, bool near, int count, float from, float until, float fade) => new()
+        internal static CloudLayer Rocks(Sprite[] sprites, bool near, int count, float from, float until, float fade) => new()
         {
             sprites = sprites, count = count, speed = near ? 2.6f : 1.3f, alpha = 1f,
             sortingOrder = near ? NearRockOrder : FarRockOrder,

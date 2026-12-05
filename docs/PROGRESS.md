@@ -176,11 +176,22 @@ Owner: "love the background, love everything" (M3 approved).
 - Developer button "+1,000" beside the hangar purse (owner request; amount in Data/Economy). Remove before the gift,
   with the BOSS TEST button.
 
-## Milestone 6 (Sector 2) — in progress
+## Milestone 6a (Sector 2, levels 6-9) — done, waiting for playtest
 - Owner choices: hybrid difficulty; breakable asteroids, shield carrier, mine layer, at least 6 new enemies; art
-  sample first, about 200 PixelLab generations (cap 250).
-- Done: hybrid difficulty system. Art sample (20 generations): tools/staging/sector2/samples.png, shield carrier
-  A1-A4 and mining wreck B1-B4 — waiting for the owner's pick.
+  sample first (cap 250 generations); shield carrier A2; colours C1 (rust-orange + toxic green).
+- New: breakable rocks, drone, Driller, Sower + mines, Pincer, Warden, Tumbler, Lancer. Levels 6-9 (about 5 min
+  each) in `Scripts/Editor/SectorTwo.cs`. Level pickers: two rows of five.
+- PixelLab: 100 of the 250 cap.
+- Tests: Sector 2 is bot-played with a modest loadout (BeamDamage 2, FireRate 2, CriticalShots 1, Armour 1,
+  ShockAbsorbers 1); "harder than the level before" is compared inside a sector; the enemies-per-minute rule is
+  Sector 1 only (Sector 2 enemies make more in play).
 
-## Next: after the sample is approved, the rest of the art, the 6 enemies and asteroids, levels 6-9; then Skarvo and
-level 10 on Opus.
+- 103/103 tests pass (31 EditMode, 72 PlayMode, ~12 min). Build OK.
+- Bot: won 6-9 on both seeds with 5-6 health. Bullets on screen: L6 1.2, L7 5.7, L8 6.8, L9 8.8 (Sector 1: L4 11.8,
+  L5 13.3). Sector 2 threatens more with rocks, charges and beams, but may feel easy: ask the owner after playing.
+- Frame cost in the build at 2560x1440 (-perfarsenal): about 1 ms average, p99 about 2.5 ms. vSync did not engage in
+  these runs, so 144 Hz pacing was NOT verified. Random 100-190 ms stalls in some runs on levels 4, 8 and 9 (no pool
+  growth, no GC): watch for hitches while playing.
+- Not checked: levels 6-9 played by hand, gamepad.
+
+## Next: owner playtest of 6-9; then Skarvo and level 10 on Opus.

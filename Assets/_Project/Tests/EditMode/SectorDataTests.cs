@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Game.Tests.EditMode
 {
-    /// <summary>The five levels of sector 1, their difficulty and the boss data.</summary>
+    /// <summary>The levels of sectors 1 and 2, their difficulty, Sector 2's new enemies and the boss data.</summary>
     public class SectorDataTests
     {
         static LevelCatalog Catalog() => AssetDatabase.LoadAssetAtPath<LevelCatalog>("Assets/_Project/Data/Levels.asset");
@@ -16,17 +16,19 @@ namespace Game.Tests.EditMode
 
         static float EnemiesPerMinute(LevelDefinition level) => level.waves.Sum(w => w.count) / (level.Duration / 60f);
 
+        const int SectorOneLevels = 5;
+
         [Test]
-        public void Catalog_HasFiveLevels_EndingWithCaptainGrax()
+        public void Catalog_HasNineLevels_SectorOneEndingWithCaptainGrax()
         {
             LevelCatalog catalog = Catalog();
-            Assert.AreEqual(5, catalog.Count);
+            Assert.AreEqual(9, catalog.Count);
             Assert.IsTrue(catalog.levels.All(l => l != null));
             Enemy last = catalog.levels[4].waves.OrderBy(w => w.time).Last().enemy;
-            Assert.IsTrue(last.TryGetComponent(out BossBrain boss), "the last level ends with a boss");
+            Assert.IsTrue(last.TryGetComponent(out BossBrain boss), "Sector 1 ends with a boss");
             Assert.AreEqual("CAPTAIN GRAX", boss.Config.pilotName);
             Assert.AreEqual(1, catalog.levels.Sum(l => l.waves.Count(w => w.enemy.GetComponent<BossBrain>() != null)),
-                "only one boss in the sector");
+                "only one boss so far: Sector 2's comes with level 10");
         }
 
         [Test]
@@ -42,8 +44,14 @@ namespace Game.Tests.EditMode
                 Assert.GreaterOrEqual(b.fireRate, a.fireRate, name);
                 Assert.IsTrue(b.health > a.health || b.bulletSpeed > a.bulletSpeed || b.fireRate > a.fireRate,
                     $"{name}: some enemy stat is higher");
+                // Each sector brings its own enemies (and Sector 1 ends in a short boss level), so how much comes per
+                // minute is compared inside a sector.
+                if (i % SectorOneLevels == 0) continue;
                 Assert.Greater(HitPointsPerMinute(levels[i]), HitPointsPerMinute(levels[i - 1]),
                     $"{name}: more enemy health to break through per minute");
+                // Sector 2 sends fewer, tougher machines that make more in play (mines, drones, rock pieces), so
+                // counting the waves says nothing there.
+                if (i >= SectorOneLevels) continue;
                 Assert.GreaterOrEqual(EnemiesPerMinute(levels[i]), EnemiesPerMinute(levels[i - 1]),
                     $"{name}: at least as many enemies per minute");
             }
@@ -80,6 +88,28 @@ namespace Game.Tests.EditMode
             Assert.AreEqual(0, boss.PhaseFor(0.7f));
             Assert.AreEqual(1, boss.PhaseFor(0.66f));
             Assert.AreEqual(2, boss.PhaseFor(0.1f));
+        }
+
+        [Test]
+        public void SectorTwo_BringsAtLeastSixNewEnemies_AndBreakableRocks_OneIdeaAtATime()
+        {
+            LevelDefinition[] levels = Catalog().levels;
+            var old = levels.Take(SectorOneLevels).SelectMany(l => l.waves).Select(w => w.enemy).ToHashSet();
+            var added = levels.Skip(SectorOneLevels).SelectMany(l => l.waves).Select(w => w.enemy).Distinct().ToList();
+            Assert.IsFalse(added.Any(old.Contains), "Sector 2 has its own enemies");
+            // Owner: at least six new enemies, besides the rocks.
+            Assert.GreaterOrEqual(added.Count(e => e.GetComponent<RockDrift>() == null), 6);
+            Assert.IsTrue(added.Any(e => e.GetComponent<RockDrift>() != null && e.GetComponent<SplitOnDeath>() != null));
+            Assert.IsTrue(added.Any(e => e.GetComponent<ShieldAura>() != null), "shield carrier");
+            Assert.IsTrue(added.Any(e => e.GetComponent<MineLayer>() != null), "mine layer");
+
+            var seen = new System.Collections.Generic.HashSet<Enemy>();
+            foreach (LevelDefinition level in levels.Skip(SectorOneLevels))
+            {
+                int before = seen.Count;
+                seen.UnionWith(level.waves.Select(w => w.enemy));
+                Assert.Greater(seen.Count, before, $"{level.title} adds something new");
+            }
         }
 
         [Test]

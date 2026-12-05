@@ -62,6 +62,8 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
 - Lancer: hovers, marks a line, fires a beam down it.
 - One new idea per level: L6 asteroids + Driller, L7 Sower + Pincer, L8 Warden, L9 Tumbler + Lancer,
   L10 everything + Skarvo the Twin-Horn (boss designed on Opus).
+- Colours: rust-orange armour, toxic green light. Enemy bullets stay magenta. Built: levels 6-9; level 10 not yet.
+- Rocks: big splits into 2 medium, each into 2 small. The Star Lance goes through the Warden's shield.
 
 ## Audio
 - Free packs with clear licences only (CC0 preferred, e.g. Kenney, OpenGameArt CC0, Freesound CC0). Log source + licence in ASSET_LOG.

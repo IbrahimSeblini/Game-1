@@ -283,6 +283,67 @@ namespace Game.EditorTools
             return Mathf.Clamp01(sum / total);
         }
 
+        // ---------------------------------------------------------------- Sector 2 warnings and effects
+
+        /// <summary>The Warden's shield: a thin rim and a barely tinted dome, the size of the area it protects.</summary>
+        public static Sprite ShieldBubble(float radius)
+        {
+            int size = Mathf.CeilToInt(radius * PixelsPerUnit) * 2;
+            Color rim = Hex("#9CFF6A");
+            return Paint("shield_bubble", size, size, (x, y) =>
+            {
+                float edge = size / 2f - Mathf.Sqrt(x * x + y * y);
+                if (edge < 0f) return Color.clear;
+                Color c = rim;
+                // A dashed second ring inside the rim, so it reads as a force field.
+                bool dash = Mathf.Repeat(Mathf.Atan2(y, x) * 24f / Mathf.PI, 2f) < 1f;
+                c.a = edge < 3f ? 0.5f : edge < 8f ? 0.12f : edge < 11f && dash ? 0.3f : edge < 36f ? 0.045f : 0.02f;
+                return c;
+            }, "VFX");
+        }
+
+        /// <summary>A marked path: dashed orange edges and downward chevrons, hanging from its top.</summary>
+        public static Sprite WarningColumn(string name, float width, float length)
+        {
+            int w = Mathf.RoundToInt(width * PixelsPerUnit), h = Mathf.RoundToInt(length * PixelsPerUnit);
+            Color edge = Hex("#FF7A1E");
+            return Paint(name, w, h, (x, y) =>
+            {
+                float side = w / 2f - Mathf.Abs(x);
+                Color c = edge;
+                if (side < 3f) c.a = Mathf.Repeat(y, 24f) < 15f ? 0.85f : 0.2f;
+                else c.a = Mathf.Repeat(y - Mathf.Abs(x) * 0.8f, 48f) < 7f ? 0.45f : 0.1f;
+                return c;
+            }, "VFX");
+        }
+
+        /// <summary>The Lancer's beam: a white-hot core in wavering toxic green, several frames that loop.</summary>
+        public static Sprite[] Beam(string name, float width, float length, int frameCount)
+        {
+            int w = Mathf.RoundToInt(width * PixelsPerUnit), h = Mathf.RoundToInt(length * PixelsPerUnit);
+            Color inner = Hex("#E6FFD2"), glow = Hex("#7CFF3C"), halo = Hex("#1F8A2E");
+            var frames = new Sprite[frameCount];
+            for (int f = 0; f < frameCount; f++)
+            {
+                float phase = f * Mathf.PI * 2f / frameCount;
+                var pixels = new Color32[w * h];
+                for (int y = 0; y < h; y++)
+                {
+                    float wave = Mathf.Sin(y * 0.11f + phase) * 0.07f + Mathf.Sin(y * 0.31f - phase * 2f) * 0.05f;
+                    for (int x = 0; x < w; x++)
+                    {
+                        float d = Mathf.Abs(x + 0.5f - w / 2f) / (w / 2f) + wave;
+                        if (d > 1f) continue;
+                        Color c = d < 0.22f ? Color.white : d < 0.42f ? inner : d < 0.7f ? glow : halo;
+                        c.a = d < 0.7f ? 1f : d < 0.88f ? 0.7f : 0.35f;
+                        pixels[y * w + x] = c;
+                    }
+                }
+                frames[f] = Save("VFX", $"{name}_{f:00}", w, h, pixels, true);
+            }
+            return frames;
+        }
+
         // ---------------------------------------------------------------- space
 
         /// <summary>Repeating star field on a transparent layer, so the sky colour shows through.</summary>

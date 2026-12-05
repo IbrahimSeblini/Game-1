@@ -17,6 +17,7 @@ and dark, bullets always the most readable thing on screen.
 |---|---|
 | Heroes (Saqrion + allies) | white #F2F2F0, royal blue #2846B4, red #D22A2A, gold #F0C030, engine cyan #5FE6FF |
 | Zharuun Empire | gunmetal #3A3F55, black #14141E, blue-violet #5A3CA0, magenta eyes/energy #FF3CC8 |
+| Sector 2 machines (owner pick C1) | rust-orange armour, toxic green light (replaces the Empire colours in Sector 2) |
 | Player bullets | cyan/white (never used by enemies) |
 | Enemy bullets | magenta, orange or red with a light core (never used by the player) |
 
