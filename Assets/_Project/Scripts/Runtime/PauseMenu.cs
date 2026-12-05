@@ -12,6 +12,7 @@ namespace Game
         [SerializeField] Button pauseButton;
         [SerializeField] Button resumeButton;
         [SerializeField] Button restartButton;
+        [SerializeField] Button menuButton;
         [SerializeField] Button quitButton;
         [SerializeField] LevelRestart restart;
         [SerializeField] LevelDirector director;
@@ -32,6 +33,7 @@ namespace Game
             pauseButton.onClick.AddListener(() => SetPaused(true));
             resumeButton.onClick.AddListener(() => SetPaused(false));
             restartButton.onClick.AddListener(restart.Restart);
+            menuButton.onClick.AddListener(GameScenes.OpenTitle);
             quitButton.onClick.AddListener(restart.Quit);
             panel.SetActive(false);
         }

@@ -139,7 +139,11 @@ namespace Game.Tests.PlayMode
             yield return null;
             // The five levels, then the developer boss test.
             Assert.AreEqual(new[] { true, true, true, true, true, true }, PickerButtons(6));
-            Assert.AreEqual("BossTest", GameObject.Find("Levels").GetComponentsInChildren<Button>().Last().name);
+            Button[] buttons = GameObject.Find("Levels").GetComponentsInChildren<Button>();
+            Assert.AreEqual("BossTest", buttons.Last().name);
+            Sprite plain = buttons.Last().image.sprite;
+            Assert.AreEqual(new[] { "Level1" }, buttons.Where(b => b.image.sprite != plain).Select(b => b.name).ToArray(),
+                "only the level being played is marked");
             Object.FindAnyObjectByType<PauseMenu>().SetPaused(false);
         }
 

@@ -31,11 +31,7 @@ namespace Game
         }
 
         /// <summary>Loads level <paramref name="index"/> (from 0) of the catalog.</summary>
-        public void PlayLevel(int index)
-        {
-            LevelProgress.Current = index;
-            Restart();
-        }
+        public void PlayLevel(int index) => GameScenes.PlayLevel(index);
 
         public void Quit() => Application.Quit();
     }

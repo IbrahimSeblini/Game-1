@@ -18,6 +18,10 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
 - Backgrounds are **space** (planets, stations, nebulae, asteroids); never sky, ground or clouds.
 - Ships must always read clearly against the background (outlines, darker scenery).
 
+## Screens (owner, 2026-12-05)
+- Title screen (working title SAQRION): Play carries on at the latest level opened, level row, Quit.
+  The dedication to the owner's father goes here later. Pause and level-complete screens lead back to it.
+
 ## Arsenal (owner choices, 2026-12-04)
 - **Power** 1-5 (more bullets, then a wider spread). Power items drop from waves destroyed (almost) completely:
   waves of 4+ may lose a quarter of their enemies off screen.

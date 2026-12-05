@@ -131,4 +131,16 @@ Owner: "love the background, love everything" (M3 approved).
   144 Hz pacing was not re-verified. Do not press Play in the Editor while tests run (it breaks the run).
 - Not checked: the Level 5 run by hand.
 
-## Next: polish (owner): menus, health bar and buttons clean and fitting the game. Then M5 money + upgrades.
+## Milestone 4e (polish: cockpit interface and title screen) — done, waiting for playtest
+- Owner choices: "robot cockpit" look; code-drawn art plus a few PixelLab pieces; free retro font; title screen now.
+- New: title scene (crest, hero ship, Play / levels / Quit), cockpit HUD, boss bar, Star Lance button, pause and
+  level-complete screens with "Main menu". Both scenes are built by menu Game > Build Levels.
+- PixelLab: 20 generations (crest, 8 icons; lock and wing icons not used yet). Fonts: Press Start 2P, Silkscreen.
+- Test launches (`-level`, `-perftest`) skip the title.
+- Reviewed from Editor captures at 1000x1440 (same scale as the owner's screen).
+- 60/60 tests pass (17 EditMode, 43 PlayMode). Build OK; title starts with no errors in Player.log.
+- Frame cost in the boss fight: 1.50 ms average, p99 3.8, one frame of 15.5 ms. 144 Hz pacing NOT verified: vSync
+  does not engage in these automated runs (also before this milestone). Re-measure with the owner at the screen.
+- Not checked: mouse and gamepad by hand, phone, button sounds (none yet: sound is a later milestone).
+
+## Next: M5 money + upgrades, after the owner's view of the polish.

@@ -1,0 +1,104 @@
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+namespace Game.EditorTools
+{
+    /// <summary>
+    /// Builds the title screen: stars drifting past, Earth below, the falcon crest, the hero's ship and the menu.
+    /// </summary>
+    internal static class TitleBuilder
+    {
+        public const string ScenePath = LevelBuilder.Root + "/Scenes/Title.unity";
+        // The title is a working one: the owner picks the game's name at the end.
+        const string GameName = "SAQRION";
+        const string Backgrounds = LevelBuilder.Root + "/Art/Backgrounds/";
+        const string Sprites = LevelBuilder.Root + "/Art/Sprites/";
+        static readonly Vector2 Middle = new(0.5f, 0.5f);
+
+        public static void Build()
+        {
+            // Must come first: opening a scene unloads assets, which would null references loaded earlier.
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var display = Data<DisplayConfig>("Display");
+            var catalog = Data<LevelCatalog>("Levels");
+            var ui = new UiFactory(UiArt.Build());
+
+            // The same screen setup as in the levels: the game starts here.
+            var setup = new GameObject("Setup");
+            setup.AddComponent<NativeResolution>();
+            LevelBuilder.Set(setup.AddComponent<FramePacing>(), ("config", Data<LevelConfig>("Level")));
+
+            // The interface draws everything; this camera only clears the screen.
+            var camera = new GameObject("Camera").AddComponent<Camera>();
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = Color.black;
+            camera.cullingMask = 0;
+            camera.gameObject.AddComponent<AudioListener>();
+
+            Canvas canvas = UiFactory.Canvas("Interface");
+            var scaler = canvas.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(display.referenceWidth, display.referenceHeight);
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
+
+            RectTransform area = ui.PlayArea(canvas.transform, display);
+            area.GetComponent<Image>().enabled = true; // black space behind the stars
+            area.gameObject.AddComponent<RectMask2D>();
+
+            Scrolling(area, "StarsFar", Backgrounds + "stars_far.png", 12f, new Color(1f, 1f, 1f, 0.8f), display);
+            Picture(area, "Nebula", Backgrounds + "nebula_2.png", new Vector2(-170, 120), 4f, new Color(1f, 1f, 1f, 0.45f));
+            Scrolling(area, "StarsNear", Backgrounds + "stars_near.png", 34f, Color.white, display);
+            Picture(area, "Earth", Backgrounds + "earth_planet.png", new Vector2(0, -500), 2.1f,
+                new Color(0.7f, 0.72f, 0.8f));
+
+            UiFactory.Art(area, "Crest", ui.Kit.Emblem, Middle, new Vector2(0, 438), new Vector2(256, 256));
+            ui.Heading(area, "GameName", new Vector2(0, 248), 72, UiFactory.Gold).text = GameName;
+
+            Image ship = Picture(area, "Hero", Sprites + "hero_saqrion.png", new Vector2(0, 66), 2f, Color.white);
+            ship.gameObject.AddComponent<UiBob>();
+
+            Button play = ui.Button(area, "Play", Middle, new Vector2(0, -158), new Vector2(420, 96), 40);
+            var caption = (RectTransform)play.transform.Find("Caption");
+            caption.anchoredPosition = new Vector2(0, 14);
+            Text hint = ui.Body(play.transform, "Hint", new Vector2(0, -24), 20, UiFactory.Gold);
+
+            ui.Body(area, "LevelsHeading", new Vector2(0, -258), 28, UiFactory.Gold).text = "LEVELS";
+            LevelUiBuilder.LevelPicker(ui, area, new Vector2(0, -324), catalog, null);
+            Button quit = ui.Button(area, "Quit game", Middle, new Vector2(0, -438));
+
+            var title = canvas.gameObject.AddComponent<TitleScreen>();
+            LevelBuilder.Set(title, ("catalog", catalog), ("playButton", play), ("playHint", hint),
+                ("quitButton", quit));
+
+            EditorSceneManager.SaveScene(scene, ScenePath);
+        }
+
+        static T Data<T>(string name) where T : ScriptableObject =>
+            AssetDatabase.LoadAssetAtPath<T>($"{LevelBuilder.Root}/Data/{name}.asset");
+
+        // The level build has already set up these pictures' import settings.
+        static Sprite Load(string path) => AssetDatabase.LoadAssetAtPath<Sprite>(path);
+
+        static Image Picture(Transform parent, string name, string path, Vector2 position, float scale, Color tint)
+        {
+            Sprite sprite = Load(path);
+            Image image = UiFactory.Art(parent, name, sprite, Middle, position, sprite.rect.size * scale);
+            image.color = tint;
+            return image;
+        }
+
+        /// <summary>A screen-high star picture, twice over, that drifts down forever.</summary>
+        static void Scrolling(Transform parent, string name, string path, float speed, Color tint, DisplayConfig display)
+        {
+            Sprite sprite = Load(path);
+            var size = new Vector2(display.referenceWidth, display.referenceHeight);
+            RectTransform holder = UiFactory.Box(parent, name, Middle, Vector2.zero, size, Color.clear);
+            for (int i = 0; i < 2; i++)
+                UiFactory.Art(holder, $"Copy{i}", sprite, Middle, new Vector2(0, size.y * i), size).color = tint;
+            LevelBuilder.Set(holder.gameObject.AddComponent<TitleScroll>(), ("speed", speed), ("height", size.y));
+        }
+    }
+}

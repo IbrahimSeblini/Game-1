@@ -4,13 +4,17 @@ using UnityEngine.UI;
 
 namespace Game
 {
-    /// <summary>Shown when the level is won: next level, play again or quit. After the last level: the sector is cleared.</summary>
+    /// <summary>
+    /// Shown when the level is won: next level, play again, main menu or quit. After the last level: the sector is
+    /// cleared.
+    /// </summary>
     public class LevelCompleteScreen : MonoBehaviour
     {
         [SerializeField] GameObject panel;
         [SerializeField] Text heading;
         [SerializeField] Button nextButton;
         [SerializeField] Button replayButton;
+        [SerializeField] Button menuButton;
         [SerializeField] Button quitButton;
         [SerializeField] LevelDirector director;
         [SerializeField] LevelRestart restart;
@@ -20,6 +24,7 @@ namespace Game
         {
             nextButton.onClick.AddListener(() => restart.PlayLevel(director.Index + 1));
             replayButton.onClick.AddListener(restart.Restart);
+            menuButton.onClick.AddListener(GameScenes.OpenTitle);
             quitButton.onClick.AddListener(restart.Quit);
             panel.SetActive(false);
         }

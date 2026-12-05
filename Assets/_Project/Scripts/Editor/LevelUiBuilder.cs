@@ -1,263 +1,231 @@
 using UnityEngine;
-using UnityEngine.EventSystems;
-using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
 namespace Game.EditorTools
 {
     /// <summary>
-    /// Builds the screen: the portrait play area (game picture + HUD + menus) centred on a dark backdrop.
+    /// Builds the level's screen: the portrait play area (game picture, HUD and menus) centred on a dark backdrop.
     /// Everything inside the play area is laid out in 720 x 1280 units, on any screen.
     /// </summary>
-    public static class LevelUiBuilder
+    internal static class LevelUiBuilder
     {
-        static readonly Color Gold = new(0.94f, 0.75f, 0.19f);
-        static readonly Color Ink = new(0.95f, 0.95f, 0.94f);
-        static readonly Color ButtonBlue = new(0.16f, 0.27f, 0.71f);
-        static Font _font;
+        static readonly Color HealthRed = new(0.94f, 0.28f, 0.2f);
+        static readonly Color EmptyPip = new(0.17f, 0.2f, 0.36f, 1f);
+        static readonly Vector2 Top = new(0.5f, 1f), TopLeft = new(0f, 1f), TopRight = new(1f, 1f);
+        static readonly Vector2 BottomRight = new(1f, 0f), Middle = new(0.5f, 0.5f);
 
-        public static GameScreen Build(DisplayConfig display, Camera gameCamera, LevelDirector director,
+        public static GameScreen Build(UiFactory ui, DisplayConfig display, Camera gameCamera, LevelDirector director,
             PlayerHealth player, LevelRestart restart, PowerLevel power, SpecialMeter meter, StarLance lance,
             PickupCollector collector, EnemySpawner spawner)
         {
-            _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-
-            var canvasObject = new GameObject("Interface");
-            var canvas = canvasObject.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            var scaler = canvasObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
-            canvasObject.AddComponent<GraphicRaycaster>();
-            new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
-
-            // Sides of a landscape screen (PC). Phones in portrait barely show them.
-            RectTransform sides = Box(canvasObject.transform, "Sides", Vector2.zero, Vector2.zero, Vector2.zero,
-                new Color(0.03f, 0.035f, 0.07f));
-            Stretch(sides);
-
-            var size = new Vector2(display.referenceWidth, display.referenceHeight);
-            Box(canvasObject.transform, "Frame", new Vector2(0.5f, 0.5f), Vector2.zero, size + new Vector2(8, 8),
-                new Color(0.55f, 0.42f, 0.12f));
-            RectTransform area = Box(canvasObject.transform, "PlayArea", new Vector2(0.5f, 0.5f), Vector2.zero, size,
-                Color.black);
-            area.GetComponent<Image>().enabled = false;
+            UiArt.Kit kit = ui.Kit;
+            Canvas canvas = UiFactory.Canvas("Interface");
+            GameObject canvasObject = canvas.gameObject;
+            var scaler = canvasObject.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize; // GameScreen sets the factor
+            RectTransform area = ui.PlayArea(canvas.transform, display);
 
             var viewObject = new GameObject("GameView", typeof(RectTransform), typeof(RawImage));
             var viewRect = (RectTransform)viewObject.transform;
             viewRect.SetParent(area, false);
-            Stretch(viewRect);
+            UiFactory.Stretch(viewRect);
             var view = viewObject.GetComponent<RawImage>();
             view.raycastTarget = false;
 
             var screen = canvasObject.AddComponent<GameScreen>();
             LevelBuilder.Set(screen, ("config", display), ("gameCamera", gameCamera), ("view", view), ("scaler", scaler));
 
-            // ---- HUD across the top of the play area: health (red) above weapon power (gold).
-            PipRow healthPips = Pips(area, "Health", new Vector2(24, -24), new Vector2(230, 30),
-                new Color(0.82f, 0.16f, 0.16f));
+            // ---- Top of the screen: armour (health) and weapon power on the left, level progress, pause button.
+            Gauge(ui, area, "HealthPlate", new Vector2(14, -14), new Vector2(236, 56), kit.IconHealth, 48);
+            PipRow healthPips = Pips(area, "Health", new Vector2(72, -30), kit.PipHealth, -6, HealthRed);
             LevelBuilder.Set(healthPips.gameObject.AddComponent<HealthBar>(), ("health", player), ("pips", healthPips));
-            PipRow powerPips = Pips(area, "Power", new Vector2(24, -58), new Vector2(170, 20), Gold);
+
+            Gauge(ui, area, "PowerPlate", new Vector2(14, -74), new Vector2(190, 38), kit.IconPower, 32);
+            PipRow powerPips = Pips(area, "Power", new Vector2(60, -86), kit.PipPower, -3, UiFactory.Gold);
             LevelBuilder.Set(powerPips.gameObject.AddComponent<PowerBar>(), ("power", power), ("pips", powerPips));
 
-            // Between the health pips (left) and the pause button (right), with clear gaps.
-            RectTransform bar = Box(area, "Progress", new Vector2(0.5f, 1f), new Vector2(70, -39), new Vector2(250, 12),
-                new Color(0f, 0f, 0f, 0.55f));
-            RectTransform fill = Box(bar, "Fill", Vector2.zero, Vector2.zero, Vector2.zero, Gold);
-            fill.anchorMin = Vector2.zero;
+            Image track = UiFactory.Sliced(area, "Progress", kit.Track, Top, new Vector2(80, -42), new Vector2(250, 18));
+            RectTransform fill = Bar(kit, track.rectTransform, UiFactory.Gold);
             fill.anchorMax = new Vector2(0f, 1f);
-            fill.offsetMin = fill.offsetMax = Vector2.zero;
+            // The hero's falcon rides the tip of the bar.
+            UiFactory.Art(fill, "Marker", kit.IconHero, new Vector2(1f, 0.5f), Vector2.zero, new Vector2(40, 40));
 
-            Button pauseButton = MakeButton(area, "II", new Vector2(1f, 1f), new Vector2(-56, -50), new Vector2(64, 64), 32);
+            Button pauseButton = ui.Button(area, "Pause", TopRight, new Vector2(-48, -44), new Vector2(64, 64));
+            Object.DestroyImmediate(pauseButton.transform.Find("Caption").gameObject);
+            UiFactory.Art(pauseButton.transform, "Icon", kit.PauseIcon, Middle, Vector2.zero);
 
             var titleObject = new GameObject("LevelTitle", typeof(RectTransform), typeof(CanvasGroup));
             titleObject.transform.SetParent(area, false);
             var titleGroup = titleObject.GetComponent<CanvasGroup>();
             titleGroup.blocksRaycasts = false;
-            Text title = Label(titleObject.transform, "Title", new Vector2(0, 160), 76, Gold);
-            Text subtitle = Label(titleObject.transform, "Subtitle", new Vector2(0, 90), 30, Ink);
+            Text title = ui.Heading(titleObject.transform, "Title", new Vector2(0, 160), 56, UiFactory.Gold);
+            Text subtitle = ui.Body(titleObject.transform, "Subtitle", new Vector2(0, 90), 28, UiFactory.Ink);
 
-            // ---- Star Lance button, bottom right: its fill is the charge; it pulses when ready.
-            RectTransform glow = Box(area, "StarLanceGlow", new Vector2(1f, 0f), new Vector2(-84, 84), new Vector2(156, 156),
-                new Color(1f, 0.85f, 0.35f, 0f));
-            Button lanceButton = MakeButton(area, "", new Vector2(1f, 0f), new Vector2(-84, 84), new Vector2(128, 128), 24);
-            lanceButton.name = "StarLanceButton";
+            // ---- Star Lance button, bottom right: a gold socket that fills as the charge builds, and glows when ready.
+            Vector2 corner = new(-90, 90);
+            Image glow = UiFactory.Art(area, "StarLanceGlow", kit.LanceGlow, BottomRight, corner);
+            glow.color = new Color(1f, 0.85f, 0.35f, 0f);
+            Image socket = UiFactory.Art(area, "StarLanceButton", kit.LanceFrame, BottomRight, corner);
+            socket.raycastTarget = true;
+            var lanceButton = socket.gameObject.AddComponent<Button>();
+            lanceButton.targetGraphic = socket;
             ColorBlock lanceColors = lanceButton.colors;
-            lanceColors.normalColor = lanceColors.highlightedColor = lanceColors.selectedColor = new Color(0.55f, 0.12f, 0.12f);
-            lanceColors.disabledColor = new Color(0.12f, 0.12f, 0.2f, 0.85f);
+            lanceColors.highlightedColor = lanceColors.selectedColor = new Color(1f, 0.92f, 0.8f);
+            lanceColors.disabledColor = new Color(0.72f, 0.72f, 0.8f, 0.92f);
             lanceButton.colors = lanceColors;
-            RectTransform charge = Box(lanceButton.transform, "Charge", Vector2.zero, Vector2.zero, Vector2.zero,
-                new Color(1f, 0.76f, 0.23f, 0.45f));
-            charge.anchorMin = Vector2.zero;
-            charge.anchorMax = new Vector2(1f, 0f);
-            charge.offsetMin = charge.offsetMax = Vector2.zero;
-            charge.SetAsFirstSibling();
-            Text lanceLabel = Label(lanceButton.transform, "Name", Vector2.zero, 24, Ink);
-            lanceLabel.text = "STAR\nLANCE";
-            ((RectTransform)lanceLabel.transform).sizeDelta = new Vector2(124, 80);
+            Image charge = UiFactory.Art(socket.transform, "Charge", kit.LanceCharge, Middle, Vector2.zero);
+            charge.color = new Color(0.82f, 0.2f, 0.12f, 0.92f); // deep red, so the gold lance stands out
+            charge.type = Image.Type.Filled;
+            charge.fillMethod = Image.FillMethod.Radial360;
+            charge.fillOrigin = (int)Image.Origin360.Top;
+            charge.fillAmount = 0f;
+            UiFactory.Art(socket.transform, "Icon", kit.IconLance, Middle, new Vector2(0, 14), new Vector2(64, 64));
+            ui.Body(socket.transform, "Name", new Vector2(0, -34), 20, UiFactory.Ink).text = "LANCE";
             LevelBuilder.Set(canvasObject.AddComponent<SpecialHud>(), ("meter", meter), ("lance", lance),
-                ("button", lanceButton), ("fill", charge), ("glow", glow.GetComponent<Image>()));
+                ("button", lanceButton), ("fill", charge), ("glow", glow));
 
-            // ---- Shouted messages (items, Star Lance).
+            // ---- Shouted messages (items, Star Lance, the boss).
             var calloutObject = new GameObject("Callout", typeof(RectTransform), typeof(CanvasGroup));
             calloutObject.transform.SetParent(area, false);
             ((RectTransform)calloutObject.transform).anchoredPosition = new Vector2(0, 260);
             var calloutGroup = calloutObject.GetComponent<CanvasGroup>();
             calloutGroup.blocksRaycasts = false;
             calloutGroup.alpha = 0f;
-            Text callout = Label(calloutObject.transform, "Text", Vector2.zero, 64, Gold);
-            // Boss messages take two lines.
-            callout.verticalOverflow = VerticalWrapMode.Overflow;
+            Text callout = ui.Heading(calloutObject.transform, "Text", Vector2.zero, 40, UiFactory.Gold);
+            callout.lineSpacing = 1.4f; // boss messages take two lines
             var callouts = calloutObject.AddComponent<Callouts>();
             LevelBuilder.Set(callouts, ("collector", collector), ("lance", lance), ("label", callout),
                 ("group", calloutGroup));
             LevelBuilder.Set(canvasObject.AddComponent<BossCallouts>(), ("director", director), ("spawner", spawner),
                 ("callouts", callouts));
 
-            // ---- Boss name and health, under the HUD while a boss fights.
-            RectTransform bossPanel = Box(area, "BossBar", new Vector2(0.5f, 1f), new Vector2(0, -112), new Vector2(620, 64),
-                new Color(0f, 0f, 0f, 0f));
-            Text bossName = Label(bossPanel, "Name", new Vector2(0, 14), 26, new Color(1f, 0.55f, 0.35f));
-            ((RectTransform)bossName.transform).sizeDelta = new Vector2(620, 34);
-            RectTransform bossTrack = Box(bossPanel, "Track", new Vector2(0.5f, 0.5f), new Vector2(0, -16), new Vector2(600, 18),
-                new Color(0.08f, 0.02f, 0.04f, 0.8f));
-            RectTransform bossFill = Box(bossTrack, "Fill", Vector2.zero, Vector2.zero, Vector2.zero,
-                new Color(0.88f, 0.22f, 0.16f));
-            bossFill.anchorMin = Vector2.zero;
-            bossFill.anchorMax = Vector2.one;
-            bossFill.offsetMin = new Vector2(2, 2);
-            bossFill.offsetMax = new Vector2(-2, -2);
+            // ---- Boss name and health, under the gauges while a boss fights.
+            RectTransform bossPanel = UiFactory.Box(area, "BossBar", Top, new Vector2(0, -150), new Vector2(640, 64),
+                Color.clear);
+            ui.Body(bossPanel, "Name", new Vector2(20, 18), 24, UiFactory.Alarm);
+            Image bossTrack = UiFactory.Sliced(bossPanel, "Track", kit.Track, Middle, new Vector2(24, -12),
+                new Vector2(580, 24));
+            RectTransform bossFill = Bar(kit, bossTrack.rectTransform, new Color(0.92f, 0.24f, 0.18f));
+            UiFactory.Art(bossPanel, "Skull", kit.IconBoss, Middle, new Vector2(-290, -4), new Vector2(64, 64));
             LevelBuilder.Set(canvasObject.AddComponent<BossHealthBar>(), ("director", director),
-                ("panel", bossPanel.gameObject), ("title", bossName), ("fill", bossFill));
+                ("panel", bossPanel.gameObject), ("title", bossPanel.Find("Name").GetComponent<Text>()),
+                ("fill", bossFill));
 
             var hud = canvasObject.AddComponent<LevelHud>();
             LevelBuilder.Set(hud, ("director", director), ("progressFill", fill), ("titleGroup", titleGroup),
                 ("title", title), ("subtitle", subtitle));
 
             // ---- Menus, inside the play area so they work the same on a phone.
-            GameObject pausePanel = Panel(area, "PausePanel", "PAUSED");
-            Button resume = MakeButton(pausePanel.transform, "Resume", new Vector2(0.5f, 0.5f), new Vector2(0, 40));
-            Button again = MakeButton(pausePanel.transform, "Restart level", new Vector2(0.5f, 0.5f), new Vector2(0, -70));
-            Button quit = MakeButton(pausePanel.transform, "Quit game", new Vector2(0.5f, 0.5f), new Vector2(0, -180));
+            GameObject pausePanel = Menu(ui, area, "PausePanel", new Vector2(0, 40), new Vector2(640, 900),
+                "PAUSED", new Vector2(0, 418));
+            Transform pause = pausePanel.transform;
+            Button resume = ui.Button(pause, "Resume", Middle, new Vector2(0, 300));
+            Button again = ui.Button(pause, "Restart level", Middle, new Vector2(0, 204));
+            Button toTitle = ui.Button(pause, "Main menu", Middle, new Vector2(0, 108));
+            Button quit = ui.Button(pause, "Quit game", Middle, new Vector2(0, 12));
 
-            // Level picker: one button per level, only opened levels can be chosen.
-            Label(pausePanel.transform, "LevelsHeading", new Vector2(0, -275), 28, Gold).text = "LEVELS";
-            RectTransform levelRow = Box(pausePanel.transform, "Levels", new Vector2(0.5f, 0.5f), new Vector2(0, -345),
-                new Vector2(420, 76), new Color(0f, 0f, 0f, 0f));
-            var rowLayout = levelRow.gameObject.AddComponent<HorizontalLayoutGroup>();
-            rowLayout.spacing = 12;
-            rowLayout.childAlignment = TextAnchor.MiddleCenter;
-            rowLayout.childControlWidth = rowLayout.childControlHeight = false;
-            rowLayout.childForceExpandWidth = rowLayout.childForceExpandHeight = false;
-            Button levelButton = MakeButton(levelRow, "1", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(72, 72), 34);
-            LevelBuilder.Set(levelRow.gameObject.AddComponent<LevelSelect>(), ("buttonTemplate", levelButton),
-                ("director", director), ("restart", restart));
+            ui.Body(pause, "LevelsHeading", new Vector2(0, -80), 28, UiFactory.Gold).text = "LEVELS";
+            LevelPicker(ui, pause, new Vector2(0, -148), null, director);
 
-            Text help = Label(pausePanel.transform, "Help", new Vector2(0, -460), 24, Ink);
-            help.text = "Drag with the mouse or a finger to fly. Keys: WASD or arrows.\n" +
-                        "Star Lance: Space, right mouse button or the button. Pause: Esc or P.";
-            ((RectTransform)help.transform).sizeDelta = new Vector2(680, 80);
-            var pause = canvasObject.AddComponent<PauseMenu>();
-            LevelBuilder.Set(pause, ("panel", pausePanel), ("pauseButton", pauseButton), ("resumeButton", resume),
-                ("restartButton", again), ("quitButton", quit), ("restart", restart), ("director", director),
-                ("player", player));
+            Text help = ui.Body(pause, "Help", new Vector2(0, -282), 18, UiFactory.Dim);
+            help.text = "Fly: drag, WASD or arrows\nStar Lance: Space or right click\nPause: Esc or P";
+            help.lineSpacing = 1.3f;
+            ((RectTransform)help.transform).sizeDelta = new Vector2(600, 100);
 
-            GameObject donePanel = Panel(area, "CompletePanel", "LEVEL COMPLETE");
-            Button next = MakeButton(donePanel.transform, "Next level", new Vector2(0.5f, 0.5f), new Vector2(0, 40));
-            Button replay = MakeButton(donePanel.transform, "Play again", new Vector2(0.5f, 0.5f), new Vector2(0, -70));
-            Button leave = MakeButton(donePanel.transform, "Quit game", new Vector2(0.5f, 0.5f), new Vector2(0, -180));
+            var pauseMenu = canvasObject.AddComponent<PauseMenu>();
+            LevelBuilder.Set(pauseMenu, ("panel", pausePanel), ("pauseButton", pauseButton), ("resumeButton", resume),
+                ("restartButton", again), ("menuButton", toTitle), ("quitButton", quit), ("restart", restart),
+                ("director", director), ("player", player));
+
+            GameObject donePanel = Menu(ui, area, "CompletePanel", new Vector2(0, 20), new Vector2(660, 740),
+                "LEVEL COMPLETE", new Vector2(0, 150));
+            Transform completed = donePanel.transform;
+            UiFactory.Art(completed, "Medal", kit.IconMedal, Middle, new Vector2(0, 284), new Vector2(128, 128));
+            Button next = ui.Button(completed, "Next level", Middle, new Vector2(0, 36));
+            Button replay = ui.Button(completed, "Play again", Middle, new Vector2(0, -60));
+            Button leaveToTitle = ui.Button(completed, "Main menu", Middle, new Vector2(0, -156));
+            Button leave = ui.Button(completed, "Quit game", Middle, new Vector2(0, -252));
             var done = canvasObject.AddComponent<LevelCompleteScreen>();
-            LevelBuilder.Set(done, ("panel", donePanel), ("heading", donePanel.transform.Find("Heading").GetComponent<Text>()),
-                ("nextButton", next), ("replayButton", replay), ("quitButton", leave), ("director", director),
-                ("restart", restart));
+            LevelBuilder.Set(done, ("panel", donePanel), ("heading", completed.Find("Heading").GetComponent<Text>()),
+                ("nextButton", next), ("replayButton", replay), ("menuButton", leaveToTitle), ("quitButton", leave),
+                ("director", director), ("restart", restart));
             return screen;
         }
 
-        /// <summary>A dark strip holding a row of pips, anchored top-left.</summary>
-        static PipRow Pips(RectTransform parent, string name, Vector2 position, Vector2 size, Color full)
+        /// <summary>
+        /// A row of level buttons. Give the catalog on the title screen; in a level, the director (to mark the level
+        /// being played).
+        /// </summary>
+        public static void LevelPicker(UiFactory ui, Transform parent, Vector2 position, LevelCatalog catalog,
+            LevelDirector director)
         {
-            RectTransform strip = Box(parent, name, new Vector2(0f, 1f), position, size, new Color(0f, 0f, 0f, 0.45f));
-            strip.pivot = new Vector2(0f, 1f);
+            RectTransform row = UiFactory.Box(parent, "Levels", Middle, position, new Vector2(560, 72), Color.clear);
+            var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.spacing = 10;
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.childControlWidth = layout.childControlHeight = false;
+            layout.childForceExpandWidth = layout.childForceExpandHeight = false;
+            Button template = ui.Button(row, "1", Middle, Vector2.zero, new Vector2(72, 72), 32);
+            LevelBuilder.Set(row.gameObject.AddComponent<LevelSelect>(), ("buttonTemplate", template),
+                ("catalog", catalog), ("director", director), ("currentSprite", ui.Kit.ButtonCurrent));
+        }
+
+        /// <summary>A dimmed screen with a framed window and its heading. The dimming also blocks clicks.</summary>
+        static GameObject Menu(UiFactory ui, Transform parent, string name, Vector2 frameCentre, Vector2 frameSize,
+            string heading, Vector2 headingPosition)
+        {
+            RectTransform dim = UiFactory.Box(parent, name, Vector2.zero, Vector2.zero, Vector2.zero,
+                new Color(0.01f, 0.015f, 0.05f, 0.72f));
+            UiFactory.Stretch(dim);
+            dim.GetComponent<Image>().raycastTarget = true;
+            UiFactory.Sliced(dim, "Window", ui.Kit.Panel, Middle, frameCentre, frameSize);
+            UiFactory.Sliced(dim, "Banner", ui.Kit.HeadingPlate, Middle, headingPosition, new Vector2(600, 96));
+            ui.Heading(dim, "Heading", headingPosition, 32, UiFactory.Gold).text = heading;
+            return dim.gameObject;
+        }
+
+        /// <summary>A small plate with an icon, behind a row of pips.</summary>
+        static void Gauge(UiFactory ui, Transform parent, string name, Vector2 position, Vector2 size, Sprite icon,
+            float iconSize)
+        {
+            Image plate = UiFactory.Sliced(parent, name, ui.Kit.Plate, TopLeft, position, size);
+            plate.rectTransform.pivot = TopLeft;
+            UiFactory.Art(plate.transform, "Icon", icon, new Vector2(0f, 0.5f), new Vector2(6 + iconSize / 2f, 0),
+                new Vector2(iconSize, iconSize));
+        }
+
+        /// <summary>A row of slanted segments, anchored top-left; the first segment is copied for the rest.</summary>
+        static PipRow Pips(RectTransform parent, string name, Vector2 position, Sprite segment, float spacing,
+            Color full)
+        {
+            Vector2 size = segment.rect.size;
+            RectTransform strip = UiFactory.Box(parent, name, TopLeft, position, new Vector2(170, size.y), Color.clear);
+            strip.pivot = TopLeft;
             var layout = strip.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.padding = new RectOffset(5, 5, 5, 5);
-            layout.spacing = 5;
-            layout.childControlWidth = layout.childControlHeight = true;
-            layout.childForceExpandWidth = layout.childForceExpandHeight = true;
-            Image pip = Box(strip, "Pip", Vector2.zero, Vector2.zero, Vector2.zero, Color.white).GetComponent<Image>();
+            layout.spacing = spacing;
+            layout.childAlignment = TextAnchor.MiddleLeft;
+            layout.childControlWidth = layout.childControlHeight = false;
+            layout.childForceExpandWidth = layout.childForceExpandHeight = false;
+            Image pip = UiFactory.Art(strip, "Pip", segment, Vector2.zero, Vector2.zero);
             var row = strip.gameObject.AddComponent<PipRow>();
             LevelBuilder.Set(row, ("pipTemplate", pip));
             var serialized = new UnityEditor.SerializedObject(row);
             serialized.FindProperty("full").colorValue = full;
+            serialized.FindProperty("empty").colorValue = EmptyPip;
             serialized.ApplyModifiedPropertiesWithoutUndo();
             return row;
         }
 
-        static void Stretch(RectTransform rect)
+        /// <summary>The coloured part of a bar, sized by its right anchor.</summary>
+        static RectTransform Bar(UiArt.Kit kit, RectTransform track, Color color)
         {
+            Image fill = UiFactory.Sliced(track, "Fill", kit.Fill, Vector2.zero, Vector2.zero, Vector2.zero, color);
+            RectTransform rect = fill.rectTransform;
             rect.anchorMin = Vector2.zero;
             rect.anchorMax = Vector2.one;
-            rect.offsetMin = rect.offsetMax = Vector2.zero;
-        }
-
-        static RectTransform Box(Transform parent, string name, Vector2 anchor, Vector2 position, Vector2 size,
-            Color color)
-        {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Image));
-            var rect = (RectTransform)go.transform;
-            rect.SetParent(parent, false);
-            rect.anchorMin = rect.anchorMax = anchor;
-            rect.anchoredPosition = position;
-            rect.sizeDelta = size;
-            var image = go.GetComponent<Image>();
-            image.color = color;
-            image.raycastTarget = false;
+            rect.offsetMin = new Vector2(4, 4);
+            rect.offsetMax = new Vector2(-4, -4);
             return rect;
-        }
-
-        static Text Label(Transform parent, string name, Vector2 position, int size, Color color)
-        {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Text), typeof(Outline));
-            var rect = (RectTransform)go.transform;
-            rect.SetParent(parent, false);
-            rect.anchoredPosition = position;
-            rect.sizeDelta = new Vector2(680, size * 1.5f);
-            var text = go.GetComponent<Text>();
-            text.font = _font;
-            text.fontSize = size;
-            text.fontStyle = FontStyle.Bold;
-            text.alignment = TextAnchor.MiddleCenter;
-            text.color = color;
-            text.raycastTarget = false;
-            go.GetComponent<Outline>().effectDistance = new Vector2(3, -3);
-            return text;
-        }
-
-        static GameObject Panel(Transform parent, string name, string heading)
-        {
-            RectTransform rect = Box(parent, name, Vector2.zero, Vector2.zero, Vector2.zero,
-                new Color(0.03f, 0.04f, 0.12f, 0.78f));
-            Stretch(rect);
-            // Blocks clicks from reaching the game while the menu is open.
-            rect.GetComponent<Image>().raycastTarget = true;
-            Label(rect, "Heading", new Vector2(0, 220), 62, Gold).text = heading;
-            return rect.gameObject;
-        }
-
-        static Button MakeButton(Transform parent, string caption, Vector2 anchor, Vector2 position,
-            Vector2? size = null, int fontSize = 34)
-        {
-            RectTransform rect = Box(parent, caption, anchor, position, size ?? new Vector2(420, 88), Color.white);
-            var image = rect.GetComponent<Image>();
-            image.raycastTarget = true;
-            var button = rect.gameObject.AddComponent<Button>();
-            button.targetGraphic = image;
-            ColorBlock colors = button.colors;
-            colors.normalColor = ButtonBlue;
-            // Highlight and gamepad selection look the same.
-            colors.highlightedColor = colors.selectedColor = new Color(0.82f, 0.16f, 0.16f);
-            colors.pressedColor = Gold;
-            button.colors = colors;
-            Label(rect, "Caption", Vector2.zero, fontSize, Ink).text = caption;
-            return button;
         }
     }
 }

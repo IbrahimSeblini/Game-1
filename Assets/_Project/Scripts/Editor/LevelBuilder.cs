@@ -188,7 +188,12 @@ namespace Game.EditorTools
 
             BuildScene(scene, display, hero, playerConfig, weapon, area, config, catalog, sounds, smallBlast, bigBlast, spark,
                 pickupConfig, special, wingmanConfig);
+            TitleBuilder.Build();
+            // The title screen is first: it is where the game starts.
+            EditorBuildSettings.scenes = new[]
+                { new EditorBuildSettingsScene(TitleBuilder.ScenePath, true), new EditorBuildSettingsScene(ScenePath, true) };
             AssetDatabase.SaveAssets();
+            EditorSceneManager.OpenScene(ScenePath);
             Debug.Log("Sector 1 built: " + ScenePath);
         }
 
@@ -357,12 +362,11 @@ namespace Game.EditorTools
             Set(flow.AddComponent<PerfProbe>(), ("director", director), ("player", health), ("collector", collector),
                 ("spawner", spawner));
 
-            GameScreen screen = LevelUiBuilder.Build(display, camera, director, health, restart, power, meter, lance,
-                collector, spawner);
+            GameScreen screen = LevelUiBuilder.Build(new UiFactory(UiArt.Build()), display, camera, director, health,
+                restart, power, meter, lance, collector, spawner);
             Set(movement, ("config", playerConfig), ("screen", screen));
 
             EditorSceneManager.SaveScene(scene, ScenePath);
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
         }
 
         /// <summary>Soft bloom so bullets, engines and explosions glow, plus a light vignette to frame the action.</summary>
@@ -671,6 +675,7 @@ namespace Game.EditorTools
                         property.GetArrayElementAtIndex(i).objectReferenceValue = (UnityEngine.Object)array.GetValue(i);
                 }
                 else if (value is int number) property.intValue = number;
+                else if (value is float real) property.floatValue = real;
                 else if (value is LayerMask mask) property.intValue = mask.value;
                 else property.objectReferenceValue = (UnityEngine.Object)value;
             }

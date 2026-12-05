@@ -30,6 +30,12 @@ Najmara green-gold/ash · Dark Moon black/bone · Outer Rings steel-blue/violet 
   asteroids. No sky, ground or clouds. Scenery is tinted darker than ships; no bright spots where bullets fly.
 - Readability (owner): every ship has a 2-pixel outline, cyan for the hero, orange-red for enemies.
 
+## Interface (owner choice 2026-12-05: "robot cockpit")
+- Navy metal plates with cut corners, gold bevel, rivets; red heading banner. Buttons: blue, red when selected,
+  gold for the level being played. Slanted armour segments for health (red) and power (gold).
+- Fonts: Press Start 2P (headings, shouts), Silkscreen Bold (everything else), both SIL OFL.
+- Code-drawn in `Scripts/Editor/UiArt.cs` at 1 pixel = 1 unit of the 720x1280 screen; emblem and icons from PixelLab.
+
 ## Generation prompts (PixelLab)
 Template: `<subject>, top-down vertical shooter sprite, nose pointing up, <colours from palette>, retro 1970s giant robot anime style, bold heroic shapes`.
 Never put a franchise, show, character, studio or artist name in a prompt. Log every asset in ASSET_LOG.md.

@@ -9,7 +9,7 @@ namespace Game
         [SerializeField] SpecialMeter meter;
         [SerializeField] StarLance lance;
         [SerializeField] Button button;
-        [SerializeField] RectTransform fill;
+        [SerializeField] Image fill;
         [SerializeField] Image glow;
         [SerializeField] float pulseSpeed = 5f;
 
@@ -23,7 +23,7 @@ namespace Game
             if (!Mathf.Approximately(charge, _shown))
             {
                 _shown = charge;
-                fill.anchorMax = new Vector2(1f, charge);
+                fill.fillAmount = charge;
             }
 
             bool ready = meter.IsFull && !lance.IsActive;

@@ -44,7 +44,7 @@ docs/    GDD, PROGRESS, WORLD_BIBLE, STYLE_GUIDE, ASSET_LOG
 | Audio | free licensed packs (CC0 preferred) -> `tools\staging\sfx`, `music`; log licence |
 | Placeholder assets | `python tools\make_placeholders.py` |
 | Temporary sounds | `python tools\make_sounds.py` |
-| Rebuild levels | `unity command editor invoke_menu --path "Game/Build Levels"` |
+| Rebuild scenes (levels, title) | `unity command editor invoke_menu --path "Game/Build Levels"` |
 | MCP servers | `claude mcp list` (pixellab must be Connected) |
 
 Gotchas: PlayMode tests must run async (`test run --async-tests true`, then `test status`). Multi-line C# for

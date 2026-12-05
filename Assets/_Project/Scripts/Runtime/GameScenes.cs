@@ -1,0 +1,27 @@
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace Game
+{
+    /// <summary>The game's two scenes and how to move between them.</summary>
+    public static class GameScenes
+    {
+        public const string Title = "Title";
+        public const string Level = "Level";
+
+        /// <summary>Starts level <paramref name="index"/> (from 0) of the catalog.</summary>
+        public static void PlayLevel(int index)
+        {
+            LevelProgress.Current = index;
+            Load(Level);
+        }
+
+        public static void OpenTitle() => Load(Title);
+
+        static void Load(string scene)
+        {
+            Time.timeScale = 1f; // may be leaving a paused game
+            SceneManager.LoadScene(scene);
+        }
+    }
+}
