@@ -145,7 +145,8 @@ Owner: "love the background, love everything" (M3 approved).
 
 - Owner view of 4e: design and colours liked; font changed from the pixel fonts to Rajdhani (cleaner), dark plate
   behind the boss name.
-- Open: owner picks a crest (tools/staging/crests/crests.png, 1 is in the game); dedication text and final game name
+- Crest 1 recoloured to the owner's colours, wings version A in the game (B: tools/staging/crests/crest_1_B.png).
+- Open: owner confirms the crest wings (A or B); dedication text and final game name
   later.
 
 ## Next: M5 money + upgrades, when the owner asks.
