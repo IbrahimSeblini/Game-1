@@ -16,6 +16,8 @@ namespace Game.EditorTools
         public static readonly Color Dim = new(0.62f, 0.68f, 0.86f);
         public static readonly Color Alarm = new(1f, 0.5f, 0.3f);
         static readonly Color Backdrop = new(0.02f, 0.025f, 0.06f);
+        // The font is narrow and low: it is set this much larger than the sizes the layouts ask for.
+        const float TypeScale = 1.25f;
 
         public readonly UiArt.Kit Kit;
 
@@ -91,11 +93,11 @@ namespace Game.EditorTools
             return image;
         }
 
-        /// <summary>Readable small text (menus, hints).</summary>
+        /// <summary>Regular text (menus, hints).</summary>
         public Text Body(Transform parent, string name, Vector2 position, int size, Color color) =>
             Label(parent, name, position, size, color, Kit.Body);
 
-        /// <summary>Big chunky text (headings and shouts).</summary>
+        /// <summary>Bold text (headings and shouts).</summary>
         public Text Heading(Transform parent, string name, Vector2 position, int size, Color color) =>
             Label(parent, name, position, size, color, Kit.Heading);
 
@@ -108,15 +110,16 @@ namespace Game.EditorTools
             rect.sizeDelta = new Vector2(700, size * 1.6f);
             var text = go.GetComponent<Text>();
             text.font = font;
-            text.fontSize = size;
+            text.fontSize = Mathf.RoundToInt(size * TypeScale);
             text.alignment = TextAnchor.MiddleCenter;
             text.horizontalOverflow = HorizontalWrapMode.Overflow;
             text.verticalOverflow = VerticalWrapMode.Overflow;
             text.color = color;
             text.raycastTarget = false;
             var outline = go.GetComponent<Outline>();
-            outline.effectColor = new Color(0f, 0f, 0f, 0.9f);
-            outline.effectDistance = size >= 32 ? new Vector2(4, -4) : new Vector2(2, -2);
+            // A thin dark edge: enough to read over the action without looking heavy.
+            outline.effectColor = new Color(0f, 0f, 0f, 0.7f);
+            outline.effectDistance = size >= 40 ? new Vector2(2, -2) : new Vector2(1, -1);
             return text;
         }
 

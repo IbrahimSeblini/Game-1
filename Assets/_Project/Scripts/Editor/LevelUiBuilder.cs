@@ -102,6 +102,8 @@ namespace Game.EditorTools
             // ---- Boss name and health, under the gauges while a boss fights.
             RectTransform bossPanel = UiFactory.Box(area, "BossBar", Top, new Vector2(0, -150), new Vector2(640, 64),
                 Color.clear);
+            // A dark plate so the name reads over the boss itself.
+            UiFactory.Sliced(bossPanel, "NamePlate", kit.Plate, Middle, new Vector2(24, 18), new Vector2(460, 40));
             ui.Body(bossPanel, "Name", new Vector2(20, 18), 24, UiFactory.Alarm);
             Image bossTrack = UiFactory.Sliced(bossPanel, "Track", kit.Track, Middle, new Vector2(24, -12),
                 new Vector2(580, 24));

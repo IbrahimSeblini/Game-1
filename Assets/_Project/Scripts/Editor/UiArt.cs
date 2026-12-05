@@ -56,8 +56,8 @@ namespace Game.EditorTools
                 IconBoss = Imported("ui_icon_boss"),
                 IconHero = Imported("ui_icon_hero"),
                 IconMedal = Imported("ui_icon_medal"),
-                Heading = LoadFont("PressStart2P-Regular"),
-                Body = LoadFont("Silkscreen-Bold")
+                Heading = LoadFont("Rajdhani-Bold"),
+                Body = LoadFont("Rajdhani-SemiBold")
             };
             return kit;
         }

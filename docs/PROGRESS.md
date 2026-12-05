@@ -143,4 +143,9 @@ Owner: "love the background, love everything" (M3 approved).
   does not engage in these automated runs (also before this milestone). Re-measure with the owner at the screen.
 - Not checked: mouse and gamepad by hand, phone, button sounds (none yet: sound is a later milestone).
 
-## Next: M5 money + upgrades, after the owner's view of the polish.
+- Owner view of 4e: design and colours liked; font changed from the pixel fonts to Rajdhani (cleaner), dark plate
+  behind the boss name.
+- Open: owner picks a crest (tools/staging/crests/crests.png, 1 is in the game); dedication text and final game name
+  later.
+
+## Next: M5 money + upgrades, when the owner asks.
