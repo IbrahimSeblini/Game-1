@@ -24,7 +24,7 @@ namespace Game
 
         void Update()
         {
-            titleGroup.alpha = Mathf.Clamp01((titleTime - director.Elapsed) / titleFade);
+            titleGroup.alpha = Mathf.Clamp01((titleTime - director.Played) / titleFade);
 
             // Changing the rect rebuilds the canvas, so only do it for a visible difference.
             float progress = director.Progress;

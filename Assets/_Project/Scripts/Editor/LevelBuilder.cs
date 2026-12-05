@@ -324,6 +324,7 @@ namespace Game.EditorTools
             Set(wingmen, ("config", wingmanConfig), ("health", health), ("craft", craft));
 
             var collector = player.AddComponent<PickupCollector>();
+            Set(player.AddComponent<StartingLoadout>(), ("director", director), ("power", power), ("wingmen", wingmen));
             Set(collector, ("config", pickupConfig), ("health", health), ("power", power), ("wingmen", wingmen),
                 ("meter", meter));
             Set(new GameObject("WaveRewards").AddComponent<WaveRewards>(), ("director", director), ("spawner", spawner),

@@ -32,6 +32,8 @@ namespace Game
         public int Index => catalog != null ? catalog.IndexOf(level) : -1;
         public bool HasNextLevel => catalog != null && Index >= 0 && Index + 1 < catalog.Count;
         public float Elapsed { get; private set; }
+        /// <summary>Seconds played since the level started (it may start part-way into its timeline).</summary>
+        public float Played => Elapsed - level.startTime;
         public bool IsComplete { get; private set; }
         public float Progress => level.Duration > 0f ? Mathf.Clamp01(Elapsed / level.Duration) : 1f;
 
@@ -78,6 +80,7 @@ namespace Game
                     });
             }
             _timeline.Sort((a, b) => a.Time.CompareTo(b.Time));
+            if (level.startTime > 0f) SkipTo(level.startTime);
             Loaded?.Invoke();
         }
 

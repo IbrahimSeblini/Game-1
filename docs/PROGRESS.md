@@ -54,8 +54,6 @@ Open items:
   17.5 ms, 0 slow frames (6 s warmup); belt section 59.4 average with 3 s warmup. One stall during the first ~3 s
   after launch (before play), in fullscreen only. Re-measure: Game.exe -perftest 25 -perfout <file> -perffrom 262
   -perfwarmup 6 [-perfuncapped].
-- Unused and NOT committed (ask owner before deleting): Earth ground tiles (Art/Tiles), cloud_0-3, earth_ground,
-  research_base, stars.png, tools/convert_tileset.py. ProceduralArt.Ground is unused code.
 - Not checked: gamepad, phone touch, how it feels by hand.
 
 Owner: "love the background, love everything" (M3 approved).
@@ -119,7 +117,18 @@ Owner: "love the background, love everything" (M3 approved).
   The bot dodges better than a person (it takes no hits): it proves "beatable", not "easy".
 - 144 Hz in the build at 2560x1440 (-perfarsenal -perffrom 134, boss alive to 22%): 144.0 average, worst 7.00 ms,
   0 missed; uncapped ~1,510 FPS. Note: -perffrom past a wave's time skips that wave (the boss too).
-- 55/55 tests pass (17 EditMode, 38 PlayMode, ~5 min). Old boss_grax_horn.png is now unused (ask before deleting).
+- 55/55 tests pass (17 EditMode, 38 PlayMode, ~5 min).
 - Not checked: feel by hand, gamepad, phone.
+
+## Milestone 4d (owner playtest: boss patterns, L5 run, boss test) — done; owner: "the boss fight is good"
+- Boss: fewer bullets per attack, longer pauses. For the bot: boss fight about 30 bullets on screen (was 50), peak 86
+  (was 120), tightest moment 65% free (was 55%).
+- L5: 7 power items (was 8). Six, or health x1.6, left a bot run under-powered; health stays x1.5.
+- Developer BOSS TEST: pause menu "BOSS" button, `Builds\Windows\Boss Test.lnk`, `-level boss` (Data/LevelBossTest).
+- Unused files deleted. tools/test.ps1 no longer hangs when a test fails and output is redirected.
+- Bot test passes (pressure L4 11.8, L5 13.3); EditMode 17/17. The other 38 PlayMode tests passed (last run, with 6
+  items). Build OK. Boss frame cost: 1.42 ms average, 8.40 ms worst; vSync did not engage in that run, so
+  144 Hz pacing was not re-verified. Do not press Play in the Editor while tests run (it breaks the run).
+- Not checked: the Level 5 run by hand.
 
 ## Next: polish (owner): menus, health bar and buttons clean and fitting the game. Then M5 money + upgrades.

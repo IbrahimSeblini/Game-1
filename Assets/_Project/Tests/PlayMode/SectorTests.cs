@@ -121,7 +121,7 @@ namespace Game.Tests.PlayMode
                 LevelProgress.Unlock(3);
                 Object.FindAnyObjectByType<PauseMenu>().SetPaused(true);
                 yield return null; // the picker makes its buttons on its first frame
-                Assert.AreEqual(new[] { true, true, true, false, false }, PickerButtons());
+                Assert.AreEqual(new[] { true, true, true, false, false }, PickerButtons(5));
             }
             finally
             {
@@ -137,16 +137,41 @@ namespace Game.Tests.PlayMode
             Assert.AreEqual(1, LevelProgress.Unlocked);
             Object.FindAnyObjectByType<PauseMenu>().SetPaused(true);
             yield return null;
-            Assert.AreEqual(new[] { true, true, true, true, true }, PickerButtons());
+            // The five levels, then the developer boss test.
+            Assert.AreEqual(new[] { true, true, true, true, true, true }, PickerButtons(6));
+            Assert.AreEqual("BossTest", GameObject.Find("Levels").GetComponentsInChildren<Button>().Last().name);
             Object.FindAnyObjectByType<PauseMenu>().SetPaused(false);
         }
 
         /// <summary>Which level buttons of the open pause menu can be pressed.</summary>
-        static bool[] PickerButtons()
+        static bool[] PickerButtons(int expected)
         {
             Button[] buttons = GameObject.Find("Levels").GetComponentsInChildren<Button>();
-            Assert.AreEqual(5, buttons.Length);
+            Assert.AreEqual(expected, buttons.Length);
             return buttons.Select(b => b.interactable).ToArray();
+        }
+
+        [UnityTest]
+        public IEnumerator BossTest_StartsJustBeforeTheBoss_PoweredUp_AndOpensNoLevel()
+        {
+            LevelProgress.Current = LevelProgress.BossTest;
+            yield return Load();
+            yield return null; // loadout and unlocker run on the first frame
+            LevelDefinition test = _director.Catalog.bossTest;
+            Assert.AreSame(test, _director.Level);
+            Assert.GreaterOrEqual(_director.Elapsed, test.startTime);
+            Assert.IsTrue(_player.GetComponent<PowerLevel>().IsMax);
+            Assert.IsTrue(_player.GetComponent<Wingmen>().Active);
+            Assert.AreEqual(1, LevelProgress.Unlocked, "the boss test opens no level");
+            Assert.IsFalse(_director.HasNextLevel);
+
+            _player.Invulnerable = true;
+            float bossTime = test.waves.Where(w => w.enemy.GetComponent<BossBrain>() != null).Min(w => w.time);
+            yield return WaitUntil(() => _spawner.Alive.Any(e => e.GetComponent<BossBrain>() != null),
+                bossTime - test.startTime + 2f);
+            Assert.IsTrue(_spawner.Alive.Any(e => e.GetComponent<BossBrain>() != null), "Captain Grax arrives");
+            // The waves before the start time were skipped: he arrives alone.
+            Assert.AreEqual(1, _spawner.Alive.Count);
         }
 
         [UnityTest]

@@ -86,6 +86,14 @@ namespace Game
         [Min(0)] public int prewarmPerEnemy = 8;
         public Wave[] waves = Array.Empty<Wave>();
 
+        [Header("Start (the developer boss test)")]
+        [Tooltip("Seconds into the timeline the level starts at; earlier waves are skipped.")]
+        [Min(0)] public float startTime;
+        [Tooltip("Weapon power the player starts with.")]
+        [Min(1)] public int startPower = 1;
+        [Tooltip("The player starts with wingmen.")]
+        public bool startWingmen;
+
         [Header("Scenery")]
         [Tooltip("Colour behind everything, over the level's length (0 = start, 1 = last wave).")]
         public Gradient sky = new();

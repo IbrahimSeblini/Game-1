@@ -37,10 +37,16 @@ namespace Game.EditorTools
                     Level3Waves(cast)),
                 Level("Level04", "LEVEL 4", "Lunar approach - enemy outposts", Hard(1.45f, 1.15f, 1.3f), 2f,
                     Level4Waves(cast)),
-                // Owner playtest: Level 5 enemies were too tough to power up against: health x1.5 (was x1.6).
-                Level("Level05", "LEVEL 5", "Far side of the Moon - Captain Grax", Hard(1.5f, 1.2f, 1.4f), 4f,
-                    Level5Waves(cast))
+                // Owner playtests: L5 got easy once powered up: 7 power items (was 8). Health x1.6 or 6 items left a test run
+                // under-powered, so health stays x1.5.
+                Level("Level05", "LEVEL 5", "Far side of the Moon - Captain Grax", Level5Difficulty, 4f, Level5Waves(cast))
             };
+            // Developer level (owner request): Level 5 from just before Captain Grax, powered up as a good run arrives.
+            LevelDefinition bossTest = Level("LevelBossTest", "BOSS TEST", "Developer level - Captain Grax",
+                Level5Difficulty, 4f, Level5Waves(cast));
+            bossTest.startTime = 131f;
+            bossTest.startPower = 5;
+            bossTest.startWingmen = true;
 
             // Scenery art is regenerated on every build, so it is always reassigned.
             var stars = new Stars(display);
@@ -49,17 +55,22 @@ namespace Game.EditorTools
             Level3Scenery(levels[2], display, stars);
             Level4Scenery(levels[3], display, stars);
             Level5Scenery(levels[4], display, stars);
+            Level5Scenery(bossTest, display, stars);
             foreach (LevelDefinition level in levels) EditorUtility.SetDirty(level);
+            EditorUtility.SetDirty(bossTest);
 
             var catalog = Data<LevelCatalog>("Levels", _ => { });
             catalog.levels = levels;
             catalog.allLevelsOpen = true; // owner request: pick any level from the pause menu while playtesting
+            catalog.bossTest = bossTest;
             EditorUtility.SetDirty(catalog);
             return catalog;
         }
 
         static Difficulty Hard(float health, float bulletSpeed, float fireRate) =>
             new() { health = health, bulletSpeed = bulletSpeed, fireRate = fireRate };
+
+        static Difficulty Level5Difficulty => Hard(1.5f, 1.2f, 1.4f);
 
         static LevelDefinition Level(string asset, string title, string subtitle, Difficulty difficulty, float completeDelay,
             Wave[] waves) => Data<LevelDefinition>(asset, c =>
@@ -141,8 +152,10 @@ namespace Game.EditorTools
                     {
                         fromHealth = 1f, moveScale = 1f, attacks = new[]
                         {
-                            Fan(5, 40f, 6f, 3, 0.35f, 0.6f, 0.8f),
-                            Ring(16, 11f, 4.2f, 4, 0.45f, 0.6f, 1f, mouth),
+                            // Owner playtest: attacks came too close together to dodge. Fewer bullets per volley,
+                            // fewer volleys and longer pauses, so one pattern has thinned out before the next arrives.
+                            Fan(5, 50f, 5.5f, 2, 0.45f, 0.6f, 1.4f),
+                            Ring(12, 15f, 4f, 3, 0.5f, 0.6f, 1.6f, mouth),
                             Summon(scout, 2, 0.6f, 1.2f)
                         }
                     },
@@ -150,20 +163,20 @@ namespace Game.EditorTools
                     {
                         fromHealth = 0.66f, moveScale = 1.4f, attacks = new[]
                         {
-                            Ring(6, 14f, 4.5f, 24, 0.12f, 0.5f, 0.8f, mouth),
-                            Fan(7, 60f, 6.5f, 2, 0.5f, 0.5f, 0.6f),
-                            Summon(diver, 1, 0f, 1f)
+                            Ring(5, 14f, 4.2f, 18, 0.16f, 0.5f, 1.4f, mouth),
+                            Fan(6, 60f, 6f, 2, 0.6f, 0.5f, 1.4f),
+                            Summon(diver, 1, 0f, 1.2f)
                         }
                     },
                     new BossConfig.Phase
                     {
                         fromHealth = 0.33f, moveScale = 1.9f, attacks = new[]
                         {
-                            Ring(16, 9f, 4.6f, 4, 0.4f, 0.4f, 0.6f, mouth),
-                            Fan(3, 20f, 8f, 6, 0.2f, 0.4f, 0.6f),
+                            Ring(12, 12f, 4.4f, 3, 0.5f, 0.5f, 1.2f, mouth),
+                            Fan(3, 24f, 7f, 4, 0.3f, 0.5f, 1.2f),
                             // Twin spirals from the arms: dense but with clear lanes.
-                            Ring(3, -20f, 5f, 16, 0.16f, 0.4f, 1f, arms),
-                            Summon(raider, 1, 0f, 1f)
+                            Ring(3, -24f, 4.6f, 12, 0.22f, 0.5f, 1.6f, arms),
+                            Summon(raider, 1, 0f, 1.2f)
                         }
                     }
                 };
@@ -384,7 +397,8 @@ namespace Game.EditorTools
         {
             var w = new Waves();
             // A hard run over the Moon that can be powered up for the boss: light waves with items first, then more heavy
-            // shooters per minute than Level 4. Enemy health is lower than before the owner's playtest (x1.5, was x1.6).
+            // shooters per minute than Level 4. Seven power items (was eight: the owner found the run too easy once powered;
+            // with six, a test run could not power up).
             w.Add(3, c.Scout, 5, 0.5f, -0.8f, 0.4f, c.Power);
             w.Add(8, c.Diver, 3, 0.6f, 0.6f, -0.6f);
             w.Add(11, c.Raider, 2, 0.8f, 0.6f, -1.2f);
@@ -402,7 +416,7 @@ namespace Game.EditorTools
             w.Add(80, c.Gunship, 2, 1.5f, -0.55f, 1.1f, c.Power);
             w.Add(88, c.Diver, 6, 0.45f, -0.8f, 0.32f);
             w.Add(93, c.Orb, 4, 0.7f, -0.75f, 0.5f);
-            w.Add(99, c.Scout, 10, 0.3f, 0.85f, -0.19f, c.Power);
+            w.Add(99, c.Scout, 10, 0.3f, 0.85f, -0.19f);
             w.Add(107, c.Raider, 4, 0.6f, 0.75f, -0.5f);
             w.Add(112, c.Diver, 6, 0.4f, -0.8f, 0.32f);
             w.Add(117, c.Orb, 3, 0.8f, -0.6f, 0.6f, c.Wingmen);

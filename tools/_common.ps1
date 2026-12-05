@@ -10,6 +10,8 @@ function Assert-EditorConnected {
 }
 
 function Invoke-UnityJson([string[]]$CmdArgs) {
+    # The CLI reports failed tests on stderr; with output redirected, 'Stop' would turn that line into an exception.
+    $ErrorActionPreference = 'Continue'
     for ($attempt = 1; ; $attempt++) {
         $raw = & unity command @CmdArgs --json | Out-String
         $code = $LASTEXITCODE

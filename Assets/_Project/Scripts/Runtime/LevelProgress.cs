@@ -5,11 +5,14 @@ namespace Game
 {
     /// <summary>
     /// Which level to play next, and how many levels the player has opened (saved between runs).
-    /// Starting the game with "-level N" plays level N directly (for testing).
+    /// Starting the game with "-level N" plays level N directly, "-level boss" the boss test (for testing).
     /// </summary>
     public static class LevelProgress
     {
         public const string UnlockedKey = "levels_unlocked";
+
+        /// <summary>Index of the developer boss test: after every level (see <see cref="LevelCatalog.At"/>).</summary>
+        public const int BossTest = int.MaxValue;
 
         static int _current = -1;
 
@@ -42,7 +45,9 @@ namespace Game
             if (Application.isEditor) return 0;
             string[] args = Environment.GetCommandLineArgs();
             int i = Array.IndexOf(args, "-level");
-            return i >= 0 && i + 1 < args.Length && int.TryParse(args[i + 1], out int level) ? Mathf.Max(0, level - 1) : 0;
+            if (i < 0 || i + 1 >= args.Length) return 0;
+            if (args[i + 1] == "boss") return BossTest;
+            return int.TryParse(args[i + 1], out int level) ? Mathf.Max(0, level - 1) : 0;
         }
     }
 }
