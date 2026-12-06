@@ -41,6 +41,12 @@ namespace Game.Tests.PlayMode
             (UpgradeStat.BeamDamage, 3), (UpgradeStat.FireRate, 3), (UpgradeStat.CriticalShots, 2),
             (UpgradeStat.Armour, 2), (UpgradeStat.ShockAbsorbers, 1)
         };
+        /// <summary>And a little more after Sector 3.</summary>
+        static readonly (UpgradeStat stat, int level)[] SectorFourUpgrades =
+        {
+            (UpgradeStat.BeamDamage, 4), (UpgradeStat.FireRate, 3), (UpgradeStat.CriticalShots, 2),
+            (UpgradeStat.Armour, 2), (UpgradeStat.ShockAbsorbers, 2)
+        };
 
         int _savedUnlocked, _savedVSync, _savedFrameRate;
         float _savedVolume;
@@ -78,6 +84,9 @@ namespace Game.Tests.PlayMode
 
         [UnityTest, Timeout(3600000)]
         public IEnumerator Bot_BeatsSector3_EachLevelHarderThanTheLast() => BeatsSector(3);
+
+        [UnityTest, Timeout(3600000)]
+        public IEnumerator Bot_BeatsSector4_EachLevelHarderThanTheLast() => BeatsSector(4);
 
         IEnumerator BeatsSector(int sector)
         {
@@ -120,8 +129,8 @@ namespace Game.Tests.PlayMode
             LevelProgress.Current = level - 1;
             Profile.Clear();
             if (level > LevelsPerSector)
-                foreach ((UpgradeStat stat, int bought) in level > 2 * LevelsPerSector ? SectorThreeUpgrades
-                             : SectorTwoUpgrades)
+                foreach ((UpgradeStat stat, int bought) in level > 3 * LevelsPerSector ? SectorFourUpgrades
+                             : level > 2 * LevelsPerSector ? SectorThreeUpgrades : SectorTwoUpgrades)
                     Profile.SetLevel(stat, bought);
             yield return SceneManager.LoadSceneAsync("Level");
             yield return null; // let every Start run

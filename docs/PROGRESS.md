@@ -319,4 +319,24 @@ Owner agreed; the concept files were deleted (2026-12-05).
   restart the same runs engaged vSync with 0-2 misses. Nothing in rendering changed; not proven why.
 - Not checked: level 15 by hand, gamepad, Sector 1-2 tests (owner: not needed).
 
-## Next: owner playtest of level 15 and Ruvane; then Sector 4 (plan with the owner).
+## Milestone 8a (Sector 4 art, levels 16-17) — done, waiting for playtest
+- Owner picks: bone-white armour, black joints, ghost-green lights; decoys, webs that slow you, revenants; 10 new
+  enemies + snakes, art cap 250; more planets and variety in the backgrounds. Plan in GDD (Sector 4).
+- New: Wisp (fodder), Bone Hound (breaks into a ring of bone shards, then rises once as a ghost that fades in
+  untouchable and lunges; the ghost bursts too), Weaver (crosses low from a side spinning a web strand: half speed
+  while touching it, strand lingers 5 s), Mirage (two flickering copies that also fire; only the real one has a
+  shadow and can be hit), bone snakes (3 paths). Level 16 Wisp + Hound + snakes, level 17 adds Weaver + Mirage.
+- Backgrounds: Red Ghost planet, bone moon, ringed giant, fissured black moon, ice world, skull-ship wrecks, green
+  and blood mist; each level its own mix.
+- Shared code (Sector 1-3 tests not rerun, owner rule): PlayerMovement.SlowScale (webs only); DiverMovement keeps
+  diving down if it has nowhere to aim; EnemySpawner prewarms web strands; snake builder reused (Sector 3 snake
+  prefabs and data rebuilt byte-identical).
+- Art: 95 of 250 generations (logged in ASSET_LOG); sheets in tools/staging/sector4.
+- Tests, Sector 4 only: 35 EditMode (1 new), 4 Sector 4 PlayMode (new), bot wins 16-17 on both seeds (health 4/7
+  and 7/7 on L16, 4/7 and 6/7 on L17). Pressure L16 8.8, L17 10.2 (first try 2.4 / 5.3: hound bursts added, Wisp
+  fires sooner, Weaver fires a fan of 3). SectorTests picker counts updated (17 + 3) but not run.
+- Build at 2560x1440 (-perfarsenal, from 200 s): vSync again not engaged (about 780 FPS, 1.3 ms average, p99 3.7
+  ms); 5-7 missed refreshes per 40 s from 1-2 stalls of 44-49 ms with only 2-3 enemies alive. No pool grew.
+- Not checked: levels 16-17 by hand, gamepad, Sector 1-3 tests.
+
+## Next: owner playtest of levels 16-17; then 8b (levels 18-19: Gravecaller, Banshee, Derelict, Widowling, Hexer, Ossuary).

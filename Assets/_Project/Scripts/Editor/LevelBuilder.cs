@@ -199,6 +199,7 @@ namespace Game.EditorTools
             Bullet shard = BulletPrefab("EnemyShard", ProceduralArt.ShardBullet(), true, 0.14f);
             Bullet needle = BulletPrefab("EnemyNeedle", ProceduralArt.NeedleBullet(), true, 0.12f);
             SectorThree.Build(display, catalog, SectorThree.Cast.Build(shard, needle), cast);
+            SectorFour.Build(display, catalog, SectorFour.Cast.Build(enemyBullet), cast);
 
             BuildScene(scene, display, hero, playerConfig, weapon, area, config, catalog, sounds, smallBlast, bigBlast, spark,
                 pickupConfig, special, wingmanConfig, kit, economy, upgrades);
@@ -212,7 +213,7 @@ namespace Game.EditorTools
             };
             AssetDatabase.SaveAssets();
             EditorSceneManager.OpenScene(ScenePath);
-            Debug.Log("Sectors 1 to 3 built: " + ScenePath);
+            Debug.Log("Sectors 1 to 4 built: " + ScenePath);
         }
 
         internal static Sprite[] Numbered(string prefix, int count)
@@ -304,6 +305,8 @@ namespace Game.EditorTools
             AddKinematicBody(player);
 
             var movement = player.AddComponent<PlayerMovement>();
+            // Sector 4's webs slow the ship; the web shows on it while it is caught.
+            SectorFour.Webbed(player, PlayerOrder + 2);
             var gun = player.AddComponent<PlayerWeapon>();
             Set(player.AddComponent<MuzzleFlash>(), ("weapon", gun), ("flash", flash));
             var health = player.AddComponent<PlayerHealth>();

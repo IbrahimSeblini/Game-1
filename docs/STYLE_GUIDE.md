@@ -19,6 +19,7 @@ and dark, bullets always the most readable thing on screen.
 | Zharuun Empire | gunmetal #3A3F55, black #14141E, blue-violet #5A3CA0, magenta eyes/energy #FF3CC8 |
 | Sector 2 machines (owner pick C1) | rust-orange armour, toxic green light (replaces the Empire colours in Sector 2) |
 | Sector 3 machines (owner pick B) | deep crimson armour, gold trim, pink crystal; shots are magenta diamond shards |
+| Sector 4 machines (owner pick) | bone-white armour, black joints, ghost-green lights and eyes; shots stay magenta |
 | Player bullets | cyan/white (never used by enemies) |
 | Enemy bullets | magenta, orange or red with a light core (never used by the player) |
 

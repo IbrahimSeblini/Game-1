@@ -103,6 +103,25 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
   core (silver: shots come back as shards) and opens (pink: hit it) in turn; core rings and fans, falling crystals,
   diving Glints. Owner: attacks 20 % faster than first built (rests and volley gaps; warnings unchanged).
 
+## Sector 4: Red Ghost, the dead planet in the mist (levels 16-20; owner 2026-12-06: 10 new enemies + snakes, art cap 250)
+- Colours (owner): bone-white armour, black joints, ghost-green lights and eyes, on dark red fog. Shots stay magenta.
+- Ideas (owner): decoys and illusions, webs that slow the ship, revenants (destroyed once, they rise again).
+- Backgrounds (owner): more planets and more variety than before: the red ghost planet, a bone moon, a ringed gas
+  giant, small glowing moons, derelict warships, a ruined station, drifting ghost mist; a different mix per level.
+- Wisp: ghost-lights in curving swarms (fodder). Bone Hound: a revenant; destroyed, it rises once as a faster ghost.
+- Weaver: spider drone that strings a web strand across its path; flying through a strand slows the ship briefly.
+- Mirage: a gunship flanked by two ghost copies that fire too; only the real one (it casts a shadow) can be hurt,
+  and the copies vanish with it.
+- Gravecaller: while it lives, enemies destroyed near it rise once as ghosts. Banshee: wails rings with a gap.
+- Derelict: a drifting wreck that wakes when the ship comes near and fires a burst.
+- Widowling: drops on a thread above the ship, fires, climbs back. Hexer: a cursed orb follows the ship, then bursts
+  into a ring (it can be shot down). Ossuary: big bone carrier that launches Wisps; its pieces rise as revenants.
+- Bone snakes: a head and 14 wagons, as in Sector 3.
+- New ideas by level: L16 Wisp + Bone Hound + snakes, L17 Weaver + Mirage, L18 Gravecaller + Banshee + Derelict,
+  L19 Widowling + Hexer + Ossuary, L20 everything + Queen Mireth (Ghost Widow, misty spider-beast: decoy copies of
+  herself, webs, spiderlings; boss on Opus).
+- Milestones: 8a art + L16-17, 8b L18-19, 8c L20 + Mireth, 8d final boss art.
+
 ## Audio
 - Free packs with clear licences only (CC0 preferred, e.g. Kenney, OpenGameArt CC0, Freesound CC0). Log source + licence in ASSET_LOG.
 

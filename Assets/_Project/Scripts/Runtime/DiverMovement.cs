@@ -52,8 +52,10 @@ namespace Game
         {
             _phase = Phase.Warn;
             _timer = config.warnTime;
-            if (_target != null && _target.gameObject.activeSelf)
-                _direction = ((Vector2)(_target.position - transform.position)).normalized;
+            Vector2 toTarget = _target != null && _target.gameObject.activeSelf
+                ? (Vector2)(_target.position - transform.position) : Vector2.zero;
+            // A revenant can rise right on the ship: with nowhere to aim it goes straight down.
+            if (toTarget.sqrMagnitude > 0.0001f) _direction = toTarget.normalized;
             // Sprites are drawn nose-down.
             transform.rotation = Quaternion.FromToRotation(Vector3.down, _direction);
             warning.SetActive(true);

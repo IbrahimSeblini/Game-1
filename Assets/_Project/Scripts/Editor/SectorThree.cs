@@ -65,7 +65,7 @@ namespace Game.EditorTools
             }
         }
 
-        static ShardBurstConfig Burst(string name, Bullet shard, int shards, float speed)
+        internal static ShardBurstConfig Burst(string name, Bullet shard, int shards, float speed)
         {
             ShardBurstConfig config = Data<ShardBurstConfig>(name, c =>
             {

@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Game.Tests.EditMode
 {
-    /// <summary>The levels of sectors 1 to 3, their difficulty, each sector's new enemies and the boss data.</summary>
+    /// <summary>The levels of sectors 1 to 4, their difficulty, each sector's new enemies and the boss data.</summary>
     public class SectorDataTests
     {
         static LevelCatalog Catalog() => AssetDatabase.LoadAssetAtPath<LevelCatalog>("Assets/_Project/Data/Levels.asset");
@@ -19,10 +19,10 @@ namespace Game.Tests.EditMode
         const int SectorOneLevels = 5;
 
         [Test]
-        public void Catalog_HasFifteenLevels_EachSectorEndingWithItsBoss()
+        public void Catalog_HasSeventeenLevels_EachFinishedSectorEndingWithItsBoss()
         {
             LevelCatalog catalog = Catalog();
-            Assert.AreEqual(15, catalog.Count);
+            Assert.AreEqual(17, catalog.Count);
             Assert.IsTrue(catalog.levels.All(l => l != null));
             string[] bosses = { "CAPTAIN GRAX", "SKARVO", "RUVANE" };
             for (int sector = 0; sector < bosses.Length; sector++)
@@ -179,7 +179,7 @@ namespace Game.Tests.EditMode
         {
             LevelDefinition[] levels = Catalog().levels;
             var old = levels.Take(10).SelectMany(l => l.waves).Select(w => w.enemy).ToHashSet();
-            var added = levels.Skip(10).SelectMany(l => l.waves).Select(w => w.enemy).Distinct().ToList();
+            var added = levels.Skip(10).Take(5).SelectMany(l => l.waves).Select(w => w.enemy).Distinct().ToList();
             Assert.IsFalse(added.Any(old.Contains), "Sector 3 has its own enemies");
             Assert.IsTrue(added.Any(e => e.GetComponent<ShardBurst>() != null && e.GetComponent<SplitOnDeath>() != null),
                 "shatter crystals that break into smaller ones");
@@ -193,9 +193,53 @@ namespace Game.Tests.EditMode
             Assert.IsTrue(added.Any(e => e.GetComponent<PhantomBlink>() != null), "Phantom");
             Assert.IsTrue(added.Any(e => e.GetComponent<MortarAttack>() != null), "Mortar");
             // Snakes (owner): trains of about fifteen, in every level of the sector.
-            foreach (LevelDefinition level in levels.Skip(10))
+            foreach (LevelDefinition level in levels.Skip(10).Take(5))
                 Assert.GreaterOrEqual(level.waves.Count(w => w.enemy.GetComponent<SnakeMovement>() != null &&
                     w.count >= 14), 5, level.title);
+        }
+
+        [Test]
+        public void SectorFour_BringsItsOwnEnemies_RevenantsWebsAndDecoys()
+        {
+            LevelDefinition[] levels = Catalog().levels;
+            var old = levels.Take(15).SelectMany(l => l.waves).Select(w => w.enemy).ToHashSet();
+            LevelDefinition[] sector = levels.Skip(15).ToArray();
+            var added = sector.SelectMany(l => l.waves).Select(w => w.enemy).Distinct().ToList();
+            Assert.IsFalse(added.Any(old.Contains), "Sector 4 has its own enemies");
+
+            // Revenants (owner idea): the hound rises once as a ghost that fades in, and the ghost never rises again.
+            Enemy hound = added.Single(e => e.name == "EnemyHound");
+            Enemy ghost = hound.GetComponent<SplitOnDeath>().Config.piece;
+            Assert.AreEqual(1, hound.GetComponent<SplitOnDeath>().Config.count);
+            Assert.IsNotNull(ghost.GetComponent<Materialise>(), "the ghost fades in");
+            Assert.IsNotNull(ghost.GetComponent<DiverMovement>(), "and lunges");
+            Assert.IsNull(ghost.GetComponent<SplitOnDeath>(), "once only");
+
+            // Webs that slow you (owner idea).
+            Enemy weaver = added.Single(e => e.GetComponent<WebSpinner>() != null);
+            Assert.IsNotNull(weaver.GetComponent<CrossMovement>());
+            WebConfig web = weaver.GetComponent<WebSpinner>().Config;
+            Assert.IsNotNull(web.strandPrefab);
+            Assert.Less(web.slowFactor, 1f);
+
+            // Decoys (owner idea): two copies that cannot be hit and have no shadow.
+            var mirage = added.Single(e => e.GetComponent<MirageCopies>() != null).GetComponent<MirageCopies>();
+            Assert.AreEqual(2, mirage.Copies.Length);
+            Assert.IsTrue(mirage.Copies.All(c => c.GetComponentInChildren<Collider2D>(true) == null), "shots pass through");
+            Assert.IsNull(mirage.transform.Find("Copy0/Shadow"));
+
+            // Bone snakes in every level of the sector.
+            foreach (LevelDefinition level in sector)
+                Assert.GreaterOrEqual(level.waves.Count(w => w.enemy.GetComponent<SnakeMovement>() != null &&
+                    w.count >= 14 && w.enemy.name.StartsWith("EnemyBone")), 5, level.title);
+
+            var seen = new System.Collections.Generic.HashSet<Enemy>();
+            foreach (LevelDefinition level in sector)
+            {
+                int before = seen.Count;
+                seen.UnionWith(level.waves.Select(w => w.enemy));
+                Assert.Greater(seen.Count, before, $"{level.title} adds something new");
+            }
         }
 
         [Test]

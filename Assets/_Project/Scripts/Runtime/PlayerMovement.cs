@@ -14,6 +14,8 @@ namespace Game
         public PlayerConfig Config => config;
         /// <summary>Multiplies the keyboard and stick speed (Thrusters upgrade); dragging follows the finger anyway.</summary>
         public float SpeedScale { get; set; } = 1f;
+        /// <summary>Caught in a web (Sector 4): below 1 slows keys, stick and dragging alike.</summary>
+        public float SlowScale { get; set; } = 1f;
 
         void Awake() => _move = InputSystem.actions.FindAction("Player/Move", true);
 
@@ -27,14 +29,14 @@ namespace Game
             {
                 Vector2 delta = pointer.delta.ReadValue();
                 if (delta != Vector2.zero)
-                    SetPosition((Vector2)transform.position + screen.ScreenDeltaToWorld(delta) * config.dragSensitivity);
+                    SetPosition((Vector2)transform.position + screen.ScreenDeltaToWorld(delta) * (config.dragSensitivity * SlowScale));
             }
             else Move(_move.ReadValue<Vector2>(), Time.deltaTime);
         }
 
         public void Move(Vector2 input, float deltaTime)
         {
-            Vector2 step = Vector2.ClampMagnitude(input, 1f) * (config.moveSpeed * SpeedScale * deltaTime);
+            Vector2 step = Vector2.ClampMagnitude(input, 1f) * (config.moveSpeed * SpeedScale * SlowScale * deltaTime);
             SetPosition((Vector2)transform.position + step);
         }
 

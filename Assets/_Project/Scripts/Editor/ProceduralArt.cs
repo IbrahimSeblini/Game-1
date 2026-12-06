@@ -155,6 +155,70 @@ namespace Game.EditorTools
                 return c;
             });
 
+        /// <summary>
+        /// One world unit of ghost web strand, drawn tiled along its length: a pale thread in a faint green glow, with a
+        /// bead of dew every unit. Full-rect, so a sprite renderer can tile it.
+        /// </summary>
+        public static Sprite WebStrand()
+        {
+            const int w = PixelsPerUnit, h = 16;
+            Color thread = Hex("#E6FFF0"), glow = Hex("#7CFFB0");
+            var pixels = new Color32[w * h];
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    // A slight sag between beads, so the line reads as silk rather than a laser.
+                    float centre = h / 2f - 0.5f + Mathf.Sin(x / (float)w * Mathf.PI) * 1.2f;
+                    float d = Mathf.Abs(y - centre), bead = Mathf.Abs(x - w / 2f);
+                    Color c = Color.clear;
+                    if (bead < 2.5f && d < 2.5f) c = thread;
+                    else if (d < 0.75f) { c = thread; c.a = 0.9f; }
+                    else if (d < 3.5f) { c = glow; c.a = 0.28f * (1f - d / 3.5f) + 0.06f; }
+                    pixels[y * w + x] = c;
+                }
+            return Save("VFX", "web_strand", w, h, pixels, true);
+        }
+
+        /// <summary>Ghost web clinging to the caught ship: spokes and rings, see-through.</summary>
+        public static Sprite WebNet() => Paint("web_net", 80, 80, (x, y) =>
+        {
+            float r = Mathf.Sqrt(x * x + y * y);
+            if (r > 38f) return Color.clear;
+            float angle = Mathf.Atan2(y, x) * Mathf.Rad2Deg;
+            bool spoke = Mathf.Abs(Mathf.DeltaAngle(angle, Mathf.Round(angle / 45f) * 45f)) * Mathf.Deg2Rad * r < 0.8f;
+            // Rings that sag between the spokes, as a real web does.
+            float sag = Mathf.Abs(Mathf.Sin(angle * Mathf.Deg2Rad * 4f)) * 2f;
+            bool ring = r > 8f && Mathf.Repeat(r + sag, 9f) < 1.1f;
+            if (!spoke && !ring) return Color.clear;
+            Color c = Hex("#DFFFEA");
+            c.a = Mathf.Lerp(0.85f, 0.35f, r / 38f);
+            return c;
+        });
+
+        /// <summary>
+        /// A ghost copy of a machine picture (a revenant): its shading recoloured in ghost greens, the brightest parts
+        /// left nearly white.
+        /// </summary>
+        public static Sprite Ghost(string sourcePath, string name)
+        {
+            var source = new Texture2D(2, 2);
+            source.LoadImage(File.ReadAllBytes(sourcePath));
+            int w = source.width, h = source.height;
+            Color32[] pixels = source.GetPixels32();
+            UnityEngine.Object.DestroyImmediate(source);
+            Color dark = Hex("#0B2A1C"), mid = Hex("#3FCB86"), light = Hex("#E4FFF0");
+            for (int i = 0; i < pixels.Length; i++)
+            {
+                if (pixels[i].a == 0) continue;
+                Color c = pixels[i];
+                float v = c.r * 0.3f + c.g * 0.59f + c.b * 0.11f;
+                Color g = v < 0.5f ? Color.Lerp(dark, mid, v * 2f) : Color.Lerp(mid, light, v * 2f - 1f);
+                g.a = c.a;
+                pixels[i] = g;
+            }
+            return Save("Sprites", name, w, h, pixels);
+        }
+
         /// <summary>The rim of a marked spot, one world unit across.</summary>
         public static Sprite MarkRing() => Paint("mark_ring", PixelsPerUnit, PixelsPerUnit, (x, y) =>
         {

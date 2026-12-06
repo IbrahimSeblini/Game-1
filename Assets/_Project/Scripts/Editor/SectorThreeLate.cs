@@ -25,37 +25,47 @@ namespace Game.EditorTools
             public Enemy Head, Link;
         }
 
-        static Vector2 P(float x, float y) => new(x, y);
+        internal static Vector2 P(float x, float y) => new(x, y);
 
-        /// <summary>A snake on its own path. Paths are written coming in on the left.</summary>
-        static Serpent SerpentPrefabs(string name, Bullet shard, params Vector2[] points)
+        /// <summary>A crystal snake on its own path. Paths are written coming in on the left.</summary>
+        static Serpent SerpentPrefabs(string name, Bullet shard, params Vector2[] points) =>
+            SerpentPrefabs(name, "Serpent", "serpent", shard, (10, 18), (3, 3), points);
+
+        /// <summary>
+        /// A snake of one <paramref name="kind"/> (its data and prefab names) and <paramref name="picture"/> (its art) on
+        /// its own path: head and wagon hit points and gold as given (used when the data is first made or reset).
+        /// </summary>
+        internal static Serpent SerpentPrefabs(string name, string kind, string picture, Bullet bullet,
+            (int hitPoints, int gold) headStats, (int hitPoints, int gold) linkStats, params Vector2[] points)
         {
             SnakePathConfig path = Data<SnakePathConfig>($"SnakePath{name}", c =>
             {
                 c.points = points;
                 c.speed = SnakeSpeed;
             });
-            var head = Data<EnemyConfig>("EnemySerpentHead", c =>
+            var head = Data<EnemyConfig>($"Enemy{kind}Head", c =>
             {
-                c.hitPoints = 10; c.fallSpeed = 0f; c.contactDamage = 3; c.specialCharge = 0.1f; c.gold = 18;
+                c.hitPoints = headStats.hitPoints; c.fallSpeed = 0f; c.contactDamage = 3; c.specialCharge = 0.1f;
+                c.gold = headStats.gold;
                 c.firstShotDelay = 1.2f; c.shotInterval = 2.2f; c.telegraphTime = 0.4f;
-                c.bulletSpeed = 5.2f; c.bulletDamage = 1; c.bulletCount = 3; c.spreadAngle = 36f; c.bulletPrefab = shard;
+                c.bulletSpeed = 5.2f; c.bulletDamage = 1; c.bulletCount = 3; c.spreadAngle = 36f; c.bulletPrefab = bullet;
             });
-            var link = Data<EnemyConfig>("EnemySerpentLink", c =>
+            var link = Data<EnemyConfig>($"Enemy{kind}Link", c =>
             {
-                c.hitPoints = 3; c.fallSpeed = 0f; c.contactDamage = 2; c.specialCharge = 0.015f; c.gold = 3;
+                c.hitPoints = linkStats.hitPoints; c.fallSpeed = 0f; c.contactDamage = 2; c.specialCharge = 0.015f;
+                c.gold = linkStats.gold;
                 c.bulletPrefab = null;
             });
             const float linkScale = 0.8f;
             return new Serpent
             {
-                Head = SectorTwo.Prefab($"EnemySerpentHead{name}", SectorTwo.Picture("enemy_serpent_head"), head, 0.5f,
+                Head = SectorTwo.Prefab($"Enemy{kind}Head{name}", SectorTwo.Picture($"enemy_{picture}_head"), head, 0.5f,
                     1.2f, (go, _, warning) =>
                     {
                         Set(go.AddComponent<SnakeMovement>(), ("path", path));
                         SectorTwo.Shooter(go, warning);
                     }),
-                Link = SectorTwo.Prefab($"EnemySerpentLink{name}", SectorTwo.Picture("enemy_serpent_link"), link, 0.4f,
+                Link = SectorTwo.Prefab($"Enemy{kind}Link{name}", SectorTwo.Picture($"enemy_{picture}_link"), link, 0.4f,
                     0.6f, (go, body, _) =>
                     {
                         body.transform.localScale = new Vector3(linkScale, linkScale, 1f);
@@ -68,7 +78,7 @@ namespace Game.EditorTools
         /// One whole snake at <paramref name="time"/>: the head, then its wagons one behind the other. A negative x comes
         /// in on the left. The reward drops if (almost) every wagon is destroyed.
         /// </summary>
-        static void Snake(Waves w, float time, Serpent serpent, float x, Pickup reward = null)
+        internal static void Snake(Waves w, float time, Serpent serpent, float x, Pickup reward = null)
         {
             w.Add(time, serpent.Head, 1, 0, x);
             w.Add(time + NeckSpacing / SnakeSpeed, serpent.Link, SnakeLinks, LinkSpacing / SnakeSpeed, x, 0f, reward);

@@ -59,6 +59,7 @@ namespace Game
             if (prefab.TryGetComponent(out SplitOnDeath split)) Prewarm(split.Config.piece, count * split.Config.count);
             if (prefab.TryGetComponent(out MineLayer layer)) Prewarm(layer.Config.mine, count * 3);
             if (prefab.TryGetComponent(out PylonPair pair)) Prewarm(pair.Config.partner, count);
+            if (prefab.TryGetComponent(out WebSpinner web)) pools.For(web.Config.strandPrefab).Prewarm(count);
             foreach (IFiresBullets part in prefab.GetComponents<IFiresBullets>())
                 if (part.BulletPrefab != null) pools.For(part.BulletPrefab).Prewarm(config.bulletPrewarm);
             if (!prefab.TryGetComponent(out BossBrain boss)) return;
