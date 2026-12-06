@@ -12,8 +12,8 @@ namespace Game
     }
 
     /// <summary>
-    /// A disk thrower (Slinger, Sower): how often it throws, the spinning disk, and the bomblets the disk bursts into,
-    /// which skid out, mark their spot, then blow up.
+    /// A disk thrower (Slinger, Harrower): how often it throws, the spinning disk, and the pieces the disk bursts into,
+    /// which fly off, each its own way.
     /// </summary>
     [CreateAssetMenu(menuName = "Game/Disk Config")]
     public class DiskConfig : ScriptableObject
@@ -35,19 +35,13 @@ namespace Game
         [Tooltip("The disk always flies at least this far before it bursts.")]
         [Min(0)] public float minFlight = 3f;
 
-        [Header("Bomblets")]
-        public Bomblet bombletPrefab;
-        [Min(1)] public int bomblets = 4;
+        [Header("Pieces")]
+        [Tooltip("The small bullet each piece of the burst is.")]
+        public Bullet piecePrefab;
+        [Min(1)] public int pieces = 4;
         [Tooltip("0: a + (up, down, left, right); 45: an X.")]
         public float turn = 45f;
-        [Tooltip("How far each bomblet skids from the burst.")]
-        [Min(0)] public float skidDistance = 1.6f;
-        [Min(0.01f)] public float skidTime = 0.35f;
-        [Tooltip("After the skid, it blinks this long before it blows up.")]
-        [Min(0)] public float fuseTime = 0.8f;
-        [Min(1)] public float blinksPerSecond = 10f;
-        [Min(0.1f)] public float blastRadius = 0.9f;
-        [Tooltip("The blast hurts while it shows.")]
-        [Min(0.01f)] public float blastTime = 0.2f;
+        [Min(0.1f)] public float pieceSpeed = 5f;
+        [Min(1)] public int pieceDamage = 1;
     }
 }

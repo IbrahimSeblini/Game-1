@@ -340,9 +340,10 @@ Owner agreed; the concept files were deleted (2026-12-05).
 - Not checked: levels 16-17 by hand, gamepad, Sector 1-3 tests.
 
 ## Milestone 8a2 (owner, after playtesting 16-17: harder, keep moving, 2 disk throwers, more snakes) — done
-- Slinger (hovers, throws a spinning disk at the ship) and Harrower (crosses high, drops disks down to the ship's
-  height). A disk bursts into 4 bomblets (X / +) that skid out, mark their spot, blink and blow up; the middle of the
-  burst is safe; a disk that hits the ship does not burst. Data: DiskConfig SlingerDisk / HarrowerDisk.
+- Slinger (hovers, throws a small spinning disk at the ship) and Harrower (crosses high, drops disks down to the
+  ship's height). The disk bursts into 4 small pieces (X / +) that fly off their own ways like ordinary shots; a
+  disk that hits the ship does not burst. Data: DiskConfig SlingerDisk / HarrowerDisk. (First version: bomblets that
+  skid out, mark a spot and explode in a big circle; owner asked for pieces that fly off instead, difficulty kept.)
   (The name Sower was taken by Sector 2's enemy.)
 - Bone snakes: two new paths through the ship's space (BoneLow sweep, BoneZig down the whole screen), 15-16 per
   level, some two at once; the bone head fires sooner and more often (tuneHead hook; Sector 3 snakes unchanged).

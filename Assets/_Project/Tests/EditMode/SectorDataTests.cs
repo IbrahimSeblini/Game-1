@@ -228,8 +228,8 @@ namespace Game.Tests.EditMode
             Assert.IsTrue(mirage.Copies.All(c => c.GetComponentInChildren<Collider2D>(true) == null), "shots pass through");
             Assert.IsNull(mirage.transform.Find("Copy0/Shadow"));
 
-            // Two disk throwers (owner, after the first playtest): disks that burst into four bomblets; the Slinger
-            // throws at the ship, the Harrower bombs straight down along its path.
+            // Two disk throwers (owner, after the first playtest): a small disk that bursts into four pieces flying
+            // off their own ways; the Slinger throws at the ship, the Harrower bombs straight down along its path.
             var throwers = added.Where(e => e.GetComponent<DiskThrower>() != null).ToList();
             Assert.AreEqual(2, throwers.Count);
             Assert.That(throwers.Select(e => e.GetComponent<DiskThrower>().Config.aim),
@@ -237,11 +237,11 @@ namespace Game.Tests.EditMode
             foreach (Enemy thrower in throwers)
             {
                 DiskConfig disk = thrower.GetComponent<DiskThrower>().Config;
-                Assert.AreEqual(4, disk.bomblets, thrower.name);
+                Assert.AreEqual(4, disk.pieces, thrower.name);
                 Assert.IsNotNull(disk.diskPrefab.GetComponent<DiskSplit>(), thrower.name);
                 Assert.IsTrue(disk.diskPrefab.Hostile, thrower.name);
-                Assert.IsNotNull(disk.bombletPrefab, thrower.name);
-                Assert.Greater(disk.skidDistance, disk.blastRadius, $"{thrower.name}: the middle of the burst is safe");
+                Assert.Less(disk.diskPrefab.transform.localScale.x, 1f, $"{thrower.name}: a small disk");
+                Assert.IsTrue(disk.piecePrefab.Hostile, thrower.name);
             }
 
             // Bone snakes in every level of the sector (owner: more of them), some two at once.

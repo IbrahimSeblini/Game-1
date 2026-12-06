@@ -174,14 +174,13 @@ namespace Game.Tests.PlayMode
             Assert.IsFalse(copy.gameObject.activeInHierarchy, "the copies vanish with it");
         }
 
-        static Bomblet[] LiveBomblets() =>
-            Object.FindObjectsByType<Bomblet>().Where(b => b.Marked || b.Blasting).ToArray();
+        static Bullet[] Pieces() => Hostile().Where(b => b.name.StartsWith("EnemyPiece")).ToArray();
 
-        static Vector2 Middle(Bomblet[] bomblets) =>
-            bomblets.Aggregate(Vector2.zero, (sum, b) => sum + b.Centre) / bomblets.Length;
+        static Vector2 Middle(Bullet[] pieces) =>
+            pieces.Aggregate(Vector2.zero, (sum, b) => sum + (Vector2)b.transform.position) / pieces.Length;
 
         [UnityTest]
-        public IEnumerator Slinger_ThrowsADisk_ThatBurstsIntoFourBomblets_WhereTheShipWas_AndTheyBlowUp()
+        public IEnumerator Slinger_ThrowsASmallDisk_ThatBurstsIntoFourPieces_FlyingOffInAnX_WhereTheShipWas()
         {
             Vector2 aimedAt = new(-2f, -6f);
             _player.transform.position = aimedAt;
@@ -192,30 +191,23 @@ namespace Game.Tests.PlayMode
             yield return WaitUntil(() => thrown, 10f);
             Assert.IsTrue(thrown, "it throws");
             Bullet disk = Hostile().Single(b => b.GetComponent<DiskSplit>() != null);
+            Assert.Less(disk.transform.localScale.x, 1f, "a small disk");
             // Out of the way: the disk flies on to where the ship was.
             _player.transform.position = new Vector3(5f, -11f, 0f);
 
-            yield return WaitUntil(() => LiveBomblets().Length > 0, 4f);
+            yield return WaitUntil(() => Pieces().Length > 0, 4f);
             Assert.IsFalse(disk.gameObject.activeInHierarchy, "the disk is gone");
-            Bomblet[] bomblets = LiveBomblets();
-            Assert.AreEqual(4, bomblets.Length, "four bomblets");
-            Assert.Less(Vector2.Distance(Middle(bomblets), aimedAt), 0.5f, "around where the ship was");
-            DiskConfig config = thrower.Config;
-            foreach (Bomblet b in bomblets)
+            Bullet[] pieces = Pieces();
+            Assert.AreEqual(4, pieces.Length, "four pieces");
+            Assert.Less(Vector2.Distance(Middle(pieces), aimedAt), 0.6f, "around where the ship was");
+            foreach (Bullet piece in pieces)
             {
-                Vector2 off = b.Centre - Middle(bomblets);
-                Assert.AreEqual(config.skidDistance, off.magnitude, 0.05f);
-                Assert.AreEqual(Mathf.Abs(off.x), Mathf.Abs(off.y), 0.05f, "in an X");
+                Vector2 v = piece.Velocity;
+                Assert.Greater(v.magnitude, 1f, "it flies off");
+                Assert.AreEqual(Mathf.Abs(v.x), Mathf.Abs(v.y), 0.05f, "in an X");
             }
-
-            // Sitting on one spot when it blows up hurts.
-            _player.Invulnerable = false;
-            int health = _player.Current;
-            _player.transform.position = bomblets[0].Centre;
-            yield return WaitUntil(() => _player.Current < health, config.skidTime + config.fuseTime + 0.5f);
-            Assert.Less(_player.Current, health, "the blast hurts");
-            yield return WaitUntil(() => LiveBomblets().Length == 0, 1f);
-            Assert.AreEqual(0, LiveBomblets().Length, "then they are gone");
+            Assert.AreEqual(4, pieces.Select(b => Mathf.Sign(b.Velocity.x) + 3f * Mathf.Sign(b.Velocity.y)).Distinct().Count(),
+                "each its own way");
         }
 
         [UnityTest]
@@ -232,7 +224,7 @@ namespace Game.Tests.PlayMode
             yield return WaitUntil(() => _player.Current < health, 4f);
             Assert.Less(_player.Current, health, "the disk hits the ship standing still");
             yield return new WaitForSeconds(0.5f);
-            Assert.AreEqual(0, LiveBomblets().Length, "and does not burst");
+            Assert.AreEqual(0, Pieces().Length, "and does not burst");
         }
 
         [UnityTest]
@@ -252,14 +244,14 @@ namespace Game.Tests.PlayMode
             Assert.LessOrEqual(Mathf.Abs(throwsAt[0]), thrower.Config.throwWithinX + 0.01f, "not from off screen");
 
             // The first disk bursts before the second one does.
-            yield return WaitUntil(() => LiveBomblets().Length >= 4, 3f);
-            Bomblet[] first = LiveBomblets();
+            yield return WaitUntil(() => Pieces().Length >= 4, 3f);
+            Bullet[] first = Pieces();
             Assert.AreEqual(4, first.Length);
             Vector2 middle = Middle(first);
-            Assert.AreEqual(shipY, middle.y, 0.3f, "at the ship's height");
-            Assert.AreEqual(throwsAt[0], middle.x, 0.3f, "straight below where it was thrown");
-            Assert.AreEqual(2, first.Count(b => Mathf.Abs(b.Centre.x - middle.x) < 0.05f), "a +: two above each other");
-            Assert.AreEqual(2, first.Count(b => Mathf.Abs(b.Centre.y - middle.y) < 0.05f), "and two side by side");
+            Assert.AreEqual(shipY, middle.y, 0.5f, "at the ship's height");
+            Assert.AreEqual(throwsAt[0], middle.x, 0.5f, "straight below where it was thrown");
+            Assert.AreEqual(2, first.Count(b => Mathf.Abs(b.Velocity.x) < 0.01f), "a +: two up and down");
+            Assert.AreEqual(2, first.Count(b => Mathf.Abs(b.Velocity.y) < 0.01f), "and two left and right");
         }
 
         [UnityTest]

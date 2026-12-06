@@ -28,7 +28,7 @@ namespace Game.EditorTools
             {
                 Enemy ghost = HoundGhostPrefab(bullet);
                 Bullet disk = DiskPrefab();
-                Bomblet bomblet = BombletPrefab();
+                Bullet piece = PiecePrefab();
                 return new Cast
                 {
                     Bullet = bullet,
@@ -37,8 +37,8 @@ namespace Game.EditorTools
                     Hound = HoundPrefab(ghost, bullet),
                     Weaver = WeaverPrefab(bullet),
                     Mirage = MiragePrefab(bullet),
-                    Slinger = SlingerPrefab(disk, bomblet),
-                    Harrower = HarrowerPrefab(disk, bomblet),
+                    Slinger = SlingerPrefab(disk, piece),
+                    Harrower = HarrowerPrefab(disk, piece),
                     // Down the middle in wide swings, then out low.
                     Drop = Bone("BoneDrop", bullet, P(-3f, 14.4f), P(-3.5f, 10f), P(3.5f, 7.5f), P(-3.5f, 4.5f),
                         P(3.5f, 1.5f), P(-3f, -1.5f), P(0f, -3.5f), P(9.2f, -3f)),
@@ -269,11 +269,10 @@ namespace Game.EditorTools
         }
 
         /// <summary>
-        /// The Slinger: hovers and throws a spinning disk at the ship. Where the ship was, the disk bursts into four
-        /// bomblets that skid out in an X, mark their spots and blow up: standing still is hit by the disk, drifting
-        /// near is caught in a blast.
+        /// The Slinger: hovers and throws a small spinning disk at the ship. Where the ship was, the disk bursts into four
+        /// pieces that fly off in an X: standing still is hit by the disk, and the pieces sweep the space around it.
         /// </summary>
-        static Enemy SlingerPrefab(Bullet disk, Bomblet bomblet)
+        static Enemy SlingerPrefab(Bullet disk, Bullet piece)
         {
             var config = Data<EnemyConfig>("EnemySlinger", c =>
             {
@@ -285,12 +284,11 @@ namespace Game.EditorTools
                 c.stopHeight = new Vector2(6.5f, 10f); c.brakeDistance = 3f; c.strafeAmplitude = 1.2f;
                 c.strafeFrequency = 0.45f; c.maxCentreX = 4.5f; c.stayTime = 10f; c.leaveSpeed = 4f; c.leaveSink = 0.3f;
             });
-            DiskConfig throwing = DiskData("SlingerDisk", disk, bomblet, c =>
+            DiskConfig throwing = DiskData("SlingerDisk", disk, piece, c =>
             {
                 c.firstDelay = 0.9f; c.interval = 2.1f; c.telegraphTime = 0.5f; c.aim = DiskAim.AtShip;
                 c.diskSpeed = 6.5f; c.minFlight = 3f;
-                c.bomblets = 4; c.turn = 45f; c.skidDistance = 1.8f; c.skidTime = 0.35f; c.fuseTime = 0.6f;
-                c.blastRadius = 1.05f; c.blastTime = 0.2f;
+                c.pieces = 4; c.turn = 45f; c.pieceSpeed = 5.2f;
             });
             const float scale = 1.25f;
             return SectorTwo.Prefab("EnemySlinger", SectorTwo.Picture("enemy_slinger"), config, 0.46f * scale, 1.3f,
@@ -305,9 +303,9 @@ namespace Game.EditorTools
 
         /// <summary>
         /// The Harrower: a bone bomber that crosses high from one side, dropping disks straight down to the ship's height
-        /// as it goes. Each bursts into four bomblets in a +: a bombing run along its path.
+        /// as it goes. Each bursts into four pieces flying in a +: a bombing run along its path.
         /// </summary>
-        static Enemy HarrowerPrefab(Bullet disk, Bomblet bomblet)
+        static Enemy HarrowerPrefab(Bullet disk, Bullet piece)
         {
             var config = Data<EnemyConfig>("EnemyHarrower", c =>
             {
@@ -319,12 +317,11 @@ namespace Game.EditorTools
                 c.entryX = 9.2f; c.height = new Vector2(6f, 9.5f); c.speed = new Vector2(2.6f, 3.2f);
                 c.climb = new Vector2(-0.3f, 0.3f); c.waveAmplitude = 0.3f; c.waveFrequency = 0.7f;
             });
-            DiskConfig throwing = DiskData("HarrowerDisk", disk, bomblet, c =>
+            DiskConfig throwing = DiskData("HarrowerDisk", disk, piece, c =>
             {
                 c.firstDelay = 0.4f; c.interval = 1.1f; c.telegraphTime = 0.35f; c.aim = DiskAim.DownToShip;
                 c.throwWithinX = 6.2f; c.diskSpeed = 7.5f; c.minFlight = 3f;
-                c.bomblets = 4; c.turn = 0f; c.skidDistance = 2.1f; c.skidTime = 0.35f; c.fuseTime = 0.6f;
-                c.blastRadius = 1f; c.blastTime = 0.2f;
+                c.pieces = 4; c.turn = 0f; c.pieceSpeed = 5.2f;
             });
             const float scale = 1.45f;
             return SectorTwo.Prefab("EnemyHarrower", SectorTwo.Picture("enemy_harrower"), config, 0.5f * scale, 1.6f,
@@ -337,22 +334,22 @@ namespace Game.EditorTools
                 });
         }
 
-        static DiskConfig DiskData(string name, Bullet disk, Bomblet bomblet, System.Action<DiskConfig> init)
+        static DiskConfig DiskData(string name, Bullet disk, Bullet piece, System.Action<DiskConfig> init)
         {
             DiskConfig config = Data(name, init);
             // Prefabs are rebuilt every time, so the references are reassigned even when the numbers are kept.
             config.diskPrefab = disk;
-            config.bombletPrefab = bomblet;
+            config.piecePrefab = piece;
             EditorUtility.SetDirty(config);
             return config;
         }
 
-        /// <summary>The thrown disk: a hostile bullet that spins and bursts into bomblets at the end of its flight.</summary>
+        /// <summary>The thrown disk: a hostile bullet that spins and bursts into pieces at the end of its flight.</summary>
         static Bullet DiskPrefab()
         {
-            const float scale = 1.1f;
+            const float scale = 0.8f;
             string path = AssetDatabase.GetAssetPath(BulletPrefab("EnemyDisk", SectorTwo.Picture("bullet_disk"), true,
-                0.26f));
+                0.2f));
             GameObject root = PrefabUtility.LoadPrefabContents(path);
             root.transform.localScale = new Vector3(scale, scale, 1f);
             Set(root.AddComponent<Spin>(), ("degreesPerSecond", -540f));
@@ -362,37 +359,17 @@ namespace Game.EditorTools
             return AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponent<Bullet>();
         }
 
-        /// <summary>
-        /// A bomblet: the bomb that skids out, the marked spot (ring and filling disc, as the Mortar's), and the blast,
-        /// which hurts while it shows. Ring, disc and blast are one unit wide at scale 1.
-        /// </summary>
-        static Bomblet BombletPrefab()
+        /// <summary>One piece of a burst: a small spinning bomb that flies off its own way like any shot.</summary>
+        static Bullet PiecePrefab()
         {
-            const int glowPixels = 32;
-            var go = new GameObject("Bomblet");
-            GameObject ring = Child(go, "Mark");
-            AddSprite(ring, ProceduralArt.MarkRing(), EnemyOrder - 4);
-            GameObject fill = Child(go, "MarkFill");
-            AddSprite(fill, ProceduralArt.MarkFill(), EnemyOrder - 5);
-            GameObject bomb = Child(go, "Bomb");
-            bomb.transform.localScale = new Vector3(0.75f, 0.75f, 1f);
-            SpriteRenderer picture = AddSprite(bomb, SectorTwo.Picture("bomblet"), EnemyShotOrder);
-            // Its own body, on the enemy shot layer, so that it hurts the ship and is never taken for an enemy.
-            GameObject blast = Child(go, "Blast");
-            blast.layer = EnemyShot;
-            var circle = blast.AddComponent<CircleCollider2D>();
-            circle.isTrigger = true;
-            circle.radius = 0.5f;
-            AddKinematicBody(blast);
-            blast.AddComponent<Hazard>();
-            GameObject flash = Child(blast, "Flash");
-            float flashScale = 1f / ((float)glowPixels / ProceduralArt.PixelsPerUnit);
-            flash.transform.localScale = new Vector3(flashScale, flashScale, 1f);
-            AddSprite(flash, ProceduralArt.Glow("glow_blast", glowPixels, Hex("#FF3CC8")), EnemyShotOrder - 1);
-            blast.SetActive(false);
-            Set(go.AddComponent<Bomblet>(), ("bomb", bomb.transform), ("bombPicture", picture), ("ring", ring.transform),
-                ("fill", fill.transform), ("blast", blast.transform));
-            return SavePrefab(go, "Bomblet").GetComponent<Bomblet>();
+            const float scale = 0.55f;
+            string path = AssetDatabase.GetAssetPath(BulletPrefab("EnemyPiece", SectorTwo.Picture("bomblet"), true, 0.14f));
+            GameObject root = PrefabUtility.LoadPrefabContents(path);
+            root.transform.localScale = new Vector3(scale, scale, 1f);
+            Set(root.AddComponent<Spin>(), ("degreesPerSecond", 360f));
+            PrefabUtility.SaveAsPrefabAsset(root, path);
+            PrefabUtility.UnloadPrefabContents(root);
+            return AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponent<Bullet>();
         }
 
         // ------------------------------------------------------------------------------------------ levels
@@ -492,7 +469,7 @@ namespace Game.EditorTools
             w.Add(13, c.Hound, 1, 0, 0f);
             w.Add(17, c.Wisp, 7, 0.4f, 0f, 0f, power);
             w.Add(22, c.Hound, 2, 1.2f, -0.6f, 1.2f);
-            // The Slinger, alone first: its disk bursts into four bomblets where the ship was.
+            // The Slinger, alone first: its disk bursts into four pieces where the ship was.
             w.Add(30, c.Slinger, 1, 0, 0.3f);
             w.Add(36, c.Wisp, 7, 0.4f, -0.6f, 0f, power);
             w.Add(44, c.Hound, 3, 0.8f, 0.6f, -0.6f);

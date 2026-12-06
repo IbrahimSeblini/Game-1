@@ -13,8 +13,8 @@ GameObject:
   - component: {fileID: 6621980613496490094}
   - component: {fileID: 8488241454091093746}
   - component: {fileID: 6149635746357931997}
-  - component: {fileID: 5800336249368690040}
-  - component: {fileID: 4339496680741774857}
+  - component: {fileID: 399427571478181282}
+  - component: {fileID: 4643688600345214560}
   m_Layer: 11
   m_Name: EnemyDisk
   m_TagString: Untagged
@@ -32,7 +32,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.1, y: 1.1, z: 1}
+  m_LocalScale: {x: 0.8, y: 0.8, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -131,7 +131,7 @@ CircleCollider2D:
   m_CompositeOperation: 0
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
-  m_Radius: 0.26
+  m_Radius: 0.2
 --- !u!50 &8488241454091093746
 Rigidbody2D:
   serializedVersion: 5
@@ -175,7 +175,7 @@ MonoBehaviour:
   despawnHalfHeight: 14.2
   hostile: 1
   criticalSprite: {fileID: 0}
---- !u!114 &5800336249368690040
+--- !u!114 &399427571478181282
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -188,7 +188,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Game.Runtime::Game.Spin
   degreesPerSecond: -540
---- !u!114 &4339496680741774857
+--- !u!114 &4643688600345214560
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
