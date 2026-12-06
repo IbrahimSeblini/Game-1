@@ -131,7 +131,7 @@ namespace Game.EditorTools
                 ("title", title), ("subtitle", subtitle));
 
             // ---- Menus, inside the play area so they work the same on a phone.
-            GameObject pausePanel = Menu(ui, area, "PausePanel", new Vector2(0, 40), new Vector2(640, 900),
+            GameObject pausePanel = Menu(ui, area, "PausePanel", new Vector2(0, 10), new Vector2(640, 960),
                 "PAUSED", new Vector2(0, 418));
             Transform pause = pausePanel.transform;
             Button resume = ui.Button(pause, "Resume", Middle, new Vector2(0, 300));
@@ -140,9 +140,9 @@ namespace Game.EditorTools
             Button quit = ui.Button(pause, "Quit game", Middle, new Vector2(0, 12));
 
             ui.Body(pause, "LevelsHeading", new Vector2(0, -68), 28, UiFactory.Gold).text = "LEVELS";
-            LevelPicker(ui, pause, new Vector2(0, -194), null, director);
+            LevelPicker(ui, pause, new Vector2(0, -222), null, director);
 
-            TMP_Text help = ui.Body(pause, "Help", new Vector2(0, -360), 18, UiFactory.Dim);
+            TMP_Text help = ui.Body(pause, "Help", new Vector2(0, -405), 18, UiFactory.Dim);
             help.text = "Fly: drag, WASD or arrows\nStar Lance: Space or right click\nPause: Esc or P";
             help.lineSpacing = 15f;
             ((RectTransform)help.transform).sizeDelta = new Vector2(600, 100);
@@ -196,13 +196,13 @@ namespace Game.EditorTools
         }
 
         /// <summary>
-        /// Level buttons, five to a row (one row per sector, then the developer boss tests). Give the catalog on the
+        /// Level buttons, five to a row (one row per sector, then the developer boss tests): room for five rows. Give the catalog on the
         /// title screen; in a level, the director (to mark the level being played).
         /// </summary>
         public static void LevelPicker(UiFactory ui, Transform parent, Vector2 position, LevelCatalog catalog,
             LevelDirector director)
         {
-            RectTransform rows = UiFactory.Box(parent, "Levels", Middle, position, new Vector2(560, 218), Color.clear);
+            RectTransform rows = UiFactory.Box(parent, "Levels", Middle, position, new Vector2(560, 274), Color.clear);
             var layout = rows.gameObject.AddComponent<GridLayoutGroup>();
             layout.cellSize = new Vector2(96, 50);
             layout.spacing = new Vector2(12, 6);

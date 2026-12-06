@@ -3,7 +3,14 @@ using UnityEngine;
 
 namespace Game
 {
-    public enum BossAttackKind { AimedFan, Ring, Summon, Beam }
+    /// <summary>
+    /// What an attack does. New kinds go at the end: the attacks in saved configs keep their numbers.
+    /// Descend: the boss crosses over the ship, marks its column, drops down it on a thread, fires rings while it
+    /// hangs low, then climbs back (needs a <see cref="BossDescent"/>). Shuffle: it vanishes in mist and comes back
+    /// at another hanging spot among ghost copies of itself (needs <see cref="BossDecoys"/>). Web: strands of web
+    /// fanned out towards the ship that slow it (needs <see cref="BossWebs"/>).
+    /// </summary>
+    public enum BossAttackKind { AimedFan, Ring, Summon, Beam, Descend, Shuffle, Web }
 
     /// <summary>A boss: how it enters and moves, and the attacks of each phase. Hit points are in its EnemyConfig.</summary>
     [CreateAssetMenu(menuName = "Game/Boss Config")]
@@ -48,6 +55,10 @@ namespace Game
                      "the same path first.")]
             public float sweepFrom;
             public float sweepTo;
+            [Tooltip("Descend: the height it drops to (world units).")]
+            public float height;
+            [Tooltip("Its ghost copies (BossDecoys) fire this attack too, from where they hang.")]
+            public bool echo;
         }
 
         [Serializable]
@@ -80,6 +91,9 @@ namespace Game
         public Part[] parts = Array.Empty<Part>();
         [Tooltip("Item dropped where a part is destroyed (a reward mid-fight, and a way back for a weak ship). Optional.")]
         public Pickup partReward;
+        [Tooltip("Item dropped from the boss when a new phase starts: a way back for a weak ship when the boss has no " +
+                 "parts to break. Optional.")]
+        public Pickup phaseReward;
 
         [Header("Attacks")]
         public Bullet bulletPrefab;

@@ -24,8 +24,12 @@ namespace Game
 
         Enemy _enemy;
         Collider2D _core;
-        // Optional: a mirror that also seals the core at times once the parts are gone.
-        BossMirror _mirror;
+        // Optional: what can seal the core for a while (a mirror once the parts are gone, a cloud of mist).
+        ISealsCore[] _seals;
+        // Optional: drops on a thread, hides among copies, spins webs (Queen Mireth).
+        BossDescent _descent;
+        BossDecoys _decoys;
+        BossWebs _webs;
         Transform _target;
         EnemySpawner _spawner;
         Pools _pools;
@@ -40,7 +44,27 @@ namespace Game
         /// <summary>True once it has flown in and started fighting.</summary>
         public bool Engaged { get; private set; }
         /// <summary>Its own weak point can be hit (no part is left to protect it).</summary>
-        public bool CoreExposed => PartsLeft == 0 && (_mirror == null || !_mirror.Closed);
+        public bool CoreExposed => PartsLeft == 0 && !Sealed;
+
+        bool Sealed
+        {
+            get
+            {
+                foreach (ISealsCore seal in _seals)
+                    if (seal.Sealed) return true;
+                return false;
+            }
+        }
+
+        /// <summary>The middle of its side-to-side movement (a boss that hides among copies changes it).</summary>
+        public float AnchorX { get; set; }
+
+        /// <summary>Something else moves it for now (a drop on its thread): the brain leaves it where it is.</summary>
+        public bool Steered { get; set; }
+
+        /// <summary>Where it would be now if nothing else moved it: on its side-to-side path at hover height.</summary>
+        public Vector3 RestPosition =>
+            new(AnchorX + Mathf.Sin(_sway) * config.swayAmplitude, config.hoverHeight, transform.position.z);
 
         /// <summary>Health of the boss and its parts together, from 1 to 0.</summary>
         public float Health01
@@ -76,7 +100,10 @@ namespace Game
         {
             _enemy = GetComponent<Enemy>();
             _core = GetComponent<Collider2D>();
-            _mirror = GetComponent<BossMirror>();
+            _seals = GetComponents<ISealsCore>();
+            _descent = GetComponent<BossDescent>();
+            _decoys = GetComponent<BossDecoys>();
+            _webs = GetComponent<BossWebs>();
         }
 
         public void Arm(Transform target, Pools pools, EnemySpawner spawner, Action fired, LevelDefinition.Difficulty difficulty)
@@ -89,6 +116,8 @@ namespace Game
             _difficulty = difficulty;
             Phase = 0;
             Engaged = false;
+            Steered = false;
+            AnchorX = 0f;
             _sway = 0f;
             _swayScale = config.phases.Length > 0 ? config.phases[0].moveScale : 1f;
             transform.position = new Vector3(0f, config.entryHeight, 0f);
@@ -110,6 +139,11 @@ namespace Game
 
         void Update()
         {
+            if (Steered)
+            {
+                UpdateArmour();
+                return;
+            }
             Vector3 p = transform.position;
             if (!Engaged)
             {
@@ -119,7 +153,7 @@ namespace Game
             else
             {
                 _sway += Time.deltaTime * config.swayFrequency * _swayScale;
-                p.x = Mathf.Sin(_sway) * config.swayAmplitude;
+                p.x = AnchorX + Mathf.Sin(_sway) * config.swayAmplitude;
             }
             transform.position = p;
             UpdateArmour();
@@ -135,14 +169,14 @@ namespace Game
                 bool gone = !_parts[i].gameObject.activeSelf;
                 if (wrecks[i].activeSelf == gone) continue;
                 wrecks[i].SetActive(gone);
-                if (gone) DropReward(_parts[i].transform.position);
+                if (gone) Drop(config.partReward, _parts[i].transform.position);
             }
         }
 
-        void DropReward(Vector3 at)
+        void Drop(Pickup reward, Vector3 at)
         {
-            if (config.partReward == null) return;
-            Pool<Pickup> pool = _pools.For(config.partReward);
+            if (reward == null) return;
+            Pool<Pickup> pool = _pools.For(reward);
             pool.Get(at).Drop(pool.ReleaseAction);
         }
 
@@ -183,6 +217,7 @@ namespace Game
                 Phase = DuePhase;
                 _swayScale = config.phases[Phase].moveScale;
                 PhaseChanged?.Invoke(Phase);
+                Drop(config.phaseReward, transform.position);
                 warning.SetActive(true);
                 yield return Wait(config.phaseChangePause);
                 warning.SetActive(false);
@@ -191,10 +226,18 @@ namespace Game
 
         IEnumerator Perform(BossConfig.Attack attack)
         {
-            if (attack.kind == BossAttackKind.Beam)
+            switch (attack.kind)
             {
-                yield return Beam(attack);
-                yield break;
+                case BossAttackKind.Beam:
+                    yield return Beam(attack);
+                    yield break;
+                case BossAttackKind.Descend:
+                    yield return Descend(attack);
+                    yield break;
+                case BossAttackKind.Shuffle:
+                    if (_decoys != null) yield return _decoys.Shuffle(attack.telegraph);
+                    yield return Wait(attack.pauseAfter / AttackRate);
+                    yield break;
             }
             if (attack.telegraph > 0f && Performer(attack, out Enemy part))
             {
@@ -211,6 +254,26 @@ namespace Game
                 turn += attack.angle;
                 if (v + 1 < attack.volleys) yield return Wait(attack.volleyGap / AttackRate);
             }
+            yield return Wait(attack.pauseAfter / AttackRate);
+        }
+
+        /// <summary>
+        /// Drops on its thread over the ship (its copies fade first), fires its rings while it hangs low, climbs back.
+        /// It always climbs back, even when a new phase is due.
+        /// </summary>
+        IEnumerator Descend(BossConfig.Attack attack)
+        {
+            if (_descent == null) yield break;
+            if (_decoys != null) _decoys.Dismiss();
+            yield return _descent.Drop(attack, _target);
+            float turn = 0f;
+            for (int v = 0; v < attack.volleys && !PhaseDue; v++)
+            {
+                if (TargetAlive) Volley(attack, turn);
+                turn += attack.angle;
+                yield return Wait(attack.volleyGap / AttackRate);
+            }
+            yield return _descent.Climb();
             yield return Wait(attack.pauseAfter / AttackRate);
         }
 
@@ -270,30 +333,43 @@ namespace Game
             if (part != null) part.rotation = Quaternion.Euler(0f, 0f, degrees);
         }
 
+        /// <summary>One volley from the boss, and from each copy too if the attack is echoed.</summary>
         void Volley(BossConfig.Attack attack, float turn)
+        {
+            VolleyFrom(attack, turn, transform.position);
+            if (attack.echo && _decoys != null)
+                for (int i = 0; i < _decoys.Copies.Length; i++)
+                    if (_decoys.Shown(i)) VolleyFrom(attack, turn, _decoys.Copies[i].position);
+            _fired?.Invoke();
+        }
+
+        void VolleyFrom(BossConfig.Attack attack, float turn, Vector2 origin)
         {
             Vector2[] muzzles = attack.muzzles != null && attack.muzzles.Length > 0 ? attack.muzzles : Centre;
             float speed = attack.bulletSpeed * _difficulty.bulletSpeed;
             foreach (Vector2 muzzle in muzzles)
             {
-                Vector2 from = (Vector2)transform.position + muzzle;
+                Vector2 from = origin + muzzle;
+                Vector2 aim = ((Vector2)_target.position - from).normalized;
                 switch (attack.kind)
                 {
                     case BossAttackKind.Summon:
                         if (attack.summon != null) _spawner.Spawn(attack.summon, from);
                         break;
                     case BossAttackKind.Ring:
+                    case BossAttackKind.Descend:
                         for (int i = 0; i < attack.count; i++)
                             Shoot(from, BulletPatterns.Ring(i, attack.count, turn) * speed);
                         break;
+                    case BossAttackKind.Web:
+                        if (_webs != null) _webs.Spin(from, aim, attack.count, attack.angle);
+                        break;
                     default:
-                        Vector2 aim = ((Vector2)_target.position - from).normalized;
                         for (int i = 0; i < attack.count; i++)
                             Shoot(from, BulletPatterns.Fan(aim, i, attack.count, attack.angle) * speed);
                         break;
                 }
             }
-            _fired?.Invoke();
         }
 
         void Shoot(Vector2 from, Vector2 velocity) =>

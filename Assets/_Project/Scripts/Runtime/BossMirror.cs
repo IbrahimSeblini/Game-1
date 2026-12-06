@@ -8,7 +8,7 @@ namespace Game
     /// and can be hit. Before the parts are gone it does nothing (the parts already keep the core sealed).
     /// </summary>
     [RequireComponent(typeof(BossBrain))]
-    public class BossMirror : MonoBehaviour, IEnemyPart, IFiresBullets
+    public class BossMirror : MonoBehaviour, IEnemyPart, IFiresBullets, ISealsCore
     {
         [SerializeField] BossMirrorConfig config;
         [SerializeField] MirrorSurface surface;
@@ -26,6 +26,7 @@ namespace Game
         public Bullet BulletPrefab => config.shardPrefab;
         /// <summary>The mirror is up: the core cannot be hit.</summary>
         public bool Closed => _active && _closed;
+        public bool Sealed => Closed;
 
         void Awake()
         {

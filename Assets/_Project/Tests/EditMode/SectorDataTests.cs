@@ -19,12 +19,12 @@ namespace Game.Tests.EditMode
         const int SectorOneLevels = 5;
 
         [Test]
-        public void Catalog_HasSeventeenLevels_EachFinishedSectorEndingWithItsBoss()
+        public void Catalog_HasTwentyLevels_EachSectorEndingWithItsBoss()
         {
             LevelCatalog catalog = Catalog();
-            Assert.AreEqual(19, catalog.Count);
+            Assert.AreEqual(20, catalog.Count);
             Assert.IsTrue(catalog.levels.All(l => l != null));
-            string[] bosses = { "CAPTAIN GRAX", "SKARVO", "RUVANE" };
+            string[] bosses = { "CAPTAIN GRAX", "SKARVO", "RUVANE", "QUEEN MIRETH" };
             for (int sector = 0; sector < bosses.Length; sector++)
             {
                 Enemy last = catalog.levels[sector * 5 + 4].waves.OrderBy(w => w.time).Last().enemy;
@@ -33,7 +33,7 @@ namespace Game.Tests.EditMode
                 Assert.AreEqual(bosses[sector], catalog.bossTests[sector].waves.Last().enemy.GetComponent<BossBrain>()
                     .Config.pilotName, "one boss test per boss, in order");
             }
-            Assert.AreEqual(3, catalog.levels.Sum(l => l.waves.Count(w => w.enemy.GetComponent<BossBrain>() != null)),
+            Assert.AreEqual(4, catalog.levels.Sum(l => l.waves.Count(w => w.enemy.GetComponent<BossBrain>() != null)),
                 "one boss per sector");
         }
 
@@ -90,6 +90,61 @@ namespace Game.Tests.EditMode
                 a.sweepTo > a.sweepFrom));
             // Both gone: nothing needs them.
             Assert.IsTrue(boss.phases[2].attacks.All(a => a.part == 0));
+        }
+
+        [Test]
+        public void Mireth_DropsOnTheShip_HidesAmongCopies_AndWebs_AndOutlastsRuvane()
+        {
+            LevelDefinition[] levels = Catalog().levels;
+            Enemy mireth = levels[19].waves.OrderBy(w => w.time).Last().enemy;
+            BossConfig boss = mireth.GetComponent<BossBrain>().Config;
+            Assert.AreEqual("QUEEN MIRETH", boss.pilotName);
+            Assert.AreEqual(0, boss.parts.Length, "no parts: the tricks are her own");
+            Assert.IsNotNull(boss.phaseReward, "no parts to break, so each new phase drops power instead");
+            Assert.AreEqual(3, boss.phases.Length);
+            Assert.AreEqual(0, boss.PhaseFor(0.9f));
+            Assert.AreEqual(1, boss.PhaseFor(0.6f));
+            Assert.AreEqual(2, boss.PhaseFor(0.3f));
+
+            // New gameplay (owner: not like the bosses before): she drops into the ship's space, down a marked column.
+            Assert.IsNotNull(mireth.GetComponent<BossDescent>());
+            Assert.IsNotNull(mireth.GetComponent<ColumnWarning>(), "the column she drops down is marked first");
+            Assert.IsTrue(boss.phases.All(p => p.attacks.Any(a => a.kind == BossAttackKind.Descend)), "a drop in every phase");
+            Assert.IsTrue(boss.phases.SelectMany(p => p.attacks).Where(a => a.kind == BossAttackKind.Descend)
+                .All(a => a.height <= 1f && a.telegraph >= 0.8f), "low, and warned");
+            Assert.IsTrue(boss.phases.SelectMany(p => p.attacks).Where(a => a.kind == BossAttackKind.Descend)
+                .All(a => a.volleys > 0 && a.count > 0), "it fires while it hangs low");
+
+            // She hides among two copies once wounded: no hitbox, no shadow, and they fire with her.
+            var decoys = mireth.GetComponent<BossDecoys>();
+            Assert.IsNotNull(decoys);
+            Assert.AreEqual(2, decoys.Copies.Length);
+            Assert.AreEqual(decoys.Copies.Length + 1, decoys.Config.spots.Length, "a spot for her and each copy");
+            Assert.IsTrue(decoys.Copies.All(c => c.GetComponentInChildren<Collider2D>(true) == null), "shots pass through");
+            Assert.IsTrue(decoys.Copies.All(c => c.GetComponentInChildren<DropShadow>(true) == null &&
+                c.Find("Giant/Shadow") == null), "only the real one has a shadow");
+            Assert.LessOrEqual(decoys.Config.copyAlpha, 0.6f, "and the copies are clearly see-through: the real one is solid");
+            Assert.IsFalse(boss.phases[0].attacks.Any(a => a.kind == BossAttackKind.Shuffle), "not before she is hurt");
+            Assert.AreEqual(BossAttackKind.Shuffle, boss.phases[1].attacks[0].kind, "the mist comes with phase 2");
+            Assert.IsTrue(boss.phases.Skip(1).All(p => p.attacks.Any(a => a.echo)), "the copies fire too");
+
+            // Webs that slow the ship, fanned out from her.
+            var webs = mireth.GetComponent<BossWebs>();
+            Assert.IsNotNull(webs);
+            Assert.IsNotNull(webs.Config.web.strandPrefab);
+            Assert.Less(webs.Config.web.slowFactor, 1f);
+            Assert.IsTrue(boss.phases.All(p => p.attacks.Any(a => a.kind == BossAttackKind.Web)));
+
+            // A bit harder than Ruvane (owner): more health in all, attacks coming faster.
+            LevelDefinition ruvaneLevel = levels[14], mirethLevel = levels[19];
+            Enemy ruvane = ruvaneLevel.waves.OrderBy(w => w.time).Last().enemy;
+            BossConfig ruvaneBoss = ruvane.GetComponent<BossBrain>().Config;
+            float ruvaneHealth = (ruvane.Config.hitPoints + ruvaneBoss.parts.Sum(p => p.enemy.Config.hitPoints)) *
+                                 ruvaneLevel.difficulty.health;
+            float mirethHealth = mireth.Config.hitPoints * mirethLevel.difficulty.health;
+            Assert.Greater(mirethHealth, ruvaneHealth);
+            Assert.Greater(boss.attackRate * mirethLevel.difficulty.fireRate,
+                ruvaneBoss.attackRate * ruvaneLevel.difficulty.fireRate);
         }
 
         [Test]
@@ -265,12 +320,14 @@ namespace Game.Tests.EditMode
             Assert.AreEqual("EnemyWisp", ossuary.GetComponent<Launcher>().Config.launched.name);
             Assert.AreEqual(wraith, ossuary.GetComponent<SplitOnDeath>().Config.piece, "its pieces rise as revenants");
 
-            // Bone snakes in every level of the sector (owner: more of them), some two at once.
+            // Bone snakes in every level of the sector (owner: more of them), some two at once. Level 20 has two and a
+            // half minutes before the boss instead of five, so fewer.
             foreach (LevelDefinition level in sector)
             {
                 LevelDefinition.Wave[] snakes = level.waves.Where(w => w.enemy.GetComponent<SnakeMovement>() != null &&
                     w.count >= 14 && w.enemy.name.StartsWith("EnemyBone")).ToArray();
-                Assert.GreaterOrEqual(snakes.Length, 12, level.title);
+                bool boss = level.waves.Any(w => w.enemy.GetComponent<BossBrain>() != null);
+                Assert.GreaterOrEqual(snakes.Length, boss ? 6 : 12, level.title);
                 Assert.GreaterOrEqual(snakes.Select(w => w.enemy).Distinct().Count(), 5, $"{level.title}: every path");
             }
 

@@ -137,10 +137,11 @@ namespace Game.Tests.PlayMode
             Assert.AreEqual(1, LevelProgress.Unlocked);
             Object.FindAnyObjectByType<PauseMenu>().SetPaused(true);
             yield return null;
-            // The nineteen levels, then the developer boss tests, one per boss.
-            Assert.AreEqual(Enumerable.Repeat(true, 22).ToArray(), PickerButtons(22));
+            // The twenty levels, then the developer boss tests, one per boss.
+            Assert.AreEqual(Enumerable.Repeat(true, 24).ToArray(), PickerButtons(24));
             Button[] buttons = GameObject.Find("Levels").GetComponentsInChildren<Button>();
-            CollectionAssert.AreEqual(new[] { "BossTest1", "BossTest2", "BossTest3" }, buttons.Skip(19).Select(b => b.name).ToArray());
+            CollectionAssert.AreEqual(new[] { "BossTest1", "BossTest2", "BossTest3", "BossTest4" },
+                buttons.Skip(20).Select(b => b.name).ToArray());
             Sprite plain = buttons.Last().image.sprite;
             Assert.AreEqual(new[] { "Level1" }, buttons.Where(b => b.image.sprite != plain).Select(b => b.name).ToArray(),
                 "only the level being played is marked");

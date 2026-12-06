@@ -55,18 +55,18 @@ namespace Game.EditorTools
             Picture(area, "Earth", Backgrounds + "earth_planet.png", new Vector2(0, -500), 2.1f,
                 new Color(0.7f, 0.72f, 0.8f));
 
-            UiFactory.Art(area, "Crest", ui.Kit.Emblem, Middle, new Vector2(0, 438), new Vector2(256, 256));
-            ui.Heading(area, "GameName", new Vector2(0, 248), 72, UiFactory.Gold).text = GameName;
+            UiFactory.Art(area, "Crest", ui.Kit.Emblem, Middle, new Vector2(0, 470), new Vector2(256, 256));
+            ui.Heading(area, "GameName", new Vector2(0, 276), 72, UiFactory.Gold).text = GameName;
 
-            Image ship = Picture(area, "Hero", Sprites + "hero_saqrion.png", new Vector2(0, 66), 2f, Color.white);
+            Image ship = Picture(area, "Hero", Sprites + "hero_saqrion.png", new Vector2(0, 92), 2f, Color.white);
             ship.gameObject.AddComponent<UiBob>();
 
-            (Button play, TMP_Text hint) = PlayButton(ui, area, new Vector2(0, -130), new Vector2(420, 96));
-            Button hangar = ui.Button(area, "Hangar", Middle, new Vector2(0, -226));
+            (Button play, TMP_Text hint) = PlayButton(ui, area, new Vector2(0, -98), new Vector2(420, 96));
+            Button hangar = ui.Button(area, "Hangar", Middle, new Vector2(0, -192));
 
-            ui.Body(area, "LevelsHeading", new Vector2(0, -298), 28, UiFactory.Gold).text = "LEVELS";
-            LevelUiBuilder.LevelPicker(ui, area, new Vector2(0, -422), catalog, null);
-            Button quit = ui.Button(area, "Quit game", Middle, new Vector2(0, -572));
+            ui.Body(area, "LevelsHeading", new Vector2(0, -252), 28, UiFactory.Gold).text = "LEVELS";
+            LevelUiBuilder.LevelPicker(ui, area, new Vector2(0, -404), catalog, null);
+            Button quit = ui.Button(area, "Quit game", Middle, new Vector2(0, -588));
 
             Purse(ui, area);
 

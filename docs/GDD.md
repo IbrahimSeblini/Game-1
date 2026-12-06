@@ -137,6 +137,14 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
 - New ideas by level: L16 Wisp + Bone Hound + Slinger + snakes, L17 Weaver + Mirage + Harrower, L18 Gravecaller + Banshee + Derelict,
   L19 Widowling + Hexer + Ossuary, L20 everything + Queen Mireth (Ghost Widow, misty spider-beast: decoy copies of
   herself, webs, spiderlings; boss on Opus).
+- Boss Queen Mireth, the Ghost Widow (L20, 150 s; owner: unlike the bosses before, a bit harder than Ruvane).
+  She does not stay on the top line. The Queen: web fans that slow the ship, fans, spiderlings (Widowlings), and
+  the drop: she crosses over the ship, marks its column, drops into mid-screen on her thread and rings from there,
+  then climbs back (leave the column, then hit her while she is low). The Mist (2/3 health): she vanishes in mist
+  and hangs among two ghost copies that fire and web with her; the copies are see-through and pale, the real one
+  solid with a shadow, and only she can be hurt; copies fade before she drops. The Ghost Widow (1/3): enraged,
+  spirals from all three, deeper drops, Wraiths. Health 420 x level (Ruvane: 500 x lower level), attacks 1.15 x.
+  No parts to break, so each new phase drops a power item (a way back for a weak ship).
 - Milestones: 8a art + L16-17, 8b L18-19, 8c L20 + Mireth, 8d final boss art.
 
 ## Audio

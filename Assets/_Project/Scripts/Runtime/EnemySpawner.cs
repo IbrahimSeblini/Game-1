@@ -66,6 +66,8 @@ namespace Game
                 pools.For(thrower.Config.piecePrefab).Prewarm(count * thrower.Config.pieces * 3);
             foreach (IFiresBullets part in prefab.GetComponents<IFiresBullets>())
                 if (part.BulletPrefab != null) pools.For(part.BulletPrefab).Prewarm(config.bulletPrewarm);
+            if (prefab.TryGetComponent(out BossWebs webs))
+                pools.For(webs.Config.web.strandPrefab).Prewarm(webs.Config.prewarm);
             if (!prefab.TryGetComponent(out BossBrain boss)) return;
             pools.For(boss.Config.bulletPrefab).Prewarm(boss.Config.bulletPrewarm);
             foreach (BossConfig.Part part in boss.Config.parts) Prewarm(part.enemy, 1);

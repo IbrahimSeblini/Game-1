@@ -7,7 +7,7 @@ using UnityEngine.TestTools;
 
 namespace Game.Tests.PlayMode
 {
-    /// <summary>The Sector 4 enemies: revenant hounds, webs that slow the ship, the Mirage's copies, bone snakes.</summary>
+    /// <summary>The Sector 4 enemies (revenants, webs, decoys, bone snakes...) and Queen Mireth.</summary>
     public class SectorFourTests
     {
         PlayerHealth _player;
@@ -443,6 +443,108 @@ namespace Game.Tests.PlayMode
             yield return new WaitForSeconds(1f);
             Assert.IsTrue(head.gameObject.activeInHierarchy);
             Assert.Less(head.transform.position.y, 14f, "it follows its path down");
+        }
+
+        // ------------------------------------------------------------------------------------------ Queen Mireth
+
+        /// <summary>Mireth, flown in and fighting, with the ship below her at <paramref name="shipX"/>.</summary>
+        IEnumerator SpawnMireth(float shipX, System.Action<BossBrain> ready)
+        {
+            _player.Invulnerable = true;
+            _player.transform.position = new Vector3(shipX, -10f, 0f);
+            var boss = Spawn("BossMireth", 0f, 14f).GetComponent<BossBrain>();
+            yield return WaitUntil(() => boss.Engaged, 12f);
+            Assert.IsTrue(boss.Engaged, "she comes in");
+            ready(boss);
+        }
+
+        static WebStrand[] Strands() => Object.FindObjectsByType<WebStrand>().Where(s => s.gameObject.activeInHierarchy)
+            .ToArray();
+
+        [UnityTest]
+        public IEnumerator Mireth_WebsTheShipIn_ThenCrossesOverIt_MarksTheColumn_DropsLow_FiresRings_AndClimbsBack()
+        {
+            BossBrain boss = null;
+            yield return SpawnMireth(3f, b => boss = b);
+            var descent = boss.GetComponent<BossDescent>();
+            var column = boss.GetComponent<ColumnWarning>();
+            Assert.IsTrue(boss.CoreExposed, "no parts, no mist yet: she can be hit");
+
+            // Her first attack: a fan of web strands from her mouth, reaching down past the ship.
+            yield return WaitUntil(() => Strands().Length >= 4, 4f);
+            WebStrand[] webs = Strands();
+            Assert.GreaterOrEqual(webs.Length, 4, "a fan of strands");
+            Assert.IsTrue(webs.All(w => w.From.y > 4f && w.To.y < -8f), "from her, down past the ship");
+
+            // Then she crosses over the ship and marks the column she will drop down.
+            yield return WaitUntil(() => column.Active, 10f);
+            Assert.IsTrue(column.Active, "the column is marked first");
+            Assert.IsTrue(boss.Steered, "she moves on her own now");
+            Assert.AreEqual(3f, boss.transform.position.x, 0.3f, "right over the ship");
+            Assert.IsTrue(column.Contains(_player.transform.position, 0f), "the ship is in the marked column");
+            Assert.Greater(boss.transform.position.y, 7f);
+
+            int lowVolleys = 0;
+            System.Action counted = () => { if (descent.Low) lowVolleys++; };
+            _spawner.ShotFired += counted;
+            yield return WaitUntil(() => descent.Low, 4f);
+            Assert.IsTrue(descent.Low, "she drops");
+            Assert.Less(boss.transform.position.y, 1f, "into the middle of the screen");
+            Assert.IsFalse(column.Active, "the mark is gone once she is down");
+
+            yield return WaitUntil(() => !boss.Steered, 8f);
+            _spawner.ShotFired -= counted;
+            Assert.AreEqual(boss.Config.phases[0].attacks.First(a => a.kind == BossAttackKind.Descend).volleys, lowVolleys,
+                "her rings, all while she hangs low");
+            Assert.IsFalse(boss.Steered, "she climbs back");
+            Assert.AreEqual(boss.Config.hoverHeight, boss.transform.position.y, 0.05f, "to where she hangs");
+        }
+
+        [UnityTest]
+        public IEnumerator Mireth_Wounded_HidesInMist_AmongTwoCopies_ThatFireWithHer_AndFadeBeforeSheDrops()
+        {
+            BossBrain boss = null;
+            yield return SpawnMireth(0f, b => boss = b);
+            var decoys = boss.GetComponent<BossDecoys>();
+            var descent = boss.GetComponent<BossDescent>();
+            Assert.IsFalse(decoys.Shown(0) || decoys.Shown(1), "no copies before she is hurt");
+
+            Enemy body = boss.GetComponent<Enemy>();
+            body.TakeDamage(body.MaxHitPoints * 0.4f, body.transform.position);
+            yield return WaitUntil(() => boss.Phase == 1, 15f);
+            Assert.AreEqual(1, boss.Phase, "the mist phase");
+            Assert.IsTrue(Object.FindObjectsByType<Pickup>(FindObjectsSortMode.None).Any(p => p.Kind == PickupKind.Power),
+                "a new phase drops power: she has no parts to break");
+
+            yield return WaitUntil(() => decoys.Sealed, 4f);
+            Assert.IsTrue(decoys.Sealed, "into the mist");
+            Assert.IsFalse(boss.CoreExposed, "she cannot be hit in the mist");
+            yield return WaitUntil(() => !decoys.Sealed, 4f);
+            Assert.IsTrue(boss.CoreExposed, "out of it, she can");
+            Assert.IsTrue(decoys.Shown(0) && decoys.Shown(1), "two copies");
+            float[] xs = { boss.AnchorX, decoys.Copies[0].position.x - (boss.transform.position.x - boss.AnchorX),
+                decoys.Copies[1].position.x - (boss.transform.position.x - boss.AnchorX) };
+            CollectionAssert.AreEquivalent(decoys.Config.spots, xs.Select(x => Mathf.Round(x * 10f) / 10f).ToArray(),
+                "one at each hanging spot");
+            Assert.IsTrue(decoys.Copies.All(c => c.GetComponentInChildren<Collider2D>() == null), "shots pass through");
+
+            // The copies fire with her: shots appear at each copy's mouth.
+            Vector2 mouth = boss.Config.phases[1].attacks[1].muzzles[0];
+            var seen = new bool[2];
+            for (float t = 0f; t < 5f && !(seen[0] && seen[1]); t += Time.deltaTime)
+            {
+                foreach (Bullet b in Hostile())
+                    for (int i = 0; i < 2; i++)
+                        if (Vector2.Distance(b.transform.position, (Vector2)decoys.Copies[i].position + mouth) < 1.2f)
+                            seen[i] = true;
+                yield return null;
+            }
+            Assert.IsTrue(seen[0] && seen[1], "both copies fire");
+
+            // Before she drops, the copies fade: the one coming down is always the real one.
+            yield return WaitUntil(() => descent.Low, 25f);
+            Assert.IsTrue(descent.Low, "she drops in this phase too");
+            Assert.IsFalse(decoys.Shown(0) || decoys.Shown(1), "alone when she comes down");
         }
     }
 }

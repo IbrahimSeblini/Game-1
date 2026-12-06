@@ -11,9 +11,9 @@ namespace Game.EditorTools
     /// <summary>
     /// Sector 4, Red Ghost, the dead planet in the mist (owner pick: bone-white armour, black joints, ghost-green lights;
     /// shots stay magenta). Owner ideas: decoys and illusions, webs that slow you, revenants; after the first playtest,
-    /// harder, more moving, two disk throwers and more snakes. Levels 16 and 17 so far.
+    /// harder, more moving, two disk throwers and more snakes. Levels 16 to 20; the boss is in SectorFourBoss.
     /// </summary>
-    public static class SectorFour
+    public static partial class SectorFour
     {
         const string Art = Root + "/Art";
 
@@ -21,7 +21,7 @@ namespace Game.EditorTools
         public struct Cast
         {
             public Enemy Wisp, Hound, HoundGhost, Weaver, Mirage, Slinger, Harrower, Wraith, Gravecaller, Banshee, Derelict,
-                Widowling, Hexer, Ossuary, CurseOrb;
+                Widowling, Hexer, Ossuary, CurseOrb, Boss;
             public Serpent Drop, Hook, Coil, Low, Zig;
             public Bullet Bullet;
 
@@ -31,7 +31,7 @@ namespace Game.EditorTools
                 Bullet disk = DiskPrefab();
                 Bullet piece = PiecePrefab();
                 Enemy wisp = WispPrefab(bullet), wraith = WraithPrefab(), orb = CurseOrbPrefab(bullet);
-                return new Cast
+                var cast = new Cast
                 {
                     Bullet = bullet,
                     Wisp = wisp,
@@ -65,6 +65,9 @@ namespace Game.EditorTools
                     Zig = Bone("BoneZig", bullet, P(-5f, 14.4f), P(5f, 10f), P(-5f, 5.5f), P(5f, 1f), P(-5f, -3.5f),
                         P(5f, -8f), P(9.2f, -9.5f))
                 };
+                // Last: the Queen calls on the rest of the cast.
+                cast.Boss = MirethPrefab(cast);
+                return cast;
             }
         }
 
@@ -329,7 +332,7 @@ namespace Game.EditorTools
             });
             DiskConfig throwing = DiskData("HarrowerDisk", disk, piece, c =>
             {
-                c.firstDelay = 0.4f; c.interval = 1.1f; c.telegraphTime = 0.35f; c.aim = DiskAim.DownToShip;
+                c.firstDelay = 0.4f; c.interval = 1.4f; c.telegraphTime = 0.35f; c.aim = DiskAim.DownToShip;
                 c.throwWithinX = 6.2f; c.diskSpeed = 7.5f; c.minFlight = 3f;
                 c.pieces = 4; c.turn = 0f; c.pieceSpeed = 4.4f;
             });
@@ -657,7 +660,7 @@ namespace Game.EditorTools
 
         // ------------------------------------------------------------------------------------------ levels
 
-        /// <summary>Adds levels 16 to 19 after Sector 3's in the catalog.</summary>
+        /// <summary>Adds levels 16 to 20 after Sector 3's in the catalog, and the Mireth boss test.</summary>
         public static void Build(DisplayConfig display, LevelCatalog catalog, Cast cast, SectorOne.Cast items)
         {
             Pickup power = items.Power, wingmen = items.Wingmen;
@@ -678,7 +681,9 @@ namespace Game.EditorTools
             Level18Scenery(levels[2], display, stars);
             Level19Scenery(levels[3], display, stars);
             foreach (LevelDefinition level in levels) EditorUtility.SetDirty(level);
-            catalog.levels = catalog.levels.Concat(levels).ToArray();
+            (LevelDefinition level20, LevelDefinition bossTest) = Level20(display, stars, cast, power, wingmen);
+            catalog.levels = catalog.levels.Concat(levels).Append(level20).ToArray();
+            catalog.bossTests = catalog.bossTests.Append(bossTest).ToArray();
             EditorUtility.SetDirty(catalog);
         }
 
@@ -898,7 +903,6 @@ namespace Game.EditorTools
             w.Add(52, c.Hound, 4, 0.7f, -0.6f, 0.4f);
             w.Add(58, c.Wisp, 10, 0.35f, 0f, 0f, wingmen);
             w.Add(64, c.Weaver, 1, 0, 1f);
-            w.Add(66, c.Slinger, 1, 0, -0.4f);
             w.Add(72, c.Wisp, 10, 0.35f, -0.6f, 0f, power);
             w.Add(78, c.Harrower, 1, 0, 1f);
             w.Add(84, c.Mirage, 1, 0, -0.2f);
@@ -935,11 +939,11 @@ namespace Game.EditorTools
             // Finale.
             w.Add(252, c.Hound, 8, 0.32f, -0.8f, 0.23f, wingmen);
             w.Add(256, c.Harrower, 1, 0f, -1f, 0f);
-            w.Add(260, c.Weaver, 2, 2f, 1f, -2f);
+            w.Add(260, c.Weaver, 1, 0f, 1f, 0f);
             w.Add(264, c.Wisp, 14, 0.24f, 0f, 0f, power);
-            w.Add(270, c.Mirage, 2, 3f, 0.2f, -0.4f);
+            w.Add(270, c.Mirage, 1, 0f, 0.2f, 0f);
             w.Add(274, c.Slinger, 1, 0f, -0.5f, 0f);
-            w.Add(280, c.Hound, 8, 0.32f, 0.8f, -0.23f);
+            w.Add(280, c.Hound, 6, 0.4f, 0.8f, -0.32f);
             w.Add(288, c.Wisp, 14, 0.24f, -0.6f, 0f);
             SectorThree.Snake(w, 22, c.Hook, -0.5f);
             SectorThree.Snake(w, 42, c.Low, 0.5f);
@@ -1001,29 +1005,27 @@ namespace Game.EditorTools
             w.Add(152, c.Hound, 5, 0.5f, -0.8f, 0.4f);
             w.Add(158, c.Gravecaller, 1, 0f, -0.5f, 0f);
             w.Add(162, c.Wisp, 11, 0.28f, 0f, 0f);
-            w.Add(168, c.Banshee, 2, 3f, 0.8f, -1.6f, power);
-            w.Add(174, c.Derelict, 2, 2f, -2.5f, 5f);
-            w.Add(178, c.Slinger, 2, 2.5f, -0.4f, 0.8f);
+            w.Add(168, c.Banshee, 1, 0f, 0.8f, 0f, power);
+            w.Add(174, c.Derelict, 1, 0f, -2.5f, 0f);
             w.Add(182, c.Wisp, 12, 0.26f, -0.5f, 0f, wingmen);
             w.Add(188, c.Hound, 6, 0.45f, 0.8f, -0.32f);
             w.Add(194, c.Gravecaller, 2, 5f, 0.7f, -1.4f);
             w.Add(198, c.Wisp, 12, 0.26f, 0.5f, 0f, power);
             w.Add(204, c.Harrower, 1, 0f, 1f, 0f);
-            w.Add(208, c.Banshee, 1, 0f, -0.4f, 0f);
             w.Add(212, c.Mirage, 1, 0f, 0.2f, 0f);
-            w.Add(216, c.Derelict, 2, 2f, 2.5f, -5f);
+            w.Add(216, c.Derelict, 1, 0f, 2.5f, 0f);
             w.Add(220, c.Wisp, 12, 0.25f, 0f, 0f);
             w.Add(226, c.Hound, 6, 0.4f, -0.8f, 0.32f, power);
             w.Add(232, c.Gravecaller, 1, 0f, 0f, 0f);
             w.Add(236, c.Wisp, 13, 0.25f, -0.6f, 0f);
-            w.Add(242, c.Banshee, 2, 2.5f, 0.8f, -1.6f);
+            w.Add(242, c.Banshee, 1, 0f, 0.8f, 0f);
             w.Add(248, c.Weaver, 2, 2.5f, -1f, 2f);
             w.Add(252, c.Derelict, 2, 2f, -2.5f, 5f, wingmen);
             // Finale.
             w.Add(258, c.Wisp, 14, 0.24f, 0.6f, 0f);
             w.Add(262, c.Gravecaller, 2, 3f, -0.8f, 1.6f);
             w.Add(266, c.Hound, 8, 0.32f, -0.8f, 0.23f, power);
-            w.Add(270, c.Banshee, 2, 3f, -1f, 2f);
+            w.Add(270, c.Banshee, 1, 0f, -1f, 0f);
             w.Add(276, c.Wisp, 14, 0.24f, -0.6f, 0f);
             w.Add(282, c.Slinger, 2, 1.5f, -0.5f, 1f);
             w.Add(288, c.Hound, 8, 0.32f, 0.8f, -0.23f);
@@ -1055,6 +1057,7 @@ namespace Game.EditorTools
         {
             var w = new Waves();
             w.Add(3, c.Wisp, 8, 0.4f, -0.5f, 0f, power);
+            w.Add(9, c.Wisp, 8, 0.36f, 0.5f, 0f, power);
             // The Widowling, alone first: it drops on a thread over the ship, fires, and climbs back.
             w.Add(15, c.Widowling, 1, 0f, 0f, 0f);
             w.Add(22, c.Wisp, 9, 0.36f, 0.5f, 0f, power);
@@ -1079,32 +1082,31 @@ namespace Game.EditorTools
             w.Add(136, c.Wisp, 12, 0.28f, 0.5f, 0f, power);
             w.Add(142, c.Mirage, 1, 0f, 0f, 0f);
             w.Add(146, c.Hexer, 2, 3f, 0.6f, -1.2f);
-            w.Add(152, c.Derelict, 3, 1.5f, -3f, 3f);
-            w.Add(156, c.Gravecaller, 2, 4f, -0.7f, 1.4f);
+            w.Add(152, c.Derelict, 2, 2f, -2.5f, 5f);
+            w.Add(156, c.Gravecaller, 1, 0f, -0.7f, 0f);
             w.Add(160, c.Wisp, 14, 0.26f, 0.5f, 0f, power);
-            w.Add(166, c.Widowling, 3, 1.0f, -2f, 2f);
+            w.Add(166, c.Widowling, 1, 0f, -1.5f, 0f);
             w.Add(172, c.Harrower, 1, 0f, -1f, 0f);
             w.Add(176, c.Hound, 7, 0.45f, 0.8f, -0.32f);
             w.Add(182, c.Banshee, 2, 3f, -0.8f, 1.6f, power);
             w.Add(188, c.Wisp, 14, 0.26f, -0.5f, 0f);
-            w.Add(194, c.Weaver, 2, 2.5f, 1f, -2f);
-            w.Add(198, c.Ossuary, 2, 6f, -0.5f, 1f);
+            w.Add(194, c.Weaver, 1, 0f, 1f, 0f);
+            w.Add(204, c.Banshee, 2, 3f, 0.8f, -1.6f);
+            w.Add(198, c.Ossuary, 1, 0f, -0.5f, 0f);
             w.Add(216, c.Wisp, 14, 0.25f, 0.5f, 0f, wingmen);
-            w.Add(222, c.Hexer, 2, 2.5f, -0.6f, 1.2f);
-            w.Add(226, c.Widowling, 4, 0.9f, -2.2f, 1.5f);
+            w.Add(226, c.Widowling, 3, 1.1f, -2.2f, 2.2f);
             w.Add(232, c.Hound, 8, 0.4f, -0.8f, 0.27f, power);
             w.Add(238, c.Gravecaller, 1, 0f, 0.5f, 0f);
-            w.Add(242, c.Derelict, 3, 1.4f, 3f, -3f);
+            w.Add(242, c.Derelict, 2, 2f, 2.5f, -5f);
             w.Add(246, c.Wisp, 15, 0.25f, 0f, 0f);
-            w.Add(252, c.Banshee, 3, 2f, -1f, 1f);
+            w.Add(252, c.Banshee, 2, 2f, -1f, 2f);
             w.Add(258, c.Mirage, 2, 3f, -0.2f, 0.4f);
             // Finale.
-            w.Add(262, c.Ossuary, 2, 5f, 0.5f, -1f, power);
-            w.Add(266, c.Widowling, 4, 0.8f, -2.5f, 1.7f);
-            w.Add(272, c.Hexer, 3, 2f, -0.8f, 0.8f);
-            w.Add(278, c.Wisp, 16, 0.24f, 0.6f, 0f);
-            w.Add(284, c.Hound, 9, 0.32f, -0.8f, 0.23f);
-            w.Add(290, c.Wisp, 16, 0.24f, -0.6f, 0f);
+            w.Add(262, c.Ossuary, 1, 0f, 0.5f, 0f, power);
+            w.Add(266, c.Widowling, 3, 1f, -2.5f, 2.5f);
+            w.Add(272, c.Hexer, 2, 2f, -0.8f, 1.6f);
+            w.Add(278, c.Wisp, 12, 0.28f, 0.6f, 0f);
+            w.Add(284, c.Hound, 7, 0.4f, -0.8f, 0.27f);
             SectorThree.Snake(w, 20, c.Coil, 0.5f);
             SectorThree.Snake(w, 40, c.Hook, -0.5f);
             SectorThree.Snake(w, 64, c.Low, 0.5f, power);

@@ -377,4 +377,25 @@ Owner agreed; the concept files were deleted (2026-12-05).
   (uncapped ~900 FPS; vSync not engaged), 0 pool growth.
 - Not checked: levels 18-19 by hand, gamepad, Sector 1-3 tests, picker tests.
 
-## Next: owner playtest of levels 18-19; then 8c (level 20 + boss Queen Mireth; switch to /model opus first), 8d (final boss art).
+## Milestone 8c (level 20 + Queen Mireth) — done, bot not fully confirmed
+- Mireth (GDD): new kinds of attack, not a top-line boss. Descend (BossDescent: crosses over the ship, marks its
+  column, drops to mid-screen, rings, climbs back), Shuffle (BossDecoys: mist, two see-through copies at the other
+  hanging spots that echo her attacks), Web (BossWebs, reusing WebStrand). 420 HP, attacks 1.15x (both above Ruvane).
+  No parts, so BossConfig.phaseReward drops power at each new phase (without it the bot's fights ran 450-600 s).
+- Level 20: everything from Sector 4 + 6 snakes, Mireth at 150 s. BOSS TEST 4 in the picker (5 rows now).
+- Balance: bot results vary between rebuilds with unchanged data; L17 and L19 sit near the 2/7 line. Eased L17
+  finale, L18/L19 ring waves and clusters, Harrower interval 1.1 -> 1.4 s. Last full run: one pass and one fail
+  (L19 seed 2 died); final data: seed 1 only (all won, lowest 2/7 on L17 and L20), then stopped (owner).
+  Pressure (last full run) L16 17.0, L17 17.5, L18 24.4, L19 25.8, L20 32.8.
+- Shared code (Sector 1-3 tests not rerun, owner rule): BossBrain (Steered/AnchorX, echo volleys, phaseReward),
+  BossMirror (ISealsCore), EnemySpawner prewarms boss webs; picker, pause and title layouts. Picker test updated for
+  24 buttons, not run.
+- Art: boss_mireth_concept (15 generations; Sector 4: 220 of 250); concepts in tools/staging/mireth/.
+- Tests, Sector 4 only: 36 EditMode, 16 Sector 4 PlayMode (2 new) pass; PlayMode not rerun after the last wave edits.
+- Build at 2560x1440 (-perfarsenal): L20 110-150 s and Mireth (phases 1-2, to 50%) both 144.0 FPS, worst 7.07 ms,
+  0 missed refreshes; L20 one pool grew by one object. Phase 3 not measured.
+- Title screen moved up so Quit fits at 16:9 (checked by capture); pause menu fits.
+- Not checked: L20/Mireth by hand, gamepad, Sector 1-3 tests, picker test, a second bot run on the final data.
+
+## Next: owner playtest of L20 and Mireth (BOSS TEST 4 starts just before her); owner picks final Mireth art from
+tools/staging/mireth/concepts.png for 8d (512 px = 25 generations of the 30 left).
