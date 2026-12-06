@@ -71,7 +71,8 @@ namespace Game
             for (int w = 0; w < level.waves.Length; w++)
             {
                 LevelDefinition.Wave wave = level.waves[w];
-                spawner.Prewarm(wave.enemy, level.prewarmPerEnemy);
+                // A long train needs more than the usual: enough for two of them on screen.
+                spawner.Prewarm(wave.enemy, wave.count > level.prewarmPerEnemy ? wave.count * 2 : level.prewarmPerEnemy);
                 for (int i = 0; i < wave.count; i++)
                     _timeline.Add(new Spawn
                     {

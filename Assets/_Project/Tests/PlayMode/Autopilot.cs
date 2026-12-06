@@ -50,6 +50,9 @@ namespace Game.Tests.PlayMode
         // Marked lines and beams: x, half width, top.
         readonly List<ColumnWarning> _columns = new();
         readonly Dictionary<Enemy, float> _columnSeen = new();
+        // Marked landing spots, kept out of like marked lines.
+        readonly List<DangerCircle> _circles = new();
+        readonly Dictionary<Enemy, float> _circleSeen = new();
         readonly Dictionary<Bullet, float> _firstSeen = new();
         readonly Dictionary<Bullet, int> _seenFrame = new();
         readonly List<Bullet> _stale = new();
@@ -133,6 +136,8 @@ namespace Game.Tests.PlayMode
                 Measure(enemy.transform);
                 if (!Column(enemy, out _)) _columnSeen.Remove(enemy);
                 else if (!_columnSeen.ContainsKey(enemy)) _columnSeen[enemy] = _clock;
+                if (!Circle(enemy, out _)) _circleSeen.Remove(enemy);
+                else if (!_circleSeen.ContainsKey(enemy)) _circleSeen[enemy] = _clock;
             }
             Physics2D.OverlapBox(Vector2.zero, WholeScreen, 0f, _pickupFilter, _found);
             foreach (Collider2D c in _found) Measure(c.transform);
@@ -144,6 +149,9 @@ namespace Game.Tests.PlayMode
             if (!enemy.TryGetComponent(out column)) return false;
             return column.Active || column.Firing;
         }
+
+        static bool Circle(Enemy enemy, out DangerCircle circle) =>
+            enemy.TryGetComponent(out circle) && circle.Active;
 
         void Measure(Transform t)
         {
@@ -189,6 +197,11 @@ namespace Game.Tests.PlayMode
                 if (Column(enemy, out ColumnWarning column) && _columnSeen.TryGetValue(enemy, out float seen) &&
                     now - seen >= _limits.noticeTime - 0.001f)
                     _columns.Add(column);
+            _circles.Clear();
+            foreach (Enemy enemy in _spawner.Alive)
+                if (Circle(enemy, out DangerCircle circle) && _circleSeen.TryGetValue(enemy, out float marked) &&
+                    now - marked >= _limits.noticeTime - 0.001f)
+                    _circles.Add(circle);
             foreach (Bullet b in _visible)
             {
                 if (now - _firstSeen[b] < _limits.noticeTime - 0.001f || !b.gameObject.activeInHierarchy) continue;
@@ -242,6 +255,18 @@ namespace Game.Tests.PlayMode
                     if (endsInside) inside++;
                 }
                 // The way out that leaves the line soonest costs least.
+                if (inside > 0) danger += HitCost * ((endsInside ? 1f : 0f) + 2f * inside / _path.Length);
+            }
+            foreach (DangerCircle circle in _circles)
+            {
+                float reach = circle.Radius + own;
+                int inside = 0;
+                bool endsInside = false;
+                for (int k = 0; k < _path.Length; k++)
+                {
+                    endsInside = Vector2.Distance(_path[k], circle.Centre) < reach;
+                    if (endsInside) inside++;
+                }
                 if (inside > 0) danger += HitCost * ((endsInside ? 1f : 0f) + 2f * inside / _path.Length);
             }
             return danger;

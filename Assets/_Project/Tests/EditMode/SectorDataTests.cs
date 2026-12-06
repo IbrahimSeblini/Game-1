@@ -19,10 +19,10 @@ namespace Game.Tests.EditMode
         const int SectorOneLevels = 5;
 
         [Test]
-        public void Catalog_HasTwelveLevels_EachFinishedSectorEndingWithItsBoss()
+        public void Catalog_HasFourteenLevels_EachFinishedSectorEndingWithItsBoss()
         {
             LevelCatalog catalog = Catalog();
-            Assert.AreEqual(12, catalog.Count);
+            Assert.AreEqual(14, catalog.Count);
             Assert.IsTrue(catalog.levels.All(l => l != null));
             string[] bosses = { "CAPTAIN GRAX", "SKARVO" };
             for (int sector = 0; sector < bosses.Length; sector++)
@@ -156,6 +156,17 @@ namespace Game.Tests.EditMode
                 "shatter crystals that break into smaller ones");
             Assert.IsTrue(added.Any(e => e.GetComponent<MirrorShield>() != null), "mirror shield (owner idea)");
             Assert.IsTrue(added.Any(e => e.GetComponent<NeedleAttack>() != null), "needle sniper");
+            // The GDD's other four, and the owner's two more.
+            Assert.IsTrue(added.Any(e => e.GetComponent<DashMovement>() != null), "Bladewing");
+            Assert.IsTrue(added.Any(e => e.GetComponentInChildren<Spin>() != null), "Spinner");
+            Assert.IsTrue(added.Any(e => e.GetComponent<PylonPair>() != null), "mirror pylons");
+            Assert.IsTrue(added.Any(e => e.GetComponent<GeodeAttack>() != null), "Geode");
+            Assert.IsTrue(added.Any(e => e.GetComponent<PhantomBlink>() != null), "Phantom");
+            Assert.IsTrue(added.Any(e => e.GetComponent<MortarAttack>() != null), "Mortar");
+            // Snakes (owner): trains of about fifteen, in every level of the sector.
+            foreach (LevelDefinition level in levels.Skip(10))
+                Assert.GreaterOrEqual(level.waves.Count(w => w.enemy.GetComponent<SnakeMovement>() != null &&
+                    w.count >= 14), 5, level.title);
         }
 
         [Test]

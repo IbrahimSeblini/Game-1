@@ -259,4 +259,25 @@ Owner agreed; the concept files were deleted (2026-12-05).
   Editor, Discord and Chrome open. PerfProbe now names the main-thread and GPU-wait time of each stall.
 - Not checked: levels 11-12 by hand, gamepad.
 
-## Next: 7b (Bladewing, Spinner, mirror pylons, Geode; levels 13-14), then 7c (level 15, Commander Ruvane).
+## Milestone 7b (levels 13-14, crystal snakes, six more enemies) — done, waiting for playtest and art check
+- Owner request: enemy snakes (trains of about 15) and two more unique enemies in this sector.
+- Snakes: a head (fires fans) and 14 wagons on one winding path, three paths (S curves down the screen, back and
+  forth across the top, a loop), mirrored when sent from the right. In levels 11-14 (6-8 trains per level).
+- New enemies: Bladewing (marks a lane at your height, dashes across twice, drops shards), Spinner (turning crystal,
+  spiral of shards), Mirror pylons (two pylons, a pale mirror wall between them; destroy one and it falls), Geode
+  (grows crystals, bigger rings the longer it lives), and my two: Phantom (fades out, can be hit only while it is
+  there; a glint shows where it will appear) and Mortar (marks a circle under your ship, drops a crystal bomb on it;
+  killing it cancels the bomb). Level 13 "Blades and spinners", level 14 "The pylon lines".
+- Art: snake head H13, wagon W6, Phantom F13, Mortar M11 (PixelLab, 40 generations; Sector 3 total 175 of 250).
+  Sheets in tools/staging/sector3/sheet_{head,link,phantom,mortar}.png: swap by label.
+- Level picker now has four rows (buttons a little shorter).
+- Tests, Sector 3 only (owner: older sectors are not rerun; see CLAUDE.md): 33 EditMode, 10 Sector 3 PlayMode (6 new),
+  bot on levels 11-14 wins both seeds (level 14 with 4/7 health). Pressure L11 8.8, L12 14.6, L13 16.1, L14 22.2.
+  The bot test is now one test per sector (`-Filter BeatsSector3`). The earlier full run (levels 1-14) passed except
+  one pressure check on level 13, which was tuned afterwards; levels 1-10 were not changed.
+- Bullet pool prewarm 80 -> 160 (spirals: level 14 grew its pool mid-level; now 0 new objects).
+- Build at 2560x1440 / 144 Hz (-perfarsenal), levels 13-14 busy parts: 144.0 average, worst 7.07 ms, 0 missed
+  refreshes, no pool growth (vSync engaged in these runs).
+- Not checked: levels 13-14 by hand, gamepad. Level 13 pressure is only about 1.5 above level 12 (bot runs vary).
+
+## Next: 7c (level 15 and Commander Ruvane, on Opus).

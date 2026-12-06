@@ -12,8 +12,8 @@ namespace Game.Tests.PlayMode
 {
     /// <summary>
     /// Is every level humanly beatable, and harder than the one before? A bot with human limits
-    /// (<see cref="Autopilot"/>) plays every level in turn, boss included, starting each at power 1 like a real
-    /// player. Sector 1 is played without upgrades, later sectors with the few a player has bought by then. It must win each
+    /// (<see cref="Autopilot"/>) plays a sector's levels in turn, boss included, starting each at power 1 like a real
+    /// player. One test per sector, so that only the sector being worked on has to be run. Sector 1 is played without upgrades, later sectors with the few a player has bought by then. It must win each
     /// level with health to spare and be able to power up, and within a sector each level's run must keep more enemy
     /// bullets on screen than the level before. The game runs much faster than real time (60 fixed steps per game
     /// second, nothing drawn), so this is the same game logic a player sees. Results: Logs/beatability.txt.
@@ -45,7 +45,7 @@ namespace Game.Tests.PlayMode
         int _savedUnlocked, _savedVSync, _savedFrameRate;
         float _savedVolume;
         SimulationMode2D _savedPhysics;
-        int _levelCount = 1; // known once the first level is loaded
+        int _levelCount;
 
         [SetUp]
         public void Save()
@@ -71,13 +71,25 @@ namespace Game.Tests.PlayMode
         }
 
         [UnityTest, Timeout(3600000)]
-        public IEnumerator CarefulPlayer_BeatsEveryLevel_EachHarderThanTheLast()
+        public IEnumerator Bot_BeatsSector1_EachLevelHarderThanTheLast() => BeatsSector(1);
+
+        [UnityTest, Timeout(3600000)]
+        public IEnumerator Bot_BeatsSector2_EachLevelHarderThanTheLast() => BeatsSector(2);
+
+        [UnityTest, Timeout(3600000)]
+        public IEnumerator Bot_BeatsSector3_EachLevelHarderThanTheLast() => BeatsSector(3);
+
+        IEnumerator BeatsSector(int sector)
         {
+            int first = (sector - 1) * LevelsPerSector + 1;
+            int Last() => Mathf.Min(sector * LevelsPerSector, _levelCount);
+            _levelCount = first; // the real count is known once the first level is loaded
+
             // Every level with each seed; pressure is compared on the average over the seeds, since one run's power
             // (and so how fast enemies die) depends on luck.
             var reports = new List<RunReport>();
             foreach (int seed in Seeds)
-                for (int level = 1; level <= _levelCount; level++)
+                for (int level = first; level <= Last(); level++)
                 {
                     RunReport report = null;
                     yield return Play(level, seed, r => report = r);
@@ -92,12 +104,12 @@ namespace Game.Tests.PlayMode
                 if (r.AveragePower < MinAveragePower) problems.Add($"Could not power up. {r}");
             }
             float Pressure(int level) => reports.Where(r => r.Level == level).Average(r => r.RunAverageBullets);
-            for (int level = 2; level <= _levelCount; level++)
-                if ((level - 1) % LevelsPerSector != 0 && Pressure(level) <= Pressure(level - 1))
+            for (int level = first + 1; level <= Last(); level++)
+                if (Pressure(level) <= Pressure(level - 1))
                     problems.Add($"Level {level} is not harder than level {level - 1}: average enemy bullets on screen " +
                                  $"{Pressure(level):F1} vs {Pressure(level - 1):F1}.");
             File.AppendAllText(ReportFile, "Pressure (bullets on screen before any boss, average over seeds): " +
-                string.Join(", ", Enumerable.Range(1, _levelCount).Select(l => $"L{l} {Pressure(l):F1}")) + "\n");
+                string.Join(", ", Enumerable.Range(first, Last() - first + 1).Select(l => $"L{l} {Pressure(l):F1}")) + "\n");
             Assert.IsEmpty(problems, string.Join("\n", problems));
         }
         IEnumerator Play(int level, int seed, System.Action<RunReport> done)

@@ -181,7 +181,7 @@ namespace Game.EditorTools
             var area = Data<SpawnConfig>("LevelSpawns", c =>
             {
                 c.spawnHeight = 14.6f; c.spawnHalfWidth = 6f; c.despawnHeight = 14.8f; c.despawnHalfWidth = 9.5f;
-                c.bulletPrewarm = 80;
+                c.bulletPrewarm = 160;
             });
             var config = Data<LevelConfig>("Level", c => { c.restartDelay = 0.7f; c.maxFrameRate = 0; });
             var sounds = Data<SoundBank>("Sounds", FillSounds);

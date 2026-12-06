@@ -7,7 +7,7 @@ using UnityEngine.TestTools;
 
 namespace Game.Tests.PlayMode
 {
-    /// <summary>The Sector 3 enemies: shatter crystals, Glint, Mirrorback, Needler.</summary>
+    /// <summary>The Sector 3 enemies: crystals, snakes and the machines of the fleet.</summary>
     public class SectorThreeTests
     {
         PlayerHealth _player;
@@ -125,6 +125,123 @@ namespace Game.Tests.PlayMode
             Bullet needle = Hostile().Single();
             Assert.Greater(Vector2.Dot(needle.Velocity.normalized, toShip), 0.99f, "down the line");
             Assert.Greater(needle.Velocity.magnitude, 12f, "fast");
+        }
+
+        [UnityTest]
+        public IEnumerator Snake_WagonsFollowOnePath_MirroredFromTheRight()
+        {
+            _player.Invulnerable = true;
+            Enemy first = Spawn("EnemySerpentLinkZigzag", -3f, 14f);
+            SnakePathConfig path = first.GetComponent<SnakeMovement>().Path;
+            yield return new WaitForSeconds(0.5f);
+            Enemy second = Spawn("EnemySerpentLinkZigzag", -3f, 14f);
+            Vector2 passed = first.transform.position;
+            yield return new WaitForSeconds(0.5f);
+            Assert.Less(Vector2.Distance(second.transform.position, passed), 0.3f, "the next wagon follows");
+            Assert.Greater(Vector2.Distance(first.transform.position, second.transform.position), 1.5f);
+
+            Enemy right = Spawn("EnemySerpentLinkZigzag", 3f, 14f);
+            Assert.AreEqual(-path.At(0f).x, right.transform.position.x, 0.01f, "mirrored from the right");
+            yield return WaitUntil(() => !right.gameObject.activeSelf, path.Length / path.speed + 1f);
+            Assert.IsFalse(right.gameObject.activeSelf, "gone at the end of its path");
+        }
+
+        [UnityTest]
+        public IEnumerator Bladewing_MarksItsLane_ThenDashesAcross()
+        {
+            _player.Invulnerable = true;
+            _player.transform.position = new Vector3(0f, -4f, 0f);
+            Enemy bladewing = Spawn("EnemyBladewing", -6f, 14f);
+            var lane = bladewing.GetComponent<ColumnWarning>();
+            var dash = bladewing.GetComponent<DashMovement>();
+            Assert.AreEqual(-4f, bladewing.transform.position.y, 0.01f, "at the ship's height");
+            yield return WaitUntil(() => lane.Active, 3f);
+            Assert.IsFalse(dash.IsDashing, "the lane is marked before it moves");
+            Assert.IsTrue(lane.Contains(new Vector2(0f, -4f), 0f));
+            yield return WaitUntil(() => bladewing.transform.position.x > 5f, 3f);
+            Assert.Greater(bladewing.transform.position.x, 5f, "it dashed across");
+            Assert.IsNotEmpty(Hostile(), "leaving shards");
+        }
+
+        [UnityTest]
+        public IEnumerator Phantom_CanOnlyBeHit_WhileItIsThere()
+        {
+            _player.Invulnerable = true;
+            Enemy phantom = Spawn("EnemyPhantom", 0f, 14f);
+            var blink = phantom.GetComponent<PhantomBlink>();
+            float health = phantom.HitPoints;
+            Assert.IsFalse(blink.IsSolid);
+            ShootUp((Vector2)phantom.transform.position + Vector2.down * 2f);
+            yield return new WaitForSeconds(0.2f);
+            Assert.AreEqual(health, phantom.HitPoints, "shots pass while it is gone");
+
+            yield return WaitUntil(() => blink.IsSolid, 3f);
+            ShootUp((Vector2)phantom.transform.position + Vector2.down * 2f);
+            yield return new WaitForSeconds(0.2f);
+            Assert.Less(phantom.HitPoints, health, "there, it can be hit");
+        }
+
+        [UnityTest]
+        public IEnumerator Pylons_WallSendsShotsBack_UntilOnePylonIsDestroyed()
+        {
+            _player.Invulnerable = true;
+            Enemy pylon = Spawn("EnemyPylon", -3f, 8f);
+            var pair = pylon.GetComponent<PylonPair>();
+            yield return null;
+            Assert.IsTrue(pair.WallUp);
+            Enemy partner = pair.Partner;
+            Assert.AreEqual(2, _spawner.Alive.Count);
+            float middle = (pylon.transform.position.x + partner.transform.position.x) / 2f;
+            ShootUp(new Vector2(middle, pylon.transform.position.y - 2f));
+            yield return new WaitForSeconds(0.25f);
+            Assert.IsTrue(Hostile().Any(b => b.Velocity.y < 0f && Mathf.Abs(b.transform.position.x - middle) < 0.5f),
+                "the wall sends the shot back");
+
+            Destroy(partner);
+            yield return null;
+            Assert.IsFalse(pair.WallUp, "the wall falls with either pylon");
+        }
+
+        [UnityTest]
+        public IEnumerator Geode_GrowsWhileItLives()
+        {
+            _player.Invulnerable = true;
+            _player.transform.position = new Vector3(0f, -10f, 0f);
+            Enemy geode = Spawn("EnemyGeode", 0f, 9f);
+            var attack = geode.GetComponent<GeodeAttack>();
+            yield return WaitUntil(() => Hostile().Length > 0, 4f);
+            int young = Hostile().Length;
+            Assert.AreEqual(attack.Config.shards, young);
+            yield return WaitUntil(() => attack.Stage >= 2, 10f);
+            Assert.GreaterOrEqual(attack.Stage, 2, "it grows");
+            foreach (Bullet b in Hostile()) b.Despawn();
+            yield return WaitUntil(() => Hostile().Length > 0, 4f);
+            Assert.Greater(Hostile().Length, young, "and fires more");
+        }
+
+        [UnityTest]
+        public IEnumerator Mortar_MarksTheShipsSpot_AndHurtsAShipThatStays()
+        {
+            _player.transform.position = new Vector3(1f, -7f, 0f);
+            Enemy mortar = Spawn("EnemyMortar", 0f, 14f);
+            var mark = mortar.GetComponent<DangerCircle>();
+            yield return WaitUntil(() => mark.Active, 8f);
+            Assert.IsTrue(mark.Active);
+            Assert.Less(Vector2.Distance(mark.Centre, _player.transform.position), 0.1f, "under the ship");
+            int health = _player.Current;
+            yield return WaitUntil(() => !mark.Active, 3f);
+            yield return new WaitForSeconds(0.2f);
+            Assert.Less(_player.Current, health, "the bomb lands");
+
+            // Destroyed with a bomb in the air, nothing lands.
+            yield return WaitUntil(() => mark.Active, 6f);
+            Assert.IsTrue(mark.Active);
+            Destroy(mortar);
+            yield return null;
+            foreach (Bullet b in Hostile()) b.Despawn();
+            health = _player.Current;
+            yield return new WaitForSeconds(2f);
+            Assert.AreEqual(health, _player.Current);
         }
 
         [UnityTest]

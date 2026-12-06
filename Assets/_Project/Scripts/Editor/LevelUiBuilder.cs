@@ -140,9 +140,9 @@ namespace Game.EditorTools
             Button quit = ui.Button(pause, "Quit game", Middle, new Vector2(0, 12));
 
             ui.Body(pause, "LevelsHeading", new Vector2(0, -68), 28, UiFactory.Gold).text = "LEVELS";
-            LevelPicker(ui, pause, new Vector2(0, -192), null, director);
+            LevelPicker(ui, pause, new Vector2(0, -194), null, director);
 
-            TMP_Text help = ui.Body(pause, "Help", new Vector2(0, -346), 18, UiFactory.Dim);
+            TMP_Text help = ui.Body(pause, "Help", new Vector2(0, -360), 18, UiFactory.Dim);
             help.text = "Fly: drag, WASD or arrows\nStar Lance: Space or right click\nPause: Esc or P";
             help.lineSpacing = 15f;
             ((RectTransform)help.transform).sizeDelta = new Vector2(600, 100);
@@ -202,10 +202,10 @@ namespace Game.EditorTools
         public static void LevelPicker(UiFactory ui, Transform parent, Vector2 position, LevelCatalog catalog,
             LevelDirector director)
         {
-            RectTransform rows = UiFactory.Box(parent, "Levels", Middle, position, new Vector2(560, 196), Color.clear);
+            RectTransform rows = UiFactory.Box(parent, "Levels", Middle, position, new Vector2(560, 218), Color.clear);
             var layout = rows.gameObject.AddComponent<GridLayoutGroup>();
-            layout.cellSize = new Vector2(96, 60);
-            layout.spacing = new Vector2(12, 8);
+            layout.cellSize = new Vector2(96, 50);
+            layout.spacing = new Vector2(12, 6);
             layout.childAlignment = TextAnchor.MiddleCenter;
             layout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             layout.constraintCount = 5;

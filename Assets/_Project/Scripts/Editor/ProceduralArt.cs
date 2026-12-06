@@ -141,6 +141,37 @@ namespace Game.EditorTools
             return c;
         });
 
+        /// <summary>The mirror wall between two pylons: a thin pane of pale crystal glass.</summary>
+        public static Sprite MirrorWall(float width) => Paint("wall_mirror", Mathf.RoundToInt(width * PixelsPerUnit), 20,
+            (x, y) =>
+            {
+                float a = Mathf.Abs(y);
+                if (a > 9f) return Color.clear;
+                // Bright facets slanting across the pane.
+                bool facet = Mathf.Repeat(x + y * 1.5f, 34f) < 4f;
+                // Pale glass, not the magenta of things that hurt: it only blocks.
+                Color c = a > 7f ? Hex("#E8D8FF") : facet ? Color.white : Hex("#B9A6E8");
+                c.a = a > 7f ? 0.7f : facet ? 0.55f : 0.18f;
+                return c;
+            });
+
+        /// <summary>The rim of a marked spot, one world unit across.</summary>
+        public static Sprite MarkRing() => Paint("mark_ring", PixelsPerUnit, PixelsPerUnit, (x, y) =>
+        {
+            float r = Mathf.Sqrt(x * x + y * y), outer = PixelsPerUnit / 2f;
+            if (r > outer || r < outer - 2.5f) return Color.clear;
+            return Hex("#FF4A6A");
+        }, "VFX");
+
+        /// <summary>The disc that fills a marked spot as the moment comes, one world unit across.</summary>
+        public static Sprite MarkFill() => Paint("mark_fill", PixelsPerUnit, PixelsPerUnit, (x, y) =>
+        {
+            if (Mathf.Sqrt(x * x + y * y) > PixelsPerUnit / 2f) return Color.clear;
+            Color c = Hex("#FF2A5A");
+            c.a = 0.28f;
+            return c;
+        }, "VFX");
+
         public static Sprite HitboxMarker() => Paint("hitbox_marker", 12, 12, (x, y) =>
         {
             float r = Mathf.Sqrt(x * x + y * y);

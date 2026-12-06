@@ -11,7 +11,7 @@ namespace Game.EditorTools
     /// Sector 3, Ruby, the crimson crystal world: shatter crystals and the machines of the occupying fleet (owner pick B:
     /// deep crimson armour, gold trim, pink crystal). Their shots are crystal shards. Each level adds one new idea.
     /// </summary>
-    public static class SectorThree
+    public static partial class SectorThree
     {
         const string Art = Root + "/Art";
         /// <summary>The Needler's warning line reaches past the bottom of the screen from anywhere.</summary>
@@ -20,7 +20,9 @@ namespace Game.EditorTools
         /// <summary>The Sector 3 enemies the waves are made of.</summary>
         public struct Cast
         {
-            public Enemy Crystal, CrystalSmall, CrystalSide, Glint, GlintDiver, Mirrorback, Needler;
+            public Enemy Crystal, CrystalSmall, CrystalSide, Glint, GlintDiver, Mirrorback, Needler, Bladewing,
+                Spinner, Phantom, Pylon, Geode, Mortar;
+            public Serpent Weave, Zigzag, Loop;
             public Bullet Shard;
 
             public static Cast Build(Bullet shard, Bullet needle)
@@ -45,7 +47,18 @@ namespace Game.EditorTools
                     Crystal = CrystalPrefab("EnemyCrystal", 1.45f, 10, 0.8f, 1.5f, 9, split, bigBurst, drift),
                     CrystalSide = CrystalPrefab("EnemyCrystalSide", 1.45f, 10, 0.8f, 1.5f, 9, split, bigBurst, side),
                     Glint = GlintPrefab(shard), GlintDiver = GlintDiverPrefab(),
-                    Mirrorback = MirrorbackPrefab(shard), Needler = NeedlerPrefab(needle)
+                    Mirrorback = MirrorbackPrefab(shard), Needler = NeedlerPrefab(needle),
+                    Bladewing = BladewingPrefab(shard), Spinner = SpinnerPrefab(shard), Phantom = PhantomPrefab(shard),
+                    Pylon = PylonPrefabs(shard), Geode = GeodePrefab(shard), Mortar = MortarPrefab(shard),
+                    // Wide S curves down the screen.
+                    Weave = SerpentPrefabs("Weave", shard, P(-4f, 14.4f), P(-4.8f, 10f), P(0f, 8f), P(5f, 5.8f),
+                        P(4f, 2.8f), P(-1f, 1.8f), P(-5f, -0.4f), P(-3f, -3.2f), P(3f, -3.8f), P(9.2f, -3f)),
+                    // Back and forth across the upper half.
+                    Zigzag = SerpentPrefabs("Zigzag", shard, P(-9.2f, 10.5f), P(-3f, 10f), P(4f, 9.2f), P(5.6f, 7.2f),
+                        P(3f, 5.6f), P(-4f, 5f), P(-5.6f, 3f), P(-3f, 1.4f), P(3f, 1f), P(9.2f, 1.8f)),
+                    // In from the side, a full circle, and out.
+                    Loop = SerpentPrefabs("Loop", shard, P(-9.2f, 3f), P(-4.5f, 3.4f), P(0f, 2.8f), P(3.8f, 5.4f),
+                        P(2.2f, 9.2f), P(-2.2f, 9.2f), P(-3.8f, 5.4f), P(0f, 2.8f), P(4.5f, 1.4f), P(9.2f, 2f))
                 };
             }
         }
@@ -216,7 +229,7 @@ namespace Game.EditorTools
 
         // ------------------------------------------------------------------------------------------ levels
 
-        /// <summary>Adds levels 11-12 after Sector 2's in the catalog.</summary>
+        /// <summary>Adds levels 11-14 after Sector 2's in the catalog.</summary>
         public static void Build(DisplayConfig display, LevelCatalog catalog, Cast cast, SectorOne.Cast items)
         {
             Pickup power = items.Power, wingmen = items.Wingmen;
@@ -225,11 +238,17 @@ namespace Game.EditorTools
                 Level("Level11", "LEVEL 11", "Ruby - the crystal fields", Hard(2.2f, 1.3f, 1.55f), 2f,
                     Level11Waves(cast, power, wingmen), Pay(2.5f, 3800), Built(2.4f, 1.6f)),
                 Level("Level12", "LEVEL 12", "The mirror lines", Hard(2.35f, 1.32f, 1.58f), 2f,
-                    Level12Waves(cast, power, wingmen), Pay(2.6f, 4000), Built(2.55f, 1.65f))
+                    Level12Waves(cast, power, wingmen), Pay(2.6f, 4000), Built(2.55f, 1.65f)),
+                Level("Level13", "LEVEL 13", "Blades and spinners", Hard(2.5f, 1.34f, 1.6f), 2f,
+                    Level13Waves(cast, power, wingmen), Pay(2.7f, 4200), Built(2.7f, 1.7f)),
+                Level("Level14", "LEVEL 14", "The pylon lines", Hard(2.65f, 1.36f, 1.63f), 2f,
+                    Level14Waves(cast, power, wingmen), Pay(2.8f, 4400), Built(2.85f, 1.75f))
             };
             var stars = new Stars(display);
             Scenery(levels[0], display, stars, 0, "#1A0A12", "#12070E", "#0A0509");
             Scenery(levels[1], display, stars, 1, "#1C0912", "#13060F", "#0B0409");
+            Scenery(levels[2], display, stars, 2, "#1E0814", "#150610", "#0C030A");
+            Scenery(levels[3], display, stars, 3, "#210711", "#17050E", "#0D0309");
             foreach (LevelDefinition level in levels) EditorUtility.SetDirty(level);
 
             catalog.levels = catalog.levels.Concat(levels).ToArray();
@@ -252,7 +271,7 @@ namespace Game.EditorTools
             {
                 stars.Far, stars.Near,
                 // Mostly off the side of the screen, and dimmed: the bullets must stay the brightest things.
-                Landmark(planet, display, first == 0 ? 5.6f : -5.6f, 4f, 0.35f, 2.4f, PlanetTint, PlanetOrder),
+                Landmark(planet, display, first % 2 == 0 ? 5.6f : -5.6f, 4f, 0.35f, 2.4f, PlanetTint, PlanetOrder),
                 Landmark(formations[first % 4], display, -3.4f, 40f, 0.7f, 1.6f, FormationTint, LandmarkOrder),
                 Landmark(formations[(first + 1) % 4], display, 3.2f, 130f, 0.7f, 1.9f, FormationTint, LandmarkOrder),
                 Landmark(formations[(first + 2) % 4], display, -2.4f, 220f, 0.7f, 1.5f, FormationTint, LandmarkOrder)
@@ -332,6 +351,13 @@ namespace Game.EditorTools
             w.Add(272, c.Crystal, 5, 0.45f, -0.8f, 0.4f);
             w.Add(280, c.Glint, 12, 0.25f, 0f, 0f);
             w.Add(288, c.GlintDiver, 8, 0.3f, 0.8f, -0.23f);
+            // Crystal snakes: shoot the wagons as the train goes by.
+            Snake(w, 34, c.Weave, -0.5f, power);
+            Snake(w, 100, c.Zigzag, 0.5f);
+            Snake(w, 154, c.Loop, -0.5f, power);
+            Snake(w, 208, c.Weave, 0.5f);
+            Snake(w, 260, c.Zigzag, -0.5f);
+            Snake(w, 268, c.Zigzag, 0.5f);
             Drift(w, c, 70f, 270f, 12f, 14f);
             return w.ToArray();
         }
@@ -381,6 +407,14 @@ namespace Game.EditorTools
             w.Add(270, c.GlintDiver, 8, 0.3f, -0.8f, 0.23f);
             w.Add(278, c.Crystal, 5, 0.45f, 0.8f, -0.4f);
             w.Add(284, c.Glint, 12, 0.25f, 0f, 0f);
+            Snake(w, 30, c.Zigzag, -0.5f);
+            Snake(w, 80, c.Loop, 0.5f, power);
+            Snake(w, 122, c.Weave, -0.5f);
+            Snake(w, 156, c.Zigzag, 0.5f, power);
+            Snake(w, 198, c.Weave, 0.5f);
+            Snake(w, 244, c.Loop, -0.5f);
+            Snake(w, 264, c.Weave, -0.5f);
+            Snake(w, 268, c.Weave, 0.5f, power);
             Drift(w, c, 70f, 270f, 11f, 13f);
             return w.ToArray();
         }

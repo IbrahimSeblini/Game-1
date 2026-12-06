@@ -5,6 +5,8 @@ Read `docs/PROGRESS.md` first: it says where we are and what is next. Design: `d
 
 ## Rules
 - One milestone at a time; each ends with compile + console check + tests + git commit + playtest instructions, then STOP.
+- Test only the sector being worked on (owner): older sectors are already tested. If shared code they use changes,
+  say so and ask before running their tests.
 - Never claim something works without verifying it; state what was not checked.
 - Ask before installing software, spending paid credits (PixelLab, ElevenLabs) or deleting files.
 - Balancing data lives in ScriptableObjects under `Assets/_Project/Data`; no magic numbers in code.
@@ -38,7 +40,7 @@ docs/    GDD, PROGRESS, WORLD_BIBLE, STYLE_GUIDE, ASSET_LOG
 |---|---|
 | Is Unity connected? | `unity status` |
 | Compile + show errors | `unity recompile` ; `unity command console get --level error` |
-| Run all tests | `.\tools\test.ps1` (or `-Mode EditMode`, `-Filter <name>`); ~12 min: a bot plays every level |
+| Test the current sector | `.\tools\test.ps1 -Mode EditMode` ; `-Mode PlayMode -Filter SectorThree` ; bot: `-Mode PlayMode -Filter BeatsSector3` |
 | Windows build | `.\tools\build.ps1` -> `Builds\Windows\Game.exe` |
 | Import staged assets | `.\tools\import_assets.ps1` (staging\sprites, sfx, music) |
 | Audio | free licensed packs (CC0 preferred) -> `tools\staging\sfx`, `music`; log licence |
