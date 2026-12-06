@@ -27,7 +27,7 @@ namespace Game.EditorTools
         static Vector2 RuvaneMouth => OnRuvane(256f, 286f);
         static Vector2[] WingTips => new[] { OnRuvane(22f, 26f), OnRuvane(490f, 26f) };
         static float CoreRadius => RuvanePixels(28f);
-        static float ArmRadius => RuvanePixels(30f);
+        static float ArmRadius => RuvanePixels(34f);
         /// <summary>The scythe beam leaves the blade's root, under the fist.</summary>
         static float ArmMuzzle => RuvanePixels(32f);
 
@@ -59,7 +59,7 @@ namespace Game.EditorTools
         {
             BossMirrorConfig config = Data<BossMirrorConfig>("RuvaneMirror", c =>
             {
-                c.closedTime = 2.4f; c.openTime = 2.2f; c.shardSpeed = 6f; c.shardDamage = 1; c.reflectCooldown = 0.3f;
+                c.closedTime = 2.2f; c.openTime = 2.6f; c.shardSpeed = 6f; c.shardDamage = 1; c.reflectCooldown = 0.3f;
             });
             config.shardPrefab = shard;
             EditorUtility.SetDirty(config);
@@ -92,7 +92,7 @@ namespace Game.EditorTools
 
         static EnemyConfig RuvaneBody() => Data<EnemyConfig>("BossRuvane", c =>
         {
-            c.hitPoints = 240; c.fallSpeed = 0f; c.contactDamage = 3; c.specialCharge = 0f; c.gold = 3000;
+            c.hitPoints = 220; c.fallSpeed = 0f; c.contactDamage = 3; c.specialCharge = 0f; c.gold = 3000;
             c.bulletPrefab = null;
         });
 
@@ -279,13 +279,13 @@ namespace Game.EditorTools
             Snake(w, 38, c.Weave, -0.5f);
             w.Add(46, c.Mortar, 2, 1f, -0.5f, 1f, power);
             w.Add(52, c.Bladewing, 2, 1.4f, -1f, 2f);
-            w.Add(56, c.Spinner, 2, 1f, 0.6f, -1.2f);
             w.Add(58, c.Phantom, 2, 1.2f, 0f);
             w.Add(64, c.Glint, 8, 0.35f, 0.6f, 0f, power);
             w.Add(68, c.Mirrorback, 1, 0, -0.3f);
             Snake(w, 76, c.Loop, -0.5f, wingmen);
             w.Add(86, c.Needler, 2, 0.8f, -0.6f, 1.2f);
             w.Add(92, c.Spinner, 3, 0.9f, -0.65f, 0.65f, power);
+            w.Add(82, c.Spinner, 2, 1f, 0.6f, -1.2f);
             w.Add(102, c.Pylon, 1, 0, 0.6f);
             Snake(w, 108, c.Weave, 0.5f, power);
             w.Add(112, c.Mortar, 2, 1f, -0.5f, 1f);

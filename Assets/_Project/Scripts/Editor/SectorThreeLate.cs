@@ -421,7 +421,7 @@ namespace Game.EditorTools
             Snake(w, 256, c.Zigzag, -0.5f);
             Snake(w, 259, c.Zigzag, 0.5f, power);
             w.Add(266, c.Mortar, 2, 0.8f, -0.6f, 1.2f);
-            w.Add(274, c.Geode, 3, 1f, -0.65f, 0.65f);
+            w.Add(274, c.Geode, 2, 1.2f, -0.55f, 1.1f);
             Snake(w, 282, c.Loop, -0.5f, power);
             // Extra spirals (it must throw more than level 13).
             w.Add(56, c.Spinner, 1, 0, -0.5f);

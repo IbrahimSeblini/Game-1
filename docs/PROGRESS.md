@@ -305,9 +305,18 @@ Owner agreed; the concept files were deleted (2026-12-05).
   One pool grew by one object in level 15.
 - Not checked: level 15 by hand, gamepad, Sector 1-2 tests.
 
-## Milestone 7d (owner: Ruvane 20 % faster, final art B3) — IN PROGRESS (paused for a PC restart)
-- Done: BossConfig.attackRate (Ruvane 1.2; others 1), final art boss_ruvane.png (512 px, job a1a78dbe, 25
-  generations; Sector 3: 230 of 250) with points re-measured. EditMode 34/34, Sector 3 PlayMode 13/13 pass.
-  Captured in Boss Test 3: arms, beams, mirror and wrecks line up with the new picture.
-- Left: Sector 3 bot run (`-Filter BeatsSector3`; it was stopped part-way), perf on the fight, PROGRESS entry,
-  commit and push. Owner: no need to rerun Sector 1-2 or picker tests.
+## Milestone 7d (owner: Ruvane 20 % faster, final art B3) — done, waiting for playtest
+- BossConfig.attackRate: rests and volley gaps divided by it (warnings unchanged). Ruvane 1.2; Grax and Skarvo 1.
+- Final art `Art/Sprites/boss_ruvane.png` (owner: pick from B1-B4; B3 chosen, 512 px, 25 generations; Sector 3:
+  230 of 250); points re-measured. The concept files boss_ruvane_concept(_outline).png are no longer used.
+- Tuning by the bot: the new fists are smaller, so arm hit zones are a bit larger than the fist (34 px); mirror
+  open 2.6 s / closed 2.2 s; body 220. Level 14: two Geodes at 274 s instead of three. Level 15: the Spinner pair
+  moved from 56 s to 82 s (a weak start there sent the bot to Ruvane with no power).
+- Tests, Sector 3 only: 34 EditMode, 13 Sector 3 PlayMode, bot wins 11-15 on both seeds; Ruvane in 108 and 104 s
+  (health 6/7, 7/7). Pressure L11 9.0, L12 14.4, L13 15.8, L14 17.0, L15 24.3.
+- Build at 2560x1440 (-perfarsenal), after a PC restart: vSync did not engage (about 650 FPS uncapped, 1.5 ms
+  average, p99 3.8 ms) and 26-29 stalls of 16-20 ms per 40 s, in the Ruvane fight and in level 15. Before the
+  restart the same runs engaged vSync with 0-2 misses. Nothing in rendering changed; not proven why.
+- Not checked: level 15 by hand, gamepad, Sector 1-2 tests (owner: not needed).
+
+## Next: owner playtest of level 15 and Ruvane; then Sector 4 (plan with the owner).
