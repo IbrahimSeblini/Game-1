@@ -50,8 +50,10 @@ namespace Game.Tests.PlayMode
         // Marked lines and beams: x, half width, top.
         readonly List<ColumnWarning> _columns = new();
         readonly Dictionary<Enemy, float> _columnSeen = new();
-        // Marked landing spots, kept out of like marked lines.
-        readonly List<DangerCircle> _circles = new();
+        // Marked landing spots (Mortar bombs, disk bomblets), kept out of like marked lines: centre and radius.
+        readonly List<(Vector2 centre, float radius)> _circles = new();
+        readonly Dictionary<Bomblet, float> _bombletSeen = new();
+        readonly List<Bomblet> _goneBomblets = new();
         readonly Dictionary<Enemy, float> _circleSeen = new();
         readonly Dictionary<Bullet, float> _firstSeen = new();
         readonly Dictionary<Bullet, int> _seenFrame = new();
@@ -201,7 +203,18 @@ namespace Game.Tests.PlayMode
             foreach (Enemy enemy in _spawner.Alive)
                 if (Circle(enemy, out DangerCircle circle) && _circleSeen.TryGetValue(enemy, out float marked) &&
                     now - marked >= _limits.noticeTime - 0.001f)
-                    _circles.Add(circle);
+                    _circles.Add((circle.Centre, circle.Radius));
+            // A bomblet back in its pool is forgotten, so that it is noticed afresh when it is thrown again.
+            _goneBomblets.Clear();
+            foreach (Bomblet seenBefore in _bombletSeen.Keys)
+                if (!seenBefore.Marked && !seenBefore.Blasting) _goneBomblets.Add(seenBefore);
+            foreach (Bomblet gone in _goneBomblets) _bombletSeen.Remove(gone);
+            foreach (Bomblet bomblet in FindObjectsByType<Bomblet>())
+            {
+                if (!bomblet.Marked && !bomblet.Blasting) continue;
+                if (!_bombletSeen.TryGetValue(bomblet, out float spotted)) _bombletSeen[bomblet] = spotted = now;
+                if (now - spotted >= _limits.noticeTime - 0.001f) _circles.Add((bomblet.Centre, bomblet.Radius));
+            }
             foreach (Bullet b in _visible)
             {
                 if (now - _firstSeen[b] < _limits.noticeTime - 0.001f || !b.gameObject.activeInHierarchy) continue;
@@ -257,14 +270,14 @@ namespace Game.Tests.PlayMode
                 // The way out that leaves the line soonest costs least.
                 if (inside > 0) danger += HitCost * ((endsInside ? 1f : 0f) + 2f * inside / _path.Length);
             }
-            foreach (DangerCircle circle in _circles)
+            foreach ((Vector2 centre, float radius) in _circles)
             {
-                float reach = circle.Radius + own;
+                float reach = radius + own;
                 int inside = 0;
                 bool endsInside = false;
                 for (int k = 0; k < _path.Length; k++)
                 {
-                    endsInside = Vector2.Distance(_path[k], circle.Centre) < reach;
+                    endsInside = Vector2.Distance(_path[k], centre) < reach;
                     if (endsInside) inside++;
                 }
                 if (inside > 0) danger += HitCost * ((endsInside ? 1f : 0f) + 2f * inside / _path.Length);

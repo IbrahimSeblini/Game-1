@@ -116,8 +116,12 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
 - Derelict: a drifting wreck that wakes when the ship comes near and fires a burst.
 - Widowling: drops on a thread above the ship, fires, climbs back. Hexer: a cursed orb follows the ship, then bursts
   into a ring (it can be shot down). Ossuary: big bone carrier that launches Wisps; its pieces rise as revenants.
-- Bone snakes: a head and 14 wagons, as in Sector 3.
-- New ideas by level: L16 Wisp + Bone Hound + snakes, L17 Weaver + Mirage, L18 Gravecaller + Banshee + Derelict,
+- Bone snakes: a head and 14 wagons, as in Sector 3; five paths, two of them through the ship's own space (a low
+  sweep, a zigzag down the whole screen), 12+ per level, sometimes two at once (owner, after the L16-17 playtest).
+- Disk throwers (owner, after the L16-17 playtest: harder, keep the player moving): Slinger hovers and throws a
+  spinning disk at the ship; Harrower crosses high and drops disks down to the ship's height. Each disk bursts into 4
+  bomblets (X or +) that skid out, mark their spot and blow up; the middle of the burst stays safe.
+- New ideas by level: L16 Wisp + Bone Hound + Slinger + snakes, L17 Weaver + Mirage + Harrower, L18 Gravecaller + Banshee + Derelict,
   L19 Widowling + Hexer + Ossuary, L20 everything + Queen Mireth (Ghost Widow, misty spider-beast: decoy copies of
   herself, webs, spiderlings; boss on Opus).
 - Milestones: 8a art + L16-17, 8b L18-19, 8c L20 + Mireth, 8d final boss art.

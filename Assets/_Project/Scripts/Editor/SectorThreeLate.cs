@@ -34,9 +34,15 @@ namespace Game.EditorTools
         /// <summary>
         /// A snake of one <paramref name="kind"/> (its data and prefab names) and <paramref name="picture"/> (its art) on
         /// its own path: head and wagon hit points and gold as given (used when the data is first made or reset).
+        /// <paramref name="tuneHead"/>, if given, changes the head's other numbers when they are first made or reset.
         /// </summary>
         internal static Serpent SerpentPrefabs(string name, string kind, string picture, Bullet bullet,
-            (int hitPoints, int gold) headStats, (int hitPoints, int gold) linkStats, params Vector2[] points)
+            (int hitPoints, int gold) headStats, (int hitPoints, int gold) linkStats, params Vector2[] points) =>
+            SerpentPrefabs(name, kind, picture, bullet, headStats, linkStats, null, points);
+
+        internal static Serpent SerpentPrefabs(string name, string kind, string picture, Bullet bullet,
+            (int hitPoints, int gold) headStats, (int hitPoints, int gold) linkStats, System.Action<EnemyConfig> tuneHead,
+            params Vector2[] points)
         {
             SnakePathConfig path = Data<SnakePathConfig>($"SnakePath{name}", c =>
             {
@@ -49,6 +55,7 @@ namespace Game.EditorTools
                 c.gold = headStats.gold;
                 c.firstShotDelay = 1.2f; c.shotInterval = 2.2f; c.telegraphTime = 0.4f;
                 c.bulletSpeed = 5.2f; c.bulletDamage = 1; c.bulletCount = 3; c.spreadAngle = 36f; c.bulletPrefab = bullet;
+                tuneHead?.Invoke(c);
             });
             var link = Data<EnemyConfig>($"Enemy{kind}Link", c =>
             {

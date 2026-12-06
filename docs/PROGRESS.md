@@ -339,4 +339,23 @@ Owner agreed; the concept files were deleted (2026-12-05).
   ms); 5-7 missed refreshes per 40 s from 1-2 stalls of 44-49 ms with only 2-3 enemies alive. No pool grew.
 - Not checked: levels 16-17 by hand, gamepad, Sector 1-3 tests.
 
+## Milestone 8a2 (owner, after playtesting 16-17: harder, keep moving, 2 disk throwers, more snakes) — done
+- Slinger (hovers, throws a spinning disk at the ship) and Harrower (crosses high, drops disks down to the ship's
+  height). A disk bursts into 4 bomblets (X / +) that skid out, mark their spot, blink and blow up; the middle of the
+  burst is safe; a disk that hits the ship does not burst. Data: DiskConfig SlingerDisk / HarrowerDisk.
+  (The name Sower was taken by Sector 2's enemy.)
+- Bone snakes: two new paths through the ship's space (BoneLow sweep, BoneZig down the whole screen), 15-16 per
+  level, some two at once; the bone head fires sooner and more often (tuneHead hook; Sector 3 snakes unchanged).
+- Harder: Wisps fire a double shot, hounds dive faster and burst into 8 shards, Mirage fires every 2.6 s, L16
+  Hard(3, 1.5, 2.1), L17 Hard(3.1, 1.53, 2.15) and 2 more Wisps per L17 swarm.
+- Shared code (Sector 1-3 tests not rerun, owner rule): EnemySpawner prewarms bomblets; the test bot also keeps out
+  of bomblet marks (circle list refactored, same result without bomblets); SerpentPrefabs overload (Sector 3 snake
+  data and prefabs rebuilt unchanged).
+- Art: enemy_slinger, enemy_harrower, bullet_disk, bomblet (40 generations; Sector 4: 135 of 250).
+- Tests, Sector 4 only: 35 EditMode, 7 Sector 4 PlayMode (3 new), bot wins 16-17 on both seeds (health 6/7, 5/7 on
+  L16; 5/7, 6/7 on L17). Pressure L16 16.6, L17 17.1 (8a: 8.8 / 10.2; tuned in 4 bot runs).
+- Build at 2560x1440 (-perfarsenal, from 200 s): L17 vSync engaged 145 FPS, p99 7.0 ms; L16 uncapped 362 FPS;
+  each 2 missed refreshes from one 37-39 ms stall (cause still unknown). One pool grew by one object in L16.
+- Not checked: levels 16-17 by hand, gamepad, Sector 1-3 tests.
+
 ## Next: owner playtest of levels 16-17; then 8b (levels 18-19: Gravecaller, Banshee, Derelict, Widowling, Hexer, Ossuary).

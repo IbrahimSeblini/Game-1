@@ -228,10 +228,30 @@ namespace Game.Tests.EditMode
             Assert.IsTrue(mirage.Copies.All(c => c.GetComponentInChildren<Collider2D>(true) == null), "shots pass through");
             Assert.IsNull(mirage.transform.Find("Copy0/Shadow"));
 
-            // Bone snakes in every level of the sector.
+            // Two disk throwers (owner, after the first playtest): disks that burst into four bomblets; the Slinger
+            // throws at the ship, the Harrower bombs straight down along its path.
+            var throwers = added.Where(e => e.GetComponent<DiskThrower>() != null).ToList();
+            Assert.AreEqual(2, throwers.Count);
+            Assert.That(throwers.Select(e => e.GetComponent<DiskThrower>().Config.aim),
+                Is.EquivalentTo(new[] { DiskAim.AtShip, DiskAim.DownToShip }));
+            foreach (Enemy thrower in throwers)
+            {
+                DiskConfig disk = thrower.GetComponent<DiskThrower>().Config;
+                Assert.AreEqual(4, disk.bomblets, thrower.name);
+                Assert.IsNotNull(disk.diskPrefab.GetComponent<DiskSplit>(), thrower.name);
+                Assert.IsTrue(disk.diskPrefab.Hostile, thrower.name);
+                Assert.IsNotNull(disk.bombletPrefab, thrower.name);
+                Assert.Greater(disk.skidDistance, disk.blastRadius, $"{thrower.name}: the middle of the burst is safe");
+            }
+
+            // Bone snakes in every level of the sector (owner: more of them), some two at once.
             foreach (LevelDefinition level in sector)
-                Assert.GreaterOrEqual(level.waves.Count(w => w.enemy.GetComponent<SnakeMovement>() != null &&
-                    w.count >= 14 && w.enemy.name.StartsWith("EnemyBone")), 5, level.title);
+            {
+                LevelDefinition.Wave[] snakes = level.waves.Where(w => w.enemy.GetComponent<SnakeMovement>() != null &&
+                    w.count >= 14 && w.enemy.name.StartsWith("EnemyBone")).ToArray();
+                Assert.GreaterOrEqual(snakes.Length, 12, level.title);
+                Assert.GreaterOrEqual(snakes.Select(w => w.enemy).Distinct().Count(), 5, $"{level.title}: every path");
+            }
 
             var seen = new System.Collections.Generic.HashSet<Enemy>();
             foreach (LevelDefinition level in sector)

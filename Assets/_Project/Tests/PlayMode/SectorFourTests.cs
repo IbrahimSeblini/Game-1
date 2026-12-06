@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
@@ -172,6 +172,94 @@ namespace Game.Tests.PlayMode
             Destroy(mirage);
             yield return null;
             Assert.IsFalse(copy.gameObject.activeInHierarchy, "the copies vanish with it");
+        }
+
+        static Bomblet[] LiveBomblets() =>
+            Object.FindObjectsByType<Bomblet>().Where(b => b.Marked || b.Blasting).ToArray();
+
+        static Vector2 Middle(Bomblet[] bomblets) =>
+            bomblets.Aggregate(Vector2.zero, (sum, b) => sum + b.Centre) / bomblets.Length;
+
+        [UnityTest]
+        public IEnumerator Slinger_ThrowsADisk_ThatBurstsIntoFourBomblets_WhereTheShipWas_AndTheyBlowUp()
+        {
+            Vector2 aimedAt = new(-2f, -6f);
+            _player.transform.position = aimedAt;
+            Enemy slinger = Spawn("EnemySlinger", 0f, 14f);
+            var thrower = slinger.GetComponent<DiskThrower>();
+            bool thrown = false;
+            thrower.Thrown += () => thrown = true;
+            yield return WaitUntil(() => thrown, 10f);
+            Assert.IsTrue(thrown, "it throws");
+            Bullet disk = Hostile().Single(b => b.GetComponent<DiskSplit>() != null);
+            // Out of the way: the disk flies on to where the ship was.
+            _player.transform.position = new Vector3(5f, -11f, 0f);
+
+            yield return WaitUntil(() => LiveBomblets().Length > 0, 4f);
+            Assert.IsFalse(disk.gameObject.activeInHierarchy, "the disk is gone");
+            Bomblet[] bomblets = LiveBomblets();
+            Assert.AreEqual(4, bomblets.Length, "four bomblets");
+            Assert.Less(Vector2.Distance(Middle(bomblets), aimedAt), 0.5f, "around where the ship was");
+            DiskConfig config = thrower.Config;
+            foreach (Bomblet b in bomblets)
+            {
+                Vector2 off = b.Centre - Middle(bomblets);
+                Assert.AreEqual(config.skidDistance, off.magnitude, 0.05f);
+                Assert.AreEqual(Mathf.Abs(off.x), Mathf.Abs(off.y), 0.05f, "in an X");
+            }
+
+            // Sitting on one spot when it blows up hurts.
+            _player.Invulnerable = false;
+            int health = _player.Current;
+            _player.transform.position = bomblets[0].Centre;
+            yield return WaitUntil(() => _player.Current < health, config.skidTime + config.fuseTime + 0.5f);
+            Assert.Less(_player.Current, health, "the blast hurts");
+            yield return WaitUntil(() => LiveBomblets().Length == 0, 1f);
+            Assert.AreEqual(0, LiveBomblets().Length, "then they are gone");
+        }
+
+        [UnityTest]
+        public IEnumerator Disk_ThatHitsTheShip_DoesNotBurst()
+        {
+            _player.transform.position = new Vector3(0f, -6f, 0f);
+            _player.Invulnerable = false;
+            int health = _player.Current;
+            Enemy slinger = Spawn("EnemySlinger", 0f, 14f);
+            bool thrown = false;
+            slinger.GetComponent<DiskThrower>().Thrown += () => thrown = true;
+            yield return WaitUntil(() => thrown, 10f);
+            slinger.GetComponent<DiskThrower>().enabled = false;
+            yield return WaitUntil(() => _player.Current < health, 4f);
+            Assert.Less(_player.Current, health, "the disk hits the ship standing still");
+            yield return new WaitForSeconds(0.5f);
+            Assert.AreEqual(0, LiveBomblets().Length, "and does not burst");
+        }
+
+        [UnityTest]
+        public IEnumerator Harrower_CrossesHigh_BombingDownToTheShipsHeight_InPluses()
+        {
+            const float shipY = -8f;
+            _player.transform.position = new Vector3(0f, shipY, 0f);
+            Enemy harrower = Spawn("EnemyHarrower", -3f, 14f);
+            Assert.Less(harrower.transform.position.x, -8f, "it comes in from the left");
+            Assert.Greater(harrower.transform.position.y, 5f, "high up");
+            var thrower = harrower.GetComponent<DiskThrower>();
+            var throwsAt = new System.Collections.Generic.List<float>();
+            thrower.Thrown += () => throwsAt.Add(harrower.transform.position.x);
+            yield return WaitUntil(() => throwsAt.Count >= 2, 10f);
+            Assert.GreaterOrEqual(throwsAt.Count, 2, "a run of throws");
+            Assert.Greater(throwsAt[1], throwsAt[0], "along its path");
+            Assert.LessOrEqual(Mathf.Abs(throwsAt[0]), thrower.Config.throwWithinX + 0.01f, "not from off screen");
+
+            // The first disk bursts before the second one does.
+            yield return WaitUntil(() => LiveBomblets().Length >= 4, 3f);
+            Bomblet[] first = LiveBomblets();
+            Assert.AreEqual(4, first.Length);
+            Vector2 middle = Middle(first);
+            Assert.AreEqual(shipY, middle.y, 0.3f, "at the ship's height");
+            Assert.AreEqual(throwsAt[0], middle.x, 0.3f, "straight below where it was thrown");
+            Assert.AreEqual(2, first.Count(b => Mathf.Abs(b.Centre.x - middle.x) < 0.05f), "a +: two above each other");
+            Assert.AreEqual(2, first.Count(b => Mathf.Abs(b.Centre.y - middle.y) < 0.05f), "and two side by side");
         }
 
         [UnityTest]
