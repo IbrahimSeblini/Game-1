@@ -11,24 +11,25 @@ namespace Game.EditorTools
     /// </summary>
     public static partial class SectorThree
     {
-        // The picture is the placeholder concept (owner to pick; final 512 px art later). Points are measured on it, in
-        // pixels from the top left, and drawn RuvaneScale times its size.
-        const string RuvanePicture = "boss_ruvane_concept";
-        const float RuvaneScale = 3.6f, RuvanePictureCentre = 80f;
+        // The final picture (owner pick B3, redrawn at 512 px). Points are measured on it, in pixels from the top left,
+        // and it is drawn RuvaneScale times its size.
+        const string RuvanePicture = "boss_ruvane";
+        const float RuvaneScale = 1.125f, RuvanePictureCentre = 256f;
         static Vector2 OnRuvane(float px, float py) =>
             new Vector2(px - RuvanePictureCentre, RuvanePictureCentre - py) * (RuvaneScale / ProceduralArt.PixelsPerUnit);
         static float RuvanePixels(float pixels) => pixels * RuvaneScale / ProceduralArt.PixelsPerUnit;
 
         /// <summary>The crescent orb in its chest: the weak point, behind a mirror once the arms are gone.</summary>
-        static Vector2 RuvaneCore => OnRuvane(80f, 73f);
+        static Vector2 RuvaneCore => OnRuvane(255f, 240f);
         /// <summary>The fists that hold the scythes: each arm is a target of its own.</summary>
-        static Vector2 LeftArm => OnRuvane(40f, 100f);
-        static Vector2 RightArm => OnRuvane(120f, 100f);
-        static Vector2 RuvaneMouth => OnRuvane(80f, 86f);
-        static Vector2[] WingTips => new[] { OnRuvane(22f, 18f), OnRuvane(138f, 18f) };
-        static float ArmRadius => RuvanePixels(11f);
+        static Vector2 LeftArm => OnRuvane(119f, 346f);
+        static Vector2 RightArm => OnRuvane(393f, 346f);
+        static Vector2 RuvaneMouth => OnRuvane(256f, 286f);
+        static Vector2[] WingTips => new[] { OnRuvane(22f, 26f), OnRuvane(490f, 26f) };
+        static float CoreRadius => RuvanePixels(28f);
+        static float ArmRadius => RuvanePixels(30f);
         /// <summary>The scythe beam leaves the blade's root, under the fist.</summary>
-        static float ArmMuzzle => RuvanePixels(12f);
+        static float ArmMuzzle => RuvanePixels(32f);
 
         const float ScytheWidth = 1.1f, ScythePicture = 1.6f, ScytheLength = 30f, ScytheTaper = 1.4f;
         static readonly string[] PinkBeam = { "#FFE0F6", "#FF4FD0", "#8A1458" };
@@ -40,7 +41,7 @@ namespace Game.EditorTools
             Sprite = SectorTwo.Picture(RuvanePicture),
             Scale = RuvaneScale,
             Core = RuvaneCore,
-            CoreRadius = RuvanePixels(9f),
+            CoreRadius = CoreRadius,
             // Not on the core: there the mirror's shine must stay readable.
             Warnings = new[] { RuvaneMouth, WingTips[0], WingTips[1] },
             WarningSize = 1.8f,
@@ -63,7 +64,7 @@ namespace Game.EditorTools
             config.shardPrefab = shard;
             EditorUtility.SetDirty(config);
 
-            float radius = RuvanePixels(9f);
+            float radius = CoreRadius;
             GameObject face = Child(go, "Mirror", RuvaneCore);
             face.layer = EnemyShip;
             var box = face.AddComponent<BoxCollider2D>();
@@ -194,6 +195,8 @@ namespace Game.EditorTools
                 b.entryHeight = 20f; b.hoverHeight = 7.2f; b.entrySpeed = 2.5f;
                 b.swayAmplitude = 1.5f; b.swayFrequency = 0.5f;
                 b.bulletPrefab = shard; b.bulletDamage = 1; b.bulletPrewarm = 400; b.phaseChangePause = 1.6f;
+                // Owner: 20 % faster than first built.
+                b.attackRate = 1.2f;
                 b.blasts = 26; b.blastArea = new Vector2(5f, 4.5f); b.finalBlastScale = 5.5f;
                 b.parts = new[]
                 {

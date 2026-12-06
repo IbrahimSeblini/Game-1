@@ -75,6 +75,7 @@ namespace Game.Tests.EditMode
             Assert.AreEqual(1, boss.PhaseFor(0.6f, 1));
             Assert.AreEqual(2, boss.PhaseFor(0.4f, 0));
             Assert.IsNotNull(ruvane.GetComponent<BossMirror>(), "the mirror over the core");
+            Assert.AreEqual(1.2f, boss.attackRate, 0.001f, "owner: attacks 20 % faster");
 
             // Both arms: each sweeps outward (left arm to the left), and once both together (the scissor).
             BossConfig.Attack[] first = boss.phases[0].attacks;

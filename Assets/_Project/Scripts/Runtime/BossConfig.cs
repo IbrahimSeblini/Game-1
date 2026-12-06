@@ -85,6 +85,9 @@ namespace Game
         public Bullet bulletPrefab;
         [Min(1)] public int bulletDamage = 1;
         [Min(0)] public int bulletPrewarm = 300;
+        [Tooltip("How fast it attacks: the rests after attacks and the gaps between volleys are divided by this " +
+                 "(1: as designed). Warning times stay the same.")]
+        [Min(0.1f)] public float attackRate = 1f;
         [Tooltip("Pause, with a roar, when a new phase starts.")]
         [Min(0)] public float phaseChangePause;
         public Phase[] phases = Array.Empty<Phase>();

@@ -146,6 +146,9 @@ namespace Game
             pool.Get(at).Drop(pool.ReleaseAction);
         }
 
+        /// <summary>How fast attacks follow each other: the level's fire rate and the boss's own.</summary>
+        float AttackRate => _difficulty.fireRate * config.attackRate;
+
         int DuePhase => config.PhaseFor(Health01, PartsLeft);
         bool PhaseDue => DuePhase > Phase;
 
@@ -206,9 +209,9 @@ namespace Game
             {
                 if (TargetAlive) Volley(attack, turn);
                 turn += attack.angle;
-                if (v + 1 < attack.volleys) yield return Wait(attack.volleyGap / _difficulty.fireRate);
+                if (v + 1 < attack.volleys) yield return Wait(attack.volleyGap / AttackRate);
             }
-            yield return Wait(attack.pauseAfter / _difficulty.fireRate);
+            yield return Wait(attack.pauseAfter / AttackRate);
         }
 
         // Share of the warning time the line takes to travel a sweep's path; in the rest it comes back to the start.
@@ -255,7 +258,7 @@ namespace Game
             }
             Aim(turn, 0f);
             column.PlanSweep(0f, 0f);
-            yield return Wait(attack.pauseAfter / _difficulty.fireRate);
+            yield return Wait(attack.pauseAfter / AttackRate);
         }
 
         static float Sweep(BossConfig.Attack attack, float progress) =>

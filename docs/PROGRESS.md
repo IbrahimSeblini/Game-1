@@ -305,4 +305,9 @@ Owner agreed; the concept files were deleted (2026-12-05).
   One pool grew by one object in level 15.
 - Not checked: level 15 by hand, gamepad, Sector 1-2 tests.
 
-## Next: owner playtest of level 15, Ruvane concept pick, then final Ruvane art (7d).
+## Milestone 7d (owner: Ruvane 20 % faster, final art B3) — IN PROGRESS (paused for a PC restart)
+- Done: BossConfig.attackRate (Ruvane 1.2; others 1), final art boss_ruvane.png (512 px, job a1a78dbe, 25
+  generations; Sector 3: 230 of 250) with points re-measured. EditMode 34/34, Sector 3 PlayMode 13/13 pass.
+  Captured in Boss Test 3: arms, beams, mirror and wrecks line up with the new picture.
+- Left: Sector 3 bot run (`-Filter BeatsSector3`; it was stopped part-way), perf on the fight, PROGRESS entry,
+  commit and push. Owner: no need to rerun Sector 1-2 or picker tests.

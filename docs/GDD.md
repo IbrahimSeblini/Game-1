@@ -101,7 +101,7 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
   them), fans from the other fist, mouth rings, Glints from the wing tips. Phase 2 (1 arm, enraged): sweeps inward
   too (get behind the blade), faster fans, more Glints, a mouth spiral. Phase 3 (arms gone): a mirror closes over the
   core (silver: shots come back as shards) and opens (pink: hit it) in turn; core rings and fans, falling crystals,
-  diving Glints.
+  diving Glints. Owner: attacks 20 % faster than first built (rests and volley gaps; warnings unchanged).
 
 ## Audio
 - Free packs with clear licences only (CC0 preferred, e.g. Kenney, OpenGameArt CC0, Freesound CC0). Log source + licence in ASSET_LOG.
