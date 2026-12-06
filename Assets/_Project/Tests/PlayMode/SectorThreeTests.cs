@@ -244,6 +244,99 @@ namespace Game.Tests.PlayMode
             Assert.AreEqual(health, _player.Current);
         }
 
+        /// <summary>Ruvane, flown in and fighting; his two scythe arms.</summary>
+        IEnumerator SpawnRuvane(System.Action<BossBrain, Enemy[]> ready)
+        {
+            _player.Invulnerable = true;
+            _player.transform.position = new Vector3(0f, -10f, 0f);
+            var boss = Spawn("BossRuvane", 0f, 14f).GetComponent<BossBrain>();
+            yield return WaitUntil(() => boss.Engaged, 12f);
+            Assert.IsTrue(boss.Engaged, "he flies in");
+            ready(boss, _spawner.Alive.Where(e => e.GetComponent<BossPart>() != null).ToArray());
+        }
+
+        [UnityTest]
+        public IEnumerator RuvaneArm_SweepsItsBeam_AndTheCoreIsSealedWhileArmsStand()
+        {
+            BossBrain boss = null;
+            Enemy[] arms = null;
+            yield return SpawnRuvane((b, a) => { boss = b; arms = a; });
+            Assert.AreEqual(2, arms.Length);
+            Assert.IsFalse(boss.CoreExposed, "the arms keep the core sealed");
+
+            // The first attack: the left arm marks its lane straight down, then sweeps it out to the left.
+            var column = arms.OrderBy(a => a.transform.position.x).First().GetComponent<ColumnWarning>();
+            yield return WaitUntil(() => column.Active, 4f);
+            Assert.IsTrue(column.Active, "the warning line shows first");
+            Assert.AreEqual(0f, column.Direction.x, 0.15f, "starting straight down");
+            // The whole wedge it will cut is known from the start (the bot keeps out of it; a player sees the path).
+            Vector2 arm = column.transform.position;
+            Vector2 outLeft = arm + (Vector2)(Quaternion.Euler(0f, 0f, -30f) * Vector2.down) * 12f;
+            Assert.IsTrue(column.Covers(outLeft, 0f), "the far side of the sweep is covered");
+            Assert.IsFalse(column.Covers(arm + (Vector2)(Quaternion.Euler(0f, 0f, 30f) * Vector2.down) * 12f, 0f),
+                "the other side is not");
+            float most = 0f;
+            bool fired = false;
+            while (column.Active || column.Firing)
+            {
+                most = Mathf.Min(most, column.Direction.x);
+                fired |= column.Firing;
+                yield return null;
+            }
+            Assert.IsTrue(fired);
+            Assert.Less(most, -0.5f, "the beam swings well out to the left");
+            Assert.AreEqual(Vector2.down.x, column.Direction.x, 0.01f, "and the arm turns back after");
+            Assert.IsFalse(column.Covers(outLeft, 0f), "and the sweep is over");
+        }
+
+        [UnityTest]
+        public IEnumerator RuvaneArm_Destroyed_DropsAPowerItem()
+        {
+            Enemy[] arms = null;
+            yield return SpawnRuvane((_, a) => arms = a);
+            Destroy(arms[0]);
+            yield return null;
+            yield return null;
+            int items = Object.FindObjectsByType<Pickup>()
+                .Count(p => p.gameObject.activeInHierarchy && p.Kind == PickupKind.Power);
+            Assert.AreEqual(1, items, "one power item where the arm was");
+        }
+
+        [UnityTest]
+        public IEnumerator RuvaneMirror_SendsShotsBack_WhileClosed_AndTheCoreIsHurtOnlyWhileOpen()
+        {
+            BossBrain boss = null;
+            Enemy[] arms = null;
+            yield return SpawnRuvane((b, a) => { boss = b; arms = a; });
+            var mirror = boss.GetComponent<BossMirror>();
+            Assert.IsFalse(mirror.Closed, "the mirror waits while the arms stand");
+            foreach (Enemy arm in arms) Destroy(arm);
+            yield return null;
+            yield return null;
+            Assert.IsTrue(mirror.Closed, "with both arms gone it closes over the core");
+            Assert.IsFalse(boss.CoreExposed);
+            foreach (Bullet b in Hostile()) b.Despawn();
+
+            var body = boss.GetComponent<Enemy>();
+            Transform face = boss.transform.Find("Mirror");
+            float health = body.HitPoints;
+            ShootUp((Vector2)face.position + Vector2.down * 3f);
+            yield return new WaitForSeconds(0.25f);
+            Assert.AreEqual(health, body.HitPoints, "the mirror blocks the shot");
+            Assert.IsTrue(Hostile().Any(b => b.Velocity.y < 0f &&
+                    Mathf.Abs(b.transform.position.x - face.position.x) < 1.5f), "and sends a shard back down");
+
+            yield return WaitUntil(() => !mirror.Closed, 4f);
+            Assert.IsFalse(mirror.Closed, "it opens");
+            Assert.IsTrue(boss.CoreExposed);
+            ShootUp((Vector2)face.position + Vector2.down * 3f);
+            yield return new WaitForSeconds(0.25f);
+            Assert.Less(body.HitPoints, health, "open, the core is hurt");
+
+            yield return WaitUntil(() => mirror.Closed, 4f);
+            Assert.IsTrue(mirror.Closed, "and closes again");
+        }
+
         [UnityTest]
         public IEnumerator LevelEleven_PlaysFromTheCatalog()
         {

@@ -95,6 +95,13 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
 - New ideas by level: L11 shatter crystals + Glint + snakes, L12 Mirrorback + Needler, L13 Bladewing + Spinner +
   Phantom, L14 Mirror pylons + Geode + Mortar, L15 everything + Commander Ruvane (Crimson Mantis, crystal-blade beast; boss on Opus).
 - Colours: owner pick B (deep crimson armour, gold trim, pink crystal). Shots are magenta crystal shards.
+- Boss Commander Ruvane, the Crimson Mantis (L15, 150 s): crystal-blade beast. Each scythe arm is its own target;
+  the crescent core in its chest is sealed while an arm stands. An arm down = wreck + power item + new phase.
+  Phase 1 (2 arms): pink scythe beams that sweep outward (stand inside), both at once (the scissor: stand between
+  them), fans from the other fist, mouth rings, Glints from the wing tips. Phase 2 (1 arm, enraged): sweeps inward
+  too (get behind the blade), faster fans, more Glints, a mouth spiral. Phase 3 (arms gone): a mirror closes over the
+  core (silver: shots come back as shards) and opens (pink: hit it) in turn; core rings and fans, falling crystals,
+  diving Glints.
 
 ## Audio
 - Free packs with clear licences only (CC0 preferred, e.g. Kenney, OpenGameArt CC0, Freesound CC0). Log source + licence in ASSET_LOG.

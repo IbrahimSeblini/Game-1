@@ -7,7 +7,8 @@ namespace Game
     /// <summary>
     /// Flies in from above the screen, sways along the top and runs the attacks of its current phase in a loop.
     /// A new phase starts when its health drops far enough, or when one of its parts (heads) is destroyed: a short
-    /// roar, then the new attacks. While any part is left, its own weak point is armoured (cannot be hit).
+    /// roar, then the new attacks. While any part is left, its own weak point is armoured (cannot be hit), and so is it
+    /// while a <see cref="BossMirror"/> is closed.
     /// </summary>
     [RequireComponent(typeof(Enemy))]
     public class BossBrain : MonoBehaviour
@@ -23,6 +24,8 @@ namespace Game
 
         Enemy _enemy;
         Collider2D _core;
+        // Optional: a mirror that also seals the core at times once the parts are gone.
+        BossMirror _mirror;
         Transform _target;
         EnemySpawner _spawner;
         Pools _pools;
@@ -37,7 +40,7 @@ namespace Game
         /// <summary>True once it has flown in and started fighting.</summary>
         public bool Engaged { get; private set; }
         /// <summary>Its own weak point can be hit (no part is left to protect it).</summary>
-        public bool CoreExposed => PartsLeft == 0;
+        public bool CoreExposed => PartsLeft == 0 && (_mirror == null || !_mirror.Closed);
 
         /// <summary>Health of the boss and its parts together, from 1 to 0.</summary>
         public float Health01
@@ -73,6 +76,7 @@ namespace Game
         {
             _enemy = GetComponent<Enemy>();
             _core = GetComponent<Collider2D>();
+            _mirror = GetComponent<BossMirror>();
         }
 
         public void Arm(Transform target, Pools pools, EnemySpawner spawner, Action fired, LevelDefinition.Difficulty difficulty)
@@ -207,9 +211,13 @@ namespace Game
             yield return Wait(attack.pauseAfter / _difficulty.fireRate);
         }
 
+        // Share of the warning time the line takes to travel a sweep's path; in the rest it comes back to the start.
+        const float SweepShown = 0.6f;
+
         /// <summary>
         /// The boss or a part marks the column below it, then fires its beam down it. Only the pause shortens with fire
-        /// rate. A beam still marked or firing from before is let finish first.
+        /// rate. A beam still marked or firing from before is let finish first. A part's beam may sweep: its warning
+        /// line travels the path and comes back to where the beam starts, then the beam follows the path.
         /// </summary>
         IEnumerator Beam(BossConfig.Attack attack)
         {
@@ -221,18 +229,42 @@ namespace Game
                 if (PhaseDue || !column.isActiveAndEnabled) yield break;
                 yield return null;
             }
+            // Only a part turns: the boss itself is a giant picture.
+            Transform turn = part != null ? column.transform : null;
+            if (turn != null) column.PlanSweep(attack.sweepFrom, attack.sweepTo);
+            Aim(turn, attack.sweepFrom);
             column.Show(true);
             for (float t = 0f; t < attack.telegraph && column.isActiveAndEnabled && !PhaseDue; t += Time.deltaTime)
+            {
+                float shown = t / attack.telegraph;
+                Aim(turn, Sweep(attack, shown < SweepShown ? shown / SweepShown : (1f - shown) / (1f - SweepShown)));
                 yield return null;
+            }
             column.Show(false);
             if (column.isActiveAndEnabled && !PhaseDue && TargetAlive)
             {
+                Aim(turn, attack.sweepFrom);
                 column.Fire(true);
                 _fired?.Invoke();
-                for (float t = 0f; t < attack.duration && column.isActiveAndEnabled; t += Time.deltaTime) yield return null;
+                for (float t = 0f; t < attack.duration && column.isActiveAndEnabled; t += Time.deltaTime)
+                {
+                    Aim(turn, Sweep(attack, t / attack.duration));
+                    yield return null;
+                }
                 column.Fire(false);
             }
+            Aim(turn, 0f);
+            column.PlanSweep(0f, 0f);
             yield return Wait(attack.pauseAfter / _difficulty.fireRate);
+        }
+
+        static float Sweep(BossConfig.Attack attack, float progress) =>
+            Mathf.Lerp(attack.sweepFrom, attack.sweepTo, Mathf.SmoothStep(0f, 1f, progress));
+
+        /// <summary>Turns a part so its beam points <paramref name="degrees"/> from straight down (positive: right).</summary>
+        static void Aim(Transform part, float degrees)
+        {
+            if (part != null) part.rotation = Quaternion.Euler(0f, 0f, degrees);
         }
 
         void Volley(BossConfig.Attack attack, float turn)

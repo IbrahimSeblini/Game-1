@@ -400,11 +400,13 @@ namespace Game.EditorTools
         /// last <paramref name="fadeEnd"/> units.
         /// </summary>
         public static Sprite[] Beam(string name, float width, float length, int frameCount, float taper = 0f,
-            float fadeEnd = 0f)
+            float fadeEnd = 0f, string[] colours = null)
         {
             int w = Mathf.RoundToInt(width * PixelsPerUnit), h = Mathf.RoundToInt(length * PixelsPerUnit);
             float taperPixels = taper * PixelsPerUnit, fadePixels = fadeEnd * PixelsPerUnit;
-            Color inner = Hex("#E6FFD2"), glow = Hex("#7CFF3C"), halo = Hex("#1F8A2E");
+            // Inner, glow and halo; green unless a sector gives its own.
+            colours ??= new[] { "#E6FFD2", "#7CFF3C", "#1F8A2E" };
+            Color inner = Hex(colours[0]), glow = Hex(colours[1]), halo = Hex(colours[2]);
             var frames = new Sprite[frameCount];
             for (int f = 0; f < frameCount; f++)
             {

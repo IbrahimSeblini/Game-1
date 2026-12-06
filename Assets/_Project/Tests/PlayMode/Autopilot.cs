@@ -251,7 +251,7 @@ namespace Game.Tests.PlayMode
                 bool endsInside = false;
                 for (int k = 0; k < _path.Length; k++)
                 {
-                    endsInside = column.Contains(_path[k], own);
+                    endsInside = column.Covers(_path[k], own);
                     if (endsInside) inside++;
                 }
                 // The way out that leaves the line soonest costs least.

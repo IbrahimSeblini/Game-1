@@ -335,7 +335,7 @@ namespace Game.EditorTools
         /// fired; the beam itself is on the enemy-shot layer, with its own body so that the ship's shots hitting the
         /// beam are not taken as hits on the enemy. The flared tip at the emitter does no harm. Hidden until fired.
         /// </summary>
-        static GameObject BeamObject(GameObject go, Sprite[] frames, float hitWidth, float below,
+        internal static GameObject BeamObject(GameObject go, Sprite[] frames, float hitWidth, float below,
             float length = ColumnLength, float fadeEnd = 0f)
         {
             GameObject beam = Child(go, "Beam", new Vector2(0f, -below));

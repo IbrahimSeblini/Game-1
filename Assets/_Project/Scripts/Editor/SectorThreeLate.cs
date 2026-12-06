@@ -411,7 +411,7 @@ namespace Game.EditorTools
             w.Add(188, c.Geode, 2, 1.2f, 0.55f, -1.1f);
             Snake(w, 196, c.Loop, 0.5f, power);
             w.Add(204, c.Mortar, 2, 1f, -0.5f, 1f);
-            w.Add(208, c.Bladewing, 3, 1.1f, 1f, -1f);
+            w.Add(208, c.Bladewing, 2, 1.4f, 1f, -1f);
             w.Add(216, c.Pylon, 1, 0, -0.5f);
             Snake(w, 224, c.Weave, -0.5f, power);
             w.Add(232, c.Geode, 2, 1f, -0.6f, 1.2f);

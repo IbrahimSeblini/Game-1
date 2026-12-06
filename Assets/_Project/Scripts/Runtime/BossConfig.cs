@@ -43,6 +43,11 @@ namespace Game
             [Min(0)] public float duration;
             [Tooltip("The attacks after it start at once, while this one is still running (a beam under fire).")]
             public bool overlap;
+            [Tooltip("Beam (by a part): the angle it starts at and the angle it sweeps to while firing, in degrees " +
+                     "from straight down; positive turns it to the right. Equal: no sweep. The warning line travels " +
+                     "the same path first.")]
+            public float sweepFrom;
+            public float sweepTo;
         }
 
         [Serializable]

@@ -19,12 +19,12 @@ namespace Game.Tests.EditMode
         const int SectorOneLevels = 5;
 
         [Test]
-        public void Catalog_HasFourteenLevels_EachFinishedSectorEndingWithItsBoss()
+        public void Catalog_HasFifteenLevels_EachSectorEndingWithItsBoss()
         {
             LevelCatalog catalog = Catalog();
-            Assert.AreEqual(14, catalog.Count);
+            Assert.AreEqual(15, catalog.Count);
             Assert.IsTrue(catalog.levels.All(l => l != null));
-            string[] bosses = { "CAPTAIN GRAX", "SKARVO" };
+            string[] bosses = { "CAPTAIN GRAX", "SKARVO", "RUVANE" };
             for (int sector = 0; sector < bosses.Length; sector++)
             {
                 Enemy last = catalog.levels[sector * 5 + 4].waves.OrderBy(w => w.time).Last().enemy;
@@ -33,7 +33,7 @@ namespace Game.Tests.EditMode
                 Assert.AreEqual(bosses[sector], catalog.bossTests[sector].waves.Last().enemy.GetComponent<BossBrain>()
                     .Config.pilotName, "one boss test per boss, in order");
             }
-            Assert.AreEqual(2, catalog.levels.Sum(l => l.waves.Count(w => w.enemy.GetComponent<BossBrain>() != null)),
+            Assert.AreEqual(3, catalog.levels.Sum(l => l.waves.Count(w => w.enemy.GetComponent<BossBrain>() != null)),
                 "one boss per sector");
         }
 
@@ -61,6 +61,34 @@ namespace Game.Tests.EditMode
                 first[i].overlap && first[i + 1].kind == BossAttackKind.Beam && first[i + 1].part != first[i].part),
                 "a twin beam");
             Assert.IsTrue(boss.phases[2].attacks.Any(a => a.kind == BossAttackKind.Beam), "the furnace beam");
+        }
+
+        [Test]
+        public void Ruvane_HasTwoScytheArms_ThatSweep_AndAMirrorOverTheCore()
+        {
+            Enemy ruvane = Catalog().levels[14].waves.OrderBy(w => w.time).Last().enemy;
+            BossConfig boss = ruvane.GetComponent<BossBrain>().Config;
+            Assert.AreEqual(2, boss.parts.Length);
+            Assert.AreEqual(-boss.parts[0].offset.x, boss.parts[1].offset.x, 0.01f, "one arm on each side");
+            Assert.IsNotNull(boss.partReward, "each arm drops power");
+            Assert.AreEqual(3, boss.phases.Length);
+            Assert.AreEqual(1, boss.PhaseFor(0.6f, 1));
+            Assert.AreEqual(2, boss.PhaseFor(0.4f, 0));
+            Assert.IsNotNull(ruvane.GetComponent<BossMirror>(), "the mirror over the core");
+
+            // Both arms: each sweeps outward (left arm to the left), and once both together (the scissor).
+            BossConfig.Attack[] first = boss.phases[0].attacks;
+            foreach (int arm in new[] { 1, 2 })
+                Assert.IsTrue(first.Any(a => a.part == arm && a.kind == BossAttackKind.Beam &&
+                    (arm == 1 ? a.sweepTo < a.sweepFrom : a.sweepTo > a.sweepFrom)), $"arm {arm} sweeps outward");
+            Assert.IsTrue(Enumerable.Range(0, first.Length - 1).Any(i => first[i].kind == BossAttackKind.Beam &&
+                first[i].overlap && first[i + 1].kind == BossAttackKind.Beam && first[i + 1].part != first[i].part),
+                "the scissor");
+            // One arm left: it also sweeps inward.
+            Assert.IsTrue(boss.phases[1].attacks.Any(a => a.kind == BossAttackKind.Beam && a.part == 1 &&
+                a.sweepTo > a.sweepFrom));
+            // Both gone: nothing needs them.
+            Assert.IsTrue(boss.phases[2].attacks.All(a => a.part == 0));
         }
 
         [Test]

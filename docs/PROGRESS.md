@@ -280,4 +280,29 @@ Owner agreed; the concept files were deleted (2026-12-05).
   refreshes, no pool growth (vSync engaged in these runs).
 - Not checked: levels 13-14 by hand, gamepad. Level 13 pressure is only about 1.5 above level 12 (bot runs vary).
 
-## Next: 7c (level 15 and Commander Ruvane, on Opus).
+## Milestone 7c (level 15 and Commander Ruvane) — done, waiting for playtest and art pick
+- Ruvane, the Crimson Mantis (GDD): two scythe arms, each its own target; the crescent core is sealed while an arm
+  stands. Arms sweep pink beams (outward, both at once = the scissor; inward once one arm is down). The warning
+  line travels the path and comes back to where the beam starts. With both arms gone a mirror closes over the core
+  (silver: shots come back as shards) and opens (pink: hit it) in turn. Each arm drops a power item.
+- Level 15 "Ruvane's citadel": 2.5 minutes of every Sector 3 enemy (5 snakes), Ruvane at 150 s. BOSS TEST 3 in the
+  pickers (15 levels + 3 boss tests); `-level boss3`.
+- Shared code changed: BossBrain (beams by a part can sweep; a BossMirror can seal the core), ColumnWarning (knows
+  the wedge a sweep covers), ProceduralArt.Beam (colour choice), SectorTwo.BeamObject made internal, the test bot
+  avoids a sweep's whole wedge (same as before for beams that do not sweep). Grax and Skarvo do not sweep and have
+  no mirror, so they should be unchanged, but their tests were not rerun (owner rule).
+- Level 14: one Bladewing fewer at 208 s (the bot sometimes won with 1/7 health there).
+- Art: placeholder concept B3 `Art/Sprites/boss_ruvane_concept.png` (30 generations; Sector 3: 205 of 250). Owner
+  to pick from tools/staging/ruvane/concepts.png (A1-A4, B1-B4); final 512 px art = 25 generations.
+- Tests, Sector 3 only: 34 EditMode (1 new), 13 Sector 3 PlayMode (3 new: sweep and wedge, arm drops power, mirror
+  blocks/reflects then opens). Bot wins 11-15 on both seeds; Ruvane in 189 and 306 s (health 4/7, 5/7). Pressure
+  L11 9.0, L12 14.2, L13 15.7, L14 17.6, L15 26.9. SectorTests picker counts updated (15 + 3) but not run.
+- Tuning found by the bot: the beam used to snap back to its start after the warning swept away (most hits); a
+  Bladewing summon could not be dodged while a beam cut off a side (removed); a weak ship took 12 minutes on
+  Ruvane (health lowered: arms 140, body 240).
+- Build at 2560x1440 / 144 Hz (-perfarsenal): level 15 busy part 143.8 average, worst 8.3 ms, 0 missed; Ruvane
+  fight 143.8 average, p99 7.1 ms, worst 13.4 ms (one hitch as measuring began, 2 missed) and 10.7 ms (1 missed).
+  One pool grew by one object in level 15.
+- Not checked: level 15 by hand, gamepad, Sector 1-2 tests.
+
+## Next: owner playtest of level 15, Ruvane concept pick, then final Ruvane art (7d).

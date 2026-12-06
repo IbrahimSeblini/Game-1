@@ -1,4 +1,4 @@
-using System.Linq;
+﻿using System.Linq;
 using UnityEditor;
 using UnityEngine;
 using static Game.EditorTools.LevelBuilder;
@@ -21,7 +21,7 @@ namespace Game.EditorTools
         public struct Cast
         {
             public Enemy Crystal, CrystalSmall, CrystalSide, Glint, GlintDiver, Mirrorback, Needler, Bladewing,
-                Spinner, Phantom, Pylon, Geode, Mortar;
+                Spinner, Phantom, Pylon, Geode, Mortar, Boss;
             public Serpent Weave, Zigzag, Loop;
             public Bullet Shard;
 
@@ -40,7 +40,7 @@ namespace Game.EditorTools
                 });
                 Enemy small = CrystalPrefab("EnemyCrystalSmall", 0.8f, 3, 0.42f, 2.2f, 3, null, smallBurst, drift);
                 SplitConfig split = SectorTwo.Split("CrystalSplit", small, 2, 0.6f, 1.6f);
-                return new Cast
+                var cast = new Cast
                 {
                     Shard = shard,
                     CrystalSmall = small,
@@ -60,6 +60,8 @@ namespace Game.EditorTools
                     Loop = SerpentPrefabs("Loop", shard, P(-9.2f, 3f), P(-4.5f, 3.4f), P(0f, 2.8f), P(3.8f, 5.4f),
                         P(2.2f, 9.2f), P(-2.2f, 9.2f), P(-3.8f, 5.4f), P(0f, 2.8f), P(4.5f, 1.4f), P(9.2f, 2f))
                 };
+                cast.Boss = RuvanePrefab(shard, cast);
+                return cast;
             }
         }
 
@@ -229,7 +231,7 @@ namespace Game.EditorTools
 
         // ------------------------------------------------------------------------------------------ levels
 
-        /// <summary>Adds levels 11-14 after Sector 2's in the catalog.</summary>
+        /// <summary>Adds levels 11-15 (Ruvane) after Sector 2's in the catalog, and Ruvane's boss test.</summary>
         public static void Build(DisplayConfig display, LevelCatalog catalog, Cast cast, SectorOne.Cast items)
         {
             Pickup power = items.Power, wingmen = items.Wingmen;
@@ -250,8 +252,10 @@ namespace Game.EditorTools
             Scenery(levels[2], display, stars, 2, "#1E0814", "#150610", "#0C030A");
             Scenery(levels[3], display, stars, 3, "#210711", "#17050E", "#0D0309");
             foreach (LevelDefinition level in levels) EditorUtility.SetDirty(level);
+            (LevelDefinition level15, LevelDefinition bossTest) = Level15(display, stars, cast, power, wingmen);
 
-            catalog.levels = catalog.levels.Concat(levels).ToArray();
+            catalog.levels = catalog.levels.Concat(levels).Append(level15).ToArray();
+            catalog.bossTests = catalog.bossTests.Append(bossTest).ToArray();
             EditorUtility.SetDirty(catalog);
         }
 
