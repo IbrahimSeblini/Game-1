@@ -103,24 +103,6 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
   core (silver: shots come back as shards) and opens (pink: hit it) in turn; core rings and fans, falling crystals,
   diving Glints. Owner: attacks 20 % faster than first built (rests and volley gaps; warnings unchanged).
 
-## Sector 4: Red Ghost, the dead planet in the mist (levels 16-20; owner 2026-12-06: 10 new enemies + snakes, art cap 250)
-- Colours (owner): bone-white armour, black joints, ghost-green lights and eyes, on dark red fog. Shots stay magenta.
-- Ideas (owner): decoys and illusions, webs that slow the ship, revenants (destroyed once, they rise again).
-- Backgrounds (owner): more planets and more variety than before: the red ghost planet, a bone moon, a ringed gas
-  giant, small glowing moons, derelict warships, a ruined station, drifting ghost mist; a different mix per level.
-- Wisp: ghost-lights in curving swarms (fodder). Bone Hound: a revenant; destroyed, it rises once as a faster ghost.
-- Weaver: spider drone that strings a web strand across its path; flying through a strand slows the ship briefly.
-- Mirage: a gunship flanked by two ghost copies that fire too; only the real one (it casts a shadow) can be hurt,
-  and the copies vanish with it.
-- Gravecaller: while it lives, enemies destroyed near it rise once as ghosts. Banshee: wails rings with a gap.
-- Derelict: a drifting wreck that wakes when the ship comes near and fires a burst.
-- Widowling: drops on a thread above the ship, fires, climbs back. Hexer: a cursed orb follows the ship, then bursts
-  into a ring (it can be shot down). Ossuary: big bone carrier that launches Wisps; its pieces rise as revenants.
-- Bone snakes: a head and 14 wagons, as in Sector 3; five paths, two of them through the ship's own space (a low
-  sweep, a zigzag down the whole screen), 12+ per level, sometimes two at once (owner, after the L16-17 playtest).
-- Disk throwers (owner, after the L16-17 playtest: harder, keep the player moving): Slinger hovers and throws a
-  small spinning disk at the ship; Harrower crosses high and drops disks down to the ship's height. Each disk bursts
-  into 4 small pieces that fly off their own ways (X or +), like ordinary shots (owner: smaller disk, no big blast).
 - New ideas by level: L11 shatter crystals + Glint + snakes, L12 Mirrorback + Needler, L13 Bladewing + Spinner +
   Phantom, L14 Mirror pylons + Geode + Mortar, L15 everything + Commander Ruvane (Crimson Mantis, crystal-blade beast; boss on Opus).
 - Colours: owner pick B (deep crimson armour, gold trim, pink crystal). Shots are magenta crystal shards.
@@ -145,11 +127,13 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
 - Derelict: a drifting wreck that wakes when the ship comes near and fires a burst.
 - Widowling: drops on a thread above the ship, fires, climbs back. Hexer: a cursed orb follows the ship, then bursts
   into a ring (it can be shot down). Ossuary: big bone carrier that launches Wisps; its pieces rise as revenants.
+- 8b details: Banshee rings keep a gap that twists ring to ring; a Derelict wakes within 5.5 units and fires 3 rings;
+  the Widowling hangs 3.6 s then climbs; the Hexer's orb homes slowly and can be shot down.
 - Bone snakes: a head and 14 wagons, as in Sector 3; five paths, two of them through the ship's own space (a low
   sweep, a zigzag down the whole screen), 12+ per level, sometimes two at once (owner, after the L16-17 playtest).
 - Disk throwers (owner, after the L16-17 playtest: harder, keep the player moving): Slinger hovers and throws a
-  spinning disk at the ship; Harrower crosses high and drops disks down to the ship's height. Each disk bursts into 4
-  bomblets (X or +) that skid out, mark their spot and blow up; the middle of the burst stays safe.
+  small spinning disk at the ship; Harrower crosses high and drops disks down to the ship's height. Each disk bursts
+  into 4 small pieces that fly off their own ways (X or +), like ordinary shots (owner: smaller disk, no big blast).
 - New ideas by level: L16 Wisp + Bone Hound + Slinger + snakes, L17 Weaver + Mirage + Harrower, L18 Gravecaller + Banshee + Derelict,
   L19 Widowling + Hexer + Ossuary, L20 everything + Queen Mireth (Ghost Widow, misty spider-beast: decoy copies of
   herself, webs, spiderlings; boss on Opus).

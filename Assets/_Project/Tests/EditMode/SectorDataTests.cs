@@ -22,7 +22,7 @@ namespace Game.Tests.EditMode
         public void Catalog_HasSeventeenLevels_EachFinishedSectorEndingWithItsBoss()
         {
             LevelCatalog catalog = Catalog();
-            Assert.AreEqual(17, catalog.Count);
+            Assert.AreEqual(19, catalog.Count);
             Assert.IsTrue(catalog.levels.All(l => l != null));
             string[] bosses = { "CAPTAIN GRAX", "SKARVO", "RUVANE" };
             for (int sector = 0; sector < bosses.Length; sector++)
@@ -243,6 +243,27 @@ namespace Game.Tests.EditMode
                 Assert.Less(disk.diskPrefab.transform.localScale.x, 1f, $"{thrower.name}: a small disk");
                 Assert.IsTrue(disk.piecePrefab.Hostile, thrower.name);
             }
+
+            // Levels 18-19: the Banshee's rings have a gap, the Derelict sleeps, the Gravecaller raises ghosts, the Widowling
+            // hangs on a thread, the Hexer's orb follows the ship and bursts, the Ossuary launches Wisps.
+            Enemy banshee = added.Single(e => e.GetComponent<RingWail>() != null);
+            Assert.Greater(banshee.GetComponent<RingWail>().Config.gapDegrees, 20f, "a gap the ship fits through");
+            Assert.GreaterOrEqual(banshee.GetComponent<RingWail>().Config.rings, 2);
+            Enemy derelict = added.Single(e => e.GetComponent<WreckWake>() != null);
+            Assert.IsNotNull(derelict.transform.Find("Dim"), "dark while it sleeps");
+            Enemy gravecaller = added.Single(e => e.GetComponent<Necromancy>() != null);
+            Enemy wraith = gravecaller.GetComponent<Necromancy>().Config.ghost;
+            Assert.IsNotNull(wraith.GetComponent<Materialise>(), "the risen fade in");
+            Assert.IsNull(wraith.GetComponent<SplitOnDeath>(), "and rise no more");
+            Enemy widowling = added.Single(e => e.GetComponent<ThreadDrop>() != null);
+            Assert.IsNotNull(widowling.GetComponent<EnemyShooter>());
+            Enemy hexer = added.Single(e => e.GetComponent<MineLayer>() != null && e.name == "EnemyHexer");
+            Enemy orb = hexer.GetComponent<MineLayer>().Config.mine;
+            Assert.IsNotNull(orb.GetComponent<HomingMovement>(), "the orb follows the ship");
+            Assert.IsNotNull(orb.GetComponent<MineFuse>(), "and bursts");
+            Enemy ossuary = added.Single(e => e.GetComponent<Launcher>() != null);
+            Assert.AreEqual("EnemyWisp", ossuary.GetComponent<Launcher>().Config.launched.name);
+            Assert.AreEqual(wraith, ossuary.GetComponent<SplitOnDeath>().Config.piece, "its pieces rise as revenants");
 
             // Bone snakes in every level of the sector (owner: more of them), some two at once.
             foreach (LevelDefinition level in sector)

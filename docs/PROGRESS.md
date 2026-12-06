@@ -359,4 +359,22 @@ Owner agreed; the concept files were deleted (2026-12-05).
   each 2 missed refreshes from one 37-39 ms stall (cause still unknown). One pool grew by one object in L16.
 - Not checked: levels 16-17 by hand, gamepad, Sector 1-3 tests.
 
-## Next: owner playtest of levels 16-17; then 8b (levels 18-19: Gravecaller, Banshee, Derelict, Widowling, Hexer, Ossuary).
+## Milestone 8b (levels 18-19) — done
+- Six new enemies, all from existing parts where possible: Gravecaller (enemies killed near it rise once as Wraith
+  ghosts; Necromancy), Banshee (2 rings with a gap that twists; RingWail), Derelict (sleeps, wakes within 5.5 units and
+  fires 3 rings; WreckWake), Widowling (drops on a thread over the ship, hangs 3.6 s, climbs; ThreadDrop), Hexer
+  (slow homing curse orb that can be shot down, then bursts; HomingMovement + MineLayer), Ossuary (launches Wisps;
+  breaks into 3 Wraiths; Launcher + SplitOnDeath). L18: Gravecaller, Banshee, Derelict. L19: Widowling, Hexer, Ossuary.
+- Balance (bot, 5 min per run): the disk change (533416e) had made L16-17 harder for the bot (never measured after
+  it): pieces slowed 5.2 -> 4.4, L16/L17 finales lose a few Slingers/Harrowers. L18 big spikes trimmed. L19 opening
+  swarms as first built, more Wisps/Hounds after 160 s. Bot wins all of 16-19 on both seeds (lowest health 3/7);
+  pressure L16 16.6, L17 20.9, L18 26.9, L19 28.6.
+- Shared code (Sector 1-3 tests not rerun, owner rule): EnemySpawner prewarms ghosts and launched Wisps; SerpentPrefabs
+  overload (Sector 3 data unchanged). Picker test counts updated for 19 levels, not run.
+- Art: 7 sprites (70 generations; Sector 4: 205 of 250); about 45 left for the L20 boss.
+- Tests, Sector 4 only: 35 EditMode, 14 Sector 4 PlayMode (7 new), bot BeatsSector4 passes.
+- Build at 2560x1440 (-perfarsenal, from 200 s): L18 / L19 p99 2.8 / 2.9 ms, worst 5.4 / 4.9 ms, 0 missed refreshes
+  (uncapped ~900 FPS; vSync not engaged), 0 pool growth.
+- Not checked: levels 18-19 by hand, gamepad, Sector 1-3 tests, picker tests.
+
+## Next: owner playtest of levels 18-19; then 8c (level 20 + boss Queen Mireth; switch to /model opus first), 8d (final boss art).

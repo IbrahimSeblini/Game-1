@@ -254,6 +254,182 @@ namespace Game.Tests.PlayMode
             Assert.AreEqual(2, first.Count(b => Mathf.Abs(b.Velocity.y) < 0.01f), "and two left and right");
         }
 
+        static float AngleOf(Vector2 v) => Mathf.Atan2(v.y, v.x) * Mathf.Rad2Deg;
+
+        [UnityTest]
+        public IEnumerator Banshee_WailsARing_WithAGap_ThatOpensOffToOneSideOfTheShip()
+        {
+            _player.transform.position = new Vector3(0f, -11f, 0f);
+            Enemy banshee = Spawn("EnemyBanshee", 0f, 14f);
+            var wail = banshee.GetComponent<RingWail>();
+            int rings = 0;
+            wail.Wailed += () => rings++;
+            yield return WaitUntil(() => rings >= 1, 12f);
+            Assert.GreaterOrEqual(rings, 1, "it wails");
+            yield return null;
+            Vector2 from = banshee.transform.position;
+            Bullet[] shots = Hostile().Where(b => Vector2.Distance(b.transform.position, from) < 1.2f).ToArray();
+            WailConfig config = wail.Config;
+            Assert.Less(shots.Length, config.bullets, "bullets are missing from the ring");
+            Assert.GreaterOrEqual(shots.Length, config.bullets - 5, "but only the gap's worth");
+
+            // The widest hole between neighbouring shots is the gap; its middle is off to one side of the ship.
+            float[] angles = shots.Select(b => AngleOf(b.Velocity)).OrderBy(a => a).ToArray();
+            float widest = 0f, middle = 0f;
+            for (int i = 0; i < angles.Length; i++)
+            {
+                float next = i + 1 < angles.Length ? angles[i + 1] : angles[0] + 360f;
+                if (next - angles[i] <= widest) continue;
+                widest = next - angles[i];
+                middle = angles[i] + widest * 0.5f;
+            }
+            Assert.GreaterOrEqual(widest, config.gapDegrees * 0.9f, "a gap the ship fits through");
+            float toShip = AngleOf((Vector2)_player.transform.position - from);
+            float off = Mathf.Abs(Mathf.DeltaAngle(middle, toShip));
+            Assert.Greater(off, 8f, "not straight at the ship");
+            Assert.Less(off, config.gapOffset + 25f, "but near it");
+        }
+
+        [UnityTest]
+        public IEnumerator Derelict_SleepsUntilTheShipComesNear_ThenWakesAndFiresRings()
+        {
+            _player.transform.position = new Vector3(6f, -12f, 0f);
+            Enemy derelict = Spawn("EnemyDerelict", -5f, 10f);
+            var wreck = derelict.GetComponent<WreckWake>();
+            bool fired = false;
+            wreck.Fired += () => fired = true;
+            yield return new WaitForSeconds(1.5f);
+            Assert.IsTrue(wreck.IsAsleep, "far from the ship it sleeps");
+            Assert.IsTrue(derelict.transform.Find("Dim").gameObject.activeSelf, "dark");
+            Assert.AreEqual(0, Hostile().Length);
+
+            _player.transform.position = derelict.transform.position + Vector3.down * 3f;
+            yield return WaitUntil(() => fired, wreck.Config.wakeTime + 1f);
+            Assert.IsTrue(fired, "it wakes and fires");
+            Assert.IsFalse(wreck.IsAsleep);
+            Assert.IsFalse(derelict.transform.Find("Dim").gameObject.activeSelf, "and lights up");
+            yield return null;
+            Assert.GreaterOrEqual(Hostile().Length, wreck.Config.bullets, "a ring");
+        }
+
+        [UnityTest]
+        public IEnumerator Widowling_DropsOnAThreadOverTheShip_HangsFiring_ThenClimbsAway()
+        {
+            _player.transform.position = new Vector3(3f, -10f, 0f);
+            Enemy widowling = Spawn("EnemyWidowling", 0f, 15f);
+            var drop = widowling.GetComponent<ThreadDrop>();
+            var shooter = widowling.GetComponent<EnemyShooter>();
+            bool fired = false;
+            shooter.Fired += () => fired = true;
+            Assert.AreEqual(3f, widowling.transform.position.x, 0.01f, "over the ship");
+            yield return WaitUntil(() => drop.IsHolding, 4f);
+            Assert.IsTrue(drop.IsHolding, "it drops and hangs");
+            float y = widowling.transform.position.y;
+            Assert.GreaterOrEqual(y, drop.Config.stopHeight.x - 0.01f);
+            Assert.LessOrEqual(y, drop.Config.stopHeight.y + 0.01f);
+            yield return null;
+            var thread = widowling.transform.Find("Thread").GetComponent<SpriteRenderer>();
+            Assert.AreEqual(drop.Config.anchorHeight - y, thread.size.x, 0.05f, "the thread reaches the top");
+
+            yield return WaitUntil(() => drop.IsClimbing, drop.Config.hangTime + 1f);
+            Assert.IsTrue(fired, "it fired while it hung");
+            Assert.IsTrue(drop.IsClimbing, "then it climbs");
+            yield return WaitUntil(() => !widowling.gameObject.activeInHierarchy, 4f);
+            Assert.IsFalse(widowling.gameObject.activeInHierarchy, "and is gone");
+        }
+
+        [UnityTest]
+        public IEnumerator Hexer_SetsACurseOrb_ThatFollowsTheShip_AndCanBeShotDown()
+        {
+            _player.transform.position = new Vector3(0f, -11f, 0f);
+            Enemy hexer = Spawn("EnemyHexer", 0f, 14f);
+            Enemy orbPrefab = hexer.GetComponent<MineLayer>().Config.mine;
+            yield return WaitUntil(() => Alive(orbPrefab) > 0, 10f);
+            Enemy orb = _spawner.Alive.First(e => e.name.StartsWith(orbPrefab.name + "("));
+            var homing = orb.GetComponent<HomingMovement>();
+            Assert.IsNotNull(homing);
+            // Lead it: the ship goes to the right, and the orb turns that way.
+            _player.transform.position = new Vector3(6f, -11f, 0f);
+            yield return new WaitForSeconds(1.2f);
+            Assert.Greater(homing.Heading.x, 0.15f, "it turns towards the ship");
+
+            hexer.GetComponent<MineLayer>().enabled = false;
+            Vector2 at = orb.transform.position;
+            for (int i = 0; i < 5 && orb.gameObject.activeInHierarchy; i++)
+            {
+                ShootUp((Vector2)orb.transform.position + Vector2.down * 2f);
+                yield return new WaitForSeconds(0.12f);
+            }
+            Assert.IsFalse(orb.gameObject.activeInHierarchy, "it can be shot down");
+            Assert.AreEqual(0, Hostile().Count(b => Vector2.Distance(b.transform.position, at) < 3f), "without bursting");
+        }
+
+        [UnityTest]
+        public IEnumerator CurseOrb_LeftAlone_BurstsIntoARing()
+        {
+            _player.transform.position = new Vector3(6f, -12f, 0f);
+            Enemy orbPrefab = Prefab("EnemyHexer").GetComponent<MineLayer>().Config.mine;
+            Enemy orb = _spawner.Spawn(orbPrefab, new Vector2(-4f, 8f));
+            MineConfig fuse = orb.GetComponent<MineFuse>().Config;
+            yield return WaitUntil(() => !orb.gameObject.activeInHierarchy, fuse.fuse + 1f);
+            Assert.IsFalse(orb.gameObject.activeInHierarchy);
+            Assert.GreaterOrEqual(Hostile().Length, fuse.bullets, "a ring of shots");
+        }
+
+        [UnityTest]
+        public IEnumerator Gravecaller_RaisesWhatDiesNearIt_Once_AndOnlyWhileItLives()
+        {
+            _player.transform.position = new Vector3(6f, -12f, 0f);
+            Enemy gravecaller = Spawn("EnemyGravecaller", 0f, 14f);
+            Enemy ghost = gravecaller.GetComponent<Necromancy>().Config.ghost;
+            float radius = gravecaller.GetComponent<Necromancy>().Config.radius;
+            yield return WaitUntil(() => gravecaller.GetComponent<HoverMovement>().IsHolding, 6f);
+            Vector2 at = gravecaller.transform.position;
+
+            Enemy wisp = _spawner.Spawn(Prefab("EnemyWisp"), at + new Vector2(1f, -2f));
+            Destroy(wisp);
+            yield return null;
+            Assert.AreEqual(1, Alive(ghost), "what dies inside its reach rises");
+            Enemy risen = _spawner.Alive.Single(e => e.name.StartsWith(ghost.name + "("));
+            Assert.IsFalse(risen.GetComponent<Materialise>().IsSolid, "fading in");
+
+            Enemy far = _spawner.Spawn(Prefab("EnemyWisp"), at + new Vector2(radius + 2f, -3f));
+            Destroy(far);
+            yield return null;
+            Assert.AreEqual(1, Alive(ghost), "what dies outside it does not");
+
+            Destroy(risen);
+            yield return null;
+            Assert.AreEqual(0, Alive(ghost), "a ghost does not rise again");
+
+            Destroy(gravecaller);
+            Enemy late = _spawner.Spawn(Prefab("EnemyWisp"), at + new Vector2(1f, -2f));
+            Destroy(late);
+            yield return null;
+            Assert.AreEqual(0, Alive(ghost), "with the Gravecaller gone, nothing rises");
+        }
+
+        [UnityTest]
+        public IEnumerator Ossuary_LaunchesWisps_AndItsPiecesRiseAsWraiths()
+        {
+            _player.transform.position = new Vector3(6f, -12f, 0f);
+            Enemy ossuary = Spawn("EnemyOssuary", 0f, 14f);
+            var launcher = ossuary.GetComponent<Launcher>();
+            Enemy wisp = launcher.Config.launched;
+            bool launched = false;
+            launcher.Launched += () => launched = true;
+            yield return WaitUntil(() => launched, 10f);
+            Assert.IsTrue(launched, "it launches");
+            Assert.GreaterOrEqual(Alive(wisp), launcher.Config.perLaunch, "Wisps from its bay");
+
+            SplitConfig rise = ossuary.GetComponent<SplitOnDeath>().Config;
+            Destroy(ossuary);
+            yield return null;
+            Assert.AreEqual(rise.count, Alive(rise.piece), "three revenants rise");
+            Assert.IsTrue(_spawner.Alive.Where(e => e.name.StartsWith(rise.piece.name + "("))
+                .All(e => !e.GetComponent<Materialise>().IsSolid), "fading in");
+        }
+
         [UnityTest]
         public IEnumerator BoneSnake_IsAHeadAndATrainOfWagons()
         {
