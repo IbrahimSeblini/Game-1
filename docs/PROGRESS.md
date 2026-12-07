@@ -482,7 +482,7 @@ Owner agreed; the concept files were deleted (2026-12-05).
   cannons, hangars, 10 rim ports as before, antenna light on the mast). BlakiTractor pullSpeed 3 -> 3.45.
 - Checked in captures (alignment, beam, lasers' start). 38 EditMode, 9 Sector 5 PlayMode pass.
 - The top of the dome and antenna sit behind the HUD and boss bar (same hover height as before).
-- Unused now, delete only if the owner says: Art/Sprites/boss_blaki_concept(.png, _outline.png).
+- Blaki's concept picture and its outline deleted (owner). Owner: "I love the rest".
 - Not checked: bot, perf (owner at the PC; still unconfirmed since 9a), the new pull strength by hand.
 
 ## Next: owner playtest of BOSS TEST 5 and the new upgrades; perf run when the PC is free.
