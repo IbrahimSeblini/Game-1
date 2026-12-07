@@ -14,30 +14,32 @@ namespace Game.EditorTools
     /// </summary>
     public static partial class SectorFive
     {
-        // Concept art (owner's pick B1, 160 px) until the final art (milestone 9d). Points are measured on it, in pixels
-        // from the top left; drawn BlakiScale times its size, so the disk is about 11.5 units wide.
-        const string BlakiPicture = "boss_blaki_concept";
-        const float BlakiScale = 4.1f, BlakiPictureCentre = 80f;
+        // Final art (owner's pick F2, 512 px). Points are measured on it, in pixels from the top left; drawn BlakiScale
+        // times its size, so the disk is about 11 units wide.
+        const string BlakiPicture = "boss_blaki";
+        const float BlakiScale = 1.2f, BlakiPictureCentre = 256f;
         const float BlakiHover = 8.2f;
 
         static Vector2 OnBlaki(float px, float py) =>
             new Vector2(px - BlakiPictureCentre, BlakiPictureCentre - py) * (BlakiScale / ProceduralArt.PixelsPerUnit);
 
         /// <summary>The red core of the gun hub: the weak point, always open (the cannons are guns, not shields).</summary>
-        static Vector2 BlakiCore => OnBlaki(80f, 128f);
+        static Vector2 BlakiCore => OnBlaki(256f, 421f);
         const float BlakiCoreRadius = 0.6f;
-        static Vector2[] LongGuns => new[] { OnBlaki(53f, 131f), OnBlaki(80f, 141f), OnBlaki(107f, 131f) };
-        static Vector2[] LaserCannons => new[] { OnBlaki(62f, 137f), OnBlaki(98f, 137f) };
-        static Vector2[] Hangars => new[] { OnBlaki(36f, 104f), OnBlaki(124f, 104f) };
+        // The bullet guns: the big barrel in the middle and the red-tipped one on each side of the hub.
+        static Vector2[] LongGuns => new[] { OnBlaki(168f, 440f), OnBlaki(256f, 499f), OnBlaki(344f, 440f) };
+        static Vector2[] LaserCannons => new[] { OnBlaki(203f, 452f), OnBlaki(308f, 452f) };
+        static Vector2[] Hangars => new[] { OnBlaki(107f, 346f), OnBlaki(405f, 346f) };
         static Vector2[] HangarLeft => new[] { Hangars[0] };
         static Vector2[] HangarRight => new[] { Hangars[1] };
         /// <summary>The small black ports round the rim (owner's drawing).</summary>
         static Vector2[] RimPorts => new[]
         {
-            OnBlaki(25f, 80f), OnBlaki(29f, 88f), OnBlaki(53f, 105f), OnBlaki(61f, 106f), OnBlaki(68f, 107f),
-            OnBlaki(91f, 107f), OnBlaki(98f, 106f), OnBlaki(106f, 104f), OnBlaki(131f, 88f), OnBlaki(135f, 80f)
+            OnBlaki(74f, 259f), OnBlaki(91f, 293f), OnBlaki(170f, 347f), OnBlaki(194f, 353f), OnBlaki(219f, 359f),
+            OnBlaki(293f, 358f), OnBlaki(318f, 353f), OnBlaki(342f, 347f), OnBlaki(421f, 293f), OnBlaki(437f, 259f)
         };
-        static Vector2 AntennaTip => OnBlaki(80f, 21f);
+        /// <summary>The ring on the antenna mast (its very tip is off the top of the screen).</summary>
+        static Vector2 AntennaRing => OnBlaki(256f, 92f);
 
         /// <summary>Where a Raptor launched from the left hangar starts its run (the right hangar mirrors it).</summary>
         static Vector2 HangarRunStart => new Vector2(0f, BlakiHover) + Hangars[0];
@@ -60,12 +62,12 @@ namespace Game.EditorTools
             Extra = BlakiKit
         };
 
-        /// <summary>His tractor beam from the gun hub, and a red light blinking on top of the antenna.</summary>
+        /// <summary>His tractor beam from the gun hub, and a red light blinking on the antenna mast.</summary>
         static void BlakiKit(GameObject go)
         {
             TractorConfig pull = Data<TractorConfig>("BlakiTractor", c =>
             {
-                c.halfWidth = 3.2f; c.length = 24f; c.pullSpeed = 3f; c.warnAlpha = 0.35f; c.warnFlicker = 12f;
+                c.halfWidth = 3.2f; c.length = 24f; c.pullSpeed = 3.45f; c.warnAlpha = 0.35f; c.warnFlicker = 12f;
             });
             Sprite art = ProceduralArt.TractorCone("tractor_cone_blaki", pull.halfWidth, pull.length);
             GameObject picture = Child(go, "TractorCone", BlakiCore + new Vector2(0f, -pull.length / 2f));
@@ -77,7 +79,7 @@ namespace Game.EditorTools
             settings.FindProperty("emitter").vector2Value = BlakiCore;
             settings.ApplyModifiedPropertiesWithoutUndo();
 
-            GameObject beacon = Child(go, "AntennaLight", AntennaTip);
+            GameObject beacon = Child(go, "AntennaLight", AntennaRing);
             beacon.transform.localScale = Vector3.one * 0.9f;
             SpriteRenderer light = AddSprite(beacon, ProceduralArt.Glow("glow_antenna", 32, CoreRed), EnemyOrder + 1);
             Set(beacon.AddComponent<Flicker>(), ("targets", new[] { light }), ("amount", 0.8f), ("speed", 4f));

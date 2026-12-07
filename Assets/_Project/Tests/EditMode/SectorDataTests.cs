@@ -449,6 +449,11 @@ namespace Game.Tests.EditMode
             Assert.IsTrue(attacks.Any(a => a.kind == BossAttackKind.AimedFan && a.muzzles.Length >= 8));
             Assert.IsTrue(attacks.Any(a => a.kind == BossAttackKind.Tractor));
             Assert.IsNotNull(blaki.GetComponent<BossTractor>());
+            // Owner: his beam pulls 15 % harder than at first (3), and his final art is in.
+            var pull = AssetDatabase.LoadAssetAtPath<TractorConfig>("Assets/_Project/Data/BlakiTractor.asset");
+            Assert.AreEqual(3f * 1.15f, pull.pullSpeed, 0.001f);
+            Assert.IsTrue(blaki.GetComponentsInChildren<SpriteRenderer>(true)
+                .Any(r => r.sprite != null && r.sprite.name == "boss_blaki"));
             Assert.IsNotNull(boss.phaseReward);
             Assert.IsNotNull(boss.partReward);
 

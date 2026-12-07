@@ -477,9 +477,12 @@ Owner agreed; the concept files were deleted (2026-12-05).
 - SaucerShot only (all saucers and Blaki): hitbox radius 0.15 -> 0.12, sprite 20 -> 16 px. 38 EditMode, 9 Sector 5
   PlayMode pass. Not rerun: the bot.
 
-## 9d (final Blaki art) — waiting for the owner's pick
-- Three 512 px redraws of B1: tools/staging/blaki/sheet_final.png (F1-F3; Claude suggests F3). 75 generations
-  (Sector 5: 355). Not in the game yet: after the pick, redo the positions in SectorFiveBoss (core, guns, cannons,
-  hangars, rim ports, antenna), outline, scale; then tests, captures, perf.
+## 9d (final Blaki art F2, owner pick; tractor 15 % stronger) — done, awaiting playtest
+- Art/Sprites/boss_blaki.png at 1.2x (disk ~11 units); positions redone in SectorFiveBoss (core, 3 guns, 2 box
+  cannons, hangars, 10 rim ports as before, antenna light on the mast). BlakiTractor pullSpeed 3 -> 3.45.
+- Checked in captures (alignment, beam, lasers' start). 38 EditMode, 9 Sector 5 PlayMode pass.
+- The top of the dome and antenna sit behind the HUD and boss bar (same hover height as before).
+- Unused now, delete only if the owner says: Art/Sprites/boss_blaki_concept(.png, _outline.png).
+- Not checked: bot, perf (owner at the PC; still unconfirmed since 9a), the new pull strength by hand.
 
-## Next: owner picks F1, F2 or F3; also playtest the new upgrades and BOSS TEST 5.
+## Next: owner playtest of BOSS TEST 5 and the new upgrades; perf run when the PC is free.
