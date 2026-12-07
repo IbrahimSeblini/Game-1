@@ -19,13 +19,12 @@ namespace Game.Tests.EditMode
         const int SectorOneLevels = 5;
 
         [Test]
-        public void Catalog_HasTwentyFourLevels_EachFinishedSectorEndingWithItsBoss()
+        public void Catalog_HasTwentyFiveLevels_EachSectorEndingWithItsBoss()
         {
             LevelCatalog catalog = Catalog();
-            // Sector 5 has levels 21 to 24 so far; its boss comes with level 25.
-            Assert.AreEqual(24, catalog.Count);
+            Assert.AreEqual(25, catalog.Count);
             Assert.IsTrue(catalog.levels.All(l => l != null));
-            string[] bosses = { "CAPTAIN GRAX", "SKARVO", "RUVANE", "QUEEN MIRETH" };
+            string[] bosses = { "CAPTAIN GRAX", "SKARVO", "RUVANE", "QUEEN MIRETH", "ADMIRAL BLAKI" };
             for (int sector = 0; sector < bosses.Length; sector++)
             {
                 Enemy last = catalog.levels[sector * 5 + 4].waves.OrderBy(w => w.time).Last().enemy;
@@ -34,7 +33,7 @@ namespace Game.Tests.EditMode
                 Assert.AreEqual(bosses[sector], catalog.bossTests[sector].waves.Last().enemy.GetComponent<BossBrain>()
                     .Config.pilotName, "one boss test per boss, in order");
             }
-            Assert.AreEqual(4, catalog.levels.Sum(l => l.waves.Count(w => w.enemy.GetComponent<BossBrain>() != null)),
+            Assert.AreEqual(5, catalog.levels.Sum(l => l.waves.Count(w => w.enemy.GetComponent<BossBrain>() != null)),
                 "one boss per sector");
         }
 
@@ -364,7 +363,9 @@ namespace Game.Tests.EditMode
             {
                 LevelDefinition.Wave[] convoys = level.waves.Where(w => w.enemy.name.StartsWith("EnemySaucer") &&
                     w.count >= 14).ToArray();
-                Assert.GreaterOrEqual(convoys.Length, 10, level.title);
+                // The boss level has half the time before the boss, so fewer.
+                bool boss = level.waves.Any(w => w.enemy.GetComponent<BossBrain>() != null);
+                Assert.GreaterOrEqual(convoys.Length, boss ? 6 : 10, level.title);
                 Assert.AreEqual(4, convoys.Select(w => w.enemy).Distinct().Count(), $"{level.title}: every path");
             }
 
@@ -395,6 +396,60 @@ namespace Game.Tests.EditMode
             // The planet of the final boss is in the sky, bigger each level (owner).
             float[] throne = sector.Select(l => l.layers.Single(x => x.sprite.name == "throne_world").scale).ToArray();
             for (int i = 1; i < throne.Length; i++) Assert.Greater(throne[i], throne[i - 1], sector[i].title);
+        }
+
+        [Test]
+        public void Blaki_LaunchesHisWholeFleet_FromHisHangars_AndHasGunsToShootOff()
+        {
+            LevelDefinition[] levels = Catalog().levels;
+            Enemy blaki = levels[24].waves.OrderBy(w => w.time).Last().enemy;
+            BossConfig boss = blaki.GetComponent<BossBrain>().Config;
+            Assert.AreEqual("ADMIRAL BLAKI", boss.pilotName);
+            Assert.AreEqual(3, boss.phases.Length);
+            BossConfig.Attack[] attacks = boss.phases.SelectMany(p => p.attacks).ToArray();
+
+            // Owner: every Sector 5 enemy takes part, launched out of his hangar holes.
+            string[] fleet =
+            {
+                "EnemyDisklet", "EnemyRaptor", "EnemyBeamer", "EnemyTractor", "EnemyBlinker", "EnemyHatcher",
+                "EnemyProbe", "EnemyBulwark", "EnemyOrbiter", "EnemyGate"
+            };
+            BossConfig.Attack[] launches = attacks.Where(a => a.kind == BossAttackKind.Summon).ToArray();
+            foreach (string kind in fleet)
+                Assert.IsTrue(launches.Any(a => a.summon.name.StartsWith(kind)), $"{kind} comes out of his hangars");
+            Vector2[] hangars = launches.SelectMany(a => a.muzzles).Distinct().ToArray();
+            Assert.AreEqual(2, hangars.Length, "two hangar holes");
+            Assert.IsTrue(hangars.All(h => h.y < 0f && Mathf.Abs(h.x) > 3f), "low on each side of the disk");
+
+            // Saucers he launches hover below his hull, lower than the same saucers in a wave.
+            foreach (BossConfig.Attack launch in launches)
+            {
+                if (!launch.summon.TryGetComponent(out HoverMovement hover)) continue;
+                var config = new SerializedObject(hover).FindProperty("config").objectReferenceValue as HoverConfig;
+                Assert.Less(config.stopHeight.y, boss.hoverHeight + hangars[0].y, launch.summon.name);
+            }
+
+            // The gun hub (owner's drawing): three long guns fire bullets, two short laser cannons can be shot off,
+            // and the red core can be hit all along.
+            Assert.IsTrue(attacks.Any(a => a.kind == BossAttackKind.AimedFan && a.muzzles.Length == 3));
+            Assert.AreEqual(2, boss.parts.Length);
+            Assert.IsTrue(boss.parts.All(p => p.enemy.GetComponent<ColumnWarning>() != null), "laser cannons");
+            Assert.IsTrue(attacks.Any(a => a.kind == BossAttackKind.Beam && a.part == 1));
+            Assert.IsTrue(attacks.Any(a => a.kind == BossAttackKind.Beam && a.part == 2));
+            Assert.IsFalse(boss.partsArmourCore);
+            // Broadsides from the small ports round the rim, and his tractor beam.
+            Assert.IsTrue(attacks.Any(a => a.kind == BossAttackKind.AimedFan && a.muzzles.Length >= 8));
+            Assert.IsTrue(attacks.Any(a => a.kind == BossAttackKind.Tractor));
+            Assert.IsNotNull(blaki.GetComponent<BossTractor>());
+            Assert.IsNotNull(boss.phaseReward);
+            Assert.IsNotNull(boss.partReward);
+
+            // The final boss of a sector lasts longer than the one before.
+            BossConfig mireth = levels[19].waves.OrderBy(w => w.time).Last().enemy.GetComponent<BossBrain>().Config;
+            Assert.Greater(blaki.Config.hitPoints, levels[19].waves.OrderBy(w => w.time).Last().enemy.Config.hitPoints);
+            // A boss's attacks speed up with its level's fire rate too: compare what the player meets.
+            Assert.GreaterOrEqual(boss.attackRate * levels[24].difficulty.fireRate,
+                mireth.attackRate * levels[19].difficulty.fireRate);
         }
 
         [Test]

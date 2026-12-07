@@ -30,6 +30,7 @@ namespace Game
         BossDescent _descent;
         BossDecoys _decoys;
         BossWebs _webs;
+        BossTractor _tractor;
         Transform _target;
         EnemySpawner _spawner;
         Pools _pools;
@@ -44,7 +45,7 @@ namespace Game
         /// <summary>True once it has flown in and started fighting.</summary>
         public bool Engaged { get; private set; }
         /// <summary>Its own weak point can be hit (no part is left to protect it).</summary>
-        public bool CoreExposed => PartsLeft == 0 && !Sealed;
+        public bool CoreExposed => (!config.partsArmourCore || PartsLeft == 0) && !Sealed;
 
         bool Sealed
         {
@@ -104,6 +105,7 @@ namespace Game
             _descent = GetComponent<BossDescent>();
             _decoys = GetComponent<BossDecoys>();
             _webs = GetComponent<BossWebs>();
+            _tractor = GetComponent<BossTractor>();
         }
 
         public void Arm(Transform target, Pools pools, EnemySpawner spawner, Action fired, LevelDefinition.Difficulty difficulty)
@@ -233,6 +235,10 @@ namespace Game
                     yield break;
                 case BossAttackKind.Descend:
                     yield return Descend(attack);
+                    yield break;
+                case BossAttackKind.Tractor:
+                    if (_tractor != null && TargetAlive) yield return _tractor.Pull(_target, attack.telegraph, attack.duration);
+                    yield return Wait(attack.pauseAfter / AttackRate);
                     yield break;
                 case BossAttackKind.Shuffle:
                     if (_decoys != null) yield return _decoys.Shuffle(attack.telegraph);

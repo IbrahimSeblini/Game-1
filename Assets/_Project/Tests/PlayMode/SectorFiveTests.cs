@@ -177,6 +177,54 @@ namespace Game.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator Blaki_TractorDragsTheShip_CannonsCanBeShotOff_AndTheCoreIsOpenAllAlong()
+        {
+            _player.transform.position = new Vector3(0f, -10f, 0f);
+            Enemy blaki = Spawn("BossBlaki", 0f, 0f);
+            var brain = blaki.GetComponent<BossBrain>();
+            yield return WaitUntil(() => brain.Engaged, 10f);
+            Assert.IsTrue(brain.Engaged);
+            Assert.AreEqual(2, brain.PartsLeft);
+            Assert.IsTrue(brain.CoreExposed, "his cannons do not shield the core");
+
+            // Pulled up the cone, towards the gun hub.
+            var tractor = blaki.GetComponent<BossTractor>();
+            BossConfig.Attack pull = brain.Config.phases[1].attacks.First(a => a.kind == BossAttackKind.Tractor);
+            float y = _player.transform.position.y;
+            StartCoroutineOn(blaki, tractor.Pull(_player.transform, pull.telegraph, pull.duration));
+            yield return WaitUntil(() => tractor.Pulling, 3f);
+            Assert.IsTrue(tractor.Pulling);
+            yield return new WaitForSeconds(0.6f);
+            Assert.Greater(_player.transform.position.y, y + 1f, "dragged up");
+            yield return WaitUntil(() => !tractor.Pulling, 5f);
+            Assert.IsFalse(blaki.transform.Find("TractorCone").GetComponent<SpriteRenderer>().enabled);
+
+            // Shoot off both laser cannons: the fight goes on, the core still open.
+            foreach (Enemy cannon in _spawner.Alive.Where(e => e.GetComponent<BossPart>() != null).ToArray())
+                Destroy(cannon);
+            yield return null;
+            Assert.AreEqual(0, brain.PartsLeft);
+            Assert.IsTrue(blaki.gameObject.activeSelf);
+            Assert.IsTrue(brain.CoreExposed);
+        }
+
+        static void StartCoroutineOn(Component host, IEnumerator routine) =>
+            host.GetComponent<BossBrain>().StartCoroutine(routine);
+
+        [UnityTest]
+        public IEnumerator Blaki_LaunchesSaucersFromHisHangars()
+        {
+            _player.transform.position = new Vector3(0f, -10f, 0f);
+            Enemy blaki = Spawn("BossBlaki", 0f, 0f);
+            var brain = blaki.GetComponent<BossBrain>();
+            yield return WaitUntil(() => _spawner.Alive.Any(e => e.name.StartsWith("EnemyDisklet(")), 15f);
+            Enemy first = _spawner.Alive.First(e => e.name.StartsWith("EnemyDisklet("));
+            Vector2 offset = first.transform.position - blaki.transform.position;
+            Assert.Greater(Mathf.Abs(offset.x), 2.5f, "out of a hangar on the side, not the middle");
+            Assert.AreEqual(brain.Config.phases[0].attacks[0].muzzles[0].y, offset.y, 1f);
+        }
+
+        [UnityTest]
         public IEnumerator Beamer_MarksALine_ThenItsLaserHurtsTheShipUnderIt()
         {
             _player.transform.position = new Vector3(0f, -8f, 0f);

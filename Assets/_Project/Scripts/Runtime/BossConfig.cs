@@ -8,9 +8,10 @@ namespace Game
     /// Descend: the boss crosses over the ship, marks its column, drops down it on a thread, fires rings while it
     /// hangs low, then climbs back (needs a <see cref="BossDescent"/>). Shuffle: it vanishes in mist and comes back
     /// at another hanging spot among ghost copies of itself (needs <see cref="BossDecoys"/>). Web: strands of web
-    /// fanned out towards the ship that slow it (needs <see cref="BossWebs"/>).
+    /// fanned out towards the ship that slow it (needs <see cref="BossWebs"/>). Tractor: a cone under it shows for
+    /// the telegraph time, then drags the ship up towards it for the duration (needs <see cref="BossTractor"/>).
     /// </summary>
-    public enum BossAttackKind { AimedFan, Ring, Summon, Beam, Descend, Shuffle, Web }
+    public enum BossAttackKind { AimedFan, Ring, Summon, Beam, Descend, Shuffle, Web, Tractor }
 
     /// <summary>A boss: how it enters and moves, and the attacks of each phase. Hit points are in its EnemyConfig.</summary>
     [CreateAssetMenu(menuName = "Game/Boss Config")]
@@ -87,8 +88,11 @@ namespace Game
         [Min(0)] public float swayAmplitude;
         [Min(0)] public float swayFrequency;
 
-        [Tooltip("Parts with their own health (heads). While any is left, the boss's own weak point is armoured.")]
+        [Tooltip("Parts with their own health (heads). While any is left, the boss's own weak point is armoured, " +
+                 "unless the parts do not armour it.")]
         public Part[] parts = Array.Empty<Part>();
+        [Tooltip("Off: the weak point can be hit while parts stand (they are guns to silence, not shields).")]
+        public bool partsArmourCore = true;
         [Tooltip("Item dropped where a part is destroyed (a reward mid-fight, and a way back for a weak ship). Optional.")]
         public Pickup partReward;
         [Tooltip("Item dropped from the boss when a new phase starts: a way back for a weak ship when the boss has no " +

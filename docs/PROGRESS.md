@@ -445,4 +445,20 @@ Owner agreed; the concept files were deleted (2026-12-05).
   game window was not in front). Stalls of 22-42 ms, no GC, no pool growth. Measure with the PC left alone.
 - Not checked: L23-24 by hand, gamepad.
 
-## Next: owner playtest of L23-24; then 9c (L25 + Admiral Blaki, on Opus; concept B1) and 9d (final boss art).
+## Milestone 9c (level 25 + Admiral Blaki) — built, bot does NOT beat Blaki yet
+- Owner went straight on from 9b (no L23-24 playtest note). Blaki (GDD): concept B1 at 4.1x; core = red hub centre,
+  always open (new BossConfig.partsArmourCore, default on for older bosses); 2 laser cannons (parts, sweeping beams,
+  power drop); 3 long guns; rim-port broadsides; his tractor (new BossAttackKind.Tractor + BossTractor; TractorConfig
+  .Catches shared with TractorBeam). All 10 saucers launched from 2 hangars; hover types use "...Escort" prefabs
+  that stop below his hull; Raptors use a hangar run. BOSS TEST 5 in the picker. 480 HP + 2x36.
+- Shared code (older sector tests not run, owner: no need): BossBrain, BossConfig, TractorBeam. Picker tests
+  updated for 30 buttons, not run.
+- Found: a boss's attack rate is multiplied by its level's fire rate (2.95 in L25 vs 2.3 in L20), so Blaki's own
+  rate is 0.95 (effective 2.8 vs Mireth 2.65); the data test now compares effective rates.
+- Bot (3 tuning rounds, then stopped): L21-24 won; L25 dies to Blaki after 89 s and 139 s (boss-fight bullets avg
+  ~54, Mireth's ~36). Pressure L21 20.5, L22 21.6, L23 20.9, L24 21.9, L25 25.7 (the L22-L24 order varies by run).
+- Tests: 38 EditMode, 9 Sector 5 PlayMode pass.
+- Perf: NOT measured (lock not held; the run ended with no boss alive, so the fight was not captured).
+- Not checked: Blaki by hand, picker with 30 buttons, gamepad.
+
+## Next: owner playtest of BOSS TEST 5 (Blaki) and L23-25; then ease Blaki if needed; then 9d (final Blaki art).

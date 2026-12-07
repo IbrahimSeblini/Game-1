@@ -34,13 +34,7 @@ namespace Game
         void OnDisable() => cone.enabled = false;
 
         /// <summary>Whether a point is inside the cone, which widens downwards from the saucer.</summary>
-        public bool Catches(Vector2 point)
-        {
-            Vector2 from = transform.position;
-            float below = from.y - point.y;
-            if (below <= 0f || below > config.length) return false;
-            return Mathf.Abs(point.x - from.x) <= config.halfWidth * (below / config.length * 0.5f + 0.5f);
-        }
+        public bool Catches(Vector2 point) => config.Catches(transform.position, point);
 
         void Update()
         {

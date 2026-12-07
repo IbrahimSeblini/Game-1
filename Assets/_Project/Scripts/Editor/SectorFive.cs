@@ -10,7 +10,7 @@ namespace Game.EditorTools
 {
     /// <summary>
     /// Sector 5, Zharuun's frontier: Admiral Blaki's saucer fleet (owner: UFO disks, pink as in his drawing) with the
-    /// Empire's throne world far away, bigger each level. Shots are orange. Levels 21 to 24 so far.
+    /// Empire's throne world far away, bigger each level. Shots are orange. Levels 21 to 25, the last against Admiral Blaki.
     /// </summary>
     public static partial class SectorFive
     {
@@ -25,12 +25,16 @@ namespace Game.EditorTools
             public Enemy RaptorStrafe, RaptorDive, RaptorLoop;
             public Serpent Arc, Hook, Low, Zig;
             public Bullet Bullet;
+            /// <summary>What Admiral Blaki launches from his hangars: lower-hovering saucers, and a Raptor whose run
+            /// starts at the left hangar (mirrored from the right one).</summary>
+            public Enemy BeamerEscort, TractorEscort, HatcherEscort, BulwarkEscort, OrbiterEscort, RaptorHangar;
+            public Enemy Boss;
 
             public static Cast Build(Bullet shot)
             {
                 // The Hatcher breaks into Disklets, so they come first.
                 Enemy disklet = DiskletPrefab(shot);
-                return new Cast
+                var cast = new Cast
                 {
                     Bullet = shot,
                     Disklet = disklet,
@@ -57,12 +61,31 @@ namespace Game.EditorTools
                     Low = Convoy("SaucerLow", shot, P(-9.2f, 2f), P(-4.5f, -1f), P(-1.5f, -6f), P(2f, -8f), P(5f, -5f),
                         P(9.2f, 0f)),
                     Zig = Convoy("SaucerZig", shot, P(5f, 14.4f), P(-5f, 10f), P(5f, 5.5f), P(-5f, 1f), P(5f, -3.5f),
-                        P(-9.2f, -8f))
+                        P(-9.2f, -8f)),
+                    BeamerEscort = BeamerPrefab(true),
+                    TractorEscort = TractorPrefab(shot, true),
+                    HatcherEscort = HatcherPrefab(shot, disklet, true),
+                    BulwarkEscort = BulwarkPrefab(shot, true),
+                    OrbiterEscort = OrbiterPrefab(shot, true),
+                    // Out of the hangar, down round the side and through the ship's space, out the far side.
+                    RaptorHangar = RaptorPrefab("Hangar", shot, HangarRunStart, P(-5.2f, 3f), P(-4f, -1.5f), P(0f, -3.5f),
+                        P(4f, -1.5f), P(6f, 2.5f), P(9.2f, 6f))
                 };
+                // Last: the admiral calls on the rest of the fleet.
+                cast.Boss = BlakiPrefab(cast);
+                return cast;
             }
         }
 
         static Vector2 P(float x, float y) => SectorThree.P(x, y);
+
+        /// <summary>
+        /// Saucers Admiral Blaki launches from his hangars hover lower than the same saucers in a wave, below his hull
+        /// instead of over it. Each is its own prefab ("...Escort") with its own hover data.
+        /// </summary>
+        static readonly Vector2 EscortStop = new(1.5f, 3f);
+
+        static string Tag(bool escort) => escort ? "Escort" : "";
 
         /// <summary>A convoy: cargo saucers behind a lead saucer that fires.</summary>
         static Serpent Convoy(string name, Bullet shot, params Vector2[] points) =>
@@ -123,17 +146,18 @@ namespace Game.EditorTools
         }
 
         /// <summary>The Beamer: hovers, marks the line below it, then fires an orange laser down it.</summary>
-        static Enemy BeamerPrefab()
+        static Enemy BeamerPrefab(bool escort = false)
         {
             var config = Data<EnemyConfig>("EnemyBeamer", c =>
             {
                 c.hitPoints = 18; c.fallSpeed = 5f; c.contactDamage = 3; c.specialCharge = 0.14f; c.gold = 28;
                 c.bulletPrefab = null;
             });
-            var hover = Data<HoverConfig>("BeamerHover", c =>
+            var hover = Data<HoverConfig>("BeamerHover" + Tag(escort), c =>
             {
                 c.stopHeight = new Vector2(6.5f, 9.5f); c.brakeDistance = 3f; c.strafeAmplitude = 0f;
                 c.strafeFrequency = 0f; c.maxCentreX = 5.5f; c.stayTime = 8f; c.leaveSpeed = 6f; c.leaveSink = 0.3f;
+                if (escort) c.stopHeight = EscortStop;
             });
             var attack = Data<BeamConfig>("BeamerBeam", c =>
             {
@@ -144,7 +168,7 @@ namespace Game.EditorTools
             Sprite[] frames = ProceduralArt.Beam("beam_saucer", SectorTwo.BeamPictureWidth, SectorTwo.ColumnLength, 6,
                 SectorTwo.BeamTaper, 0f, new[] { "#FFF1D6", "#FF8A1E", "#8A2A00" });
             const float scale = 1.35f, muzzle = 0.75f;
-            return SectorTwo.Prefab("EnemyBeamer", SectorTwo.Picture("enemy_beamer"), config, 0.45f * scale, 1.6f,
+            return SectorTwo.Prefab("EnemyBeamer" + Tag(escort), SectorTwo.Picture("enemy_beamer"), config, 0.45f * scale, 1.6f,
                 (go, body, _) =>
                 {
                     body.transform.localScale = new Vector3(scale, scale, 1f);
@@ -157,7 +181,7 @@ namespace Game.EditorTools
         }
 
         /// <summary>The Tractor: hovers and drags the ship up towards itself and its aimed shots.</summary>
-        static Enemy TractorPrefab(Bullet shot)
+        static Enemy TractorPrefab(Bullet shot, bool escort = false)
         {
             var config = Data<EnemyConfig>("EnemyTractor", c =>
             {
@@ -165,10 +189,11 @@ namespace Game.EditorTools
                 c.firstShotDelay = 1.5f; c.shotInterval = 1.8f; c.telegraphTime = 0.45f;
                 c.bulletSpeed = 5f; c.bulletDamage = 1; c.bulletCount = 4; c.spreadAngle = 52f; c.bulletPrefab = shot;
             });
-            var hover = Data<HoverConfig>("TractorHover", c =>
+            var hover = Data<HoverConfig>("TractorHover" + Tag(escort), c =>
             {
                 c.stopHeight = new Vector2(6f, 8.5f); c.brakeDistance = 3f; c.strafeAmplitude = 0.6f;
                 c.strafeFrequency = 0.4f; c.maxCentreX = 4.5f; c.stayTime = 10f; c.leaveSpeed = 5f; c.leaveSink = 0.3f;
+                if (escort) c.stopHeight = EscortStop;
             });
             TractorConfig pull = Data<TractorConfig>("TractorPull", c =>
             {
@@ -177,7 +202,7 @@ namespace Game.EditorTools
             });
             Sprite cone = ProceduralArt.TractorCone("tractor_cone", pull.halfWidth, pull.length);
             const float scale = 1.4f;
-            return SectorTwo.Prefab("EnemyTractor", SectorTwo.Picture("enemy_tractor"), config, 0.45f * scale, 1.7f,
+            return SectorTwo.Prefab("EnemyTractor" + Tag(escort), SectorTwo.Picture("enemy_tractor"), config, 0.45f * scale, 1.7f,
                 (go, body, warning) =>
                 {
                     body.transform.localScale = new Vector3(scale, scale, 1f);
@@ -192,7 +217,7 @@ namespace Game.EditorTools
 
         // ------------------------------------------------------------------------------------------ levels
 
-        /// <summary>Adds levels 21 to 24 after Sector 4's in the catalog.</summary>
+        /// <summary>Adds levels 21 to 25 after Sector 4's in the catalog, and the Blaki boss test.</summary>
         public static void Build(DisplayConfig display, LevelCatalog catalog, Cast cast, SectorOne.Cast items)
         {
             Pickup power = items.Power, wingmen = items.Wingmen;
@@ -205,15 +230,20 @@ namespace Game.EditorTools
                 Level("Level23", "LEVEL 23", "The wreck fields", Hard(3.65f, 1.67f, 2.8f), 2f,
                     Level23Waves(cast, power, wingmen), Pay(3.9f, 7600), Built(4.1f, 2.2f)),
                 Level("Level24", "LEVEL 24", "The admiral's anchorage", Hard(3.75f, 1.7f, 2.95f), 2f,
-                    Level24Waves(cast, power, wingmen), Pay(4f, 7800), Built(4.25f, 2.25f))
+                    Level24Waves(cast, power, wingmen), Pay(4f, 7800), Built(4.25f, 2.25f)),
+                Level25(cast, power, wingmen)
             };
             var skies = new Skies(display);
             Level21Scenery(levels[0], skies);
             Level22Scenery(levels[1], skies);
             Level23Scenery(levels[2], skies);
             Level24Scenery(levels[3], skies);
+            Level25Scenery(levels[4], skies);
             foreach (LevelDefinition level in levels) EditorUtility.SetDirty(level);
             catalog.levels = catalog.levels.Concat(levels).ToArray();
+            LevelDefinition bossTest = BossTest5(cast, power, wingmen);
+            Level25Scenery(bossTest, skies);
+            catalog.bossTests = catalog.bossTests.Append(bossTest).ToArray();
             EditorUtility.SetDirty(catalog);
         }
 

@@ -162,6 +162,10 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
   laser fence; destroy either). Saucer convoys follow snake paths.
 - New ideas by level: L21 Disklet + Raptor + convoys, L22 Beamer + Tractor, L23 Blinker + Hatcher + Probe,
   L24 Bulwark + Orbiter + Gate, L25 everything + Admiral Blaki.
+- Blaki fight (9c): core = red centre of the gun hub, open all fight. 3 long guns fire fans; 2 short laser cannons
+  sweep beams and can be shot off (power drop); rim ports fire broadsides that close on the ship; his tractor beam
+  drags the ship up. Phases: Flagship (Disklets, Raptors), "All hangars open" at 68% (tractor; Probes, Blinkers,
+  Beamers, Hatchers, Tractors), enraged at 35% (Bulwarks, Gates, Orbiters). Launched saucers hover below his hull.
 - Milestones: 9a art sample, then art + L21-22, 9b L23-24, 9c L25 + Blaki, 9d final boss art.
 
 ## Audio

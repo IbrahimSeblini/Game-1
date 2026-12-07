@@ -55,7 +55,7 @@ namespace Game.EditorTools
         }
 
         /// <summary>The Hatcher: a fat carrier saucer that breaks open into three Disklets.</summary>
-        static Enemy HatcherPrefab(Bullet shot, Enemy disklet)
+        static Enemy HatcherPrefab(Bullet shot, Enemy disklet, bool escort = false)
         {
             var config = Data<EnemyConfig>("EnemyHatcher", c =>
             {
@@ -63,14 +63,15 @@ namespace Game.EditorTools
                 c.firstShotDelay = 1.4f; c.shotInterval = 2.4f; c.telegraphTime = 0.45f;
                 c.bulletSpeed = 4.8f; c.bulletDamage = 1; c.bulletCount = 5; c.spreadAngle = 60f; c.bulletPrefab = shot;
             });
-            var hover = Data<HoverConfig>("HatcherHover", c =>
+            var hover = Data<HoverConfig>("HatcherHover" + Tag(escort), c =>
             {
                 c.stopHeight = new Vector2(6.5f, 9f); c.brakeDistance = 3f; c.strafeAmplitude = 1f;
                 c.strafeFrequency = 0.6f; c.maxCentreX = 4.5f; c.stayTime = 9f; c.leaveSpeed = 4f; c.leaveSink = 0.3f;
+                if (escort) c.stopHeight = EscortStop;
             });
             SplitConfig hatch = SectorTwo.Split("HatcherBrood", disklet, 3, 1.4f, 0f);
             const float scale = 1.5f;
-            return SectorTwo.Prefab("EnemyHatcher", SectorTwo.Picture("enemy_hatcher"), config, 0.45f * scale, 1.7f,
+            return SectorTwo.Prefab("EnemyHatcher" + Tag(escort), SectorTwo.Picture("enemy_hatcher"), config, 0.45f * scale, 1.7f,
                 (go, body, warning) =>
                 {
                     body.transform.localScale = new Vector3(scale, scale, 1f);
@@ -103,7 +104,7 @@ namespace Game.EditorTools
         }
 
         /// <summary>The Bulwark: a dome over the saucers near it until it is shot down.</summary>
-        static Enemy BulwarkPrefab(Bullet shot)
+        static Enemy BulwarkPrefab(Bullet shot, bool escort = false)
         {
             var config = Data<EnemyConfig>("EnemyBulwark", c =>
             {
@@ -112,15 +113,16 @@ namespace Game.EditorTools
                 c.bulletSpeed = 4.2f; c.bulletDamage = 1; c.bulletCount = 10; c.bulletPrefab = shot;
                 c.pattern = ShotPattern.Ring; c.ringTwist = 22f;
             });
-            var hover = Data<HoverConfig>("BulwarkHover", c =>
+            var hover = Data<HoverConfig>("BulwarkHover" + Tag(escort), c =>
             {
                 c.stopHeight = new Vector2(6.5f, 8.5f); c.brakeDistance = 3f; c.strafeAmplitude = 1.2f;
                 c.strafeFrequency = 0.6f; c.maxCentreX = 4.5f; c.stayTime = 9f; c.leaveSpeed = 3.5f; c.leaveSink = 0.3f;
+                if (escort) c.stopHeight = EscortStop;
             });
             var shield = Data<ShieldConfig>("BulwarkShield", c => c.radius = 3.4f);
             Sprite bubble = ProceduralArt.ShieldBubble(shield.radius);
             const float scale = 1.45f;
-            return SectorTwo.Prefab("EnemyBulwark", SectorTwo.Picture("enemy_bulwark"), config, 0.45f * scale, 1.9f,
+            return SectorTwo.Prefab("EnemyBulwark" + Tag(escort), SectorTwo.Picture("enemy_bulwark"), config, 0.45f * scale, 1.9f,
                 (go, body, warning) =>
                 {
                     body.transform.localScale = new Vector3(scale, scale, 1f);
@@ -133,7 +135,7 @@ namespace Game.EditorTools
         }
 
         /// <summary>The Orbiter: four drones circle it and take the shots.</summary>
-        static Enemy OrbiterPrefab(Bullet shot)
+        static Enemy OrbiterPrefab(Bullet shot, bool escort = false)
         {
             var droneConfig = Data<EnemyConfig>("EnemyOrbitDrone", c =>
             {
@@ -155,10 +157,11 @@ namespace Game.EditorTools
                 c.firstShotDelay = 1.2f; c.shotInterval = 2f; c.telegraphTime = 0.45f;
                 c.bulletSpeed = 5.2f; c.bulletDamage = 1; c.bulletCount = 5; c.spreadAngle = 52f; c.bulletPrefab = shot;
             });
-            var hover = Data<HoverConfig>("OrbiterHover", c =>
+            var hover = Data<HoverConfig>("OrbiterHover" + Tag(escort), c =>
             {
                 c.stopHeight = new Vector2(5.5f, 9f); c.brakeDistance = 3f; c.strafeAmplitude = 1.4f;
                 c.strafeFrequency = 0.5f; c.maxCentreX = 4f; c.stayTime = 10f; c.leaveSpeed = 4f; c.leaveSink = 0.3f;
+                if (escort) c.stopHeight = EscortStop;
             });
             OrbitConfig orbit = Data<OrbitConfig>("OrbiterGuard", c =>
             {
@@ -167,7 +170,7 @@ namespace Game.EditorTools
             orbit.drone = drone;
             EditorUtility.SetDirty(orbit);
             const float scale = 1.3f;
-            return SectorTwo.Prefab("EnemyOrbiter", SectorTwo.Picture("enemy_orbiter"), config, 0.45f * scale, 1.6f,
+            return SectorTwo.Prefab("EnemyOrbiter" + Tag(escort), SectorTwo.Picture("enemy_orbiter"), config, 0.45f * scale, 1.6f,
                 (go, body, warning) =>
                 {
                     body.transform.localScale = new Vector3(scale, scale, 1f);
