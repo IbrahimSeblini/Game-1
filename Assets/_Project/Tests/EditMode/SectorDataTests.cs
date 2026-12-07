@@ -393,6 +393,14 @@ namespace Game.Tests.EditMode
             foreach (LevelDefinition level in sector)
                 Assert.IsTrue(level.waves.Where(w => w.enemy.name == "EnemyGate").All(w => w.x <= 0f), level.title);
 
+            // Saucer shots are 20 % smaller than the other enemies' (owner), hitbox and picture alike.
+            var shot = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/SaucerShot.prefab");
+            var usual = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/EnemyBullet.prefab");
+            float smaller = usual.GetComponent<CircleCollider2D>().radius * 0.8f;
+            Assert.AreEqual(smaller, shot.GetComponent<CircleCollider2D>().radius, 0.001f);
+            Assert.AreEqual(usual.GetComponent<SpriteRenderer>().sprite.rect.width * 0.8f,
+                shot.GetComponent<SpriteRenderer>().sprite.rect.width, 0.001f);
+
             // The planet of the final boss is in the sky, bigger each level (owner).
             float[] throne = sector.Select(l => l.layers.Single(x => x.sprite.name == "throne_world").scale).ToArray();
             for (int i = 1; i < throne.Length; i++) Assert.Greater(throne[i], throne[i - 1], sector[i].title);

@@ -101,13 +101,13 @@ namespace Game.EditorTools
 
         /// <summary>Bigger orange fireball with a white core, for bosses: never confused with the player's cyan shots.</summary>
         /// <summary>Sector 5's shot: orange, since magenta would be lost against the pink saucers.</summary>
-        public static Sprite SaucerBullet() => Paint("bullet_saucer", 20, 20, (x, y) =>
+        public static Sprite SaucerBullet() => Paint("bullet_saucer", 16, 16, (x, y) =>
         {
             float r = Mathf.Sqrt(x * x + y * y);
-            if (r > 9.5f) return Color.clear;
-            if (r > 8f) return Hex("#2A0A04");
-            if (r > 5.5f) return Hex("#FF7A1E");
-            return r > 3.5f ? Hex("#FFC86A") : Color.white;
+            if (r > 7.6f) return Color.clear;
+            if (r > 6.4f) return Hex("#2A0A04");
+            if (r > 4.4f) return Hex("#FF7A1E");
+            return r > 2.8f ? Hex("#FFC86A") : Color.white;
         });
 
         /// <summary>

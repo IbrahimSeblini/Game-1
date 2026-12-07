@@ -200,7 +200,7 @@ namespace Game.EditorTools
             Bullet needle = BulletPrefab("EnemyNeedle", ProceduralArt.NeedleBullet(), true, 0.12f);
             SectorThree.Build(display, catalog, SectorThree.Cast.Build(shard, needle), cast);
             SectorFour.Build(display, catalog, SectorFour.Cast.Build(enemyBullet), cast);
-            Bullet saucerShot = BulletPrefab("SaucerShot", ProceduralArt.SaucerBullet(), true);
+            Bullet saucerShot = BulletPrefab("SaucerShot", ProceduralArt.SaucerBullet(), true, 0.12f);
             SectorFive.Build(display, catalog, SectorFive.Cast.Build(saucerShot), cast);
 
             BuildScene(scene, display, hero, playerConfig, weapon, area, config, catalog, sounds, smallBlast, bigBlast, spark,

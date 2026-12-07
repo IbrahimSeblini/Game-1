@@ -473,4 +473,8 @@ Owner agreed; the concept files were deleted (2026-12-05).
 - Tests: 38 EditMode, 15 Upgrade (5 new) and 5 Hangar PlayMode pass.
 - Not checked: perf (one small sprite object added); gamepad in the hangar's 5th card; the new upgrades by hand.
 
+## Sector 5 shot 20 % smaller (owner) — done
+- SaucerShot only (all saucers and Blaki): hitbox radius 0.15 -> 0.12, sprite 20 -> 16 px. 38 EditMode, 9 Sector 5
+  PlayMode pass. Not rerun: the bot.
+
 ## Next: owner playtest of the new upgrades and BOSS TEST 5; then 9d (final Blaki art).
