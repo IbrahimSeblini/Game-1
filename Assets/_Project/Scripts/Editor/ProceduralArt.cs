@@ -100,6 +100,36 @@ namespace Game.EditorTools
         });
 
         /// <summary>Bigger orange fireball with a white core, for bosses: never confused with the player's cyan shots.</summary>
+        /// <summary>Sector 5's shot: orange, since magenta would be lost against the pink saucers.</summary>
+        public static Sprite SaucerBullet() => Paint("bullet_saucer", 20, 20, (x, y) =>
+        {
+            float r = Mathf.Sqrt(x * x + y * y);
+            if (r > 9.5f) return Color.clear;
+            if (r > 8f) return Hex("#2A0A04");
+            if (r > 5.5f) return Hex("#FF7A1E");
+            return r > 3.5f ? Hex("#FFC86A") : Color.white;
+        });
+
+        /// <summary>
+        /// The tractor beam: a see-through purple cone, half as wide at the saucer as at its far end, with rings that
+        /// read as pulling upwards.
+        /// </summary>
+        public static Sprite TractorCone(string name, float halfWidth, float length)
+        {
+            int w = Mathf.RoundToInt(halfWidth * 2f * PixelsPerUnit), h = Mathf.RoundToInt(length * PixelsPerUnit);
+            return Paint(name, w, h, (x, y) =>
+            {
+                // y runs from -h/2 (far end) to h/2 (at the saucer).
+                float below = (h / 2f - y) / h;
+                float side = w / 2f * (0.5f + 0.5f * below) - Mathf.Abs(x);
+                if (side < 0f) return Color.clear;
+                Color c = Hex("#B46BFF");
+                bool ring = Mathf.Repeat(y + Mathf.Abs(x) * 0.5f, 40f) < 6f;
+                c.a = (side < 3f ? 0.7f : ring ? 0.4f : 0.14f) * (1f - 0.6f * below);
+                return c;
+            }, "VFX");
+        }
+
         public static Sprite BossBullet() => Paint("bullet_boss", 28, 28, (x, y) =>
         {
             float r = Mathf.Sqrt(x * x + y * y);

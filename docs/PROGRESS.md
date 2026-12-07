@@ -409,4 +409,22 @@ Owner agreed; the concept files were deleted (2026-12-05).
   frame as she arrives; two 39-56 ms main-thread stalls, no GC, no pool growth: like the unexplained 8a stall).
 - Not checked: L20/Mireth by hand, gamepad, Sector 1-3 tests, picker test.
 
-## Next: owner playtest of L20 and Mireth (BOSS TEST 4 starts just before her); then Sector 5 (levels 21-25).
+## Milestone 9a (Sector 5 art + levels 21-22) — done, one bot rule fails
+- Owner playtested L20 and Mireth: "all is good". Sector 5 = Zharuun's frontier, boss Admiral Blaki (owner's drawing,
+  GDD). Owner agreed to samples B1 (Blaki, for 9c/9d), D12, R14, P4 and orange enemy shots.
+- Art for all 10 saucers, the throne world, dock and beacon is imported (200 generations; 769 left until 2027-01-04).
+  Only Disklet, Raptor, Beamer, Tractor and the convoys are in the game; the rest come with 9b.
+- New: TractorBeam (drags the ship up a warned cone; PlayerMovement.Drag). Throne world bigger in L22 than L21.
+- Picker: 8 columns (room for 40 levels), boss tests now labelled "B 1".."B 4" (checked on the title capture).
+- Bot (upgrades 5/4/3/3/2): wins all 4 runs with 6-7 of 8 health, but FAILS "each level harder": bullets on screen
+  L21 20.5, L22 18.2. Stopped after two tuning rounds (L22 died at the harder setting, 28.5). L22 adds lasers and
+  the pull, which that number does not count. Owner's playtest decides.
+- Tests: 37 EditMode, 3 Sector 5 PlayMode pass.
+- Perf at 2560x1440: NOT confirmed. Two runs each of L21 and L22 did not hold the 144 Hz lock (average 417-1484 FPS,
+  likely window not in front). p99 up to 7.04 ms, but main-thread stalls of 20-47 ms (0-15 missed refreshes, no GC,
+  no pool growth). Measure again in 9b with the owner at the PC.
+- Shared code (older sector tests not run, owner rule): PlayerMovement, SectorTwo (constants), ProceduralArt,
+  LevelBuilder, picker layout. Picker tests updated to 22 levels (one was stale since 8c), not run.
+- Not checked: L21-22 by hand, gamepad, Sector 1-4 tests and bot.
+
+## Next: owner playtest of L21-22; then 9b (L23-24: Blinker, Hatcher, Probe, Bulwark, Orbiter, Gate).

@@ -19,7 +19,7 @@ all the way to the emperor's throne. **Every boss must be defeated to finish the
 | 2 | **Pallas** — the asteroid belt | Grey-brown rocks, mining wrecks | Skarvo the Twin-Horn |
 | 3 | **Ruby** — a crimson crystal world, ally of Najmara | Red crystals, pink light | Commander Ruvane |
 | 4 | **Red Ghost** — a dead red planet wrapped in mist | Dark red fog, ghost-lights | Queen Mireth |
-| 5 | **Najmara** — the hero's burned homeworld | Ruined green-gold cities, ash | King Khorvath |
+| 5 | **Zharuun's frontier** — the edge of the empire (owner 2026-12-07) | Saucer docks, warning beacons, nebula; the violet-gold throne world far away, bigger each sector from here on | Admiral Blaki |
 | 6 | **The Dark Moon** — Zharuun's forward fortress | Black rock, skull-shaped domes, launch tubes | General Ozrak |
 | 7 | **Zharuun's Outer Rings** — shipyards and war-docks | Steel-blue rings, violet energy | Marshal Morgath & Lady Morgath |
 | 8 | **Zharuun** — the throne world | Violet-gold palace planet, dying blue star | Emperor Zharuun Al-Kabeer |
@@ -52,7 +52,8 @@ Three lines, three tiers each. Each ally machine shares Saqrion's colours so the
 | **Skarvo the Twin-Horn** | *Twin-Horn*, two-headed rock beast | Brutal miner-warlord, fights with asteroids. |
 | **Commander Ruvane** | *Crimson Mantis*, crystal-blade beast | Occupied Ruby; cruel and proud. |
 | **Queen Mireth** | *Ghost Widow*, misty spider-beast | Haunts Red Ghost with illusions and decoys. |
-| **King Khorvath** | *Ash Titan*, molten giant | Burned Najmara; the hero's personal enemy. |
+| **Admiral Blaki** | Flagship saucer (owner's drawing): pink disk, purple cross lines, hangar holes in the rim, white antenna, gun hub below (red core, 3 cannons, 2 lasers) | Ruthless admiral of the saucer fleet that guards the frontier; a full villain. Named by the owner after his father's uncle. |
+| (King Khorvath, *Ash Titan*) | Was the Sector 5 boss with Najmara; replaced by Blaki (owner 2026-12-07). | Whether Najmara or Khorvath come back later: owner to decide. |
 | **General Ozrak** | *Moon Hydra*, three-headed fortress-beast | Commander of the Dark Moon, cold strategist. |
 | **Marshal Morgath & Lady Morgath** | *Iron Consort* and *Violet Consort* (two-boss fight) | The emperor's scheming married commanders. One alone is weak; together they combo. |
 | **Emperor Zharuun Al-Kabeer** | *Throne of Zharuun* (3 phases) | Ancient tyrant of a dying star. Final phase: he leaves the throne and fights as a colossal horned king. |

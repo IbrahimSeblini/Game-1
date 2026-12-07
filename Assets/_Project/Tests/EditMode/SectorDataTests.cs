@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Game.Tests.EditMode
 {
-    /// <summary>The levels of sectors 1 to 4, their difficulty, each sector's new enemies and the boss data.</summary>
+    /// <summary>The levels of sectors 1 to 5, their difficulty, each sector's new enemies and the boss data.</summary>
     public class SectorDataTests
     {
         static LevelCatalog Catalog() => AssetDatabase.LoadAssetAtPath<LevelCatalog>("Assets/_Project/Data/Levels.asset");
@@ -19,10 +19,11 @@ namespace Game.Tests.EditMode
         const int SectorOneLevels = 5;
 
         [Test]
-        public void Catalog_HasTwentyLevels_EachSectorEndingWithItsBoss()
+        public void Catalog_HasTwentyTwoLevels_EachFinishedSectorEndingWithItsBoss()
         {
             LevelCatalog catalog = Catalog();
-            Assert.AreEqual(20, catalog.Count);
+            // Sector 5 has levels 21 and 22 so far; its boss comes with level 25.
+            Assert.AreEqual(22, catalog.Count);
             Assert.IsTrue(catalog.levels.All(l => l != null));
             string[] bosses = { "CAPTAIN GRAX", "SKARVO", "RUVANE", "QUEEN MIRETH" };
             for (int sector = 0; sector < bosses.Length; sector++)
@@ -258,7 +259,7 @@ namespace Game.Tests.EditMode
         {
             LevelDefinition[] levels = Catalog().levels;
             var old = levels.Take(15).SelectMany(l => l.waves).Select(w => w.enemy).ToHashSet();
-            LevelDefinition[] sector = levels.Skip(15).ToArray();
+            LevelDefinition[] sector = levels.Skip(15).Take(5).ToArray();
             var added = sector.SelectMany(l => l.waves).Select(w => w.enemy).Distinct().ToList();
             Assert.IsFalse(added.Any(old.Contains), "Sector 4 has its own enemies");
 
@@ -338,6 +339,38 @@ namespace Game.Tests.EditMode
                 seen.UnionWith(level.waves.Select(w => w.enemy));
                 Assert.Greater(seen.Count, before, $"{level.title} adds something new");
             }
+        }
+
+        [Test]
+        public void SectorFive_IsASaucerFleet_WithFightersLasersTractorsAndTheThroneWorld()
+        {
+            LevelDefinition[] levels = Catalog().levels;
+            var old = levels.Take(20).SelectMany(l => l.waves).Select(w => w.enemy).ToHashSet();
+            LevelDefinition[] sector = levels.Skip(20).ToArray();
+            var added = sector.SelectMany(l => l.waves).Select(w => w.enemy).Distinct().ToList();
+            Assert.IsFalse(added.Any(old.Contains), "Sector 5 has its own enemies");
+
+            // Fighters that swoop and shoot (owner), on three attack runs.
+            var raptors = added.Where(e => e.name.StartsWith("EnemyRaptor")).ToList();
+            Assert.AreEqual(3, raptors.Count);
+            Assert.IsTrue(raptors.All(e => e.GetComponent<SnakeMovement>() != null &&
+                                           e.GetComponent<EnemyShooter>() != null));
+            Assert.IsNotNull(added.Single(e => e.name == "EnemyBeamer").GetComponent<BeamAttack>());
+            var tractor = added.Single(e => e.name == "EnemyTractor").GetComponent<TractorBeam>();
+            Assert.Greater(tractor.Config.warnTime, 0.5f, "warned before it pulls");
+
+            // Saucer convoys in both levels, on every path.
+            foreach (LevelDefinition level in sector)
+            {
+                LevelDefinition.Wave[] convoys = level.waves.Where(w => w.enemy.name.StartsWith("EnemySaucer") &&
+                    w.count >= 14).ToArray();
+                Assert.GreaterOrEqual(convoys.Length, 10, level.title);
+                Assert.AreEqual(4, convoys.Select(w => w.enemy).Distinct().Count(), $"{level.title}: every path");
+            }
+
+            // The planet of the final boss is in the sky, bigger each level (owner).
+            float[] throne = sector.Select(l => l.layers.Single(x => x.sprite.name == "throne_world").scale).ToArray();
+            for (int i = 1; i < throne.Length; i++) Assert.Greater(throne[i], throne[i - 1], sector[i].title);
         }
 
         [Test]

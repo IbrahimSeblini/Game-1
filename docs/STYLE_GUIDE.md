@@ -20,11 +20,12 @@ and dark, bullets always the most readable thing on screen.
 | Sector 2 machines (owner pick C1) | rust-orange armour, toxic green light (replaces the Empire colours in Sector 2) |
 | Sector 3 machines (owner pick B) | deep crimson armour, gold trim, pink crystal; shots are magenta diamond shards |
 | Sector 4 machines (owner pick) | bone-white armour, black joints, ghost-green lights and eyes; shots stay magenta |
+| Sector 5 machines (owner pick: "pink as drawn") | pink saucer hulls, purple lines, black ports/holes, white guns, red cores; shots orange with a light core (magenta would vanish on pink) |
 | Player bullets | cyan/white (never used by enemies) |
 | Enemy bullets | magenta, orange or red with a light core (never used by the player) |
 
 Sector accents: Earth orbit deep blue/Earth glow/Moon grey · Pallas grey-brown · Ruby crimson/pink · Red Ghost dark red fog ·
-Najmara green-gold/ash · Dark Moon black/bone · Outer Rings steel-blue/violet · Zharuun violet-gold.
+Frontier pink fleet, violet nebula, the violet-gold throne world far away · Dark Moon black/bone · Outer Rings steel-blue/violet · Zharuun violet-gold.
 
 ## Shapes
 - Heroes: horns, falcon-wing shoulders, chest/nose emblem, gold trim. Ally ships share hero colours, differ by silhouette.

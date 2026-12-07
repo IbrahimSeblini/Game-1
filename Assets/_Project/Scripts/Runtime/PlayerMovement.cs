@@ -40,6 +40,9 @@ namespace Game
             SetPosition((Vector2)transform.position + step);
         }
 
+        /// <summary>Moved by something else (a tractor beam), still kept on screen.</summary>
+        public void Drag(Vector2 delta) => SetPosition((Vector2)transform.position + delta);
+
         void SetPosition(Vector2 position) => transform.position = Clamp(position, config.boundsHalfSize);
 
         public static Vector2 Clamp(Vector2 p, Vector2 half) =>

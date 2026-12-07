@@ -6,7 +6,7 @@ namespace Game
 {
     /// <summary>
     /// Numbered buttons, one per level; only levels already opened can be chosen,
-    /// unless the catalog opens all levels. Then the last buttons start the developer boss tests (BOSS 1, BOSS 2...).
+    /// unless the catalog opens all levels. Then the last buttons start the developer boss tests (B 1, B 2...).
     /// Used in the pause menu and on the title screen.
     /// </summary>
     public class LevelSelect : MonoBehaviour
@@ -18,8 +18,8 @@ namespace Game
         [SerializeField] LevelDirector director;
         [Tooltip("Button plate of the level being played.")]
         [SerializeField] Sprite currentSprite;
-        [SerializeField] string bossTestLabel = "BOSS";
-        [SerializeField] float bossTestFontSize = 24f;
+        [SerializeField] string bossTestLabel = "B";
+        [SerializeField] float bossTestFontSize = 28f;
 
         Button[] _buttons;
 

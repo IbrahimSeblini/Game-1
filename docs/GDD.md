@@ -147,6 +147,24 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
   No parts to break, so each new phase drops a power item (a way back for a weak ship).
 - Milestones: 8a art + L16-17, 8b L18-19, 8c L20 + Mireth, 8d final boss art.
 
+## Sector 5: Zharuun's frontier (levels 21-25; owner 2026-12-07: 10 new enemies, no art budget limit)
+- Boss Admiral Blaki (owner's drawing, pink as drawn, full villain): a flying-saucer flagship. Pink disk, purple
+  lines in 4 directions, small black ports all round the rim and a few big black hangar holes that launch his
+  fleet; a white antenna on top; below, a gun hub with a red centre, 3 long cannons (projectiles) and 2 short
+  ones (lasers). Every Sector 5 enemy comes out of his hangar holes during the fight. Boss on Opus.
+- Fleet (owner): 10 small saucer-themed enemies, pink hulls, purple lines, red cores; shots orange.
+- Backgrounds (owner): the violet-gold throne world far away, a little bigger each level and sector from here on;
+  frontier docks, beacons, nebula.
+- Fleet (names provisional): Disklet (swarm fodder), Raptor (owner: fast dogfighter that makes strafing
+  attack runs and fires as it passes, in pairs or trios), Beamer (warns, then a short laser straight down), Tractor
+  (tractor beam pulls the ship toward it), Blinker (teleports to a marked spot, fires a ring, 3 times), Bulwark (shield
+  dome over nearby allies until it is shot down), Hatcher (breaks into Disklets), Orbiter (drones orbit it, blocking
+  shots), Probe (locks on, then dashes at the ship), Gate pair (two saucers with a laser fence between them).
+  Saucer convoys follow the snake paths.
+- New ideas by level: L21 Disklet + Raptor + convoys, L22 Beamer + Tractor, L23 Blinker + Hatcher + Probe,
+  L24 Bulwark + Orbiter + Gate, L25 everything + Admiral Blaki.
+- Milestones: 9a art sample, then art + L21-22, 9b L23-24, 9c L25 + Blaki, 9d final boss art.
+
 ## Audio
 - Free packs with clear licences only (CC0 preferred, e.g. Kenney, OpenGameArt CC0, Freesound CC0). Log source + licence in ASSET_LOG.
 

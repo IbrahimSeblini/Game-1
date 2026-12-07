@@ -17,10 +17,10 @@ namespace Game.EditorTools
     {
         const string Art = Root + "/Art";
         /// <summary>Warning lines and beams reach this far down: past the bottom of the screen from anywhere.</summary>
-        const float ColumnLength = 28f;
-        const float BeamPictureWidth = 1.1f, BeamHitWidth = 0.75f;
+        internal const float ColumnLength = 28f;
+        internal const float BeamPictureWidth = 1.1f, BeamHitWidth = 0.75f;
         /// <summary>Beams and their warning lines flare open from a point over this length at the emitter.</summary>
-        const float BeamTaper = 1.4f;
+        internal const float BeamTaper = 1.4f;
         /// <summary>The Cutter's beam reaches past the middle of the screen, not all the way across.</summary>
         const float CutLength = 9.5f, CutFade = 1.4f;
 

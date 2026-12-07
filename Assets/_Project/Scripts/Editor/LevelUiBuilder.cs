@@ -202,13 +202,13 @@ namespace Game.EditorTools
         public static void LevelPicker(UiFactory ui, Transform parent, Vector2 position, LevelCatalog catalog,
             LevelDirector director)
         {
-            RectTransform rows = UiFactory.Box(parent, "Levels", Middle, position, new Vector2(560, 274), Color.clear);
+            RectTransform rows = UiFactory.Box(parent, "Levels", Middle, position, new Vector2(600, 274), Color.clear);
             var layout = rows.gameObject.AddComponent<GridLayoutGroup>();
-            layout.cellSize = new Vector2(96, 50);
-            layout.spacing = new Vector2(12, 6);
+            layout.cellSize = new Vector2(68, 50);
+            layout.spacing = new Vector2(8, 6);
             layout.childAlignment = TextAnchor.MiddleCenter;
             layout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-            layout.constraintCount = 5;
+            layout.constraintCount = 8;
             Button template = ui.Button(rows, "1", Middle, Vector2.zero, layout.cellSize, 32);
             LevelBuilder.Set(rows.gameObject.AddComponent<LevelSelect>(), ("buttonTemplate", template),
                 ("catalog", catalog), ("director", director), ("currentSprite", ui.Kit.ButtonCurrent));
