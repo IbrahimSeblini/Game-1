@@ -397,5 +397,16 @@ Owner agreed; the concept files were deleted (2026-12-05).
 - Title screen moved up so Quit fits at 16:9 (checked by capture); pause menu fits.
 - Not checked: L20/Mireth by hand, gamepad, Sector 1-3 tests, picker test, a second bot run on the final data.
 
-## Next: owner playtest of L20 and Mireth (BOSS TEST 4 starts just before her); owner picks final Mireth art from
-tools/staging/mireth/concepts.png for 8d (512 px = 25 generations of the 30 left).
+## Milestone 8d (final Mireth art, C3) — done
+- Final art `Art/Sprites/boss_mireth.png` (owner: C3; 512 px, 25 generations; Sector 4: 245 of 250), drawn at 0.8x so
+  she is as big as the concept (11.7 units wide). Points re-measured; the core (hit circle) sits where it was (3.5
+  units above her centre, same radius), so the fight plays the same. boss_mireth_concept(_outline).png are no longer
+  used (not deleted: owner to decide).
+- Tests, Sector 4 only: 36 EditMode, 16 Sector 4 PlayMode pass. Bot not rerun (hit area unchanged).
+- Captures: at rest, marked column with drop and webs, copies (pale green) beside the real one (bone-white). At rest
+  her dome is partly under the boss name bar, as with the concept (same hover height).
+- Build at 2560x1440 (-perfarsenal), Mireth to ~50%, 3 runs: 143.7-143.8 FPS; 0, 1 and 3 missed refreshes (one 14 ms
+  frame as she arrives; two 39-56 ms main-thread stalls, no GC, no pool growth: like the unexplained 8a stall).
+- Not checked: L20/Mireth by hand, gamepad, Sector 1-3 tests, picker test.
+
+## Next: owner playtest of L20 and Mireth (BOSS TEST 4 starts just before her); then Sector 5 (levels 21-25).

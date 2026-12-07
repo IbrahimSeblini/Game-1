@@ -13,24 +13,24 @@ namespace Game.EditorTools
     /// </summary>
     public static partial class SectorFour
     {
-        // Placeholder concept (candidate 4 of tools/staging/mireth/concepts.png) until the owner picks the final art.
-        // Points are measured on it, in pixels from the top left, and it is drawn MirethScale times its size.
-        const string MirethPicture = "boss_mireth_concept";
-        const float MirethScale = 2.7f, MirethPictureCentre = 80f;
+        // Final art (owner's pick: concept C3 of tools/staging/mireth/concepts.png, redrawn at 512 px). Points are
+        // measured on it, in pixels from the top left; drawn MirethScale times its size, about as big as the concept.
+        const string MirethPicture = "boss_mireth";
+        const float MirethScale = 0.8f, MirethPictureCentre = 256f;
         static Vector2 OnMireth(float px, float py) =>
             new Vector2(px - MirethPictureCentre, MirethPictureCentre - py) * (MirethScale / ProceduralArt.PixelsPerUnit);
         static float MirethPixels(float pixels) => pixels * MirethScale / ProceduralArt.PixelsPerUnit;
 
-        /// <summary>The green hourglass on her abdomen: the weak point.</summary>
-        static Vector2 MirethCore => OnMireth(80f, 38f);
-        static Vector2 MirethMouth => OnMireth(80f, 120f);
-        static Vector2[] MirethFangs => new[] { OnMireth(66f, 122f), OnMireth(94f, 122f) };
+        /// <summary>The green hourglass in the glass dome of her abdomen: the weak point.</summary>
+        static Vector2 MirethCore => OnMireth(256f, 115f);
+        static Vector2 MirethMouth => OnMireth(256f, 378f);
+        static Vector2[] MirethFangs => new[] { OnMireth(226f, 418f), OnMireth(286f, 418f) };
         /// <summary>Where her thread is tied on, at the back of the abdomen.</summary>
-        static Vector2 MirethSpinneret => OnMireth(80f, 16f);
+        static Vector2 MirethSpinneret => OnMireth(256f, 40f);
         /// <summary>The joints of her front legs: spiderlings come from there.</summary>
-        static Vector2[] MirethKnees => new[] { OnMireth(40f, 92f), OnMireth(120f, 92f) };
-        static Vector2 MirethMiddle => OnMireth(80f, 75f);
-        static float MirethCoreRadius => MirethPixels(11f);
+        static Vector2[] MirethKnees => new[] { OnMireth(108f, 290f), OnMireth(404f, 290f) };
+        static Vector2 MirethMiddle => OnMireth(256f, 240f);
+        static float MirethCoreRadius => MirethPixels(37f);
 
         static readonly Color GhostGreen = Hex("#7DFFB0");
         /// <summary>The marked column she drops down: about as wide as her body.</summary>
