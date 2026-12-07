@@ -142,54 +142,23 @@ namespace Game.EditorTools
         });
 
         /// <summary>
-        /// One armoured segment of Goda Goda's arm (placeholder until his final art), repeated along the arm: a steel-blue
-        /// plate lit from the left with a bright lip, a panel line and two rivets, on a narrow dark joint. The pivot is
-        /// at its bottom, where the arm meets the hand, so segments stay on the hand and slide out of his shoulder.
+        /// Goda Goda's arm as it stretches out of its tube (placeholder until his final art): a plain steel-blue tube in
+        /// the concept's own colours, lit from the left, a little thinner than the tube it slides out of (owner: like
+        /// concept G3, clean). Repeated along the arm; the pivot is at the hand end.
         /// </summary>
-        public static Sprite GodaArmSegment() => Paint("goda_arm_segment", 16, 16, (x, y) =>
+        public static Sprite GodaArmSegment() => Paint("goda_arm_segment", 12, 8, (x, y) =>
         {
             float ax = Mathf.Abs(x);
-            Color outline = Hex("#141A2C");
-            if (y < -5f)
-            {
-                // The joint between two plates: narrower and dark.
-                if (ax > 5f) return Color.clear;
-                if (ax > 4f) return outline;
-                return x < -1f ? Hex("#3A4A6E") : Hex("#26324E");
-            }
-            if (ax > 7f) return Color.clear;
-            if (ax > 6f || y > 7f) return outline;
-            Color steel = x < -3f ? Hex("#8FB0DE") : x < 1f ? Hex("#6A8CC4") : x < 4f ? Hex("#4E6CA0") : Hex("#34497A");
-            if (y > 5f) steel = Color.Lerp(steel, Color.white, 0.3f);
-            if (y < -4f) steel = Color.Lerp(steel, outline, 0.45f);
-            if (Mathf.Abs(y + 0.5f) < 0.6f && ax < 5f) steel = Color.Lerp(steel, outline, 0.55f);
-            if (Mathf.Abs(ax - 4.5f) < 0.6f && Mathf.Abs(y - 2.5f) < 0.6f)
-                steel = x < 0f ? Hex("#E4EEFA") : Hex("#9FB4D4");
-            return steel;
+            if (ax > 5f) return Hex("#141A2C");
+            if (x < -4f) return Hex("#6587B0");
+            if (x < -2f) return Hex("#9CBEDD");
+            if (x < -1f) return Hex("#8FACCC");
+            if (x < 1f) return Hex("#6F8FB7");
+            if (x < 2f) return Hex("#526D93");
+            if (x < 3f) return Hex("#465882");
+            if (x < 4f) return Hex("#34416E");
+            return Hex("#282E5E");
         }, fullRect: true, pivot: new Vector2(0.5f, 0f));
-
-        /// <summary>Goda Goda's shoulder (placeholder): a steel ball joint with a red light, where an arm leaves him.</summary>
-        public static Sprite GodaShoulder() => Paint("goda_shoulder", 20, 20, (x, y) =>
-        {
-            float r = Mathf.Sqrt(x * x + y * y);
-            if (r > 9.5f) return Color.clear;
-            if (r > 8.5f) return Hex("#141A2C");
-            if (r < 2.2f) return r < 1.2f ? Hex("#FFD0C8") : Hex("#FF3B3B");
-            if (r < 3.2f) return Hex("#141A2C");
-            // Lit from the top left.
-            float light = (-x + y) / 12f;
-            return light > 0.45f ? Hex("#A8C4EA") : light > 0f ? Hex("#6A8CC4") : light > -0.45f ? Hex("#4E6CA0") : Hex("#34497A");
-        });
-
-        /// <summary>Goda Goda's wrist (placeholder): a wide steel cuff with a red band, where the arm meets the hand.</summary>
-        public static Sprite GodaCuff() => Paint("goda_cuff", 20, 8, (x, y) =>
-        {
-            float ax = Mathf.Abs(x);
-            if (ax > 9f) return Color.clear;
-            if (ax > 8f || Mathf.Abs(y) > 3f) return Hex("#141A2C");
-            if (Mathf.Abs(y) < 1f) return x < -2f ? Hex("#FF7A6A") : Hex("#D02A2A");
-            return x < -4f ? Hex("#A8C4EA") : x < 2f ? Hex("#6A8CC4") : Hex("#3E5788");
-        });
 
         /// <summary>
         /// Goda Goda's drill (placeholder until his final art), pointing down: a silver cone with spiral grooves under a

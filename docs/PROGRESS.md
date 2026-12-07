@@ -556,7 +556,14 @@ Owner agreed; the concept files were deleted (2026-12-05).
   a hand's empty socket stays on his body while it is out. Faster: attack rate 0.95 -> 1.2, shorter warnings
   (grab 0.8, drill 0.7, clap 0.9 s) and pauses, faster reel-back (19), drill back (17), heads regrow after 3.5 s.
   Only the 7 Goda tests rerun (pass); bot not rerun (owner: no long tests), so his fight length is not measured.
-- Unused file left: Art/Sprites/goda_arm.png (old stretched arm); not deleted, not committed (ask owner).
+- Owner round 3: arms like concept G3 (godb3_grid.png): the four steel-blue tubes cut from the concept sit on his
+  body (tools/staging/sector6/cut_sleeves.ps1), hands rest on their ends where the concept has them, the arm that
+  stretches out is a plain tube in the same colours (segment plates, shoulder balls and cuffs removed). Throw: the
+  hand swings through and flings the ship 8 units down and to the side with more room, then goes home. Cooldowns
+  30 % shorter again: attack rate 1.7, reel 25, drill back 22, heads regrow after 2.5 s. Warnings unchanged.
+  7 Goda + 42 EditMode tests pass; bot not rerun (owner).
+- Unused files left, not deleted (ask owner): Art/Sprites/goda_arm.png (never committed), goda_shoulder.png,
+  goda_cuff.png.
 
 ## Next: owner playtests BOSS TEST 6 / level 30; then 10e (final Goda art, wings flapping).
 Also pending: owner playtest of BOSS TEST 5 and the new upgrades; perf run when the PC is free.

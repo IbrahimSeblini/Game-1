@@ -108,15 +108,23 @@ namespace Game
                 _ship.Drag(lifted - (Vector2)_target.position);
                 yield return null;
             }
-            // Thrown towards the bottom; the hand opens and stays where it was.
-            hand.Squeeze(false);
-            Vector2 start = _target.position, end = start + Vector2.down * config.throwDistance;
+            // Flung a distance (owner): down and towards the side with more room. The hand swings through with the
+            // ship, opens and lets go; the ship flies on, slowing, and only then does the hand go home.
+            Vector2 start = _target.position, handFrom = hand.Position;
+            float side = Mathf.Abs(start.x) > 0.5f ? -Mathf.Sign(start.x) : (Random.value < 0.5f ? -1f : 1f);
+            Vector2 end = start + new Vector2(side, -config.throwDrop).normalized * config.throwDistance;
+            end = new Vector2(Mathf.Clamp(end.x, -config.throwBounds.x, config.throwBounds.x),
+                Mathf.Clamp(end.y, -config.throwBounds.y, config.throwBounds.y));
             for (float t = 0f; t < config.throwTime && ShipAlive; t += Time.deltaTime)
             {
-                float u = 1f - Mathf.Pow(1f - t / config.throwTime, 2f);
-                _ship.Drag(Vector2.Lerp(start, end, u) - (Vector2)_target.position);
+                float share = t / config.throwTime, u = 1f - Mathf.Pow(1f - share, 3f);
+                Vector2 flung = Vector2.Lerp(start, end, u);
+                _ship.Drag(flung - (Vector2)_target.position);
+                if (share < config.followShare && hand.IsOut) hand.MoveTo(handFrom + (flung - start));
+                else hand.Squeeze(false);
                 yield return null;
             }
+            hand.Squeeze(false);
             Release();
         }
 

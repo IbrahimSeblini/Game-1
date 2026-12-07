@@ -49,8 +49,8 @@ namespace Game.EditorTools
 
         /// <summary>
         /// One limb: its hand (or drill) with a hitbox that is on only while it is out, a glow and a warning lane for
-        /// its attacks. A hand has an armoured arm back to a shoulder joint on his body, with a cuff at the wrist; the
-        /// drill flies free, with a jet behind it (owner).
+        /// its attacks. A hand has an arm that stretches out of its tube on his body; the drill flies free, with a jet
+        /// behind it (owner).
         /// </summary>
         static Enemy LimbPrefab(string name, Sprite[] pictures, Sprite closed, float pictureAngle, int stunHealth,
             int contactDamage, float hitRadius, float laneHalfWidth, GodaLimbConfig limb, bool withArm)
@@ -82,16 +82,9 @@ namespace Game.EditorTools
                 segments = AddSprite(armPicture, ProceduralArt.GodaArmSegment(), EnemyOrder - 2);
                 segments.drawMode = SpriteDrawMode.Tiled;
                 segments.tileMode = SpriteTileMode.Continuous;
-                segments.size = new Vector2(16f / ProceduralArt.PixelsPerUnit, 1f);
-                // The cuff sits on the arm just behind the hand.
-                GameObject cuff = Child(arm, "Cuff", new Vector2(0f, 0.3f * GodaGrowth));
-                cuff.transform.localScale = new Vector3(GodaScale, GodaScale, 1f);
-                AddSprite(cuff, ProceduralArt.GodaCuff(), EnemyOrder - 1);
+                segments.size = new Vector2(12f / ProceduralArt.PixelsPerUnit, 1f);
             }
-            // Its socket on his body (owner: the limbs must look attached to him, not floating around him).
-            shoulder = Child(go, "Shoulder");
-            shoulder.transform.localScale = new Vector3(GodaScale, GodaScale, 1f);
-            AddSprite(shoulder, ProceduralArt.GodaShoulder(), EnemyOrder + 1);
+            // It comes out of its tube on his body (GodaKit), as in concept G3 (owner).
 
             // The hand is turned by code; its picture below it carries the giant's scale.
             GameObject hand = Child(go, "Hand");
@@ -198,37 +191,39 @@ namespace Game.EditorTools
             GodaArmsConfig arms = Data<GodaArmsConfig>("GodaArms", _ => { });
             arms.limbs = new[]
             {
-                // Docked on his rim (owner): the wrist on the socket, the hand reaching out from it.
-                new GodaArmsConfig.Limb { prefab = handTL, shoulder = OnGoda(48f, 48f), home = Docked(48f, 48f, 135f, 19f), restAngle = 135f },
-                new GodaArmsConfig.Limb { prefab = handTR, shoulder = OnGoda(112f, 48f), home = Docked(112f, 48f, 45f, 19f), restAngle = 45f },
-                new GodaArmsConfig.Limb { prefab = handBL, shoulder = OnGoda(47f, 98f), home = Docked(47f, 98f, -135f, 19f), restAngle = -135f },
-                // The drill has no arm: it sits in its socket by the collar and leaves it to fly (owner).
-                new GodaArmsConfig.Limb { prefab = drill, shoulder = OnGoda(113f, 98f), home = Docked(113f, 98f, -45f, 15f), restAngle = -45f, drill = true }
+                // At rest each hand is where concept G3 has it, on the end of its tube (owner); the arm comes out of
+                // the tube's end.
+                new GodaArmsConfig.Limb { prefab = handTL, shoulder = OnGoda(37f, 42f), home = OnGoda(28.5f, 30.5f), restAngle = 135f },
+                new GodaArmsConfig.Limb { prefab = handTR, shoulder = OnGoda(123f, 42f), home = OnGoda(132.5f, 30.5f), restAngle = 45f },
+                new GodaArmsConfig.Limb { prefab = handBL, shoulder = OnGoda(37f, 100f), home = OnGoda(28.5f, 119.5f), restAngle = -135f },
+                // The drill has no arm: it sits on the end of the fourth tube and leaves it to fly (owner).
+                new GodaArmsConfig.Limb { prefab = drill, shoulder = OnGoda(123f, 100f), home = Docked(123f, 100f, -45f, 15f), restAngle = -45f, drill = true }
             };
             EditorUtility.SetDirty(arms);
             GodaGrabConfig grab = Data<GodaGrabConfig>("GodaGrab", g =>
             {
                 g.lockTime = 0.35f; g.pullBack = 0.8f; g.shootSpeed = 20f; g.reach = 24f; g.catchRadius = 0.7f; g.damage = 1;
-                g.squeezeTime = 0.6f; g.shake = 0.08f; g.lift = 0.6f; g.throwDistance = 4.5f; g.throwTime = 0.5f;
-                g.reelSpeed = 19f; g.stagger = 0.4f; g.bounds = new Vector2(7.5f, 13.5f);
+                g.squeezeTime = 0.6f; g.shake = 0.08f; g.lift = 0.6f; g.throwDistance = 8f; g.throwTime = 0.75f;
+                g.reelSpeed = 25f; g.stagger = 0.28f;
+                g.throwDrop = 0.7f; g.followShare = 0.35f; g.throwBounds = new Vector2(6.4f, 11.8f); g.bounds = new Vector2(7.5f, 13.5f);
             });
             GodaPierceConfig pierce = Data<GodaPierceConfig>("GodaPierce", p =>
             {
                 p.lockTime = 0.3f; p.pullBack = 1f; p.rushSpeed = 24f; p.reach = 26f; p.bounds = new Vector2(7.5f, 13.5f);
-                p.stuckTime = 0.2f; p.returnSpeed = 17f; p.returnBend = 0.45f; p.waitForDrill = 3f;
+                p.stuckTime = 0.14f; p.returnSpeed = 22f; p.returnBend = 0.45f; p.waitForDrill = 3f;
             });
             GodaClapConfig clap = Data<GodaClapConfig>("GodaClap", k =>
             {
-                k.sideX = 6.2f; k.gatherSpeed = 21f; k.trackSpeed = 5f; k.lockTime = 0.35f; k.lowest = -11f;
+                k.sideX = 6.2f; k.gatherSpeed = 27f; k.trackSpeed = 5f; k.lockTime = 0.35f; k.lowest = -11f;
                 k.slamSpeed = 16f; k.hitRadius = 1f; k.damage = 1; k.shots = 10; k.shotSpeed = 4f; k.shotDamage = 1;
-                k.rest = 0.15f; k.returnSpeed = 19f; k.waitForHands = 2f;
+                k.rest = 0.1f; k.returnSpeed = 25f; k.waitForHands = 2f;
             });
             clap.bulletPrefab = c.Bullet;
             EditorUtility.SetDirty(clap);
             Sprite headA = SectorTwo.Picture("goda_head_a"), headB = SectorTwo.Picture("goda_head_b");
             GodaHeadsConfig headsConfig = Data<GodaHeadsConfig>("GodaHeads", h =>
             {
-                h.shake = 0.05f; h.launchGap = 0.3f; h.regrowDelay = 3.5f; h.regrowTime = 1.1f;
+                h.shake = 0.05f; h.launchGap = 0.21f; h.regrowDelay = 2.5f; h.regrowTime = 0.8f;
             });
             headsConfig.rocket = HeadRocketPrefab(headA);
             EditorUtility.SetDirty(headsConfig);
@@ -260,6 +255,19 @@ namespace Game.EditorTools
                     heads[i] = head.transform;
                 }
                 Set(go.AddComponent<GodaHeads>(), ("config", headsConfig), ("heads", heads), ("flames", flames));
+                // His four arm tubes, cut from concept G3, on his body (owner: the hands must look attached to him).
+                string[] tubes = { "tl", "tr", "bl", "br" };
+                Vector2[] tubeAt =
+                {
+                    OnGodaPicture(42.5f, 46.5f), OnGodaPicture(118.5f, 46.5f), OnGodaPicture(42.5f, 100.5f),
+                    OnGodaPicture(118.5f, 100.5f)
+                };
+                for (int i = 0; i < tubes.Length; i++)
+                {
+                    GameObject tube = Child(visual.gameObject, $"Tube_{tubes[i]}", tubeAt[i]);
+                    SpriteRenderer tubePicture = AddSprite(tube, SectorTwo.Picture($"goda_sleeve_{tubes[i]}"), EnemyOrder - 1);
+                    Outline(tubePicture, EnemyOrder - 3, EnemyOutline);
+                }
             };
         }
 
@@ -320,7 +328,8 @@ namespace Game.EditorTools
                 b.partsArmourCore = false;
                 b.bulletPrefab = c.Bullet; b.bulletDamage = 1; b.bulletPrewarm = 500; b.phaseChangePause = 1.4f;
                 // Times level 30's fire rate (3.1): a little faster than Blaki (2.95 x 0.95).
-                b.attackRate = 1.2f;
+                // Pauses between attacks are divided by this: 1.2 -> 1.7 makes them 30 % shorter (owner).
+                b.attackRate = 1.7f;
                 b.blasts = 26; b.blastArea = new Vector2(3.7f, 3.7f); b.finalBlastScale = 6.5f;
                 b.phases = new[]
                 {

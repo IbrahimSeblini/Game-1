@@ -610,7 +610,7 @@ namespace Game.Tests.EditMode
             // His grab: one health, a short throw (owner).
             GodaGrabConfig grab = goda.GetComponent<GodaGrab>().Config;
             Assert.AreEqual(1, grab.damage);
-            Assert.That(grab.throwDistance, Is.InRange(2f, 6f), "a short throw");
+            Assert.That(grab.throwDistance, Is.InRange(5f, 10f), "flung a distance (owner)");
             // Rocket heads can be shot down, and blow up in a marked ring.
             Enemy rocket = goda.GetComponent<GodaHeads>().Config.rocket;
             Assert.IsNotNull(rocket.GetComponent<DangerCircle>());

@@ -20,9 +20,15 @@ namespace Game
         [Min(0)] public float squeezeTime = 0.6f;
         [Min(0)] public float shake = 0.08f;
         [Min(0)] public float lift = 0.6f;
-        [Tooltip("Then thrown towards the bottom, still out of control (owner: a short throw).")]
-        [Min(0)] public float throwDistance = 4.5f;
-        [Min(0.05f)] public float throwTime = 0.5f;
+        [Tooltip("Then flung a distance (owner), down and towards the side with more room, still out of control.")]
+        [Min(0)] public float throwDistance = 8f;
+        [Min(0.05f)] public float throwTime = 0.75f;
+        [Tooltip("How steeply down the throw goes: 0 sideways, 1 as much down as sideways.")]
+        [Min(0)] public float throwDrop = 0.7f;
+        [Tooltip("The hand swings through with the ship for this share of the throw, then opens and lets go.")]
+        [Range(0f, 1f)] public float followShare = 0.35f;
+        [Tooltip("The throw ends inside this area, so the ship is not pressed against the edge.")]
+        public Vector2 throwBounds = new(6.4f, 11.8f);
         [Tooltip("Speed of the hand on its way back.")]
         [Min(0.1f)] public float reelSpeed = 12f;
         [Tooltip("Seconds between hands when several grab at once.")]

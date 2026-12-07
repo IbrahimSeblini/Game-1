@@ -24,7 +24,7 @@ namespace Game.Tests.PlayMode
             new() { kind = kind, count = count, volleys = 1, telegraph = warn };
 
         [UnityTest]
-        public IEnumerator Goda_Grab_SqueezesForOneHealth_ThrowsTheShipDown_ThenLetsGo()
+        public IEnumerator Goda_Grab_SqueezesForOneHealth_FlingsTheShipAway_ThenLetsGo()
         {
             Enemy goda = Goda();
             yield return null;
@@ -32,19 +32,21 @@ namespace Game.Tests.PlayMode
             _player.transform.position = new Vector3(0f, -5f, 0f);
             int health = _player.Current;
             bool held = false;
-            float lowest = float.MaxValue, caughtAt = float.MinValue;
+            float lowest = float.MaxValue, caughtAt = float.MinValue, widest = 0f;
             IEnumerator grab = goda.GetComponent<GodaGrab>().Perform(Move(BossAttackKind.Grab, 1, 0.6f));
             while (grab.MoveNext())
             {
                 if (_movement.Held && !held) caughtAt = _player.transform.position.y;
                 held |= _movement.Held;
                 if (held) lowest = Mathf.Min(lowest, _player.transform.position.y);
+                if (held) widest = Mathf.Max(widest, Mathf.Abs(_player.transform.position.x));
                 yield return grab.Current;
             }
             Assert.IsTrue(held, "the hand caught the ship");
             Assert.AreEqual(health - 1, _player.Current, "one health (owner)");
             Assert.IsFalse(_movement.Held, "then lets it go");
             Assert.Less(lowest, caughtAt - 2f, "thrown towards the bottom");
+            Assert.Greater(widest, 4f, "and a distance to the side (owner)");
             Assert.IsFalse(_player.CanBeHurt, "and it blinks, safe for a moment");
             yield return WaitUntil(() => goda.GetComponent<GodaArms>().Limbs.All(l => l.Ready), 3f);
             Assert.IsTrue(goda.GetComponent<GodaArms>().Limbs.All(l => l.Ready), "the hand is back");
