@@ -35,6 +35,8 @@ namespace Game
         [Min(0)] public float burstGap = 0.12f;
         [Tooltip("A ring turns by this many degrees after each volley, so the gaps move.")]
         public float ringTwist;
+        [Tooltip("Fires only while its movement holds still (the Lander, once it has landed).")]
+        public bool onlyWhileHolding;
     }
 
     public enum ShotPattern { Aimed, Ring }

@@ -15,6 +15,8 @@ namespace Game
 
         Pool<Bullet> _pool;
         float _cooldown;
+        // Long before frame 0: not jammed.
+        int _jamFrame = -1000;
 
         public WeaponConfig Config => config;
         public float DamageScale { get; set; } = 1f;
@@ -22,7 +24,20 @@ namespace Game
         /// <summary>Chance (0 to 1) that a bullet is critical: stronger, and drawn brighter.</summary>
         public float CriticalChance { get; set; }
 
+        /// <summary>A Jammer's field is on the ship: the guns do not fire.</summary>
+        public bool Jammed => Time.frameCount - _jamFrame <= 1;
+
         public event Action Fired;
+        /// <summary>The guns have just been jammed.</summary>
+        public event Action JamStarted;
+
+        /// <summary>Jams the guns for this frame; a field keeps calling.</summary>
+        public void Jam()
+        {
+            bool already = Jammed;
+            _jamFrame = Time.frameCount;
+            if (!already) JamStarted?.Invoke();
+        }
 
         void Start()
         {
@@ -32,7 +47,7 @@ namespace Game
 
         void Update()
         {
-            if (Time.deltaTime <= 0f) return;
+            if (Time.deltaTime <= 0f || Jammed) return;
             _cooldown -= Time.deltaTime;
             if (_cooldown > 0f) return;
             _cooldown = Mathf.Max(0f, _cooldown + 1f / (config.shotsPerSecond * FireRateScale));

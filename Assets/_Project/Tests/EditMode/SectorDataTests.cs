@@ -23,7 +23,7 @@ namespace Game.Tests.EditMode
         {
             LevelCatalog catalog = Catalog();
             // Five sectors of five, and Sector 6's first two levels (10b).
-            Assert.AreEqual(27, catalog.Count);
+            Assert.AreEqual(29, catalog.Count);
             Assert.IsTrue(catalog.levels.All(l => l != null));
             string[] bosses = { "CAPTAIN GRAX", "SKARVO", "RUVANE", "QUEEN MIRETH", "ADMIRAL BLAKI" };
             for (int sector = 0; sector < bosses.Length; sector++)
@@ -537,6 +537,40 @@ namespace Game.Tests.EditMode
                 Assert.GreaterOrEqual(level.layers.Count(x => x.sprite.name.StartsWith("dark_giant") ||
                                                               x.sprite.name.StartsWith("dark_ice")), 6,
                     $"{level.title}: more planets (owner)");
+            }
+        }
+
+        [Test]
+        public void SectorSix_HasTenSaucers_AndSomeWavesRiseFromTheMoon()
+        {
+            LevelDefinition[] levels = Catalog().levels;
+            LevelDefinition[] sector = levels.Skip(25).ToArray();
+            var added = sector.SelectMany(l => l.waves).Select(w => w.enemy).Distinct().ToList();
+            Assert.AreEqual(10, added.Count, "10 saucers (owner); the Rocketeer's rocket is launched, not in a wave");
+
+            Assert.IsNotNull(added.Single(e => e.name == "EnemySawblade").GetComponent<RicochetMovement>());
+            Assert.IsNotNull(added.Single(e => e.name == "EnemyMender").GetComponent<RepairBeam>());
+            Enemy lander = added.Single(e => e.name == "EnemyLander");
+            Assert.IsTrue(lander.Config.onlyWhileHolding);
+            Assert.Greater(lander.Config.burstCount, 4, "a spray");
+            Assert.IsNotNull(added.Single(e => e.name == "EnemyFlail").GetComponent<FlailSwing>());
+            Assert.IsNotNull(added.Single(e => e.name == "EnemyJammer").GetComponent<JamField>());
+            ShockwaveConfig slam = added.Single(e => e.name == "EnemyPounder").GetComponent<ShockwaveSlam>().Config;
+            Assert.AreEqual("GodaShot", slam.bulletPrefab.name);
+            Assert.GreaterOrEqual(slam.gap, 45f, "a clear way through");
+            Assert.GreaterOrEqual(slam.windUp, 0.6f, "warned");
+
+            Assert.IsFalse(levels.Take(25).Any(l => l.waves.Any(w => w.fromMoon)), "only Sector 6 has the moon");
+            foreach (LevelDefinition level in sector)
+            {
+                Assert.GreaterOrEqual(level.waves.Count(w => w.fromMoon), 8, $"{level.title}: from the moon (owner)");
+                Assert.Less(level.waves.Count(w => w.fromMoon), level.waves.Length / 2, $"{level.title}: only some");
+                // The launch site is on the moon's picture.
+                var moon = level.layers.Single(x => x.sprite.name == "dark_moon");
+                Assert.Less(Vector2.Distance(level.moonSite, moon.start), moon.sprite.bounds.extents.x * moon.scale,
+                    level.title);
+                Assert.AreEqual(moon.speed, level.moonDrift, 0.0001f, "the site moves with the moon");
+                Assert.GreaterOrEqual(moon.sprite.rect.width, 512f, "the clear redraw (owner)");
             }
         }
 

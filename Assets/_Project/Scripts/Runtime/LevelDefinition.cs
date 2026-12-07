@@ -21,6 +21,8 @@ namespace Game
             public float xStep;
             [Tooltip("Item dropped where the last enemy falls, only if the whole wave was destroyed. Optional.")]
             public Pickup reward;
+            [Tooltip("Launched from the moon below: tiny at first, growing, then joining the fight near the top.")]
+            public bool fromMoon;
 
             public float EndTime => time + interval * Mathf.Max(0, count - 1);
         }
@@ -81,6 +83,10 @@ namespace Game
         public string title;
         public string subtitle;
         public Difficulty difficulty = Difficulty.Normal;
+        [Tooltip("Where on the moon in the background the launches leave from, at the start of the level.")]
+        public Vector2 moonSite;
+        [Tooltip("The moon drifts down this fast, and the launch site with it.")]
+        public float moonDrift;
         [Tooltip("Ship strength the level is built for (1 = no upgrades; see ShipStrength). A stronger ship meets " +
                  "tougher enemies (BalanceConfig).")]
         [Min(1)] public float expectedOffence = 1f;

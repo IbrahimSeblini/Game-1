@@ -13,6 +13,7 @@ namespace Game
             public Enemy Enemy;
             public float X;
             public int Wave;
+            public bool FromMoon;
         }
 
         [Tooltip("The level played, chosen from the catalog by LevelProgress.Current when the scene starts.")]
@@ -22,11 +23,14 @@ namespace Game
         [SerializeField] PlayerHealth player;
         [Tooltip("Raises the difficulty for an upgraded ship. Optional.")]
         [SerializeField] AdaptiveDifficulty adaptive;
+        [Tooltip("Brings up the waves that start on the moon. Optional.")]
+        [SerializeField] MoonLaunches moon;
 
         readonly List<Spawn> _timeline = new();
         bool _loaded;
         int _next;
         float _clearTimer;
+        Action<Enemy, Vector2, int> _arrived;
 
         public LevelDefinition Level => level;
         public LevelCatalog Catalog => catalog;
@@ -67,19 +71,23 @@ namespace Game
             _clearTimer = 0f;
 
             _timeline.Clear();
+            if (moon != null) moon.Clear();
             spawner.Difficulty = adaptive != null ? adaptive.For(level) : level.difficulty;
             for (int w = 0; w < level.waves.Length; w++)
             {
                 LevelDefinition.Wave wave = level.waves[w];
                 // A long train needs more than the usual: enough for two of them on screen.
                 spawner.Prewarm(wave.enemy, wave.count > level.prewarmPerEnemy ? wave.count * 2 : level.prewarmPerEnemy);
+                // A launch leaves early, so that it joins the fight at the wave's time.
+                float lead = wave.fromMoon && moon != null ? moon.Config.flightTime : 0f;
                 for (int i = 0; i < wave.count; i++)
                     _timeline.Add(new Spawn
                     {
-                        Time = wave.time + wave.interval * i,
+                        Time = Mathf.Max(0f, wave.time - lead) + wave.interval * i,
                         Enemy = wave.enemy,
                         X = Mathf.Clamp(wave.x + wave.xStep * i, -1f, 1f),
-                        Wave = w
+                        Wave = w,
+                        FromMoon = wave.fromMoon
                     });
             }
             _timeline.Sort((a, b) => a.Time.CompareTo(b.Time));
@@ -105,17 +113,25 @@ namespace Game
             while (_next < _timeline.Count && _timeline[_next].Time <= Elapsed)
             {
                 Spawn spawn = _timeline[_next++];
-                var position = new Vector2(spawn.X * spawner.Config.spawnHalfWidth, spawner.Config.spawnHeight);
-                Enemy enemy = spawner.Spawn(spawn.Enemy, position);
-                Spawned?.Invoke(enemy, spawn.Wave);
+                float x = spawn.X * spawner.Config.spawnHalfWidth;
+                if (spawn.FromMoon && moon != null)
+                    moon.Launch(spawn.Enemy, level.moonSite + Vector2.down * (level.moonDrift * Elapsed), x, spawn.Wave);
+                else Enter(spawn.Enemy, new Vector2(x, spawner.Config.spawnHeight), spawn.Wave);
             }
+            if (moon != null) moon.Tick(deltaTime, _arrived ??= Enter);
 
-            if (_next < _timeline.Count || spawner.Alive.Count > 0) return;
+            if (_next < _timeline.Count || spawner.Alive.Count > 0 || moon != null && moon.Pending > 0) return;
             _clearTimer += deltaTime;
             if (_clearTimer < level.completeDelay) return;
             IsComplete = true;
             player.Invulnerable = true;
             Completed?.Invoke();
+        }
+
+        void Enter(Enemy prefab, Vector2 position, int wave)
+        {
+            Enemy enemy = spawner.Spawn(prefab, position);
+            Spawned?.Invoke(enemy, wave);
         }
     }
 }

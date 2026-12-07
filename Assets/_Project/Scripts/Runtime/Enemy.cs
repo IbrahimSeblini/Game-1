@@ -56,6 +56,12 @@ namespace Game
 
         public void Despawn() => _despawned?.Invoke(this);
 
+        /// <summary>A Mender gives health back, up to full.</summary>
+        public void Heal(float amount)
+        {
+            if (_hitPoints > 0f) _hitPoints = Mathf.Min(MaxHitPoints, _hitPoints + amount);
+        }
+
         void OnTriggerEnter2D(Collider2D other)
         {
             if (!gameObject.activeSelf) return;

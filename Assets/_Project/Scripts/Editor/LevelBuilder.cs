@@ -335,7 +335,7 @@ namespace Game.EditorTools
             Set(adaptive, ("balance", UpgradeData.Balance()), ("upgrades", upgrades), ("player", playerConfig),
                 ("weapon", weapon));
             Set(director, ("level", catalog.levels[0]), ("catalog", catalog), ("spawner", spawner), ("player", health),
-                ("adaptive", adaptive));
+                ("adaptive", adaptive), ("moon", MoonLaunchPad()));
             Set(director.gameObject.AddComponent<LevelUnlocker>(), ("director", director));
             Set(new GameObject("BossDefeat").AddComponent<BossDefeat>(), ("spawner", spawner));
 
@@ -448,6 +448,23 @@ namespace Game.EditorTools
             }
             EditorUtility.SetDirty(profile);
             return profile;
+        }
+
+        /// <summary>The ships rising from the moon in the background, before they join a wave.</summary>
+        static MoonLaunches MoonLaunchPad()
+        {
+            var config = Data<MoonLaunchConfig>("MoonLaunch", c =>
+            {
+                c.flightTime = 2.6f; c.startScale = 0.18f; c.growth = 1.2f; c.glowScale = new Vector2(4f, 1.2f);
+                c.farTint = new Color(0.8f, 0.9f, 1f, 1f);
+                c.arrivalHeight = 13.2f; c.maxArrivalX = 5f; c.arc = 1.6f; c.siteSpread = 0.6f; c.sortingOrder = -40;
+                c.prewarm = 32;
+            });
+            config.glow = ProceduralArt.Glow("glow_launch", 24, Hex("#3CD8FF"));
+            EditorUtility.SetDirty(config);
+            var pad = new GameObject("MoonLaunches").AddComponent<MoonLaunches>();
+            Set(pad, ("config", config));
+            return pad;
         }
 
         internal static GameObject Child(GameObject parent, string name, Vector2 position = default)

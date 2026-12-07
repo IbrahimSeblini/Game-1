@@ -9,6 +9,7 @@ namespace Game
         [SerializeField] Pools pools;
 
         Transform _leader;
+        PlayerWeapon _leaderGuns;
         Vector2 _offset;
         Pool<Bullet> _pool;
         float _cooldown;
@@ -21,6 +22,7 @@ namespace Game
         public void Join(Transform leader, Vector2 offset)
         {
             _leader = leader;
+            _leaderGuns = leader.GetComponent<PlayerWeapon>();
             _offset = offset;
             transform.position = leader.position;
             _cooldown = Interval;
@@ -34,6 +36,7 @@ namespace Game
             float follow = 1f - Mathf.Exp(-config.followSharpness * Time.deltaTime);
             transform.position = Vector3.Lerp(transform.position, target, follow);
 
+            if (_leaderGuns != null && _leaderGuns.Jammed) return;
             _cooldown -= Time.deltaTime;
             if (_cooldown > 0f) return;
             _cooldown = Mathf.Max(0f, _cooldown + Interval);

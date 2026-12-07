@@ -18,6 +18,8 @@ MonoBehaviour:
     health: 3.4
     bulletSpeed: 1.6
     fireRate: 2.3
+  moonSite: {x: 0, y: 0}
+  moonDrift: 0
   expectedOffence: 3.7
   expectedDefence: 2.05
   completeDelay: 4
@@ -32,6 +34,7 @@ MonoBehaviour:
     x: -0.5
     xStep: 0
     reward: {fileID: 2705663095581434461, guid: 3122c2b7028d29144b4d166be8d531b7, type: 3}
+    fromMoon: 0
   - time: 9
     enemy: {fileID: 4767505926344913667, guid: 6ec2bb07da579654183425e37c3f5981, type: 3}
     count: 9
@@ -39,6 +42,7 @@ MonoBehaviour:
     x: 0.5
     xStep: 0
     reward: {fileID: 2705663095581434461, guid: 3122c2b7028d29144b4d166be8d531b7, type: 3}
+    fromMoon: 0
   - time: 14
     enemy: {fileID: 2757340369537587679, guid: 7aacbf080bf67974db6ce36ffaf2dfc9, type: 3}
     count: 3
@@ -46,6 +50,7 @@ MonoBehaviour:
     x: -0.6
     xStep: 0.6
     reward: {fileID: 0}
+    fromMoon: 0
   - time: 18
     enemy: {fileID: 1369540464385382254, guid: 1dd116ade44b073438d903868a20d224, type: 3}
     count: 1
@@ -53,6 +58,7 @@ MonoBehaviour:
     x: -0.5
     xStep: 0
     reward: {fileID: 0}
+    fromMoon: 0
   - time: 18.190908
     enemy: {fileID: 2462807713443988624, guid: 6149c56e1d23f5c46aec2d89547ebcbf, type: 3}
     count: 14
@@ -60,6 +66,7 @@ MonoBehaviour:
     x: -0.5
     xStep: 0
     reward: {fileID: 0}
+    fromMoon: 0
   - time: 22
     enemy: {fileID: 103089749181630104, guid: 143ac39e5a8a4a04f84c8031981ee54d, type: 3}
     count: 1
@@ -67,6 +74,7 @@ MonoBehaviour:
     x: 0.4
     xStep: 0
     reward: {fileID: 0}
+    fromMoon: 0
   - time: 26
     enemy: {fileID: 4767505926344913667, guid: 6ec2bb07da579654183425e37c3f5981, type: 3}
     count: 10
@@ -74,6 +82,7 @@ MonoBehaviour:
     x: -0.5
     xStep: 0
     reward: {fileID: 2705663095581434461, guid: 3122c2b7028d29144b4d166be8d531b7, type: 3}
+    fromMoon: 0
   - time: 31
     enemy: {fileID: 4924528873947001994, guid: e0b0fd810c95fd146baa884b777087be, type: 3}
     count: 1
@@ -81,6 +90,7 @@ MonoBehaviour:
     x: -0.3
     xStep: 0
     reward: {fileID: 0}
+    fromMoon: 0
   - time: 35
     enemy: {fileID: 6019566402945162457, guid: 1f1b9fd9c3f745747af55eade2cb757d, type: 3}
     count: 2
@@ -88,6 +98,7 @@ MonoBehaviour:
     x: -1.5
     xStep: 3
     reward: {fileID: 1404742350841634045, guid: 0527e32fe95e0f0458f62219a07d847b, type: 3}
+    fromMoon: 0
   - time: 40
     enemy: {fileID: 55449476830603367, guid: bae6d1cbf991bab4ab78cf7d5f20dc03, type: 3}
     count: 1
@@ -95,6 +106,7 @@ MonoBehaviour:
     x: 0.5
     xStep: 0
     reward: {fileID: 0}
+    fromMoon: 0
   - time: 40.19091
     enemy: {fileID: 1448650564053843359, guid: a0e4d2e5d9f4f52448dc437f7c57476f, type: 3}
     count: 14
@@ -102,6 +114,7 @@ MonoBehaviour:
     x: 0.5
     xStep: 0
     reward: {fileID: 2705663095581434461, guid: 3122c2b7028d29144b4d166be8d531b7, type: 3}
+    fromMoon: 0
   - time: 44
     enemy: {fileID: 4501180771429080068, guid: ea0f90b3f2bdcf4448c82c34780ca308, type: 3}
     count: 1
@@ -109,6 +122,7 @@ MonoBehaviour:
     x: 0
     xStep: 0
     reward: {fileID: 0}
+    fromMoon: 0
   - time: 48
     enemy: {fileID: 4767505926344913667, guid: 6ec2bb07da579654183425e37c3f5981, type: 3}
     count: 10
@@ -116,6 +130,7 @@ MonoBehaviour:
     x: 0.5
     xStep: 0
     reward: {fileID: 2705663095581434461, guid: 3122c2b7028d29144b4d166be8d531b7, type: 3}
+    fromMoon: 0
   - time: 52
     enemy: {fileID: 2959099317567531613, guid: cfa711ee015840a44ad45d63b59f6969, type: 3}
     count: 1
@@ -123,6 +138,7 @@ MonoBehaviour:
     x: -0.4
     xStep: 0
     reward: {fileID: 0}
+    fromMoon: 0
   - time: 56
     enemy: {fileID: 3186534320441541639, guid: e258886dbf4505d48be3bf4ad957d4d8, type: 3}
     count: 2
@@ -130,6 +146,7 @@ MonoBehaviour:
     x: -2.5
     xStep: 5
     reward: {fileID: 0}
+    fromMoon: 0
   - time: 60
     enemy: {fileID: 2757340369537587679, guid: 7aacbf080bf67974db6ce36ffaf2dfc9, type: 3}
     count: 5
@@ -137,6 +154,7 @@ MonoBehaviour:
     x: -0.8
     xStep: 0.4
     reward: {fileID: 2705663095581434461, guid: 3122c2b7028d29144b4d166be8d531b7, type: 3}
+    fromMoon: 0
   - time: 64
     enemy: {fileID: 1475551680664086068, guid: d6143effa84da144f9e7ba5f5274bf19, type: 3}
     count: 1
@@ -144,6 +162,7 @@ MonoBehaviour:
     x: -0.5
     xStep: 0
     reward: {fileID: 0}
+    fromMoon: 0
   - time: 64.19091
     enemy: {fileID: 741047329755833777, guid: 24e88cdee80e79e44875b9dd2ffae233, type: 3}
     count: 14
@@ -151,6 +170,7 @@ MonoBehaviour:
     x: -0.5
     xStep: 0
     reward: {fileID: 0}
+    fromMoon: 0
   - time: 68
     enemy: {fileID: 4105072148721062545, guid: 2f801bb63a0e22a4abf7af0392ed2c7b, type: 3}
     count: 1
@@ -158,6 +178,7 @@ MonoBehaviour:
     x: 0.3
     xStep: 0
     reward: {fileID: 0}
+    fromMoon: 0
   - time: 70
     enemy: {fileID: 4767505926344913667, guid: 6ec2bb07da579654183425e37c3f5981, type: 3}
     count: 11
@@ -165,6 +186,7 @@ MonoBehaviour:
     x: 0
     xStep: 0
     reward: {fileID: 0}
+    fromMoon: 0
   - time: 72
     enemy: {fileID: 4924528873947001994, guid: e0b0fd810c95fd146baa884b777087be, type: 3}
     count: 1
@@ -172,6 +194,7 @@ MonoBehaviour:
     x: 0.4
     xStep: 0
     reward: {fileID: 0}
+    fromMoon: 0
   - time: 75
     enemy: {fileID: 2353152184352879215, guid: 5988bc083fa77cf43ae8acc6edf575d6, type: 3}
     count: 1
@@ -179,6 +202,7 @@ MonoBehaviour:
     x: 1
     xStep: 0
     reward: {fileID: 0}
+    fromMoon: 0
   - time: 79
     enemy: {fileID: 947807623531154273, guid: 3c8e0830c81d66741a242ffd261cedcf, type: 3}
     count: 1
@@ -186,6 +210,7 @@ MonoBehaviour:
     x: 0
     xStep: 0
     reward: {fileID: 2705663095581434461, guid: 3122c2b7028d29144b4d166be8d531b7, type: 3}
+    fromMoon: 0
   - time: 82
     enemy: {fileID: 4924528873947001994, guid: e0b0fd810c95fd146baa884b777087be, type: 3}
     count: 1
@@ -193,6 +218,7 @@ MonoBehaviour:
     x: -0.4
     xStep: 0
     reward: {fileID: 0}
+    fromMoon: 0
   - time: 84
     enemy: {fileID: 3186534320441541639, guid: e258886dbf4505d48be3bf4ad957d4d8, type: 3}
     count: 2
@@ -200,6 +226,7 @@ MonoBehaviour:
     x: -2.5
     xStep: 5
     reward: {fileID: 0}
+    fromMoon: 0
   - time: 86
     enemy: {fileID: 4767505926344913667, guid: 6ec2bb07da579654183425e37c3f5981, type: 3}
     count: 11
@@ -207,6 +234,7 @@ MonoBehaviour:
     x: 0.5
     xStep: 0
     reward: {fileID: 0}
+    fromMoon: 0
   - time: 90
     enemy: {fileID: 4924528873947001994, guid: e0b0fd810c95fd146baa884b777087be, type: 3}
     count: 2
@@ -214,6 +242,7 @@ MonoBehaviour:
     x: -0.8
     xStep: 1.6
     reward: {fileID: 0}
+    fromMoon: 0
   - time: 92
     enemy: {fileID: 7161032689189424002, guid: edad88da9b10c7440a91fbafc94b63c2, type: 3}
     count: 1
@@ -221,6 +250,7 @@ MonoBehaviour:
     x: 0.5
     xStep: 0
     reward: {fileID: 0}
+    fromMoon: 0
   - time: 92.19091
     enemy: {fileID: 8917668807281097665, guid: 717306c2c51334e44aed41b4d7a540d8, type: 3}
     count: 14
@@ -228,6 +258,7 @@ MonoBehaviour:
     x: 0.5
     xStep: 0
     reward: {fileID: 0}
+    fromMoon: 0
   - time: 96
     enemy: {fileID: 3601169132433179712, guid: 0d7fed8967b23834f87f05a3e89029b4, type: 3}
     count: 1
@@ -235,6 +266,7 @@ MonoBehaviour:
     x: -1
     xStep: 0
     reward: {fileID: 0}
+    fromMoon: 0
   - time: 100
     enemy: {fileID: 4767505926344913667, guid: 6ec2bb07da579654183425e37c3f5981, type: 3}
     count: 12
@@ -242,6 +274,7 @@ MonoBehaviour:
     x: -0.5
     xStep: 0
     reward: {fileID: 2705663095581434461, guid: 3122c2b7028d29144b4d166be8d531b7, type: 3}
+    fromMoon: 0
   - time: 104
     enemy: {fileID: 6019566402945162457, guid: 1f1b9fd9c3f745747af55eade2cb757d, type: 3}
     count: 3
@@ -249,6 +282,7 @@ MonoBehaviour:
     x: -2
     xStep: 2
     reward: {fileID: 0}
+    fromMoon: 0
   - time: 108
     enemy: {fileID: 2959099317567531613, guid: cfa711ee015840a44ad45d63b59f6969, type: 3}
     count: 2
@@ -256,6 +290,7 @@ MonoBehaviour:
     x: 0.6
     xStep: -1.2
     reward: {fileID: 0}
+    fromMoon: 0
   - time: 110
     enemy: {fileID: 4924528873947001994, guid: e0b0fd810c95fd146baa884b777087be, type: 3}
     count: 2
@@ -263,6 +298,7 @@ MonoBehaviour:
     x: 0.8
     xStep: -1.6
     reward: {fileID: 0}
+    fromMoon: 0
   - time: 112
     enemy: {fileID: 6175035379397967201, guid: 90316245ebed97b47bb7fd009577f6e4, type: 3}
     count: 1
@@ -270,6 +306,7 @@ MonoBehaviour:
     x: -0.5
     xStep: 0
     reward: {fileID: 0}
+    fromMoon: 0
   - time: 112.19091
     enemy: {fileID: 6310628111985154495, guid: 0784e2ba66ea74147a4e7022bb4ae4be, type: 3}
     count: 14
@@ -277,6 +314,7 @@ MonoBehaviour:
     x: -0.5
     xStep: 0
     reward: {fileID: 1404742350841634045, guid: 0527e32fe95e0f0458f62219a07d847b, type: 3}
+    fromMoon: 0
   - time: 116
     enemy: {fileID: 2757340369537587679, guid: 7aacbf080bf67974db6ce36ffaf2dfc9, type: 3}
     count: 6
@@ -284,6 +322,7 @@ MonoBehaviour:
     x: 0.8
     xStep: -0.32
     reward: {fileID: 0}
+    fromMoon: 0
   - time: 118
     enemy: {fileID: 3186534320441541639, guid: e258886dbf4505d48be3bf4ad957d4d8, type: 3}
     count: 2
@@ -291,6 +330,7 @@ MonoBehaviour:
     x: 2.5
     xStep: -5
     reward: {fileID: 0}
+    fromMoon: 0
   - time: 120
     enemy: {fileID: 4501180771429080068, guid: ea0f90b3f2bdcf4448c82c34780ca308, type: 3}
     count: 2
@@ -298,6 +338,7 @@ MonoBehaviour:
     x: -0.2
     xStep: 0.4
     reward: {fileID: 0}
+    fromMoon: 0
   - time: 124
     enemy: {fileID: 103089749181630104, guid: 143ac39e5a8a4a04f84c8031981ee54d, type: 3}
     count: 1
@@ -305,6 +346,7 @@ MonoBehaviour:
     x: -0.5
     xStep: 0
     reward: {fileID: 0}
+    fromMoon: 0
   - time: 128
     enemy: {fileID: 4767505926344913667, guid: 6ec2bb07da579654183425e37c3f5981, type: 3}
     count: 12
@@ -312,6 +354,7 @@ MonoBehaviour:
     x: 0.5
     xStep: 0
     reward: {fileID: 2705663095581434461, guid: 3122c2b7028d29144b4d166be8d531b7, type: 3}
+    fromMoon: 0
   - time: 132
     enemy: {fileID: 1369540464385382254, guid: 1dd116ade44b073438d903868a20d224, type: 3}
     count: 1
@@ -319,6 +362,7 @@ MonoBehaviour:
     x: 0.5
     xStep: 0
     reward: {fileID: 0}
+    fromMoon: 0
   - time: 132.1909
     enemy: {fileID: 2462807713443988624, guid: 6149c56e1d23f5c46aec2d89547ebcbf, type: 3}
     count: 14
@@ -326,6 +370,7 @@ MonoBehaviour:
     x: 0.5
     xStep: 0
     reward: {fileID: 2705663095581434461, guid: 3122c2b7028d29144b4d166be8d531b7, type: 3}
+    fromMoon: 0
   - time: 138
     enemy: {fileID: 4767505926344913667, guid: 6ec2bb07da579654183425e37c3f5981, type: 3}
     count: 12
@@ -333,6 +378,7 @@ MonoBehaviour:
     x: -0.5
     xStep: 0
     reward: {fileID: 2705663095581434461, guid: 3122c2b7028d29144b4d166be8d531b7, type: 3}
+    fromMoon: 0
   - time: 150
     enemy: {fileID: 476730219266441847, guid: 680cf4904cff95040881ba613a3dceba, type: 3}
     count: 1
@@ -340,6 +386,7 @@ MonoBehaviour:
     x: 0
     xStep: 0
     reward: {fileID: 0}
+    fromMoon: 0
   startTime: 146
   startPower: 5
   startWingmen: 1

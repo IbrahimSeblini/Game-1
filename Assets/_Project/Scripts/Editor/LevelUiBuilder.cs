@@ -108,7 +108,8 @@ namespace Game.EditorTools
             callout.lineSpacing = 20f; // boss messages take two lines
             var callouts = calloutObject.AddComponent<Callouts>();
             LevelBuilder.Set(callouts, ("collector", collector), ("lance", lance), ("health", player), ("repair", repair),
-                ("wingmen", wingmen), ("recall", recall), ("power", power), ("label", callout), ("group", calloutGroup));
+                ("wingmen", wingmen), ("recall", recall), ("power", power), ("label", callout), ("group", calloutGroup),
+                ("weapon", power.GetComponent<PlayerWeapon>()));
             LevelBuilder.Set(canvasObject.AddComponent<BossCallouts>(), ("director", director), ("spawner", spawner),
                 ("callouts", callouts));
 

@@ -16,7 +16,9 @@ namespace Game.EditorTools
     public static partial class SectorSix
     {
         static readonly Color ThroneTint = new(0.86f, 0.84f, 0.94f);
-        static readonly Color DarkMoonTint = new(0.78f, 0.8f, 0.9f);
+        static readonly Color DarkMoonTint = new(0.9f, 0.92f, 1f);
+        /// <summary>The big launch hatch on the Dark Moon's picture, from its centre, in units at scale 1.</summary>
+        static readonly Vector2 LaunchHatch = new Vector2(-63f, 111f) / ProceduralArt.PixelsPerUnit;
         static readonly Color PlanetTint = new(0.62f, 0.64f, 0.78f);
         static readonly Color StructureTint = new(0.64f, 0.67f, 0.8f);
         static readonly Color WarshipTint = new(0.5f, 0.53f, 0.66f);
@@ -89,12 +91,14 @@ namespace Game.EditorTools
                     Clutter(clutter)
                 };
                 level.sky = sky;
+                level.moonSite = moon + LaunchHatch * moonScale;
+                level.moonDrift = PlanetDrift;
             }
         }
 
         /// <summary>Arriving over the Dark Moon: its black rock below, the throne world closer than ever.</summary>
         static void Level26Scenery(LevelDefinition level, Skies s) =>
-            s.Apply(level, new Vector2(3f, 6.6f), 0.98f, new Vector2(-2.6f, -10.5f), 2.4f, 12,
+            s.Apply(level, new Vector2(3f, 6.6f), 0.98f, new Vector2(-2.6f, -10.5f), 1.2f, 12,
                 Sky("#060A18", "#070B1A", "#04060F"), new[]
                 {
                     s.Far(s.GiantA, -4.6f, -60f, 0.12f, 1.7f),
@@ -123,7 +127,7 @@ namespace Game.EditorTools
 
         /// <summary>Over the launch fields: more forts and rails, warships at anchor, the throne world larger.</summary>
         static void Level27Scenery(LevelDefinition level, Skies s) =>
-            s.Apply(level, new Vector2(-2.8f, 6.8f), 1.08f, new Vector2(2.8f, -10.2f), 2.55f, 13,
+            s.Apply(level, new Vector2(-2.8f, 6.8f), 1.08f, new Vector2(2.8f, -10.2f), 1.28f, 13,
                 Sky("#070A1C", "#080A1C", "#050611"), new[]
                 {
                     s.Far(s.GiantB, 4.8f, -60f, 0.12f, 1.8f),
@@ -149,6 +153,64 @@ namespace Game.EditorTools
                     s.Near(s.Warship, -3f, 242f, 0.6f, 1.9f),
                     s.Near(s.RailA, 4.2f, 262f, 0.8f, 1.6f),
                     s.Near(s.FortB, -4.4f, 276f, 0.9f, 1.7f)
+                });
+
+        /// <summary>The repair docks: warships laid up beside the rails, the throne world larger still.</summary>
+        static void Level28Scenery(LevelDefinition level, Skies s) =>
+            s.Apply(level, new Vector2(3f, 6.8f), 1.18f, new Vector2(-2.4f, -10.1f), 1.34f, 14,
+                Sky("#080A1E", "#090A1E", "#050612"), new[]
+                {
+                    s.Far(s.Ice[2], 5f, -60f, 0.18f, 1.1f),
+                    s.Far(s.GiantA, -4.8f, 15f, 0.12f, 1.9f),
+                    s.Far(s.Ice[0], 5.2f, 90f, 0.2f, 1f),
+                    s.Far(s.GiantB, 4.6f, 140f, 0.12f, 1.6f),
+                    s.Far(s.Ice[1], -5f, 195f, 0.2f, 1.2f),
+                    s.Far(s.Ice[3], 5.1f, 255f, 0.18f, 0.9f),
+                    s.Near(s.Warship, -3.2f, -10f, 0.6f, 2f),
+                    s.Near(s.RailB, 4f, 8f, 0.8f, 1.8f),
+                    s.Near(s.Warship, 3f, 30f, 0.6f, 1.7f),
+                    s.Near(s.FortA, -4.4f, 48f, 0.9f, 1.8f),
+                    s.Near(s.RailA, 4.2f, 66f, 0.8f, 1.7f),
+                    s.Near(s.Radar, -5f, 84f, 0.85f, 1.3f),
+                    s.Near(s.Warship, 3.2f, 104f, 0.6f, 2.2f),
+                    s.Near(s.FortB, -4.2f, 122f, 0.9f, 1.8f),
+                    s.Near(s.RailB, -4f, 144f, 0.8f, 1.6f),
+                    s.Near(s.Warship, -3f, 164f, 0.6f, 1.9f),
+                    s.Near(s.Radar, 4.8f, 184f, 0.85f, 1.2f),
+                    s.Near(s.FortA, 4.4f, 202f, 0.9f, 1.7f),
+                    s.Near(s.RailA, -4.2f, 222f, 0.8f, 1.8f),
+                    s.Near(s.Warship, 3.1f, 240f, 0.6f, 2f),
+                    s.Near(s.FortB, -4.4f, 260f, 0.9f, 1.6f),
+                    s.Near(s.RailB, 4.2f, 278f, 0.8f, 1.7f)
+                });
+
+        /// <summary>The silent ring: radar dishes all round, the throne world filling the sky ahead.</summary>
+        static void Level29Scenery(LevelDefinition level, Skies s) =>
+            s.Apply(level, new Vector2(-2.6f, 6.9f), 1.28f, new Vector2(2.6f, -10f), 1.4f, 15,
+                Sky("#09091F", "#0A0920", "#060512"), new[]
+                {
+                    s.Far(s.GiantA, 4.8f, -60f, 0.12f, 1.9f),
+                    s.Far(s.Ice[1], -5.1f, 30f, 0.2f, 1.2f),
+                    s.Far(s.Ice[2], 5.2f, 85f, 0.18f, 1f),
+                    s.Far(s.GiantB, -4.7f, 135f, 0.12f, 1.7f),
+                    s.Far(s.Ice[3], 5f, 200f, 0.2f, 1.1f),
+                    s.Far(s.Ice[0], -5.2f, 255f, 0.18f, 0.9f),
+                    s.Near(s.Radar, -4.8f, -12f, 0.85f, 1.5f),
+                    s.Near(s.Radar, 4.8f, 6f, 0.85f, 1.3f),
+                    s.Near(s.FortB, -4.4f, 26f, 0.9f, 1.8f),
+                    s.Near(s.Warship, 3f, 44f, 0.6f, 2.2f),
+                    s.Near(s.Radar, -5f, 66f, 0.85f, 1.4f),
+                    s.Near(s.RailA, 4.2f, 84f, 0.8f, 1.8f),
+                    s.Near(s.FortA, -4.2f, 104f, 0.9f, 1.8f),
+                    s.Near(s.Radar, 5f, 122f, 0.85f, 1.5f),
+                    s.Near(s.Warship, -3.1f, 142f, 0.6f, 2.1f),
+                    s.Near(s.RailB, 4f, 164f, 0.8f, 1.7f),
+                    s.Near(s.Radar, -4.8f, 182f, 0.85f, 1.2f),
+                    s.Near(s.FortB, 4.4f, 202f, 0.9f, 1.9f),
+                    s.Near(s.Warship, 3.2f, 224f, 0.6f, 1.9f),
+                    s.Near(s.RailA, -4.2f, 244f, 0.8f, 1.7f),
+                    s.Near(s.Radar, 4.9f, 262f, 0.85f, 1.4f),
+                    s.Near(s.FortA, -4.4f, 278f, 0.9f, 1.7f)
                 });
     }
 }

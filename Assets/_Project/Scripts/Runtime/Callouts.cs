@@ -16,6 +16,7 @@ namespace Game
         [SerializeField] Wingmen wingmen;
         [SerializeField] WingmanRecall recall;
         [SerializeField] PowerLevel power;
+        [SerializeField] PlayerWeapon weapon;
         [SerializeField] TMP_Text label;
         [SerializeField] CanvasGroup group;
         [SerializeField] float showTime = 1.1f;
@@ -26,6 +27,7 @@ namespace Game
         [SerializeField] Color rescueColor = new(1f, 0.5f, 0.3f);
         [SerializeField] Color repairColor = new(0.55f, 1f, 0.6f);
         [SerializeField] Color shieldColor = new(0.45f, 0.9f, 1f);
+        [SerializeField] Color jamColor = new(0.85f, 0.55f, 1f);
 
         float _age = float.MaxValue;
 
@@ -40,6 +42,7 @@ namespace Game
             health.Blocked += OnShield;
             power.Guarded += OnPowerHeld;
             collector.Mended += OnRepaired;
+            weapon.JamStarted += OnJammed;
             group.alpha = 0f;
         }
 
@@ -54,6 +57,7 @@ namespace Game
             health.Blocked -= OnShield;
             power.Guarded -= OnPowerHeld;
             collector.Mended -= OnRepaired;
+            weapon.JamStarted -= OnJammed;
         }
 
         void OnRescued() => Show("LAST STAND!", rescueColor);
@@ -62,6 +66,7 @@ namespace Game
         void OnWingmenBack() => Show("WINGMEN BACK!", wingmenColor);
         void OnShield() => Show("SHIELD!", shieldColor);
         void OnPowerHeld() => Show("POWER HELD!", powerColor);
+        void OnJammed() => Show("GUNS JAMMED!", jamColor);
 
         void OnCollected(PickupKind kind, bool used)
         {

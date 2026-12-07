@@ -522,5 +522,20 @@ Owner agreed; the concept files were deleted (2026-12-05).
   Sector 6 bot test FAILS on that run. Its results swing a lot from run to run (a ship that loses power early snowballs).
 - Tests: 40 EditMode, 6 SectorSix PlayMode pass. Not rerun: older sectors, LevelPicker; not checked: perf.
 
-## Next: owner playtests L26-27; then 10c (L28-29: Sawblade, Mender, Lander, Flail, Jammer, Pounder).
+## Milestone 10c (levels 28-29, clearer Dark Moon, moon launches) — done, awaiting playtest
+- Owner: add the remaining levels, say when it's time for the boss; the moon looked cheap; some enemies should come
+  out of it, tiny and growing.
+- Dark Moon redrawn at 512 px (was 256 stretched), with a launch hatch (75 generations; Sector 6: 335).
+- Moon launches: MoonLaunches + MoonLaunchConfig (Data/MoonLaunch), Wave.fromMoon, in L26-29. They leave early so
+  they arrive at the wave's time, near the top edge (arriving lower made the bot lose every L26-27 run).
+- Six saucers: RicochetMovement, RepairBeam (Enemy.Heal), Lander (EnemyConfig.onlyWhileHolding), FlailSwing,
+  JamField (PlayerWeapon.Jam; wingmen too), ShockwaveSlam.
+- Health/min L26-29: 2016, 2032, 2335, 2608 (Sector 5 L24: 1988).
+- Shared code touched: LevelDirector, LevelDefinition, Enemy, EnemyShooter, PlayerWeapon, Wingman, Callouts. All are
+  off unless a Sector 6 thing uses them; older sectors' tests not rerun (owner).
+- Tests: 41 EditMode, 13 SectorSix PlayMode, 2 LevelPicker pass. Bot (last run): 6 of 8 won (lost L27 once at 280 s,
+  L29 once at 268 s), so the Sector 6 bot test FAILS; bullets L26 23, L27 21, L28 25, L29 30. Runs swing a lot.
+- Not checked: perf (owner's PC), play by hand, gamepad/touch, the new sounds mix (no new sounds).
+
+## Next: owner playtests L26-29; then 10d (L30 + Al-Sahn Goda Goda, on Opus: `/model opus`), then 10e (boss art).
 Also pending: owner playtest of BOSS TEST 5 and the new upgrades; perf run when the PC is free.

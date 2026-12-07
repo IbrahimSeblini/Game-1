@@ -8,7 +8,7 @@ using UnityEngine.TestTools;
 namespace Game.Tests.PlayMode
 {
     /// <summary>The Sector 6 saucers: Bolt spirals, the Grabber's claw, the Driller's rams, the Rocketeer's rockets.</summary>
-    public class SectorSixTests
+    public partial class SectorSixTests
     {
         PlayerHealth _player;
         PlayerMovement _movement;

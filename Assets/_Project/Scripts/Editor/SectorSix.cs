@@ -9,8 +9,9 @@ namespace Game.EditorTools
 {
     /// <summary>
     /// Sector 6, the Dark Moon: Al-Sahn Goda Goda's saucer fleet (owner: UFO disks, 10 new enemies, in his colours),
-    /// many of them foreshadowing his tools. Shots are red with a light core (owner). Levels 26 to 30; this part builds
-    /// levels 26 and 27 with the Bolt, Grabber, Driller and Rocketeer.
+    /// many of them foreshadowing his tools. Shots are red with a light core (owner). Levels 26 to 29 so far (30 is the
+    /// boss); some waves are launched from the Dark Moon below (owner). This file has the Bolt, Grabber, Driller and
+    /// Rocketeer; the other six saucers are in SectorSixSaucers.
     /// </summary>
     public static partial class SectorSix
     {
@@ -19,7 +20,7 @@ namespace Game.EditorTools
         /// <summary>The Sector 6 enemies the waves are made of.</summary>
         public struct Cast
         {
-            public Enemy Bolt, Grabber, Driller, Rocketeer, Rocket;
+            public Enemy Bolt, Grabber, Driller, Rocketeer, Rocket, Sawblade, Mender, Lander, Flail, Jammer, Pounder;
             public Bullet Bullet;
 
             public static Cast Build(Bullet shot)
@@ -32,7 +33,13 @@ namespace Game.EditorTools
                     Grabber = GrabberPrefab(shot),
                     Driller = DrillerPrefab(shot),
                     Rocket = rocket,
-                    Rocketeer = RocketeerPrefab(shot, rocket)
+                    Rocketeer = RocketeerPrefab(shot, rocket),
+                    Sawblade = SawbladePrefab(shot),
+                    Mender = MenderPrefab(shot),
+                    Lander = LanderPrefab(shot),
+                    Flail = FlailPrefab(shot),
+                    Jammer = JammerPrefab(shot),
+                    Pounder = PounderPrefab(shot)
                 };
             }
         }
@@ -228,7 +235,7 @@ namespace Game.EditorTools
 
         // ------------------------------------------------------------------------------------------ levels
 
-        /// <summary>Adds levels 26 and 27 after Sector 5's in the catalog.</summary>
+        /// <summary>Adds levels 26 to 29 after Sector 5's in the catalog.</summary>
         public static void Build(DisplayConfig display, LevelCatalog catalog, Cast cast, SectorOne.Cast items)
         {
             Pickup power = items.Power, wingmen = items.Wingmen;
@@ -237,11 +244,17 @@ namespace Game.EditorTools
                 Level("Level26", "LEVEL 26", "The Dark Moon", Hard(3.9f, 1.72f, 3f), 2f,
                     Level26Waves(cast, power, wingmen), Pay(4.2f, 9200), Built(4.5f, 2.35f)),
                 Level("Level27", "LEVEL 27", "The launch fields", Hard(4f, 1.74f, 3f), 2f,
-                    Level27Waves(cast, power, wingmen), Pay(4.3f, 9400), Built(4.65f, 2.4f))
+                    Level27Waves(cast, power, wingmen), Pay(4.3f, 9400), Built(4.65f, 2.4f)),
+                Level("Level28", "LEVEL 28", "The repair docks", Hard(4.1f, 1.75f, 3f), 2f,
+                    Level28Waves(cast, power, wingmen), Pay(4.4f, 9600), Built(4.8f, 2.45f)),
+                Level("Level29", "LEVEL 29", "The silent ring", Hard(4.2f, 1.76f, 3.05f), 2f,
+                    Level29Waves(cast, power, wingmen), Pay(4.5f, 9800), Built(4.95f, 2.5f))
             };
             var skies = new Skies(display);
             Level26Scenery(levels[0], skies);
             Level27Scenery(levels[1], skies);
+            Level28Scenery(levels[2], skies);
+            Level29Scenery(levels[3], skies);
             foreach (LevelDefinition level in levels) EditorUtility.SetDirty(level);
             catalog.levels = catalog.levels.Concat(levels).ToArray();
             EditorUtility.SetDirty(catalog);
@@ -253,16 +266,17 @@ namespace Game.EditorTools
         /// A Bolt spiral: a line of Bolts entering at the same spot, so that they follow each other round the
         /// corkscrew.
         /// </summary>
-        static void Spiral(Waves w, float time, Enemy bolt, int count, float x, Pickup reward = null) =>
-            w.Add(time, bolt, count, 0.32f, x, 0f, reward);
+        static void Spiral(Waves w, float time, Enemy bolt, int count, float x, Pickup reward = null,
+            bool fromMoon = false) => w.Add(time, bolt, count, 0.32f, x, 0f, reward, fromMoon);
 
         /// <summary>Level 26: Bolt spirals, the Grabber's claw, and soon the Driller too.</summary>
         static Wave[] Level26Waves(Cast c, Pickup power, Pickup wingmen)
         {
             var w = new Waves();
             // A gentle opening with plenty of items, so the guns are up before the claws crowd in.
-            Spiral(w, 3, c.Bolt, 6, -0.55f, power);
-            Spiral(w, 8, c.Bolt, 6, 0.55f, power);
+            // The first thing seen: saucers rising out of the moon below.
+            Spiral(w, 3, c.Bolt, 6, -0.55f, power, true);
+            Spiral(w, 8, c.Bolt, 6, 0.55f, power, true);
             Spiral(w, 13, c.Bolt, 7, -0.2f, power);
             Spiral(w, 18, c.Bolt, 7, 0.2f, power);
             // The Grabber, alone first: dodge its line, or be caught.
@@ -278,10 +292,11 @@ namespace Game.EditorTools
                 int size = 8 + i / 2;
                 Spiral(w, t, c.Bolt, size, x, i % 2 == 0 ? power : null);
                 Spiral(w, t + 3f, c.Bolt, size, -x, i % 2 == 1 ? power : null);
-                w.Add(t + 5f, c.Grabber, i >= 5 ? 2 : 1, 1.5f, -x * 0.8f, x * 1.6f, i == 5 ? wingmen : null);
+                w.Add(t + 5f, c.Grabber, i >= 5 ? 2 : 1, 1.5f, -x * 0.8f, x * 1.6f, i == 5 ? wingmen : null,
+                    i % 3 == 2);
                 // From early on the Driller joins: a taste of the next level.
                 if (i >= 2) w.Add(t + 10f, c.Driller, i >= 9 ? 2 : 1, 1.2f, x * 0.6f, -x * 1.2f);
-                Spiral(w, t + 12f, c.Bolt, size - 2, -x * 0.4f, i % 3 == 1 ? power : null);
+                Spiral(w, t + 12f, c.Bolt, size - 2, -x * 0.4f, i % 3 == 1 ? power : null, true);
             }
             return w.ToArray();
         }
@@ -290,8 +305,8 @@ namespace Game.EditorTools
         static Wave[] Level27Waves(Cast c, Pickup power, Pickup wingmen)
         {
             var w = new Waves();
-            Spiral(w, 3, c.Bolt, 6, -0.55f, power);
-            Spiral(w, 8, c.Bolt, 6, 0.55f, power);
+            Spiral(w, 3, c.Bolt, 6, -0.55f, power, true);
+            Spiral(w, 8, c.Bolt, 6, 0.55f, power, true);
             // The Driller, alone first.
             w.Add(14, c.Driller, 1, 0f, 0f, 0f, power);
             Spiral(w, 20, c.Bolt, 7, -0.3f, power);
@@ -306,11 +321,11 @@ namespace Game.EditorTools
                 float t = 55f + i * 18.5f, x = side[i % 2];
                 int size = Mathf.Min(8 + i / 2, 10);
                 Spiral(w, t, c.Bolt, size, x, i % 2 == 0 ? power : null);
-                if (i % 2 == 0) w.Add(t + 2f, c.Rocketeer, i >= 10 ? 2 : 1, 1.5f, -x * 0.8f, x * 1.6f);
+                if (i % 2 == 0) w.Add(t + 2f, c.Rocketeer, i >= 10 ? 2 : 1, 1.5f, -x * 0.8f, x * 1.6f, null, i % 4 == 2);
                 else w.Add(t + 2f, c.Driller, i >= 5 ? 2 : 1, 1.5f, -x * 0.8f, x * 1.6f);
                 Spiral(w, t + 5f, c.Bolt, size, -x, i == 5 ? wingmen : i % 2 == 1 ? power : null);
                 w.Add(t + 8f, c.Grabber, i >= 7 ? 2 : 1, 1.5f, x * 0.6f, -x * 1.2f);
-                Spiral(w, t + 13f, c.Bolt, size - 2, -x * 0.4f, i % 3 == 1 ? power : null);
+                Spiral(w, t + 13f, c.Bolt, size - 2, -x * 0.4f, i % 3 == 1 ? power : null, true);
                 // Rams and rockets together.
                 if (i >= 7) w.Add(t + 15f, i % 2 == 0 ? c.Driller : c.Rocketeer, 1, 0f, x * 0.8f);
             }

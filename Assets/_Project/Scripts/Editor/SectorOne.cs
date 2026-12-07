@@ -208,10 +208,11 @@ namespace Game.EditorTools
             readonly List<Wave> _waves = new();
 
             public void Add(float time, Enemy enemy, int count, float interval, float x, float xStep = 0f,
-                Pickup reward = null) =>
+                Pickup reward = null, bool fromMoon = false) =>
                 _waves.Add(new Wave
                 {
-                    time = time, enemy = enemy, count = count, interval = interval, x = x, xStep = xStep, reward = reward
+                    time = time, enemy = enemy, count = count, interval = interval, x = x, xStep = xStep, reward = reward,
+                    fromMoon = fromMoon
                 });
 
             /// <summary>In time order (OrderBy keeps the order of waves added at the same time).</summary>

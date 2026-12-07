@@ -55,6 +55,8 @@ namespace Game.Tests.PlayMode
         // Marked landing spots, kept out of like marked lines.
         readonly List<DangerCircle> _circles = new();
         readonly Dictionary<Enemy, float> _circleSeen = new();
+        // Jammers' fields: no harm, but the guns stop in them.
+        readonly List<JamField> _fields = new();
         readonly Dictionary<Bullet, float> _firstSeen = new();
         readonly Dictionary<Bullet, int> _seenFrame = new();
         readonly List<Bullet> _stale = new();
@@ -220,6 +222,24 @@ namespace Game.Tests.PlayMode
                 });
             }
             GatherFences();
+            GatherBallsAndFields();
+        }
+
+        /// <summary>Flail balls, which hurt like shots, and jamming fields.</summary>
+        void GatherBallsAndFields()
+        {
+            _fields.Clear();
+            foreach (Enemy enemy in _spawner.Alive)
+            {
+                if (enemy.TryGetComponent(out JamField field)) _fields.Add(field);
+                if (!enemy.TryGetComponent(out FlailSwing flail)) continue;
+                var circle = flail.Ball.GetComponent<CircleCollider2D>();
+                _threats.Add(new Threat
+                {
+                    Position = flail.Ball.position, Velocity = VelocityOf(enemy.transform) + flail.BallVelocity,
+                    Radius = circle.radius * flail.Ball.lossyScale.x
+                });
+            }
         }
 
         /// <summary>Gate fences, marked while they warm up and burning after.</summary>
@@ -288,6 +308,8 @@ namespace Game.Tests.PlayMode
                 }
                 if (inside > 0) danger += HitCost * ((endsInside ? 1f : 0f) + 2f * inside / _path.Length);
             }
+            foreach (JamField field in _fields)
+                if (Vector2.Distance(_path[^1], field.transform.position) < field.Config.radius) danger += NearCost;
             return danger;
         }
 

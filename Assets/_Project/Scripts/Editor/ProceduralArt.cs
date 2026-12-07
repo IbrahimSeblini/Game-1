@@ -133,6 +133,34 @@ namespace Game.EditorTools
             return Color.clear;
         });
 
+        /// <summary>The Mender's repair beam: soft green light with a bright thread, one unit long.</summary>
+        public static Sprite RepairBeam() => Paint("repair_beam", 12, PixelsPerUnit, (x, y) =>
+        {
+            float ax = Mathf.Abs(x);
+            if (ax > 5.6f) return Color.clear;
+            // Brighter beads every 12 pixels read as something flowing along it.
+            bool bead = Mathf.Repeat(y, 12f) < 4f;
+            Color c = ax < 1.2f ? Hex("#E8FFE8") : Hex("#4CFF8A");
+            c.a = ax < 1.2f ? 0.95f : bead && ax < 3.5f ? 0.7f : ax < 3.5f ? 0.4f : 0.18f;
+            return c;
+        }, "VFX");
+
+        /// <summary>The Jammer's field: a faint violet disc inside a broken rim, so its edge is easy to judge.</summary>
+        public static Sprite JamCircle(float radius)
+        {
+            int size = Mathf.RoundToInt(radius * 2f * PixelsPerUnit);
+            return Paint("jam_circle", size, size, (x, y) =>
+            {
+                float r = Mathf.Sqrt(x * x + y * y), edge = size / 2f;
+                if (r > edge) return Color.clear;
+                Color c = Hex("#B46BFF");
+                float turn = Mathf.Atan2(y, x) * Mathf.Rad2Deg;
+                if (r > edge - 4f) c.a = Mathf.Repeat(turn, 15f) < 10f ? 0.65f : 0.15f;
+                else c.a = Mathf.Repeat(r, 36f) < 3f ? 0.16f : 0.07f;
+                return c;
+            }, "VFX");
+        }
+
         /// <summary>
         /// The tractor beam: a see-through purple cone, half as wide at the saucer as at its far end, with rings that
         /// read as pulling upwards.

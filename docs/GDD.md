@@ -192,6 +192,11 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
   Rocketeer, all mixed). A caught ship: 1 health, no control while reeled in (0.7 s), then a full safe blink.
   Rockets: 2 HP, stop 1.7 units from the ship, mark a 2-unit ring, blast after 0.75 s (2 health); one pair in
   the air at a time. The Driller also throws rings of 5 shots.
+- Built (10c): L28 "The repair docks" (Sawblade, Mender, Lander), L29 "The silent ring" (Flail, Jammer, Pounder).
+  The Mender repairs 10 % of an ally's health a second; the Jammer drifts all the way down, its circle (3.6 units)
+  stops guns and wingmen (not the Star Lance); the Pounder's ring has one 55-degree way through near the ship.
+- Moon launches (owner): some waves in L26-29 leave the big hatch on the Dark Moon below as tiny sparks, grow on the
+  way up (2.6 s; can't hit or be hit) and become enemies near the top.
 - Owner: a new sector is never easier than the one before (checked by SectorDataTests and the bot's pressure).
 - Milestones: 10a art samples (owner picks), 10b art + L26-27, 10c L28-29, 10d L30 + Goda Goda, 10e final boss art.
 

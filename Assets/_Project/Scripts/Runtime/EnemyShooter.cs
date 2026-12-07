@@ -12,6 +12,7 @@ namespace Game
         [SerializeField] GameObject warning;
 
         Enemy _enemy;
+        IHoldsStill _hold;
         Transform _target;
         Pool<Bullet> _bullets;
         Action _fired;
@@ -27,7 +28,11 @@ namespace Game
         /// <summary>Seconds until the next volley (0 during a burst).</summary>
         public float TimeToShot => _volleysLeft > 0 ? 0f : _timer;
 
-        void Awake() => _enemy = GetComponent<Enemy>();
+        void Awake()
+        {
+            _enemy = GetComponent<Enemy>();
+            _hold = GetComponent<IHoldsStill>();
+        }
 
         public void Arm(Transform target, Pool<Bullet> bullets, Action fired, LevelDefinition.Difficulty difficulty)
         {
@@ -44,7 +49,8 @@ namespace Game
         void Update()
         {
             // No shots once the player is gone, or from below the player (unfair to dodge).
-            if (_target == null || !_target.gameObject.activeSelf || transform.position.y <= _target.position.y)
+            if (_target == null || !_target.gameObject.activeSelf || transform.position.y <= _target.position.y ||
+                _enemy.Config.onlyWhileHolding && _hold is { IsHolding: false })
             {
                 warning.SetActive(false);
                 _volleysLeft = 0;
