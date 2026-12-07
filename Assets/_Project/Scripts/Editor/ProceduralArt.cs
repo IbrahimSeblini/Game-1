@@ -110,6 +110,29 @@ namespace Game.EditorTools
             return r > 2.8f ? Hex("#FFC86A") : Color.white;
         });
 
+        /// <summary>Sector 6's shot (owner: red with a light core), the same size as the saucer shot.</summary>
+        public static Sprite GodaBullet() => Paint("bullet_goda", 16, 16, (x, y) =>
+        {
+            float r = Mathf.Sqrt(x * x + y * y);
+            if (r > 7.6f) return Color.clear;
+            if (r > 6.4f) return Hex("#2A0306");
+            if (r > 4.4f) return Hex("#FF2A2A");
+            return r > 2.8f ? Hex("#FF9C8A") : Color.white;
+        });
+
+        /// <summary>The Grabber's cable: a steel chain, one unit long, stretched to the claw.</summary>
+        public static Sprite GrabCable() => Paint("grab_cable", 8, PixelsPerUnit, (x, y) =>
+        {
+            float ax = Mathf.Abs(x);
+            if (ax > 3.6f) return Color.clear;
+            // Links every 8 pixels: a ring with a dark hole, joined by a thin bar.
+            float along = Mathf.Repeat(y, 8f) - 4f;
+            float ring = Mathf.Sqrt(ax * ax + along * along * 0.6f);
+            if (ring <= 3.6f && ring > 1.6f) return ring > 2.9f ? Hex("#1B2230") : Hex("#8FA3BF");
+            if (ax <= 0.9f) return Hex("#5C6B82");
+            return Color.clear;
+        });
+
         /// <summary>
         /// The tractor beam: a see-through purple cone, half as wide at the saucer as at its far end, with rings that
         /// read as pulling upwards.

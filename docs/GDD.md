@@ -188,6 +188,9 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
   Sawblade (spinning saw that ricochets off the screen edges), Mender (welding beam that repairs a damaged ally),
   Lander (lands in mid-screen, becomes a turret, lifts off), Flail (spiked ball on a chain swinging round it; only
   the disk can be hit), Jammer (inside its field your guns go quiet), Pounder (fist slam, a shockwave ring spreads).
+- Built (10b): L26 "The Dark Moon" (Bolt spirals, Grabber; Driller late), L27 "The launch fields" (Driller,
+  Rocketeer, all mixed). A caught ship: 1 health, no control while reeled in (0.7 s), then a full safe blink.
+  Rockets: 2 HP, stop 1.7 units from the ship, mark a 2-unit ring, blast after 0.75 s (2 health).
 - Milestones: 10a art samples (owner picks), 10b art + L26-27, 10c L28-29, 10d L30 + Goda Goda, 10e final boss art.
 
 ## Audio

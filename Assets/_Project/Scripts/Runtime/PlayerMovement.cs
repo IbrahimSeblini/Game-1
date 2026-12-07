@@ -16,14 +16,20 @@ namespace Game
         public float SpeedScale { get; set; } = 1f;
         /// <summary>Caught in a web (Sector 4): below 1 slows keys, stick and dragging alike.</summary>
         public float SlowScale { get; set; } = 1f;
+        /// <summary>Caught in a claw (Sector 6): keys, stick and dragging do nothing; <see cref="Drag"/> still moves it.</summary>
+        public bool Held { get; set; }
 
         void Awake() => _move = InputSystem.actions.FindAction("Player/Move", true);
 
-        void OnEnable() => _move.Enable();
+        void OnEnable()
+        {
+            Held = false;
+            _move.Enable();
+        }
 
         void Update()
         {
-            if (Time.timeScale <= 0f) return;
+            if (Time.timeScale <= 0f || Held) return;
             Pointer pointer = Pointer.current;
             if (pointer != null && pointer.press.isPressed)
             {
@@ -36,6 +42,7 @@ namespace Game
 
         public void Move(Vector2 input, float deltaTime)
         {
+            if (Held) return;
             Vector2 step = Vector2.ClampMagnitude(input, 1f) * (config.moveSpeed * SpeedScale * SlowScale * deltaTime);
             SetPosition((Vector2)transform.position + step);
         }

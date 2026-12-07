@@ -79,7 +79,14 @@ namespace Game
             else if (other.TryGetComponent(out Hazard hazard)) TakeDamage(hazard.Damage);
         }
 
-        bool CanBeHurt => !IsDead && !Invulnerable && !Shielded && !IsRecovering;
+        /// <summary>A hit now would count: not blinking, shielded by the Lance, or protected.</summary>
+        public bool CanBeHurt => !IsDead && !Invulnerable && !Shielded && !IsRecovering;
+
+        /// <summary>Starts a whole recovery again (let go by a claw after its hit).</summary>
+        public void Recover()
+        {
+            if (!IsDead) _recovery = Mathf.Max(_recovery, RecoveryTime);
+        }
 
         public void TakeDamage(int amount)
         {

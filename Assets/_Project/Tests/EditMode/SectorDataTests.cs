@@ -19,10 +19,11 @@ namespace Game.Tests.EditMode
         const int SectorOneLevels = 5;
 
         [Test]
-        public void Catalog_HasTwentyFiveLevels_EachSectorEndingWithItsBoss()
+        public void Catalog_HasEveryLevelBuiltSoFar_EachSectorEndingWithItsBoss()
         {
             LevelCatalog catalog = Catalog();
-            Assert.AreEqual(25, catalog.Count);
+            // Five sectors of five, and Sector 6's first two levels (10b).
+            Assert.AreEqual(27, catalog.Count);
             Assert.IsTrue(catalog.levels.All(l => l != null));
             string[] bosses = { "CAPTAIN GRAX", "SKARVO", "RUVANE", "QUEEN MIRETH", "ADMIRAL BLAKI" };
             for (int sector = 0; sector < bosses.Length; sector++)
@@ -345,7 +346,7 @@ namespace Game.Tests.EditMode
         {
             LevelDefinition[] levels = Catalog().levels;
             var old = levels.Take(20).SelectMany(l => l.waves).Select(w => w.enemy).ToHashSet();
-            LevelDefinition[] sector = levels.Skip(20).ToArray();
+            LevelDefinition[] sector = levels.Skip(20).Take(5).ToArray();
             var added = sector.SelectMany(l => l.waves).Select(w => w.enemy).Distinct().ToList();
             Assert.IsFalse(added.Any(old.Contains), "Sector 5 has its own enemies");
 
@@ -463,6 +464,80 @@ namespace Game.Tests.EditMode
             // A boss's attacks speed up with its level's fire rate too: compare what the player meets.
             Assert.GreaterOrEqual(boss.attackRate * levels[24].difficulty.fireRate,
                 mireth.attackRate * levels[19].difficulty.fireRate);
+        }
+
+        [Test]
+        public void SectorSix_IsGodaGodasFleet_WithSpiralsClawsRamsRocketsAndRedShots()
+        {
+            LevelDefinition[] levels = Catalog().levels;
+            var old = levels.Take(25).SelectMany(l => l.waves).Select(w => w.enemy).ToHashSet();
+            LevelDefinition[] sector = levels.Skip(25).ToArray();
+            var added = sector.SelectMany(l => l.waves).Select(w => w.enemy).Distinct().ToList();
+            Assert.IsFalse(added.Any(old.Contains), "Sector 6 has its own enemies");
+
+            Enemy bolt = added.Single(e => e.name == "EnemyBolt");
+            Assert.IsNotNull(bolt.GetComponent<CorkscrewMovement>());
+            Assert.IsNotNull(bolt.GetComponent<EnemyShooter>());
+            // The Grabber foreshadows Goda Goda's hands (owner): warned, 1 health, a short hold.
+            GrabConfig grab = added.Single(e => e.name == "EnemyGrabber").GetComponent<GrabClaw>().Config;
+            Assert.Greater(grab.warnTime - grab.lockTime, 0.4f, "the aim follows the ship for a while");
+            Assert.Greater(grab.lockTime, 0.2f, "then holds still, so the ship can get out of the line");
+            Assert.AreEqual(1, grab.damage);
+            Assert.That(grab.holdTime, Is.InRange(0.3f, 1.2f), "a short hold");
+            // The Driller foreshadows his piercer: rams down a marked line, flies back, again.
+            Enemy driller = added.Single(e => e.name == "EnemyDrillSaucer");
+            RamConfig ram = driller.GetComponent<RamMovement>().Config;
+            Assert.Greater(ram.warnTime, 0.6f);
+            Assert.Greater(ram.ramSpeed, 15f, "a high-speed rush");
+            Assert.GreaterOrEqual(ram.rams, 2, "it comes back for more");
+            Assert.IsNotNull(driller.GetComponent<ColumnWarning>(), "the bot reads the line too");
+            // The Rocketeer foreshadows his rocket heads: homing rockets that blow up in a marked ring.
+            LauncherConfig launch = added.Single(e => e.name == "EnemyRocketeer").GetComponent<Launcher>().Config;
+            Enemy rocket = launch.launched;
+            Assert.IsNotNull(rocket.GetComponent<HomingMovement>());
+            Assert.IsNotNull(rocket.GetComponent<DangerCircle>());
+            RocketConfig fuse = rocket.GetComponent<RocketFuse>().Config;
+            Assert.GreaterOrEqual(fuse.armTime, 0.6f, "time to get out of the ring");
+            Assert.Less(fuse.triggerDistance, fuse.radius, "it stops with the ship inside its ring");
+            Assert.LessOrEqual(rocket.Config.hitPoints, 3, "it can be shot down");
+
+            var seen = new System.Collections.Generic.HashSet<Enemy>();
+            foreach (LevelDefinition level in sector)
+            {
+                int before = seen.Count;
+                seen.UnionWith(level.waves.Select(w => w.enemy));
+                Assert.Greater(seen.Count, before, $"{level.title} adds something new");
+            }
+
+            // Shots red with a light core (owner), as small as the saucer shots.
+            var shot = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/GodaShot.prefab");
+            var saucer = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/SaucerShot.prefab");
+            Assert.AreEqual(saucer.GetComponent<CircleCollider2D>().radius, shot.GetComponent<CircleCollider2D>().radius,
+                0.001f);
+            var texture = new Texture2D(2, 2);
+            texture.LoadImage(System.IO.File.ReadAllBytes(
+                AssetDatabase.GetAssetPath(shot.GetComponent<SpriteRenderer>().sprite)));
+            // Between the dark rim and the light core.
+            Color ring = texture.GetPixel(2, texture.height / 2);
+            Color core = texture.GetPixel(texture.width / 2, texture.height / 2);
+            Object.DestroyImmediate(texture);
+            Assert.Greater(core.g, 0.9f, "light core");
+            Assert.Greater(ring.r, 0.8f);
+            Assert.Less(ring.g, 0.3f, "red");
+            Assert.IsTrue(added.Where(e => e.Config.bulletPrefab != null).All(e => e.Config.bulletPrefab.name == "GodaShot"));
+
+            // The throne world closer than in Sector 5 and bigger each level (owner); the Dark Moon underneath.
+            float Throne(LevelDefinition l) => l.layers.Single(x => x.sprite.name == "throne_world").scale;
+            float last = Throne(levels[24]);
+            foreach (LevelDefinition level in sector)
+            {
+                Assert.Greater(Throne(level), last, level.title);
+                last = Throne(level);
+                Assert.IsTrue(level.layers.Any(x => x.sprite.name == "dark_moon"), level.title);
+                Assert.GreaterOrEqual(level.layers.Count(x => x.sprite.name.StartsWith("dark_giant") ||
+                                                              x.sprite.name.StartsWith("dark_ice")), 6,
+                    $"{level.title}: more planets (owner)");
+            }
         }
 
         [Test]

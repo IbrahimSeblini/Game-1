@@ -495,5 +495,22 @@ Owner agreed; the concept files were deleted (2026-12-05).
   from drawing 2 (light-blue base with slits, red dome) and open hands. Redraws: sheet_goda_2 (G1-G4, from G1 +
   drawing 2), sheet_moon_2 (M1-M4, from M2). 25 generations (Sector 6: 70).
 
-## Next: owner picks from sheet_goda_2 and sheet_moon_2; then 10b (art + L26-27).
+- Owner: "I agree with you go ahead" (Goda concept G3, moon M2 redraw).
+
+## Milestone 10b (Sector 6 art, levels 26-27) — done, awaiting playtest
+- Art: 10 enemy disks + claw, rocket, flail ball; Dark Moon, 2 gas giants, 4 ice moons, 2 forts, 2 rails, warship,
+  radar, 6 clutter props (190 generations; Sector 6: 260). Red shot GodaShot (same size as SaucerShot).
+- New code: CorkscrewMovement (Bolt), GrabClaw (Grabber; PlayerMovement.Held, PlayerHealth.Recover/CanBeHurt public),
+  RamMovement (Driller), RocketFuse (Rocketeer's rockets via Launcher). Data in Data/ (BoltSpiral, GrabberClaw,
+  DrillerRam, RocketFuse, ...). SectorSix + SectorSixScenery builders.
+- Skies: throne world 0.98 (L26), 1.08 (L27) vs 0.9 in L25; the Dark Moon under the ship; 6 planets per level.
+- Shared code touched: PlayerMovement (Held, off unless caught), PlayerHealth (Recover); older sectors' tests not
+  rerun (owner). Level-count tests updated to 27 levels / 32 picker buttons.
+- Tests: 39 EditMode, 6 SectorSix PlayMode, 2 LevelPicker pass. Bot (Sector 6 upgrades: beam 5, rapid 5, crit 4,
+  armour 3, absorbers 3): all 4 runs won, health 5-8/8; pressure L26 7.9, L27 12.0 bullets.
+- Balance after the first bot run (L26 seed 2 stuck at power 1; L27 too calm): Bolt 5 -> 4 HP, spiral 1.6 -> 1.3;
+  the Rocketeer also fires a 5-shot spread (its bay glows before a launch); a Grabber in every L27 cycle.
+- Not checked: perf (owner's PC), the hold feel by hand, gamepad/touch while held.
+
+## Next: owner playtests L26-27; then 10c (L28-29: Sawblade, Mender, Lander, Flail, Jammer, Pounder).
 Also pending: owner playtest of BOSS TEST 5 and the new upgrades; perf run when the PC is free.

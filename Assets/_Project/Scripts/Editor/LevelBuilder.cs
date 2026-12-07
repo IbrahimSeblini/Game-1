@@ -202,6 +202,8 @@ namespace Game.EditorTools
             SectorFour.Build(display, catalog, SectorFour.Cast.Build(enemyBullet), cast);
             Bullet saucerShot = BulletPrefab("SaucerShot", ProceduralArt.SaucerBullet(), true, 0.12f);
             SectorFive.Build(display, catalog, SectorFive.Cast.Build(saucerShot), cast);
+            Bullet godaShot = BulletPrefab("GodaShot", ProceduralArt.GodaBullet(), true, 0.12f);
+            SectorSix.Build(display, catalog, SectorSix.Cast.Build(godaShot), cast);
 
             BuildScene(scene, display, hero, playerConfig, weapon, area, config, catalog, sounds, smallBlast, bigBlast, spark,
                 pickupConfig, special, wingmanConfig, kit, economy, upgrades);
