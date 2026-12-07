@@ -168,6 +168,26 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
   Beamers, Hatchers, Tractors), enraged at 35% (Bulwarks, Gates, Orbiters). Launched saucers hover below his hull.
 - Milestones: 9a art sample, then art + L21-22, 9b L23-24, 9c L25 + Blaki, 9d final boss art.
 
+## Sector 6: The Dark Moon (levels 26-30; owner 2026-12-07: 10 new enemies, UFO disks, no art budget limit)
+- Boss **Al-Sahn Goda Goda** (owner's drawing; replaces General Ozrak): round steel-blue body, deep blue band with
+  red lights, two stacked heads (green visors, white horns, gold fangs), green wings, four arms: three black fists
+  and a silver drill. A dynamic fight with lots of animation; **no other enemies during it** (owner). Boss on Opus.
+  - Grab (owner): a fist flies out on its arm; if it catches the ship: no control, squeeze (1 health), throw
+    towards the bottom (~1 s), then the usual safe blink. Fists and drill can be shot to stun them back to the body
+    for a few seconds (they regrow); his body is what takes him down.
+  - Piercer (owner): the drill leaves the body, rushes at the ship at high speed, then returns either way.
+  - Rocket heads (owner): he launches his heads on rockets; they explode near the ship (can be shot down); the body
+    grows 2 new heads and the cycle goes on. Extra attacks of our own: to design in 10d.
+- Backgrounds (owner): the throne world closer than in Sector 5 and growing each level; more planets and clutter.
+  The black Dark Moon fortress below (domes, launch tubes).
+- Fleet (owner): 10 new UFO-disk enemies in Goda Goda's colours (names provisional, many foreshadow his tools):
+  Bolt (swarm fodder, corkscrew path), Grabber (tethered claw that catches and holds the ship briefly), Driller
+  (marks a line, rams, flies back to its post), Rocketeer (rocket that explodes in a marked ring near the ship),
+  Sawblade (spinning saw that ricochets off the screen edges), Mender (welding beam that repairs a damaged ally),
+  Lander (lands in mid-screen, becomes a turret, lifts off), Flail (spiked ball on a chain swinging round it; only
+  the disk can be hit), Jammer (inside its field your guns go quiet), Pounder (fist slam, a shockwave ring spreads).
+- Milestones: 10a art samples (owner picks), 10b art + L26-27, 10c L28-29, 10d L30 + Goda Goda, 10e final boss art.
+
 ## Audio
 - Free packs with clear licences only (CC0 preferred, e.g. Kenney, OpenGameArt CC0, Freesound CC0). Log source + licence in ASSET_LOG.
 

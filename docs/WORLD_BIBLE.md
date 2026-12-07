@@ -20,7 +20,7 @@ all the way to the emperor's throne. **Every boss must be defeated to finish the
 | 3 | **Ruby** — a crimson crystal world, ally of Najmara | Red crystals, pink light | Commander Ruvane |
 | 4 | **Red Ghost** — a dead red planet wrapped in mist | Dark red fog, ghost-lights | Queen Mireth |
 | 5 | **Zharuun's frontier** — the edge of the empire (owner 2026-12-07) | Saucer docks, warning beacons, nebula; the violet-gold throne world far away, bigger each sector from here on | Admiral Blaki |
-| 6 | **The Dark Moon** — Zharuun's forward fortress | Black rock, skull-shaped domes, launch tubes | General Ozrak |
+| 6 | **The Dark Moon** — Zharuun's forward fortress | Black rock, skull-shaped domes, launch tubes; the throne world much closer behind | Al-Sahn Goda Goda |
 | 7 | **Zharuun's Outer Rings** — shipyards and war-docks | Steel-blue rings, violet energy | Marshal Morgath & Lady Morgath |
 | 8 | **Zharuun** — the throne world | Violet-gold palace planet, dying blue star | Emperor Zharuun Al-Kabeer |
 
@@ -54,7 +54,7 @@ Three lines, three tiers each. Each ally machine shares Saqrion's colours so the
 | **Queen Mireth** | *Ghost Widow*, misty spider-beast | Haunts Red Ghost with illusions and decoys. |
 | **Admiral Blaki** | Flagship saucer (owner's drawing): pink disk, purple cross lines, hangar holes in the rim, white antenna, gun hub below (red core, 3 cannons, 2 lasers) | Ruthless admiral of the saucer fleet that guards the frontier; a full villain. Named by the owner after his father's uncle. |
 | (King Khorvath, *Ash Titan*) | Was the Sector 5 boss with Najmara; replaced by Blaki (owner 2026-12-07). | Whether Najmara or Khorvath come back later: owner to decide. |
-| **General Ozrak** | *Moon Hydra*, three-headed fortress-beast | Commander of the Dark Moon, cold strategist. |
+| **Al-Sahn Goda Goda** | Round machine of many tools (owner's drawing): blue body, two heads that fly off as rockets and regrow, three grabbing fists and a drill on long arms, green wings | Master of the Dark Moon (replaces General Ozrak, owner 2026-12-07). Named by the owner. |
 | **Marshal Morgath & Lady Morgath** | *Iron Consort* and *Violet Consort* (two-boss fight) | The emperor's scheming married commanders. One alone is weak; together they combo. |
 | **Emperor Zharuun Al-Kabeer** | *Throne of Zharuun* (3 phases) | Ancient tyrant of a dying star. Final phase: he leaves the throne and fights as a colossal horned king. |
 

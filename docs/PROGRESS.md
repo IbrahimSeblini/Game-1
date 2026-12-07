@@ -485,4 +485,12 @@ Owner agreed; the concept files were deleted (2026-12-05).
 - Blaki's concept picture and its outline deleted (owner). Owner: "I love the rest".
 - Not checked: bot, perf (owner at the PC; still unconfirmed since 9a), the new pull strength by hand.
 
-## Next: owner playtest of BOSS TEST 5 and the new upgrades; perf run when the PC is free.
+## Milestone 10a (Sector 6 art samples) — waiting for the owner's picks
+- Owner 2026-12-07: Sector 6 = The Dark Moon, boss Al-Sahn Goda Goda (owner's drawing, replaces Ozrak; no other
+  enemies in his fight), 10 new UFO-disk enemies, throne world closer, more planets; grab = 1 health + short throw;
+  fists/drill stun and regrow; no art budget limit. Design in GDD.
+- Sheets in tools/staging/sector6: sheet_goda (G1-G4), sheet_grabber (G1-G16), sheet_driller (D1-D16),
+  sheet_moon (M1-M4). 45 generations (Sector 6 so far: 45).
+
+## Next: owner picks boss concept, Grabber, Driller, moon and the shot colour; then 10b (art + L26-27).
+Also pending: owner playtest of BOSS TEST 5 and the new upgrades; perf run when the PC is free.
