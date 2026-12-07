@@ -31,6 +31,8 @@ namespace Game
         BossDecoys _decoys;
         BossWebs _webs;
         BossTractor _tractor;
+        // Optional: attacks of its own (Goda Goda's hands, drill and heads).
+        IBossAttack[] _moves;
         Transform _target;
         EnemySpawner _spawner;
         Pools _pools;
@@ -106,6 +108,7 @@ namespace Game
             _decoys = GetComponent<BossDecoys>();
             _webs = GetComponent<BossWebs>();
             _tractor = GetComponent<BossTractor>();
+            _moves = GetComponents<IBossAttack>();
         }
 
         public void Arm(Transform target, Pools pools, EnemySpawner spawner, Action fired, LevelDefinition.Difficulty difficulty)
@@ -244,6 +247,13 @@ namespace Game
                     if (_decoys != null) yield return _decoys.Shuffle(attack.telegraph);
                     yield return Wait(attack.pauseAfter / AttackRate);
                     yield break;
+            }
+            foreach (IBossAttack move in _moves)
+            {
+                if (!move.Performs(attack.kind)) continue;
+                if (TargetAlive) yield return move.Perform(attack);
+                yield return Wait(attack.pauseAfter / AttackRate);
+                yield break;
             }
             if (attack.telegraph > 0f && Performer(attack, out Enemy part))
             {

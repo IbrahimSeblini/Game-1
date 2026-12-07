@@ -36,7 +36,8 @@ namespace Game
         void OnPhase(int phase)
         {
             string shout = _boss.Config.phases[phase].shout;
-            callouts.Show(string.IsNullOrEmpty(shout) ? $"{_boss.Config.machineName}\nENRAGED!" : shout, warningColor);
+            string name = string.IsNullOrEmpty(_boss.Config.machineName) ? _boss.Config.pilotName : _boss.Config.machineName;
+            callouts.Show(string.IsNullOrEmpty(shout) ? $"{name}\nENRAGED!" : shout, warningColor);
         }
 
         void OnKilled(Vector3 position, Enemy enemy)

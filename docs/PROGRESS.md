@@ -537,5 +537,22 @@ Owner agreed; the concept files were deleted (2026-12-05).
   L29 once at 268 s), so the Sector 6 bot test FAILS; bullets L26 23, L27 21, L28 25, L29 30. Runs swing a lot.
 - Not checked: perf (owner's PC), play by hand, gamepad/touch, the new sounds mix (no new sounds).
 
-## Next: owner playtests L26-29; then 10d (L30 + Al-Sahn Goda Goda, on Opus: `/model opus`), then 10e (boss art).
+## Milestone 10d (level 30 + Al-Sahn Goda Goda) — done, awaiting playtest
+- Boss built from the owner's design (Editor/SectorSixBoss.cs, runtime Goda*.cs): hands fly out on armoured arms to
+  grab (no control, 1 health squeeze, short throw down, then the blink), the drill flies free at the ship and curves
+  back, the clap, rocket heads that regrow, band-light fans and dome rings. Hands and drill can be shot limp; they
+  regrow. No other enemies in his fight; his fleet ends ~14 s before he comes. 3 phases; each drops a power item.
+- Owner notes mid-build, done: name alone ("AL-SAHN GODA GODA"), body bigger (scale 3 -> 3.7, hover 4), arms of
+  tiled armoured segments with shoulder ball and wrist cuff (eased launch, slows into home), drill on no arm.
+- Found and fixed: a hand that missed flew off screen and was cleared for good; hands now stop at the edge.
+- Shared code: Enemy (IKnockOut, Defeated), BossBrain (IBossAttack moves), BossConfig (4 kinds), EnemySpawner
+  (IBringsEnemies), BossHealthBar/BossCallouts (no machine name: pilot name alone). Off for older bosses; their
+  tests not rerun (owner).
+- Boss health 700 -> 2200 after the bot killed him in 34 s; now 118 s and 140 s fights, both won (health 5, 2).
+- Tests: 42 EditMode (before the health change), 20 SectorSix PlayMode (7 new Goda), 2 LevelPicker pass. Bot test
+  FAILS: L27 died once (244 s), and L30's fleet part has fewer bullets than L29 (25.7 vs 29.4). Not tuned (owner
+  asked to stop testing). Not checked: perf, by hand, gamepad. Art is placeholder (cut from concept G3) until 10e.
+- Unused file left: Art/Sprites/goda_arm.png (old stretched arm); not deleted, not committed (ask owner).
+
+## Next: owner playtests BOSS TEST 6 / level 30; then 10e (final Goda art, wings flapping).
 Also pending: owner playtest of BOSS TEST 5 and the new upgrades; perf run when the PC is free.

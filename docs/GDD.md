@@ -175,9 +175,12 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
   - Grab (owner): a fist flies out on its arm; if it catches the ship: no control, squeeze (1 health), throw
     towards the bottom (~1 s), then the usual safe blink. Fists and drill can be shot to stun them back to the body
     for a few seconds (they regrow); his body is what takes him down.
-  - Piercer (owner): the drill leaves the body, rushes at the ship at high speed, then returns either way.
+  - Piercer (owner): the drill, a free projectile on no arm, rushes at the ship at high speed, then curves back.
   - Rocket heads (owner): he launches his heads on rockets; they explode near the ship (can be shot down); the body
-    grows 2 new heads and the cycle goes on. Extra attacks of our own: to design in 10d.
+    grows 2 new heads and the cycle goes on.
+  - Ours (10d): the clap (two hands meet at the ship's height, then a ring of shots), band-light fans, dome rings.
+  - 10d owner notes: name alone on the bar (no "moon's hand"), bigger body (scale 3.7), arms of armoured segments
+    that slide out of his shoulders (shoulder ball, wrist cuff), not a stretched picture.
 - Backgrounds (owner): the throne world closer than in Sector 5 and growing each level; more planets and clutter.
   The black Dark Moon fortress below (domes, launch tubes).
 - Under his body (owner's drawing 2): a light-blue base with black slits and a big red dome. His hands are open.

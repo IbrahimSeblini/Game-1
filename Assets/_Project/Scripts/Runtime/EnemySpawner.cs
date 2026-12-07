@@ -66,6 +66,9 @@ namespace Game
             if (prefab.TryGetComponent(out Launcher launcher)) Prewarm(launcher.Config.launched, count * launcher.Config.maxAlive);
             if (prefab.TryGetComponent(out DiskThrower thrower))
                 pools.For(thrower.Config.piecePrefab).Prewarm(count * thrower.Config.pieces * 3);
+            foreach (IBringsEnemies part in prefab.GetComponents<IBringsEnemies>())
+                foreach (Enemy brought in part.Brought)
+                    if (brought != null) Prewarm(brought, count * 2);
             foreach (IFiresBullets part in prefab.GetComponents<IFiresBullets>())
                 if (part.BulletPrefab != null) pools.For(part.BulletPrefab).Prewarm(config.bulletPrewarm);
             if (prefab.TryGetComponent(out BossWebs webs))

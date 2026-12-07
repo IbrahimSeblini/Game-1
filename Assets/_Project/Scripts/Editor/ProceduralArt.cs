@@ -15,7 +15,8 @@ namespace Game.EditorTools
         public const int PixelsPerUnit = 48;
         const string Folder = "Assets/_Project/Art";
 
-        public static Sprite Load(string path, bool fullRect = false)
+        /// <param name="pivot">Its pivot (0 to 1 across the picture); none: the centre.</param>
+        public static Sprite Load(string path, bool fullRect = false, Vector2? pivot = null)
         {
             AssetDatabase.ImportAsset(path);
             var importer = (TextureImporter)AssetImporter.GetAtPath(path);
@@ -31,12 +32,18 @@ namespace Game.EditorTools
             var settings = new TextureImporterSettings();
             importer.ReadTextureSettings(settings);
             settings.spriteMeshType = fullRect ? SpriteMeshType.FullRect : SpriteMeshType.Tight;
+            if (pivot.HasValue)
+            {
+                settings.spriteAlignment = (int)SpriteAlignment.Custom;
+                settings.spritePivot = pivot.Value;
+            }
             importer.SetTextureSettings(settings);
             importer.SaveAndReimport();
             return AssetDatabase.LoadAssetAtPath<Sprite>(path);
         }
 
-        static Sprite Save(string subFolder, string name, int width, int height, Color32[] pixels, bool fullRect = false)
+        static Sprite Save(string subFolder, string name, int width, int height, Color32[] pixels, bool fullRect = false,
+            Vector2? pivot = null)
         {
             Directory.CreateDirectory($"{Folder}/{subFolder}");
             string path = $"{Folder}/{subFolder}/{name}.png";
@@ -44,16 +51,17 @@ namespace Game.EditorTools
             texture.SetPixels32(pixels);
             File.WriteAllBytes(path, texture.EncodeToPNG());
             UnityEngine.Object.DestroyImmediate(texture);
-            return Load(path, fullRect);
+            return Load(path, fullRect, pivot);
         }
 
-        static Sprite Paint(string name, int width, int height, Func<float, float, Color> paint, string folder = "Sprites")
+        static Sprite Paint(string name, int width, int height, Func<float, float, Color> paint, string folder = "Sprites",
+            bool fullRect = false, Vector2? pivot = null)
         {
             var pixels = new Color32[width * height];
             for (int y = 0; y < height; y++)
                 for (int x = 0; x < width; x++)
                     pixels[y * width + x] = paint(x + 0.5f - width / 2f, y + 0.5f - height / 2f);
-            return Save(folder, name, width, height, pixels);
+            return Save(folder, name, width, height, pixels, fullRect, pivot);
         }
 
         static Color Hex(string hex) => ColorUtility.TryParseHtmlString(hex, out Color c) ? c : Color.magenta;
@@ -132,6 +140,89 @@ namespace Game.EditorTools
             if (ax <= 0.9f) return Hex("#5C6B82");
             return Color.clear;
         });
+
+        /// <summary>
+        /// One armoured segment of Goda Goda's arm (placeholder until his final art), repeated along the arm: a steel-blue
+        /// plate lit from the left with a bright lip, a panel line and two rivets, on a narrow dark joint. The pivot is
+        /// at its bottom, where the arm meets the hand, so segments stay on the hand and slide out of his shoulder.
+        /// </summary>
+        public static Sprite GodaArmSegment() => Paint("goda_arm_segment", 16, 16, (x, y) =>
+        {
+            float ax = Mathf.Abs(x);
+            Color outline = Hex("#141A2C");
+            if (y < -5f)
+            {
+                // The joint between two plates: narrower and dark.
+                if (ax > 5f) return Color.clear;
+                if (ax > 4f) return outline;
+                return x < -1f ? Hex("#3A4A6E") : Hex("#26324E");
+            }
+            if (ax > 7f) return Color.clear;
+            if (ax > 6f || y > 7f) return outline;
+            Color steel = x < -3f ? Hex("#8FB0DE") : x < 1f ? Hex("#6A8CC4") : x < 4f ? Hex("#4E6CA0") : Hex("#34497A");
+            if (y > 5f) steel = Color.Lerp(steel, Color.white, 0.3f);
+            if (y < -4f) steel = Color.Lerp(steel, outline, 0.45f);
+            if (Mathf.Abs(y + 0.5f) < 0.6f && ax < 5f) steel = Color.Lerp(steel, outline, 0.55f);
+            if (Mathf.Abs(ax - 4.5f) < 0.6f && Mathf.Abs(y - 2.5f) < 0.6f)
+                steel = x < 0f ? Hex("#E4EEFA") : Hex("#9FB4D4");
+            return steel;
+        }, fullRect: true, pivot: new Vector2(0.5f, 0f));
+
+        /// <summary>Goda Goda's shoulder (placeholder): a steel ball joint with a red light, where an arm leaves him.</summary>
+        public static Sprite GodaShoulder() => Paint("goda_shoulder", 20, 20, (x, y) =>
+        {
+            float r = Mathf.Sqrt(x * x + y * y);
+            if (r > 9.5f) return Color.clear;
+            if (r > 8.5f) return Hex("#141A2C");
+            if (r < 2.2f) return r < 1.2f ? Hex("#FFD0C8") : Hex("#FF3B3B");
+            if (r < 3.2f) return Hex("#141A2C");
+            // Lit from the top left.
+            float light = (-x + y) / 12f;
+            return light > 0.45f ? Hex("#A8C4EA") : light > 0f ? Hex("#6A8CC4") : light > -0.45f ? Hex("#4E6CA0") : Hex("#34497A");
+        });
+
+        /// <summary>Goda Goda's wrist (placeholder): a wide steel cuff with a red band, where the arm meets the hand.</summary>
+        public static Sprite GodaCuff() => Paint("goda_cuff", 20, 8, (x, y) =>
+        {
+            float ax = Mathf.Abs(x);
+            if (ax > 9f) return Color.clear;
+            if (ax > 8f || Mathf.Abs(y) > 3f) return Hex("#141A2C");
+            if (Mathf.Abs(y) < 1f) return x < -2f ? Hex("#FF7A6A") : Hex("#D02A2A");
+            return x < -4f ? Hex("#A8C4EA") : x < 2f ? Hex("#6A8CC4") : Hex("#3E5788");
+        });
+
+        /// <summary>
+        /// Goda Goda's drill (placeholder until his final art), pointing down: a silver cone with spiral grooves under a
+        /// blue collar. Four frames, the grooves moving, so it turns.
+        /// </summary>
+        public static Sprite[] GodaDrill()
+        {
+            const int width = 18, height = 36, frames = 4, collar = 6;
+            var sprites = new Sprite[frames];
+            for (int f = 0; f < frames; f++)
+            {
+                int frame = f;
+                sprites[f] = Paint($"goda_drill_{f}", width, height, (x, y) =>
+                {
+                    // y from -18 (the tip) to 18 (the collar).
+                    float fromTip = y + height / 2f, cone = height - collar;
+                    if (fromTip > cone)
+                    {
+                        if (Mathf.Abs(x) > 8.5f) return Color.clear;
+                        if (Mathf.Abs(x) > 7.5f || fromTip > height - 1f) return Hex("#141A2C");
+                        return x < -2f ? Hex("#6FD0FF") : x < 3f ? Hex("#3AA8E8") : Hex("#2276B8");
+                    }
+                    float half = 8f * fromTip / cone;
+                    if (Mathf.Abs(x) > half + 0.5f) return Color.clear;
+                    if (Mathf.Abs(x) > half - 0.6f) return Hex("#1E2430");
+                    bool groove = Mathf.Repeat(fromTip * 0.9f + x * 0.7f + frame * 1.5f, 6f) < 1.6f;
+                    float side = half > 0.5f ? x / half : 0f;
+                    Color steel = side < -0.4f ? Hex("#F2F6FA") : side < 0.2f ? Hex("#C4CCD8") : Hex("#8C96A6");
+                    return groove ? Color.Lerp(steel, Hex("#4A5262"), 0.7f) : steel;
+                });
+            }
+            return sprites;
+        }
 
         /// <summary>The Mender's repair beam: soft green light with a bright thread, one unit long.</summary>
         public static Sprite RepairBeam() => Paint("repair_beam", 12, PixelsPerUnit, (x, y) =>

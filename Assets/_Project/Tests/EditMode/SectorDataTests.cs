@@ -22,10 +22,10 @@ namespace Game.Tests.EditMode
         public void Catalog_HasEveryLevelBuiltSoFar_EachSectorEndingWithItsBoss()
         {
             LevelCatalog catalog = Catalog();
-            // Five sectors of five, and Sector 6's first two levels (10b).
-            Assert.AreEqual(29, catalog.Count);
+            // Six sectors of five.
+            Assert.AreEqual(30, catalog.Count);
             Assert.IsTrue(catalog.levels.All(l => l != null));
-            string[] bosses = { "CAPTAIN GRAX", "SKARVO", "RUVANE", "QUEEN MIRETH", "ADMIRAL BLAKI" };
+            string[] bosses = { "CAPTAIN GRAX", "SKARVO", "RUVANE", "QUEEN MIRETH", "ADMIRAL BLAKI", "AL-SAHN GODA GODA" };
             for (int sector = 0; sector < bosses.Length; sector++)
             {
                 Enemy last = catalog.levels[sector * 5 + 4].waves.OrderBy(w => w.time).Last().enemy;
@@ -34,7 +34,7 @@ namespace Game.Tests.EditMode
                 Assert.AreEqual(bosses[sector], catalog.bossTests[sector].waves.Last().enemy.GetComponent<BossBrain>()
                     .Config.pilotName, "one boss test per boss, in order");
             }
-            Assert.AreEqual(5, catalog.levels.Sum(l => l.waves.Count(w => w.enemy.GetComponent<BossBrain>() != null)),
+            Assert.AreEqual(6, catalog.levels.Sum(l => l.waves.Count(w => w.enemy.GetComponent<BossBrain>() != null)),
                 "one boss per sector");
         }
 
@@ -545,7 +545,8 @@ namespace Game.Tests.EditMode
         {
             LevelDefinition[] levels = Catalog().levels;
             LevelDefinition[] sector = levels.Skip(25).ToArray();
-            var added = sector.SelectMany(l => l.waves).Select(w => w.enemy).Distinct().ToList();
+            var added = sector.SelectMany(l => l.waves).Select(w => w.enemy)
+                .Where(e => e.GetComponent<BossBrain>() == null).Distinct().ToList();
             Assert.AreEqual(10, added.Count, "10 saucers (owner); the Rocketeer's rocket is launched, not in a wave");
 
             Assert.IsNotNull(added.Single(e => e.name == "EnemySawblade").GetComponent<RicochetMovement>());
@@ -572,6 +573,51 @@ namespace Game.Tests.EditMode
                 Assert.AreEqual(moon.speed, level.moonDrift, 0.0001f, "the site moves with the moon");
                 Assert.GreaterOrEqual(moon.sprite.rect.width, 512f, "the clear redraw (owner)");
             }
+        }
+
+        [Test]
+        public void GodaGoda_EndsSectorSix_WithHandsDrillAndRocketHeads_AndNoOtherEnemies()
+        {
+            LevelCatalog catalog = Catalog();
+            LevelDefinition level = catalog.levels[29];
+            LevelDefinition.Wave last = level.waves.OrderBy(w => w.time).Last();
+            Enemy goda = last.enemy;
+            BossConfig config = goda.GetComponent<BossBrain>().Config;
+            Assert.AreEqual("AL-SAHN GODA GODA", config.pilotName);
+            Assert.IsEmpty(config.machineName, "his name alone (owner)");
+            // No other enemies in his fight (owner): his fleet is gone before he comes, and he summons none.
+            Assert.IsTrue(level.waves.Where(w => w.enemy != goda).All(w => w.time <= last.time - 10f), "a quiet moment first");
+            Assert.IsFalse(config.phases.SelectMany(p => p.attacks).Any(a => a.kind == BossAttackKind.Summon));
+            Assert.IsEmpty(config.parts, "his body is what takes him down (owner)");
+
+            var kinds = config.phases.SelectMany(p => p.attacks).Select(a => a.kind).ToHashSet();
+            foreach (BossAttackKind kind in new[] { BossAttackKind.Grab, BossAttackKind.Pierce, BossAttackKind.Clap,
+                         BossAttackKind.HeadRockets })
+                Assert.IsTrue(kinds.Contains(kind), kind.ToString());
+            Assert.IsNotNull(goda.GetComponent<GodaGrab>());
+            Assert.IsNotNull(goda.GetComponent<GodaPierce>());
+            Assert.IsNotNull(goda.GetComponent<GodaClap>());
+            Assert.IsNotNull(goda.GetComponent<GodaHeads>());
+
+            // Three hands on armoured arms, and a drill that flies free (owner).
+            GodaArmsConfig arms = goda.GetComponent<GodaArms>().Config;
+            Assert.AreEqual(3, arms.limbs.Count(l => !l.drill));
+            Assert.AreEqual(1, arms.limbs.Count(l => l.drill));
+            foreach (GodaArmsConfig.Limb limb in arms.limbs)
+                Assert.AreEqual(!limb.drill, limb.prefab.GetComponent<GodaLimb>().HasArm, limb.prefab.name);
+            Assert.Greater(goda.GetComponent<GodaPierce>().Config.returnBend, 0f, "it curves back on its own");
+
+            // His grab: one health, a short throw (owner).
+            GodaGrabConfig grab = goda.GetComponent<GodaGrab>().Config;
+            Assert.AreEqual(1, grab.damage);
+            Assert.That(grab.throwDistance, Is.InRange(2f, 6f), "a short throw");
+            // Rocket heads can be shot down, and blow up in a marked ring.
+            Enemy rocket = goda.GetComponent<GodaHeads>().Config.rocket;
+            Assert.IsNotNull(rocket.GetComponent<DangerCircle>());
+            Assert.Greater(rocket.GetComponent<RocketFuse>().Config.armTime, 0.6f);
+
+            Assert.AreEqual("AL-SAHN GODA GODA", catalog.bossTests[5].waves.Last().enemy.GetComponent<BossBrain>()
+                .Config.pilotName);
         }
 
         /// <summary>Enemy shots per minute of level if every shooter lived: a paper measure of how much fire it brings.</summary>

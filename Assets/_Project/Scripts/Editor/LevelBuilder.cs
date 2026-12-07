@@ -674,6 +674,10 @@ namespace Game.EditorTools
             public float ExplosionScale;
             [Tooltip("Colour of the glow over the weak point (clear: gold).")]
             public Color CoreColor;
+            [Tooltip("Where the pulsing glow sits, if not on the weak point (a body that is all weak point). Optional.")]
+            public Vector2 GlowAt;
+            [Tooltip("Size of that glow; 0: three times the weak point's radius, on the weak point.")]
+            public float GlowSize;
             [Tooltip("Where each part (head) sits: a scorch and fire appear there once it is destroyed.")]
             public Vector2[] Wrecks;
             public float WreckSize;
@@ -701,8 +705,9 @@ namespace Game.EditorTools
             AddKinematicBody(go);
 
             // The weak point pulses so it is clear where to shoot.
-            GameObject coreGlow = Child(go, "CoreGlow", look.Core);
-            coreGlow.transform.localScale = Vector3.one * (look.CoreRadius * 3f);
+            bool glowElsewhere = look.GlowSize > 0f;
+            GameObject coreGlow = Child(go, "CoreGlow", glowElsewhere ? look.GlowAt : look.Core);
+            coreGlow.transform.localScale = Vector3.one * (glowElsewhere ? look.GlowSize : look.CoreRadius * 3f);
             bool gold = look.CoreColor.a <= 0f;
             Sprite coreArt = gold
                 ? ProceduralArt.Glow("glow_core", 32, Hex("#FFC23A"))

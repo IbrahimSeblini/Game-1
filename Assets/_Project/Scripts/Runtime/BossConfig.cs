@@ -10,8 +10,10 @@ namespace Game
     /// at another hanging spot among ghost copies of itself (needs <see cref="BossDecoys"/>). Web: strands of web
     /// fanned out towards the ship that slow it (needs <see cref="BossWebs"/>). Tractor: a cone under it shows for
     /// the telegraph time, then drags the ship up towards it for the duration (needs <see cref="BossTractor"/>).
+    /// Grab, Pierce, Clap, HeadRockets: Al-Sahn Goda Goda's own (need <see cref="GodaGrab"/>, <see cref="GodaPierce"/>,
+    /// <see cref="GodaClap"/>, <see cref="GodaHeads"/>); count: hands, or rushes; the telegraph is the warning time.
     /// </summary>
-    public enum BossAttackKind { AimedFan, Ring, Summon, Beam, Descend, Shuffle, Web, Tractor }
+    public enum BossAttackKind { AimedFan, Ring, Summon, Beam, Descend, Shuffle, Web, Tractor, Grab, Pierce, Clap, HeadRockets }
 
     /// <summary>A boss: how it enters and moves, and the attacks of each phase. Hit points are in its EnemyConfig.</summary>
     [CreateAssetMenu(menuName = "Game/Boss Config")]

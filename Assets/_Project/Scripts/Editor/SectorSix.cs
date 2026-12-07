@@ -9,9 +9,9 @@ namespace Game.EditorTools
 {
     /// <summary>
     /// Sector 6, the Dark Moon: Al-Sahn Goda Goda's saucer fleet (owner: UFO disks, 10 new enemies, in his colours),
-    /// many of them foreshadowing his tools. Shots are red with a light core (owner). Levels 26 to 29 so far (30 is the
-    /// boss); some waves are launched from the Dark Moon below (owner). This file has the Bolt, Grabber, Driller and
-    /// Rocketeer; the other six saucers are in SectorSixSaucers.
+    /// many of them foreshadowing his tools. Shots are red with a light core (owner). Levels 26 to 30; some waves are
+    /// launched from the Dark Moon below (owner). This file has the Bolt, Grabber, Driller and Rocketeer; the other six
+    /// saucers are in SectorSixSaucers, Goda Goda and level 30 in SectorSixBoss.
     /// </summary>
     public static partial class SectorSix
     {
@@ -235,10 +235,11 @@ namespace Game.EditorTools
 
         // ------------------------------------------------------------------------------------------ levels
 
-        /// <summary>Adds levels 26 to 29 after Sector 5's in the catalog.</summary>
+        /// <summary>Adds levels 26 to 30 after Sector 5's in the catalog, and the sixth boss test.</summary>
         public static void Build(DisplayConfig display, LevelCatalog catalog, Cast cast, SectorOne.Cast items)
         {
             Pickup power = items.Power, wingmen = items.Wingmen;
+            Enemy goda = GodaPrefab(cast);
             var levels = new[]
             {
                 Level("Level26", "LEVEL 26", "The Dark Moon", Hard(3.9f, 1.72f, 3f), 2f,
@@ -248,15 +249,20 @@ namespace Game.EditorTools
                 Level("Level28", "LEVEL 28", "The repair docks", Hard(4.1f, 1.75f, 3f), 2f,
                     Level28Waves(cast, power, wingmen), Pay(4.4f, 9600), Built(4.8f, 2.45f)),
                 Level("Level29", "LEVEL 29", "The silent ring", Hard(4.2f, 1.76f, 3.05f), 2f,
-                    Level29Waves(cast, power, wingmen), Pay(4.5f, 9800), Built(4.95f, 2.5f))
+                    Level29Waves(cast, power, wingmen), Pay(4.5f, 9800), Built(4.95f, 2.5f)),
+                Level30(cast, goda, power, wingmen)
             };
             var skies = new Skies(display);
             Level26Scenery(levels[0], skies);
             Level27Scenery(levels[1], skies);
             Level28Scenery(levels[2], skies);
             Level29Scenery(levels[3], skies);
+            Level30Scenery(levels[4], skies);
             foreach (LevelDefinition level in levels) EditorUtility.SetDirty(level);
             catalog.levels = catalog.levels.Concat(levels).ToArray();
+            LevelDefinition bossTest = BossTest6(cast, goda, power, wingmen);
+            Level30Scenery(bossTest, skies);
+            catalog.bossTests = catalog.bossTests.Append(bossTest).ToArray();
             EditorUtility.SetDirty(catalog);
         }
 

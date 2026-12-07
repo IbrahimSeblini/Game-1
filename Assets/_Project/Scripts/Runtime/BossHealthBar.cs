@@ -26,7 +26,10 @@ namespace Game
             if (!enemy.TryGetComponent(out BossBrain brain)) return;
             _boss = brain;
             _shown = -1f;
-            title.text = $"{brain.Config.pilotName}  -  {brain.Config.machineName}";
+            // A boss with no machine name (Goda Goda, owner) shows his own name alone.
+            title.text = string.IsNullOrEmpty(brain.Config.machineName)
+                ? brain.Config.pilotName
+                : $"{brain.Config.pilotName}  -  {brain.Config.machineName}";
             panel.SetActive(true);
         }
 

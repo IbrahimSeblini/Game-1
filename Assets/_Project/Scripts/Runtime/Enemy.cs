@@ -22,10 +22,14 @@ namespace Game
         const int NeverShielded = -1000;
         int _shieldFrame = NeverShielded;
         IEnemyPart[] _parts;
+        IKnockOut _knockOut;
+        bool _knockOutFound;
 
         public EnemyConfig Config => config;
         public float ExplosionScale => explosionScale;
         public float HitPoints => _hitPoints;
+        /// <summary>Its health has run out (it may still be on screen for this frame).</summary>
+        public bool Defeated => _hitPoints <= Dead;
         public int MaxHitPoints { get; private set; }
         /// <summary>Health left, from 1 (untouched) to 0.</summary>
         public float Health01 => MaxHitPoints > 0 ? Mathf.Clamp01(_hitPoints / MaxHitPoints) : 0f;
@@ -83,6 +87,16 @@ namespace Game
             if (_hitPoints > Dead)
             {
                 Damaged?.Invoke();
+                return;
+            }
+            if (!_knockOutFound)
+            {
+                _knockOut = GetComponent<IKnockOut>();
+                _knockOutFound = true;
+            }
+            if (_knockOut != null && _knockOut.KnockOut())
+            {
+                _hitPoints = MaxHitPoints;
                 return;
             }
             _killed?.Invoke(this);

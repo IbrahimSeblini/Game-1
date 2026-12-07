@@ -1,0 +1,374 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2608b0d2ef16ff84b9f6ff67f898080a, type: 3}
+  m_Name: BossGodaAttacks
+  m_EditorClassIdentifier: Game.Runtime::Game.BossConfig
+  pilotName: AL-SAHN GODA GODA
+  machineName: 
+  entryHeight: 20
+  hoverHeight: 4
+  entrySpeed: 2.5
+  swayAmplitude: 1.2
+  swayFrequency: 0.45
+  parts: []
+  partsArmourCore: 0
+  partReward: {fileID: 0}
+  phaseReward: {fileID: 2705663095581434461, guid: 3122c2b7028d29144b4d166be8d531b7, type: 3}
+  bulletPrefab: {fileID: 6467879585101349375, guid: 6291b64944502c0409859173196eb53c, type: 3}
+  bulletDamage: 1
+  bulletPrewarm: 500
+  attackRate: 0.95
+  phaseChangePause: 1.4
+  phases:
+  - fromHealth: 1
+    maxPartsLeft: 0
+    moveScale: 1
+    shout: 
+    attacks:
+    - kind: 0
+      part: 0
+      count: 3
+      angle: 24
+      bulletSpeed: 4.8
+      volleys: 3
+      volleyGap: 0.4
+      muzzles:
+      - {x: -1.5416667, y: 0.7708334}
+      - {x: 1.5416667, y: 0.7708334}
+      telegraph: 0.5
+      pauseAfter: 0.5
+      summon: {fileID: 0}
+      duration: 0
+      overlap: 0
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0
+      echo: 0
+    - kind: 8
+      part: 0
+      count: 1
+      angle: 0
+      bulletSpeed: 0
+      volleys: 1
+      volleyGap: 0
+      muzzles: []
+      telegraph: 1
+      pauseAfter: 0.6
+      summon: {fileID: 0}
+      duration: 0
+      overlap: 0
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0
+      echo: 0
+    - kind: 1
+      part: 0
+      count: 16
+      angle: 11
+      bulletSpeed: 3.8
+      volleys: 2
+      volleyGap: 0.5
+      muzzles:
+      - {x: 0, y: -3.3916667}
+      telegraph: 0.5
+      pauseAfter: 0.6
+      summon: {fileID: 0}
+      duration: 0
+      overlap: 0
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0
+      echo: 0
+    - kind: 9
+      part: 0
+      count: 1
+      angle: 0
+      bulletSpeed: 0
+      volleys: 1
+      volleyGap: 0
+      muzzles: []
+      telegraph: 0.9
+      pauseAfter: 0.6
+      summon: {fileID: 0}
+      duration: 0
+      overlap: 0
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0
+      echo: 0
+    - kind: 0
+      part: 0
+      count: 5
+      angle: 50
+      bulletSpeed: 4.8
+      volleys: 2
+      volleyGap: 0.45
+      muzzles:
+      - {x: -2.775, y: 0.5395833}
+      - {x: -1.5416667, y: 0.7708334}
+      - {x: 1.5416667, y: 0.7708334}
+      - {x: 2.8520834, y: 0.5395833}
+      telegraph: 0.5
+      pauseAfter: 0.5
+      summon: {fileID: 0}
+      duration: 0
+      overlap: 0
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0
+      echo: 0
+    - kind: 8
+      part: 0
+      count: 1
+      angle: 0
+      bulletSpeed: 0
+      volleys: 1
+      volleyGap: 0
+      muzzles: []
+      telegraph: 1
+      pauseAfter: 0.8
+      summon: {fileID: 0}
+      duration: 0
+      overlap: 0
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0
+      echo: 0
+  - fromHealth: 0.66
+    maxPartsLeft: 0
+    moveScale: 1.15
+    shout: 'ROCKET HEADS!
+
+      SHOOT THEM DOWN!'
+    attacks:
+    - kind: 11
+      part: 0
+      count: 2
+      angle: 0
+      bulletSpeed: 0
+      volleys: 1
+      volleyGap: 0
+      muzzles: []
+      telegraph: 0.9
+      pauseAfter: 0
+      summon: {fileID: 0}
+      duration: 0
+      overlap: 1
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0
+      echo: 0
+    - kind: 0
+      part: 0
+      count: 3
+      angle: 24
+      bulletSpeed: 4.8
+      volleys: 3
+      volleyGap: 0.4
+      muzzles:
+      - {x: -1.5416667, y: 0.7708334}
+      - {x: 1.5416667, y: 0.7708334}
+      telegraph: 0.5
+      pauseAfter: 0.4
+      summon: {fileID: 0}
+      duration: 0
+      overlap: 0
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0
+      echo: 0
+    - kind: 10
+      part: 0
+      count: 2
+      angle: 0
+      bulletSpeed: 0
+      volleys: 1
+      volleyGap: 0
+      muzzles: []
+      telegraph: 1.1
+      pauseAfter: 0.6
+      summon: {fileID: 0}
+      duration: 0
+      overlap: 0
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0
+      echo: 0
+    - kind: 8
+      part: 0
+      count: 2
+      angle: 0
+      bulletSpeed: 0
+      volleys: 1
+      volleyGap: 0
+      muzzles: []
+      telegraph: 1
+      pauseAfter: 0.6
+      summon: {fileID: 0}
+      duration: 0
+      overlap: 0
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0
+      echo: 0
+    - kind: 1
+      part: 0
+      count: 18
+      angle: 12
+      bulletSpeed: 3.9
+      volleys: 2
+      volleyGap: 0.5
+      muzzles:
+      - {x: 0, y: -3.3916667}
+      telegraph: 0.5
+      pauseAfter: 0.6
+      summon: {fileID: 0}
+      duration: 0
+      overlap: 0
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0
+      echo: 0
+    - kind: 9
+      part: 0
+      count: 2
+      angle: 0
+      bulletSpeed: 0
+      volleys: 1
+      volleyGap: 0
+      muzzles: []
+      telegraph: 0.85
+      pauseAfter: 0.6
+      summon: {fileID: 0}
+      duration: 0
+      overlap: 0
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0
+      echo: 0
+  - fromHealth: 0.3
+    maxPartsLeft: 0
+    moveScale: 1.3
+    shout: 'AL-SAHN GODA GODA
+
+      IS ENRAGED!'
+    attacks:
+    - kind: 11
+      part: 0
+      count: 2
+      angle: 0
+      bulletSpeed: 0
+      volleys: 1
+      volleyGap: 0
+      muzzles: []
+      telegraph: 0.8
+      pauseAfter: 0
+      summon: {fileID: 0}
+      duration: 0
+      overlap: 1
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0
+      echo: 0
+    - kind: 8
+      part: 0
+      count: 2
+      angle: 0
+      bulletSpeed: 0
+      volleys: 1
+      volleyGap: 0
+      muzzles: []
+      telegraph: 0.95
+      pauseAfter: 0
+      summon: {fileID: 0}
+      duration: 0
+      overlap: 1
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0
+      echo: 0
+    - kind: 1
+      part: 0
+      count: 4
+      angle: 19
+      bulletSpeed: 4
+      volleys: 10
+      volleyGap: 0.24
+      muzzles:
+      - {x: 0, y: -3.3916667}
+      telegraph: 0.5
+      pauseAfter: 0.6
+      summon: {fileID: 0}
+      duration: 0
+      overlap: 0
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0
+      echo: 0
+    - kind: 10
+      part: 0
+      count: 2
+      angle: 0
+      bulletSpeed: 0
+      volleys: 1
+      volleyGap: 0
+      muzzles: []
+      telegraph: 1
+      pauseAfter: 0.5
+      summon: {fileID: 0}
+      duration: 0
+      overlap: 0
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0
+      echo: 0
+    - kind: 9
+      part: 0
+      count: 2
+      angle: 0
+      bulletSpeed: 0
+      volleys: 1
+      volleyGap: 0
+      muzzles: []
+      telegraph: 0.8
+      pauseAfter: 0.5
+      summon: {fileID: 0}
+      duration: 0
+      overlap: 0
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0
+      echo: 0
+    - kind: 0
+      part: 0
+      count: 5
+      angle: 50
+      bulletSpeed: 5
+      volleys: 3
+      volleyGap: 0.4
+      muzzles:
+      - {x: -2.775, y: 0.5395833}
+      - {x: -1.5416667, y: 0.7708334}
+      - {x: 1.5416667, y: 0.7708334}
+      - {x: 2.8520834, y: 0.5395833}
+      telegraph: 0.5
+      pauseAfter: 0.6
+      summon: {fileID: 0}
+      duration: 0
+      overlap: 0
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0
+      echo: 0
+  blasts: 26
+  blastArea: {x: 3.7, y: 3.7}
+  finalBlastScale: 6.5
