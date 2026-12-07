@@ -180,6 +180,8 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
     grows 2 new heads and the cycle goes on. Extra attacks of our own: to design in 10d.
 - Backgrounds (owner): the throne world closer than in Sector 5 and growing each level; more planets and clutter.
   The black Dark Moon fortress below (domes, launch tubes).
+- Under his body (owner's drawing 2): a light-blue base with black slits and a big red dome. His hands are open.
+- Shots red with a light core (owner). Moon: clean dark rock with blue fissures (owner: no skulls, no red lights).
 - Fleet (owner): 10 new UFO-disk enemies in Goda Goda's colours (names provisional, many foreshadow his tools):
   Bolt (swarm fodder, corkscrew path), Grabber (tethered claw that catches and holds the ship briefly), Driller
   (marks a line, rams, flies back to its post), Rocketeer (rocket that explodes in a marked ring near the ship),

@@ -491,6 +491,9 @@ Owner agreed; the concept files were deleted (2026-12-05).
   fists/drill stun and regrow; no art budget limit. Design in GDD.
 - Sheets in tools/staging/sector6: sheet_goda (G1-G4), sheet_grabber (G1-G16), sheet_driller (D1-D16),
   sheet_moon (M1-M4). 45 generations (Sector 6 so far: 45).
+- Owner: Grabber G1, Driller D1, shots red, moon M2 but cleaner (no skulls, no red tubes); boss: add the bottom
+  from drawing 2 (light-blue base with slits, red dome) and open hands. Redraws: sheet_goda_2 (G1-G4, from G1 +
+  drawing 2), sheet_moon_2 (M1-M4, from M2). 25 generations (Sector 6: 70).
 
-## Next: owner picks boss concept, Grabber, Driller, moon and the shot colour; then 10b (art + L26-27).
+## Next: owner picks from sheet_goda_2 and sheet_moon_2; then 10b (art + L26-27).
 Also pending: owner playtest of BOSS TEST 5 and the new upgrades; perf run when the PC is free.
