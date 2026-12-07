@@ -3,7 +3,6 @@ using UnityEditor;
 using UnityEngine;
 using static Game.EditorTools.LevelBuilder;
 using static Game.EditorTools.SectorOne;
-using Layer = Game.LevelDefinition.Layer;
 using Wave = Game.LevelDefinition.Wave;
 using Serpent = Game.EditorTools.SectorThree.Serpent;
 
@@ -192,76 +191,12 @@ namespace Game.EditorTools
                 Level("Level22", "LEVEL 22", "The saucer docks", Hard(3.55f, 1.64f, 2.5f), 2f,
                     Level22Waves(cast, power, wingmen), Pay(3.8f, 7400), Built(3.95f, 2.15f))
             };
-            var stars = new Stars(display);
-            Level21Scenery(levels[0], display, stars);
-            Level22Scenery(levels[1], display, stars);
+            var skies = new Skies(display);
+            Level21Scenery(levels[0], skies);
+            Level22Scenery(levels[1], skies);
             foreach (LevelDefinition level in levels) EditorUtility.SetDirty(level);
             catalog.levels = catalog.levels.Concat(levels).ToArray();
             EditorUtility.SetDirty(catalog);
-        }
-
-        // ------------------------------------------------------------------------------------------ scenery
-
-        // Everything behind is dimmed: the orange shots and the pink saucers must stay the brightest things.
-        static readonly Color ThroneTint = new(0.86f, 0.84f, 0.94f);
-        static readonly Color DockTint = new(0.4f, 0.38f, 0.46f);
-        static readonly Color BeaconTint = new(0.6f, 0.56f, 0.66f);
-        static readonly Color VioletNebula = new(0.5f, 0.35f, 0.85f);
-        static readonly Color GoldNebula = new(0.65f, 0.48f, 0.22f);
-        /// <summary>So slow that the throne world only creeps down a few units over a whole level.</summary>
-        const float ThroneDrift = 0.008f;
-
-        static Sprite Background(string name) => ProceduralArt.Load($"{Art}/Backgrounds/{name}.png");
-
-        /// <summary>The goal of the war, hanging far away: bigger each level (owner).</summary>
-        static Layer Throne(float x, float y, float scale) => new()
-        {
-            sprite = Background("throne_world"), start = new Vector2(x, y), speed = ThroneDrift, scale = scale,
-            tint = ThroneTint, sortingOrder = PlanetOrder, visibleFrom = 0f, visibleUntil = Forever, fadeTime = 1f
-        };
-
-        static void Level21Scenery(LevelDefinition level, DisplayConfig display, Stars stars)
-        {
-            Sprite dock = Background("frontier_dock"), beacon = Background("frontier_beacon");
-            level.layers = new[]
-            {
-                stars.Far, stars.Near,
-                Throne(3f, 6.2f, 0.58f),
-                Landmark(beacon, display, -5.6f, 12f, 0.9f, 1f, BeaconTint, LandmarkOrder),
-                Landmark(beacon, display, 5.4f, 60f, 0.9f, 1f, BeaconTint, LandmarkOrder),
-                Landmark(dock, display, -4.2f, 95f, 0.55f, 1.5f, DockTint, LandmarkOrder),
-                Landmark(beacon, display, -5f, 170f, 0.9f, 1f, BeaconTint, LandmarkOrder),
-                Landmark(dock, display, 4.6f, 220f, 0.55f, 1.1f, DockTint, LandmarkOrder)
-            };
-            level.clouds = new[]
-            {
-                Nebula(3, 0.2f, VioletNebula, 0f),
-                Nebula(2, 0.1f, GoldNebula, 80f)
-            };
-            level.sky = Sky("#0B0716", "#0D0718", "#080510");
-        }
-
-        /// <summary>Closer in: the throne world larger, and the saucer fleet's docks all round.</summary>
-        static void Level22Scenery(LevelDefinition level, DisplayConfig display, Stars stars)
-        {
-            Sprite dock = Background("frontier_dock"), beacon = Background("frontier_beacon");
-            level.layers = new[]
-            {
-                stars.Far, stars.Near,
-                Throne(-2.8f, 6.2f, 0.66f),
-                Landmark(dock, display, 4.4f, 5f, 0.6f, 1.8f, DockTint, LandmarkOrder),
-                Landmark(beacon, display, -5.2f, 40f, 0.9f, 1.1f, BeaconTint, LandmarkOrder),
-                Landmark(dock, display, -4.6f, 75f, 0.55f, 1.3f, DockTint, LandmarkOrder),
-                Landmark(dock, display, 3.6f, 140f, 0.5f, 2.2f, DockTint, LandmarkOrder),
-                Landmark(beacon, display, 5.6f, 180f, 0.9f, 1f, BeaconTint, LandmarkOrder),
-                Landmark(dock, display, -3.8f, 225f, 0.6f, 1.6f, DockTint, LandmarkOrder)
-            };
-            level.clouds = new[]
-            {
-                Nebula(2, 0.2f, VioletNebula, 0f),
-                Nebula(3, 0.12f, GoldNebula, 40f)
-            };
-            level.sky = Sky("#100820", "#0E0719", "#090510");
         }
 
         // ------------------------------------------------------------------------------------------ waves

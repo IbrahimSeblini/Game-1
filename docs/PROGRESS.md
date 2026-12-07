@@ -427,4 +427,10 @@ Owner agreed; the concept files were deleted (2026-12-05).
   LevelBuilder, picker layout. Picker tests updated to 22 levels (one was stale since 8c), not run.
 - Not checked: L21-22 by hand, gamepad, Sector 1-4 tests and bot.
 
-## Next: owner playtest of L21-22; then 9b (L23-24: Blinker, Hatcher, Probe, Bulwark, Orbiter, Gate).
+## Milestone 9a2 (richer Sector 5 backdrop; owner: "I want to see more stuff") — done
+- Owner playtest of L21-22: "the level is good". Added carrier, shipyards, jump gate, floating cities, emperor
+  monument, wreck, moons and drifting clutter (80 generations); a structure passes about every 15 s
+  (`SectorFiveScenery.cs`). Checked by captures at 6 moments. Deleted the unused boss_mireth_concept images (owner).
+- Frame rate with the new scenery: not measured yet (do it with 9b).
+
+## Next: 9b (L23-24: Blinker, Hatcher, Probe, Bulwark, Orbiter, Gate) — owner asked to continue.
