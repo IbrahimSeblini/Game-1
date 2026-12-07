@@ -37,6 +37,14 @@ namespace Game.EditorTools
 
         static readonly Color GodaRed = Hex("#FF3B3B");
 
+        /// <summary>
+        /// Where a limb rests: docked in its socket on his rim, its wrist (or the drill's collar) on the socket, pointing
+        /// out at <paramref name="angle"/> degrees; <paramref name="px"/> is from the socket to the limb's middle.
+        /// </summary>
+        static Vector2 Docked(float sx, float sy, float angle, float px) =>
+            OnGoda(sx, sy) + new Vector2(Mathf.Cos(angle * Mathf.Deg2Rad), Mathf.Sin(angle * Mathf.Deg2Rad)) *
+            (px * GodaScale / ProceduralArt.PixelsPerUnit);
+
         // ------------------------------------------------------------------------------------------ his parts
 
         /// <summary>
@@ -79,10 +87,11 @@ namespace Game.EditorTools
                 GameObject cuff = Child(arm, "Cuff", new Vector2(0f, 0.3f * GodaGrowth));
                 cuff.transform.localScale = new Vector3(GodaScale, GodaScale, 1f);
                 AddSprite(cuff, ProceduralArt.GodaCuff(), EnemyOrder - 1);
-                shoulder = Child(go, "Shoulder");
-                shoulder.transform.localScale = new Vector3(GodaScale, GodaScale, 1f);
-                AddSprite(shoulder, ProceduralArt.GodaShoulder(), EnemyOrder + 1);
             }
+            // Its socket on his body (owner: the limbs must look attached to him, not floating around him).
+            shoulder = Child(go, "Shoulder");
+            shoulder.transform.localScale = new Vector3(GodaScale, GodaScale, 1f);
+            AddSprite(shoulder, ProceduralArt.GodaShoulder(), EnemyOrder + 1);
 
             // The hand is turned by code; its picture below it carries the giant's scale.
             GameObject hand = Child(go, "Hand");
@@ -172,7 +181,7 @@ namespace Game.EditorTools
             GodaLimbConfig limb = Data<GodaLimbConfig>("GodaLimb", l =>
             {
                 l.limpSpeed = 7f; l.limpSpin = 400f; l.limpTint = new Color(0.45f, 0.45f, 0.55f, 1f); l.stunTime = 3.5f;
-                l.regrowTime = 0.6f; l.stunnedScale = 0.55f; l.idleSway = 0.14f; l.idleSpeed = 1.6f; l.turnHome = 360f;
+                l.regrowTime = 0.6f; l.stunnedScale = 0.55f; l.idleSway = 0.04f; l.idleSpeed = 1.6f; l.turnHome = 540f;
                 l.launchTime = 0.14f; l.launchStart = 0.3f; l.settleRate = 6f; l.settleSpeed = 2.5f; l.dockShare = 0.2f;
             });
             Sprite fist = SectorTwo.Picture("goda_fist");
@@ -189,36 +198,37 @@ namespace Game.EditorTools
             GodaArmsConfig arms = Data<GodaArmsConfig>("GodaArms", _ => { });
             arms.limbs = new[]
             {
-                new GodaArmsConfig.Limb { prefab = handTL, shoulder = OnGoda(48f, 48f), home = OnGoda(28f, 30f), restAngle = 135f },
-                new GodaArmsConfig.Limb { prefab = handTR, shoulder = OnGoda(112f, 48f), home = OnGoda(132f, 30f), restAngle = 45f },
-                new GodaArmsConfig.Limb { prefab = handBL, shoulder = OnGoda(47f, 98f), home = OnGoda(28f, 119f), restAngle = -135f },
-                // The drill has no arm: it docks by his lower right.
-                new GodaArmsConfig.Limb { prefab = drill, shoulder = OnGoda(113f, 98f), home = OnGoda(124f, 112f), restAngle = -45f, drill = true }
+                // Docked on his rim (owner): the wrist on the socket, the hand reaching out from it.
+                new GodaArmsConfig.Limb { prefab = handTL, shoulder = OnGoda(48f, 48f), home = Docked(48f, 48f, 135f, 19f), restAngle = 135f },
+                new GodaArmsConfig.Limb { prefab = handTR, shoulder = OnGoda(112f, 48f), home = Docked(112f, 48f, 45f, 19f), restAngle = 45f },
+                new GodaArmsConfig.Limb { prefab = handBL, shoulder = OnGoda(47f, 98f), home = Docked(47f, 98f, -135f, 19f), restAngle = -135f },
+                // The drill has no arm: it sits in its socket by the collar and leaves it to fly (owner).
+                new GodaArmsConfig.Limb { prefab = drill, shoulder = OnGoda(113f, 98f), home = Docked(113f, 98f, -45f, 15f), restAngle = -45f, drill = true }
             };
             EditorUtility.SetDirty(arms);
             GodaGrabConfig grab = Data<GodaGrabConfig>("GodaGrab", g =>
             {
                 g.lockTime = 0.35f; g.pullBack = 0.8f; g.shootSpeed = 20f; g.reach = 24f; g.catchRadius = 0.7f; g.damage = 1;
                 g.squeezeTime = 0.6f; g.shake = 0.08f; g.lift = 0.6f; g.throwDistance = 4.5f; g.throwTime = 0.5f;
-                g.reelSpeed = 12f; g.stagger = 0.6f; g.bounds = new Vector2(7.5f, 13.5f);
+                g.reelSpeed = 19f; g.stagger = 0.4f; g.bounds = new Vector2(7.5f, 13.5f);
             });
             GodaPierceConfig pierce = Data<GodaPierceConfig>("GodaPierce", p =>
             {
                 p.lockTime = 0.3f; p.pullBack = 1f; p.rushSpeed = 24f; p.reach = 26f; p.bounds = new Vector2(7.5f, 13.5f);
-                p.stuckTime = 0.35f; p.returnSpeed = 11f; p.returnBend = 0.45f; p.waitForDrill = 3f;
+                p.stuckTime = 0.2f; p.returnSpeed = 17f; p.returnBend = 0.45f; p.waitForDrill = 3f;
             });
             GodaClapConfig clap = Data<GodaClapConfig>("GodaClap", k =>
             {
-                k.sideX = 6.2f; k.gatherSpeed = 16f; k.trackSpeed = 5f; k.lockTime = 0.35f; k.lowest = -11f;
+                k.sideX = 6.2f; k.gatherSpeed = 21f; k.trackSpeed = 5f; k.lockTime = 0.35f; k.lowest = -11f;
                 k.slamSpeed = 16f; k.hitRadius = 1f; k.damage = 1; k.shots = 10; k.shotSpeed = 4f; k.shotDamage = 1;
-                k.rest = 0.3f; k.returnSpeed = 13f; k.waitForHands = 2f;
+                k.rest = 0.15f; k.returnSpeed = 19f; k.waitForHands = 2f;
             });
             clap.bulletPrefab = c.Bullet;
             EditorUtility.SetDirty(clap);
             Sprite headA = SectorTwo.Picture("goda_head_a"), headB = SectorTwo.Picture("goda_head_b");
             GodaHeadsConfig headsConfig = Data<GodaHeadsConfig>("GodaHeads", h =>
             {
-                h.shake = 0.05f; h.launchGap = 0.35f; h.regrowDelay = 5f; h.regrowTime = 1.2f;
+                h.shake = 0.05f; h.launchGap = 0.3f; h.regrowDelay = 3.5f; h.regrowTime = 1.1f;
             });
             headsConfig.rocket = HeadRocketPrefab(headA);
             EditorUtility.SetDirty(headsConfig);
@@ -310,7 +320,7 @@ namespace Game.EditorTools
                 b.partsArmourCore = false;
                 b.bulletPrefab = c.Bullet; b.bulletDamage = 1; b.bulletPrewarm = 500; b.phaseChangePause = 1.4f;
                 // Times level 30's fire rate (3.1): a little faster than Blaki (2.95 x 0.95).
-                b.attackRate = 0.95f;
+                b.attackRate = 1.2f;
                 b.blasts = 26; b.blastArea = new Vector2(3.7f, 3.7f); b.finalBlastScale = 6.5f;
                 b.phases = new[]
                 {
@@ -319,34 +329,34 @@ namespace Game.EditorTools
                         fromHealth = 1f, moveScale = 1f, attacks = new[]
                         {
                             Fan(3, 24f, 4.8f, 3, 0.4f, 0.5f, BandLights),
-                            Grab(1, 1f, 0.6f),
+                            Grab(1, 0.8f, 0.25f),
                             Ring(16, 11f, 3.8f, 2, 0.5f, 0.6f),
-                            Pierce(1, 0.9f, 0.6f),
+                            Pierce(1, 0.75f, 0.25f),
                             Fan(5, 50f, 4.8f, 2, 0.45f, 0.5f, AllBandLights),
-                            Grab(1, 1f, 0.8f)
+                            Grab(1, 0.8f, 0.3f)
                         }
                     },
                     new BossConfig.Phase
                     {
                         fromHealth = 0.66f, moveScale = 1.15f, shout = "ROCKET HEADS!\nSHOOT THEM DOWN!", attacks = new[]
                         {
-                            Heads(0.9f),
+                            Heads(0.8f),
                             Fan(3, 24f, 4.8f, 3, 0.4f, 0.4f, BandLights),
-                            Clap(1.1f, 0.6f),
-                            Grab(2, 1f, 0.6f),
+                            Clap(0.9f, 0.25f),
+                            Grab(2, 0.8f, 0.25f),
                             Ring(18, 12f, 3.9f, 2, 0.5f, 0.6f),
-                            Pierce(2, 0.85f, 0.6f)
+                            Pierce(2, 0.7f, 0.25f)
                         }
                     },
                     new BossConfig.Phase
                     {
                         fromHealth = 0.3f, moveScale = 1.3f, shout = "AL-SAHN GODA GODA\nIS ENRAGED!", attacks = new[]
                         {
-                            Heads(0.8f),
-                            Grab(2, 0.95f, 0f, true),
+                            Heads(0.7f),
+                            Grab(2, 0.75f, 0f, true),
                             Ring(4, 19f, 4f, 10, 0.24f, 0.6f),
-                            Clap(1f, 0.5f),
-                            Pierce(2, 0.8f, 0.5f),
+                            Clap(0.8f, 0.2f),
+                            Pierce(2, 0.65f, 0.2f),
                             Fan(5, 50f, 5f, 3, 0.4f, 0.6f, AllBandLights)
                         }
                     }

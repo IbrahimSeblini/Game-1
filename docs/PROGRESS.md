@@ -552,6 +552,10 @@ Owner agreed; the concept files were deleted (2026-12-05).
 - Tests: 42 EditMode (before the health change), 20 SectorSix PlayMode (7 new Goda), 2 LevelPicker pass. Bot test
   FAILS: L27 died once (244 s), and L30's fleet part has fewer bullets than L29 (25.7 vs 29.4). Not tuned (owner
   asked to stop testing). Not checked: perf, by hand, gamepad. Art is placeholder (cut from concept G3) until 10e.
+- Owner round 2: hands and drill now dock in sockets on his rim (wrist/collar on the socket, almost no sway);
+  a hand's empty socket stays on his body while it is out. Faster: attack rate 0.95 -> 1.2, shorter warnings
+  (grab 0.8, drill 0.7, clap 0.9 s) and pauses, faster reel-back (19), drill back (17), heads regrow after 3.5 s.
+  Only the 7 Goda tests rerun (pass); bot not rerun (owner: no long tests), so his fight length is not measured.
 - Unused file left: Art/Sprites/goda_arm.png (old stretched arm); not deleted, not committed (ask owner).
 
 ## Next: owner playtests BOSS TEST 6 / level 30; then 10e (final Goda art, wings flapping).
