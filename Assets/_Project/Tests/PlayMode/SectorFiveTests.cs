@@ -7,7 +7,7 @@ using UnityEngine.TestTools;
 
 namespace Game.Tests.PlayMode
 {
-    /// <summary>The Sector 5 saucers: the Raptor's attack runs, the Beamer's laser and the Tractor's pull.</summary>
+    /// <summary>The Sector 5 saucers: attack runs, laser, tractor pull, orbiting drones, laser gate, brood.</summary>
     public class SectorFiveTests
     {
         PlayerHealth _player;
@@ -98,6 +98,82 @@ namespace Game.Tests.PlayMode
             Assert.Less(raptor.transform.position.x, 8f);
             yield return WaitUntil(() => _spawner.Alive.Count == 0, 8f);
             Assert.AreEqual(0, _spawner.Alive.Count, "it flies off at the end of the run");
+        }
+
+        int Count(string name) => _spawner.Alive.Count(e => e.name.StartsWith(name + "("));
+
+        static void Destroy(Enemy enemy) => enemy.TakeDamage(enemy.HitPoints, enemy.transform.position);
+
+        [UnityTest]
+        public IEnumerator Orbiter_IsCircledByDrones_ThatFlyOffDownwardsWhenItDies()
+        {
+            _player.transform.position = new Vector3(6f, -11f, 0f);
+            Enemy orbiter = Spawn("EnemyOrbiter", 0f, 8f);
+            var guard = orbiter.GetComponent<OrbitGuard>();
+            Assert.AreEqual(guard.Config.drones, guard.Guards);
+            yield return new WaitForSeconds(0.5f);
+            Enemy[] drones = _spawner.Alive.Where(e => e != orbiter).ToArray();
+            foreach (Enemy drone in drones)
+                Assert.AreEqual(guard.Config.radius,
+                    Vector2.Distance(drone.transform.position, orbiter.transform.position), 0.2f);
+
+            Destroy(drones[0]);
+            Assert.AreEqual(guard.Config.drones - 1, guard.Guards);
+            Destroy(orbiter);
+            float[] heights = drones.Skip(1).Select(d => d.transform.position.y).ToArray();
+            yield return new WaitForSeconds(0.5f);
+            for (int i = 0; i < heights.Length; i++)
+                Assert.Less(drones[i + 1].transform.position.y, heights[i], "each drone leaves downwards");
+            yield return WaitUntil(() => _spawner.Alive.Count == 0, 10f);
+            Assert.AreEqual(0, _spawner.Alive.Count, "none is left to keep the level from ending");
+        }
+
+        [UnityTest]
+        public IEnumerator Gate_WarmsUpThenItsFenceHurts_AndFallsWithEitherSaucer()
+        {
+            _player.transform.position = new Vector3(6f, -11f, 0f);
+            Enemy left = Spawn("EnemyGate", -3f, 6f);
+            var gate = left.GetComponent<GateFence>();
+            Enemy right = gate.Partner;
+            Assert.IsNotNull(right);
+            Assert.IsFalse(gate.FenceUp, "it only flickers at first");
+            yield return WaitUntil(() => gate.FenceUp, 3f);
+            Assert.IsTrue(gate.FenceUp);
+            Assert.AreEqual(left.transform.position.y, right.transform.position.y, 0.05f, "they sink level");
+
+            int health = _player.Current;
+            _player.Invulnerable = false;
+            _player.transform.position = left.transform.position + new Vector3(gate.Config.gap / 2f, -0.1f, 0f);
+            yield return new WaitForSeconds(0.2f);
+            Assert.Less(_player.Current, health);
+            _player.Invulnerable = true;
+
+            Destroy(right);
+            yield return null;
+            Assert.IsFalse(gate.FenceUp);
+        }
+
+        [UnityTest]
+        public IEnumerator Hatcher_BreaksIntoThreeDisklets()
+        {
+            _player.transform.position = new Vector3(6f, -11f, 0f);
+            Enemy hatcher = Spawn("EnemyHatcher", 0f, 8f);
+            yield return null;
+            Destroy(hatcher);
+            yield return null;
+            Assert.AreEqual(3, Count("EnemyDisklet"));
+        }
+
+        [UnityTest]
+        public IEnumerator Blinker_AppearsAndFiresAFullRing()
+        {
+            _player.transform.position = new Vector3(0f, -11f, 0f);
+            Enemy blinker = Spawn("EnemyBlinker", 0f, 8f);
+            var blink = blinker.GetComponent<PhantomBlink>();
+            Assert.IsFalse(blink.IsSolid, "only a glint at first");
+            yield return WaitUntil(() => Hostile().Length > 0, 5f);
+            Assert.AreEqual(blink.Config.shards, Hostile().Length);
+            Assert.IsTrue(Hostile().Any(b => b.Velocity.y > 0f) && Hostile().Any(b => b.Velocity.y < 0f), "all round");
         }
 
         [UnityTest]

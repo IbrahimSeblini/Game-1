@@ -154,13 +154,12 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
   ones (lasers). Every Sector 5 enemy comes out of his hangar holes during the fight. Boss on Opus.
 - Fleet (owner): 10 small saucer-themed enemies, pink hulls, purple lines, red cores; shots orange.
 - Backgrounds (owner): the violet-gold throne world far away, a little bigger each level and sector from here on;
-  frontier docks, beacons, nebula.
-- Fleet (names provisional): Disklet (swarm fodder), Raptor (owner: fast dogfighter that makes strafing
-  attack runs and fires as it passes, in pairs or trios), Beamer (warns, then a short laser straight down), Tractor
-  (tractor beam pulls the ship toward it), Blinker (teleports to a marked spot, fires a ring, 3 times), Bulwark (shield
-  dome over nearby allies until it is shot down), Hatcher (breaks into Disklets), Orbiter (drones orbit it, blocking
-  shots), Probe (locks on, then dashes at the ship), Gate pair (two saucers with a laser fence between them).
-  Saucer convoys follow the snake paths.
+  lots of fleet structures, moons, floating cities and orbital clutter (owner: more to see), nebula.
+- Fleet (names provisional): Disklet (swarm fodder), Raptor (owner: dogfighter on attack runs, firing as it passes),
+  Beamer (marks a line, then a laser), Tractor (a cone drags the ship toward it), Blinker (jumps to a marked spot and
+  fires a ring, 3 times), Hatcher (breaks into 3 Disklets), Probe (locks on, then dashes), Bulwark (dome over nearby
+  saucers until shot down), Orbiter (4 drones circle it and take the shots), Gate (two saucers sinking together with a
+  laser fence; destroy either). Saucer convoys follow snake paths.
 - New ideas by level: L21 Disklet + Raptor + convoys, L22 Beamer + Tractor, L23 Blinker + Hatcher + Probe,
   L24 Bulwark + Orbiter + Gate, L25 everything + Admiral Blaki.
 - Milestones: 9a art sample, then art + L21-22, 9b L23-24, 9c L25 + Blaki, 9d final boss art.

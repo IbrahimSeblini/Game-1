@@ -41,6 +41,8 @@ namespace Game.Tests.PlayMode
         const float HitCost = 1000f, NearCost = 25f, NearDistance = 1f;
         const float HomeHeight = -7f, HomeWeight = 1f, AimWeight = 2f, AimReach = 4f, PickupWeight = 3f;
         const float EdgeMargin = 1.5f, EdgeWeight = 5f, AimClearance = 1.5f, PlanStep = 1f / 30f;
+        // A laser fence is seen as a row of small dots.
+        const float FenceStep = 0.4f, FenceRadius = 0.25f;
         static readonly Vector2 WholeScreen = new(24f, 32f);
         static readonly Vector2[] KeyboardDirections = MakeDirections(8, 1f);
         static readonly Vector2[] AnyDirection = MakeDirections(16, 1f, 0.5f);
@@ -216,6 +218,23 @@ namespace Game.Tests.PlayMode
                     Position = (Vector2)enemy.transform.position + body.offset, Velocity = VelocityOf(enemy.transform),
                     Radius = body.radius
                 });
+            }
+            GatherFences();
+        }
+
+        /// <summary>Gate fences, marked while they warm up and burning after.</summary>
+        void GatherFences()
+        {
+            foreach (Enemy enemy in _spawner.Alive)
+            {
+                if (!enemy.TryGetComponent(out GateFence gate) || gate.Partner == null) continue;
+                Vector2 velocity = VelocityOf(enemy.transform);
+                for (float x = FenceStep; x < gate.Config.gap; x += FenceStep)
+                    _threats.Add(new Threat
+                    {
+                        Position = (Vector2)enemy.transform.position + new Vector2(x, 0f), Velocity = velocity,
+                        Radius = FenceRadius
+                    });
             }
         }
 

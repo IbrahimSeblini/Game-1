@@ -433,4 +433,16 @@ Owner agreed; the concept files were deleted (2026-12-05).
   (`SectorFiveScenery.cs`). Checked by captures at 6 moments. Deleted the unused boss_mireth_concept images (owner).
 - Frame rate with the new scenery: not measured yet (do it with 9b).
 
-## Next: 9b (L23-24: Blinker, Hatcher, Probe, Bulwark, Orbiter, Gate) — owner asked to continue.
+## Milestone 9b (levels 23-24) — done, awaiting playtest
+- L23 "The wreck fields": Probe, Blinker, Hatcher. L24 "The admiral's anchorage": Gate, Bulwark, Orbiter. All 10
+  saucers are now in (names provisional). New: GateFence (warned laser fence; Autopilot avoids it), OrbitGuard +
+  OrbitDrone. Reused: PhantomBlink, SplitOnDeath, DiverMovement, ShieldAura. Throne world 0.74 / 0.82.
+- Shared code: EnemySpawner prewarms gate partners and orbit drones (older sector tests not run, owner: no need).
+- Bot: wins all 8 runs of L21-24 (3-6 of 8 health). Bullets on screen L21 21.1, L22 17.3, L23 20.3, L24 24.8: only
+  the known L21->L22 rule fails (L21-22 left as the owner approved them).
+- Tests: 37 EditMode, 7 Sector 5 PlayMode pass. Picker tests updated to 24 levels, not run.
+- Perf at 2560x1440: still NOT confirmed (L23 950, L24 1308 average FPS: the 144 Hz lock did not hold, probably the
+  game window was not in front). Stalls of 22-42 ms, no GC, no pool growth. Measure with the PC left alone.
+- Not checked: L23-24 by hand, gamepad.
+
+## Next: owner playtest of L23-24; then 9c (L25 + Admiral Blaki, on Opus; concept B1) and 9d (final boss art).

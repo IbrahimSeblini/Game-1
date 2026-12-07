@@ -142,5 +142,61 @@ namespace Game.EditorTools
                 s.Near(s.Shipyard, -4.4f, 256f, 0.85f, 1.5f),
                 s.Near(s.Dock, 4f, 272f, 0.9f, 1.4f)
             });
+
+        /// <summary>Where an older fleet died: broken saucers everywhere, a dead gate, moons crowding in.</summary>
+        static void Level23Scenery(LevelDefinition level, Skies s) =>
+            s.Apply(level, new Vector2(2.6f, 6.2f), 0.74f, 11, Sky("#12081C", "#150818", "#0C050E"), new[]
+            {
+                s.Far(s.Moons[3], -5f, -70f, 0.13f, 1.05f),
+                s.Far(s.CityA, 4.6f, 40f, 0.32f, 1.35f),
+                s.Far(s.Moons[1], -4.6f, 80f, 0.2f, 0.7f),
+                s.Far(s.Moons[0], 5f, 150f, 0.16f, 0.9f),
+                s.Far(s.CityB, -4.4f, 195f, 0.32f, 1.35f),
+                s.Near(s.Wreck, -4.2f, -14f, 0.85f, 1.7f),
+                s.Near(s.Wreck, 3.8f, 6f, 0.8f, 1.2f),
+                s.Near(s.Beacon, -5.4f, 20f, 0.9f, 1f),
+                s.Near(s.Monument, 4f, 34f, 0.7f, 2f),
+                s.Near(s.Wreck, -3.2f, 52f, 0.7f, 2.4f),
+                s.Near(s.Gate, 3.6f, 74f, 0.75f, 1.6f),
+                s.Near(s.Shipyard, -4.2f, 92f, 0.85f, 1.6f),
+                s.Near(s.Wreck, 4.4f, 108f, 0.85f, 1.5f),
+                s.Near(s.Carrier, -2.6f, 122f, 0.6f, 2f),
+                s.Near(s.Beacon, 5.4f, 150f, 0.9f, 1f),
+                s.Near(s.Wreck, 3.4f, 162f, 0.75f, 2f),
+                s.Near(s.Monument, -3.8f, 180f, 0.7f, 1.8f),
+                s.Near(s.Dock, 4.4f, 196f, 0.9f, 1.4f),
+                s.Near(s.Wreck, -4.4f, 212f, 0.85f, 1.3f),
+                s.Near(s.Gate, -3.2f, 232f, 0.75f, 2f),
+                s.Near(s.Wreck, 3.6f, 250f, 0.8f, 1.8f),
+                s.Near(s.Beacon, -5.2f, 268f, 0.9f, 1f)
+            });
+
+        /// <summary>The admiral's home port: carriers at anchor, yards, cities, the throne world looming.</summary>
+        static void Level24Scenery(LevelDefinition level, Skies s) =>
+            s.Apply(level, new Vector2(-2.4f, 6.4f), 0.82f, 12, Sky("#170A24", "#150920", "#0D0614"), new[]
+            {
+                s.Far(s.Moons[2], 5.2f, -75f, 0.13f, 1.1f),
+                s.Far(s.CityB, -4.4f, -20f, 0.32f, 1.5f),
+                s.Far(s.CityA, 4.4f, 70f, 0.32f, 1.5f),
+                s.Far(s.Moons[3], -5.2f, 120f, 0.18f, 0.7f),
+                s.Far(s.CityB, 4.2f, 180f, 0.32f, 1.4f),
+                s.Near(s.Carrier, 2.8f, -20f, 0.6f, 2.1f),
+                s.Near(s.Dock, -4.4f, 8f, 0.9f, 1.6f),
+                s.Near(s.Beacon, 5.4f, 22f, 0.9f, 1.1f),
+                s.Near(s.Shipyard, -3.8f, 36f, 0.85f, 1.9f),
+                s.Near(s.Carrier, -2.8f, 56f, 0.6f, 1.6f),
+                s.Near(s.Dock, 4.6f, 80f, 0.9f, 1.5f),
+                s.Near(s.Monument, -3.8f, 96f, 0.7f, 2.2f),
+                s.Near(s.Shipyard, 4f, 112f, 0.85f, 1.7f),
+                s.Near(s.Gate, -3.4f, 130f, 0.75f, 1.9f),
+                s.Near(s.Carrier, 2.4f, 146f, 0.55f, 2.4f),
+                s.Near(s.Beacon, -5.6f, 176f, 0.9f, 1.1f),
+                s.Near(s.Dock, -4.2f, 188f, 0.9f, 1.7f),
+                s.Near(s.Monument, 3.8f, 204f, 0.7f, 2.3f),
+                s.Near(s.Shipyard, -4f, 220f, 0.85f, 1.6f),
+                s.Near(s.Carrier, -2.4f, 236f, 0.6f, 1.9f),
+                s.Near(s.Gate, 3.6f, 258f, 0.75f, 2.1f),
+                s.Near(s.Dock, 4.2f, 274f, 0.9f, 1.4f)
+            });
     }
 }

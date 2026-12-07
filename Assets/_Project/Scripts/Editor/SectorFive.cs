@@ -10,7 +10,7 @@ namespace Game.EditorTools
 {
     /// <summary>
     /// Sector 5, Zharuun's frontier: Admiral Blaki's saucer fleet (owner: UFO disks, pink as in his drawing) with the
-    /// Empire's throne world far away, bigger each level. Shots are orange. Levels 21 and 22 so far.
+    /// Empire's throne world far away, bigger each level. Shots are orange. Levels 21 to 24 so far.
     /// </summary>
     public static partial class SectorFive
     {
@@ -20,34 +20,46 @@ namespace Game.EditorTools
         public struct Cast
         {
             public Enemy Disklet, Beamer, Tractor;
+            public Enemy Blinker, Hatcher, Probe, Bulwark, Orbiter, Gate;
             /// <summary>The same fighter on its three attack runs.</summary>
             public Enemy RaptorStrafe, RaptorDive, RaptorLoop;
             public Serpent Arc, Hook, Low, Zig;
             public Bullet Bullet;
 
-            public static Cast Build(Bullet shot) => new()
+            public static Cast Build(Bullet shot)
             {
-                Bullet = shot,
-                Disklet = DiskletPrefab(shot),
-                Beamer = BeamerPrefab(),
-                Tractor = TractorPrefab(shot),
-                // Attack runs are written coming in on the left; a wave on the right half mirrors them.
-                RaptorStrafe = RaptorPrefab("Strafe", shot, P(-9.2f, 12f), P(-3f, 9f), P(1.5f, 3.5f), P(4.5f, 0f),
-                    P(5.5f, 4f), P(9.2f, 9f)),
-                RaptorDive = RaptorPrefab("Dive", shot, P(-4f, 15f), P(-3.5f, 8f), P(-1.5f, 2f), P(2f, -2f), P(5.5f, 0f),
-                    P(9.2f, 6f)),
-                RaptorLoop = RaptorPrefab("Loop", shot, P(-9.2f, 5f), P(-2f, 5.5f), P(3f, 8.5f), P(0.5f, 12f),
-                    P(-3.5f, 9f), P(-1f, 4f), P(9.2f, 1.5f)),
-                // Saucer convoys: wide arcs high up, then two paths through the ship's own space.
-                Arc = Convoy("SaucerArc", shot, P(-9.2f, 11f), P(-2f, 11.5f), P(4f, 8f), P(2f, 4f), P(-3f, 4.5f),
-                    P(-4f, 9f), P(0f, 13f), P(9.2f, 12f)),
-                Hook = Convoy("SaucerHook", shot, P(-3f, 14.4f), P(-4f, 8f), P(-1f, 3f), P(3.5f, 2f), P(4.5f, 6f),
-                    P(1f, 8f), P(-9.2f, 7f)),
-                Low = Convoy("SaucerLow", shot, P(-9.2f, 2f), P(-4.5f, -1f), P(-1.5f, -6f), P(2f, -8f), P(5f, -5f),
-                    P(9.2f, 0f)),
-                Zig = Convoy("SaucerZig", shot, P(5f, 14.4f), P(-5f, 10f), P(5f, 5.5f), P(-5f, 1f), P(5f, -3.5f),
-                    P(-9.2f, -8f))
-            };
+                // The Hatcher breaks into Disklets, so they come first.
+                Enemy disklet = DiskletPrefab(shot);
+                return new Cast
+                {
+                    Bullet = shot,
+                    Disklet = disklet,
+                    Blinker = BlinkerPrefab(shot),
+                    Hatcher = HatcherPrefab(shot, disklet),
+                    Probe = ProbePrefab(),
+                    Bulwark = BulwarkPrefab(shot),
+                    Orbiter = OrbiterPrefab(shot),
+                    Gate = GatePrefab(shot),
+                    Beamer = BeamerPrefab(),
+                    Tractor = TractorPrefab(shot),
+                    // Attack runs are written coming in on the left; a wave on the right half mirrors them.
+                    RaptorStrafe = RaptorPrefab("Strafe", shot, P(-9.2f, 12f), P(-3f, 9f), P(1.5f, 3.5f), P(4.5f, 0f),
+                        P(5.5f, 4f), P(9.2f, 9f)),
+                    RaptorDive = RaptorPrefab("Dive", shot, P(-4f, 15f), P(-3.5f, 8f), P(-1.5f, 2f), P(2f, -2f), P(5.5f, 0f),
+                        P(9.2f, 6f)),
+                    RaptorLoop = RaptorPrefab("Loop", shot, P(-9.2f, 5f), P(-2f, 5.5f), P(3f, 8.5f), P(0.5f, 12f),
+                        P(-3.5f, 9f), P(-1f, 4f), P(9.2f, 1.5f)),
+                    // Saucer convoys: wide arcs high up, then two paths through the ship's own space.
+                    Arc = Convoy("SaucerArc", shot, P(-9.2f, 11f), P(-2f, 11.5f), P(4f, 8f), P(2f, 4f), P(-3f, 4.5f),
+                        P(-4f, 9f), P(0f, 13f), P(9.2f, 12f)),
+                    Hook = Convoy("SaucerHook", shot, P(-3f, 14.4f), P(-4f, 8f), P(-1f, 3f), P(3.5f, 2f), P(4.5f, 6f),
+                        P(1f, 8f), P(-9.2f, 7f)),
+                    Low = Convoy("SaucerLow", shot, P(-9.2f, 2f), P(-4.5f, -1f), P(-1.5f, -6f), P(2f, -8f), P(5f, -5f),
+                        P(9.2f, 0f)),
+                    Zig = Convoy("SaucerZig", shot, P(5f, 14.4f), P(-5f, 10f), P(5f, 5.5f), P(-5f, 1f), P(5f, -3.5f),
+                        P(-9.2f, -8f))
+                };
+            }
         }
 
         static Vector2 P(float x, float y) => SectorThree.P(x, y);
@@ -180,7 +192,7 @@ namespace Game.EditorTools
 
         // ------------------------------------------------------------------------------------------ levels
 
-        /// <summary>Adds levels 21 and 22 after Sector 4's in the catalog.</summary>
+        /// <summary>Adds levels 21 to 24 after Sector 4's in the catalog.</summary>
         public static void Build(DisplayConfig display, LevelCatalog catalog, Cast cast, SectorOne.Cast items)
         {
             Pickup power = items.Power, wingmen = items.Wingmen;
@@ -189,11 +201,17 @@ namespace Game.EditorTools
                 Level("Level21", "LEVEL 21", "The frontier of Zharuun", Hard(3.5f, 1.63f, 2.5f), 2f,
                     Level21Waves(cast, power, wingmen), Pay(3.7f, 7200), Built(3.8f, 2.1f)),
                 Level("Level22", "LEVEL 22", "The saucer docks", Hard(3.55f, 1.64f, 2.5f), 2f,
-                    Level22Waves(cast, power, wingmen), Pay(3.8f, 7400), Built(3.95f, 2.15f))
+                    Level22Waves(cast, power, wingmen), Pay(3.8f, 7400), Built(3.95f, 2.15f)),
+                Level("Level23", "LEVEL 23", "The wreck fields", Hard(3.65f, 1.67f, 2.8f), 2f,
+                    Level23Waves(cast, power, wingmen), Pay(3.9f, 7600), Built(4.1f, 2.2f)),
+                Level("Level24", "LEVEL 24", "The admiral's anchorage", Hard(3.75f, 1.7f, 2.95f), 2f,
+                    Level24Waves(cast, power, wingmen), Pay(4f, 7800), Built(4.25f, 2.25f))
             };
             var skies = new Skies(display);
             Level21Scenery(levels[0], skies);
             Level22Scenery(levels[1], skies);
+            Level23Scenery(levels[2], skies);
+            Level24Scenery(levels[3], skies);
             foreach (LevelDefinition level in levels) EditorUtility.SetDirty(level);
             catalog.levels = catalog.levels.Concat(levels).ToArray();
             EditorUtility.SetDirty(catalog);

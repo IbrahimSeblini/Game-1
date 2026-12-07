@@ -19,11 +19,11 @@ namespace Game.Tests.EditMode
         const int SectorOneLevels = 5;
 
         [Test]
-        public void Catalog_HasTwentyTwoLevels_EachFinishedSectorEndingWithItsBoss()
+        public void Catalog_HasTwentyFourLevels_EachFinishedSectorEndingWithItsBoss()
         {
             LevelCatalog catalog = Catalog();
-            // Sector 5 has levels 21 and 22 so far; its boss comes with level 25.
-            Assert.AreEqual(22, catalog.Count);
+            // Sector 5 has levels 21 to 24 so far; its boss comes with level 25.
+            Assert.AreEqual(24, catalog.Count);
             Assert.IsTrue(catalog.levels.All(l => l != null));
             string[] bosses = { "CAPTAIN GRAX", "SKARVO", "RUVANE", "QUEEN MIRETH" };
             for (int sector = 0; sector < bosses.Length; sector++)
@@ -367,6 +367,30 @@ namespace Game.Tests.EditMode
                 Assert.GreaterOrEqual(convoys.Length, 10, level.title);
                 Assert.AreEqual(4, convoys.Select(w => w.enemy).Distinct().Count(), $"{level.title}: every path");
             }
+
+            // Ten kinds of saucer in all (owner), each level bringing new ones.
+            Assert.IsNotNull(added.Single(e => e.name == "EnemyBlinker").GetComponent<PhantomBlink>());
+            Assert.IsNotNull(added.Single(e => e.name == "EnemyProbe").GetComponent<DiverMovement>());
+            Assert.IsNotNull(added.Single(e => e.name == "EnemyBulwark").GetComponent<ShieldAura>());
+            var brood = added.Single(e => e.name == "EnemyHatcher").GetComponent<SplitOnDeath>().Config;
+            Assert.AreEqual("EnemyDisklet", brood.piece.name);
+            Assert.AreEqual(3, brood.count);
+            var orbit = added.Single(e => e.name == "EnemyOrbiter").GetComponent<OrbitGuard>().Config;
+            Assert.IsNotNull(orbit.drone.GetComponent<OrbitDrone>());
+            var gate = added.Single(e => e.name == "EnemyGate").GetComponent<GateFence>().Config;
+            Assert.Greater(gate.warmUp, 0.5f, "the fence is shown before it burns");
+            Assert.IsNull(gate.partner.GetComponent<GateFence>(), "one fence per pair");
+            var seen = new System.Collections.Generic.HashSet<Enemy>();
+            foreach (LevelDefinition level in sector)
+            {
+                int before = seen.Count;
+                seen.UnionWith(level.waves.Select(w => w.enemy));
+                Assert.Greater(seen.Count, before, $"{level.title} adds something new");
+            }
+
+            // Gates are placed from their left saucer: the right one must be on screen too.
+            foreach (LevelDefinition level in sector)
+                Assert.IsTrue(level.waves.Where(w => w.enemy.name == "EnemyGate").All(w => w.x <= 0f), level.title);
 
             // The planet of the final boss is in the sky, bigger each level (owner).
             float[] throne = sector.Select(l => l.layers.Single(x => x.sprite.name == "throne_world").scale).ToArray();
