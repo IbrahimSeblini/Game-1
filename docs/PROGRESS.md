@@ -477,4 +477,9 @@ Owner agreed; the concept files were deleted (2026-12-05).
 - SaucerShot only (all saucers and Blaki): hitbox radius 0.15 -> 0.12, sprite 20 -> 16 px. 38 EditMode, 9 Sector 5
   PlayMode pass. Not rerun: the bot.
 
-## Next: owner playtest of the new upgrades and BOSS TEST 5; then 9d (final Blaki art).
+## 9d (final Blaki art) — waiting for the owner's pick
+- Three 512 px redraws of B1: tools/staging/blaki/sheet_final.png (F1-F3; Claude suggests F3). 75 generations
+  (Sector 5: 355). Not in the game yet: after the pick, redo the positions in SectorFiveBoss (core, guns, cannons,
+  hangars, rim ports, antenna), outline, scale; then tests, captures, perf.
+
+## Next: owner picks F1, F2 or F3; also playtest the new upgrades and BOSS TEST 5.
