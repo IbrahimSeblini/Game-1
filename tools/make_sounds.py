@@ -179,3 +179,19 @@ def boss_tune():
 
 
 save("Music", "boss_loop", boss_tune())
+
+
+def shield_block():
+    """A bright ping over a falling hum: the ship's shield taking a hit."""
+    count = int(0.42 * RATE)
+    out, hum, ping = [], 0.0, 0.0
+    for i in range(count):
+        t = i / count
+        hum += (330 - 150 * t) / RATE
+        ping += 1560 / RATE
+        wobble = 1 + 0.25 * math.sin(math.tau * 18 * i / RATE)
+        out.append((triangle(hum) * 0.5 * wobble + math.sin(ping * math.tau) * 0.35 * (1 - t) ** 6) * (1 - t) ** 1.5)
+    return out
+
+
+save("SFX", "shield_block", shield_block())

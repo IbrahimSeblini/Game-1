@@ -23,6 +23,8 @@ namespace Game
         public Sound pickup;
         public Sound powerDown;
         public Sound starLance;
+        [Tooltip("The Energy shield takes a hit.")]
+        public Sound shieldBlock;
         public Sound music;
         [Tooltip("Replaces the music while a boss is in play.")]
         public Sound bossMusic;

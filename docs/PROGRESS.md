@@ -461,4 +461,16 @@ Owner agreed; the concept files were deleted (2026-12-05).
 - Perf: NOT measured (lock not held; the run ended with no boss alive, so the fight was not captured).
 - Not checked: Blaki by hand, picker with 30 buttons, gamepad.
 
-## Next: owner playtest of BOSS TEST 5 (Blaki) and L23-25; then ease Blaki if needed; then 9d (final Blaki art).
+## Milestone 9e (owner: Blaki is good; 5 new hangar upgrades, one buys shields) — done
+- One per tab, so each tab has 5 cards (cards 104 px tall, 110 apart): Power guard (Weapon), Energy shield (Hull),
+  Field repairs (Systems), Wide strike (Star Lance), Rapid wingmen (Wingmen). Enum values appended (saves safe).
+- Energy shield: PlayerHealth.Shields; a blocked hit costs no health or power, raises Blocked (not Damaged) and
+  gives the usual short safe time. ShieldBubble shows one honeycomb ring per shield, a burst per block; "SHIELD!"
+  callout and a synthesized sound. Callouts also for "POWER HELD!" and field repairs.
+- Hybrid difficulty: shields count 1 health point each, field repairs 0.5 (BalanceConfig), Wide strike joins the
+  Lance weight.
+- Shared code (ship parts; nothing changes until the upgrades are bought): older sector tests not run (owner).
+- Tests: 38 EditMode, 15 Upgrade (5 new) and 5 Hangar PlayMode pass.
+- Not checked: perf (one small sprite object added); gamepad in the hangar's 5th card; the new upgrades by hand.
+
+## Next: owner playtest of the new upgrades and BOSS TEST 5; then 9d (final Blaki art).

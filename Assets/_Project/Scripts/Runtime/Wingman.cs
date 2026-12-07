@@ -14,13 +14,16 @@ namespace Game
         float _cooldown;
 
         public float DamageScale { get; set; } = 1f;
+        public float FireRateScale { get; set; } = 1f;
+
+        float Interval => 1f / (config.shotsPerSecond * Mathf.Max(0.1f, FireRateScale));
 
         public void Join(Transform leader, Vector2 offset)
         {
             _leader = leader;
             _offset = offset;
             transform.position = leader.position;
-            _cooldown = 1f / config.shotsPerSecond;
+            _cooldown = Interval;
             gameObject.SetActive(true);
         }
 
@@ -33,7 +36,7 @@ namespace Game
 
             _cooldown -= Time.deltaTime;
             if (_cooldown > 0f) return;
-            _cooldown = Mathf.Max(0f, _cooldown + 1f / config.shotsPerSecond);
+            _cooldown = Mathf.Max(0f, _cooldown + Interval);
             _pool ??= pools.For(config.bulletPrefab);
             Bullet bullet = _pool.Get(transform.position + Vector3.up * config.muzzleOffset);
             bullet.transform.rotation = Quaternion.identity;

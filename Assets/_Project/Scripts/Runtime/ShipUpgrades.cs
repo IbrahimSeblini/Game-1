@@ -21,6 +21,7 @@ namespace Game
         [SerializeField] StarLance lance;
         [SerializeField] Wingmen wingmen;
         [SerializeField] WingmanRecall recall;
+        [SerializeField] PickupCollector collector;
 
         public UpgradeCatalog Catalog => catalog;
 
@@ -34,22 +35,27 @@ namespace Game
             weapon.FireRateScale = 1f + Value(UpgradeStat.FireRate);
             weapon.CriticalChance = Value(UpgradeStat.CriticalShots);
             power.ExtraLevels = Count(UpgradeStat.Overdrive);
+            power.Guards = Count(UpgradeStat.PowerGuard);
 
             health.SetArmour(Count(UpgradeStat.Armour));
             health.ExtraRecovery = Value(UpgradeStat.ShockAbsorbers);
             repair.Interval = Value(UpgradeStat.SelfRepair);
             health.LastStands = Count(UpgradeStat.LastStand);
+            health.Shields = Count(UpgradeStat.Shield);
 
             movement.SpeedScale = 1f + Value(UpgradeStat.Thrusters);
             magnet.Radius = Value(UpgradeStat.ItemMagnet);
             gold.Multiplier = 1f + Value(UpgradeStat.Salvage);
+            collector.Repairs = Count(UpgradeStat.FieldRepairs);
 
             meter.ChargeScale = 1f + Value(UpgradeStat.LanceCharge);
             lance.ExtraDuration = Value(UpgradeStat.LanceDuration);
             lance.DamageScale = 1f + Value(UpgradeStat.LanceVoltage);
+            lance.WidthScale = 1f + Value(UpgradeStat.LanceWidth);
 
             wingmen.DamageScale = 1f + Value(UpgradeStat.WingmanGuns);
             wingmen.Armour = Count(UpgradeStat.WingmanArmour);
+            wingmen.FireRateScale = 1f + Value(UpgradeStat.WingmanFireRate);
             recall.Delay = Value(UpgradeStat.RecallBeacon);
         }
 

@@ -32,5 +32,9 @@ namespace Game
         [Min(0)] public float selfRepairPoints = 1f;
         [Tooltip("Health points per second of extra safe time after a hit.")]
         [Min(0)] public float recoveryPointsPerSecond = 1f;
+        [Tooltip("Each Energy shield counts as this many health points.")]
+        [Min(0)] public float shieldPoints = 1f;
+        [Tooltip("Each Field repair counts as this many health points (it needs a spare item to work).")]
+        [Min(0)] public float fieldRepairPoints = 0.5f;
     }
 }

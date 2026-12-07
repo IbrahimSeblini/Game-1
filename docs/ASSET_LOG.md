@@ -98,3 +98,5 @@ Every asset that ships in the game. Placeholders are marked and get replaced.
 | Art/VFX/glow_blinker, warning_gate, beam_gate_00-05 | Scripts/Editor/ProceduralArt.cs (code-drawn) | Blinker arrival glint, laser gate warning and fence | 2026-12-07 | Own work |
 | Art/Sprites/boss_blaki_concept.png | Sector 5 sample candidate B1 (owner pick), drawn at 4.1x until the final art (9d) | Admiral Blaki's saucer flagship, concept | 2026-12-07 | PixelLab ToS (subscription) |
 | Art/VFX/tractor_cone_blaki, glow_antenna, glow_cannon_blaki, glow_core_BossBlaki | Scripts/Editor/ProceduralArt.cs (code-drawn) | Blaki's tractor cone, antenna light, cannon and core glows | 2026-12-07 | Own work |
+| Art/VFX/player_shield.png | Scripts/Editor/ProceduralArt.cs (code-drawn) | Energy shield honeycomb dome around Saqrion | 2026-12-07 | Own work |
+| Audio/SFX/shield_block.wav | tools/make_sounds.py (synthesized) | stand-in sound for the Energy shield taking a hit | 2026-12-07 | Own work |

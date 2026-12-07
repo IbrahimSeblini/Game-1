@@ -16,7 +16,8 @@ namespace Game
             float extras = Value(UpgradeStat.Overdrive) * balance.overdriveWeight +
                            hotStart * balance.hotStartWeight +
                            (Value(UpgradeStat.Escort) > 0f ? balance.escortWeight : 0f) +
-                           (Value(UpgradeStat.LanceVoltage) + Value(UpgradeStat.LanceCharge)) * balance.lanceWeight;
+                           (Value(UpgradeStat.LanceVoltage) + Value(UpgradeStat.LanceCharge) +
+                            Value(UpgradeStat.LanceWidth)) * balance.lanceWeight;
             return guns * (1f + extras);
         }
 
@@ -26,6 +27,8 @@ namespace Game
             float Value(UpgradeStat stat) => catalog.Value(stat, levelOf(stat));
 
             float points = baseHealth + Value(UpgradeStat.Armour) + Value(UpgradeStat.LastStand) +
+                           Value(UpgradeStat.Shield) * balance.shieldPoints +
+                           Value(UpgradeStat.FieldRepairs) * balance.fieldRepairPoints +
                            (Value(UpgradeStat.SelfRepair) > 0f ? balance.selfRepairPoints : 0f) +
                            Value(UpgradeStat.ShockAbsorbers) * balance.recoveryPointsPerSecond;
             return points / Math.Max(1, baseHealth);

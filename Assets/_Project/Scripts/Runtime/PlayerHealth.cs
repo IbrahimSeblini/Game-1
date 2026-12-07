@@ -5,7 +5,8 @@ namespace Game
 {
     /// <summary>
     /// Health bar rules: bullets and collisions cost health, then a short recovery during which nothing hurts.
-    /// Upgrades add health points, lengthen the recovery and turn deadly hits into near misses (Last stand).
+    /// Upgrades add health points, lengthen the recovery, turn deadly hits into near misses (Last stand) and add
+    /// shields that take whole hits (Energy shield).
     /// </summary>
     public class PlayerHealth : MonoBehaviour
     {
@@ -24,6 +25,8 @@ namespace Game
         public float ExtraRecovery { get; set; }
         /// <summary>Hits left this level that would destroy the ship but leave it at 1 health instead.</summary>
         public int LastStands { get; set; }
+        /// <summary>Hits left this level that the shield takes instead of the hull (Energy shield upgrade).</summary>
+        public int Shields { get; set; }
 
         /// <summary>Set after the level is won, and by tests and the performance probe.</summary>
         public bool Invulnerable { get; set; }
@@ -36,6 +39,8 @@ namespace Game
         public event Action Died;
         /// <summary>A Last stand saved the ship (raised after Damaged).</summary>
         public event Action Rescued;
+        /// <summary>The shield took a hit: no health or power lost (Damaged is not raised).</summary>
+        public event Action Blocked;
 
         void Awake()
         {
@@ -79,6 +84,14 @@ namespace Game
         public void TakeDamage(int amount)
         {
             if (!CanBeHurt || amount <= 0) return;
+            if (Shields > 0)
+            {
+                // The usual short recovery, so one burst of bullets can't strip every shield at once.
+                Shields--;
+                _recovery = RecoveryTime;
+                Blocked?.Invoke();
+                return;
+            }
             bool rescued = amount >= Current && LastStands > 0;
             if (rescued) LastStands--;
             Current = rescued ? 1 : Mathf.Max(0, Current - amount);

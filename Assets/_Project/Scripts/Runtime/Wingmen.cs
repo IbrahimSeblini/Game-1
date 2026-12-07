@@ -20,6 +20,8 @@ namespace Game
         public int Armour { get; set; }
         /// <summary>Multiplies their damage (Wingman guns upgrade).</summary>
         public float DamageScale { get; set; } = 1f;
+        /// <summary>Multiplies their rate of fire (Wingman fire rate upgrade).</summary>
+        public float FireRateScale { get; set; } = 1f;
 
         /// <summary>True when they join, false when they leave.</summary>
         public event Action<bool> Changed;
@@ -54,6 +56,7 @@ namespace Game
             for (int i = 0; i < craft.Length; i++)
             {
                 craft[i].DamageScale = DamageScale;
+                craft[i].FireRateScale = FireRateScale;
                 craft[i].Join(transform, config.offsets[i % config.offsets.Length]);
             }
             Changed?.Invoke(true);

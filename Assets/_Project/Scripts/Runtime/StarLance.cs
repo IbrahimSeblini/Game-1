@@ -32,7 +32,10 @@ namespace Game
         public float ExtraDuration { get; set; }
         /// <summary>Multiplies the damage (High voltage upgrade).</summary>
         public float DamageScale { get; set; } = 1f;
+        /// <summary>Multiplies the column's width (Wide strike upgrade).</summary>
+        public float WidthScale { get; set; } = 1f;
         public float Duration => config.duration + ExtraDuration;
+        public float Width => config.width * WidthScale;
 
         public event Action Activated;
 
@@ -64,6 +67,8 @@ namespace Game
             _tick = 0f;
             meter.Locked = true;
             health.Shielded = true;
+            Vector3 scale = column.transform.localScale;
+            column.transform.localScale = new Vector3(WidthScale, scale.y, scale.z);
             column.SetActive(true);
             shake.Shake(config.shake);
             Activated?.Invoke();
@@ -99,7 +104,7 @@ namespace Game
             float bottom = transform.position.y + config.noseOffset;
             var centre = new Vector2(transform.position.x, bottom + WholeScreen.y / 2f);
             filter.layerMask = enemies;
-            Physics2D.OverlapBox(centre, new Vector2(config.width, WholeScreen.y), 0f, filter, _found);
+            Physics2D.OverlapBox(centre, new Vector2(Width, WholeScreen.y), 0f, filter, _found);
             foreach (Collider2D found in _found)
                 if (found.TryGetComponent(out Enemy enemy) && enemy.gameObject.activeSelf)
                     enemy.TakeDamage(config.damagePerTick * DamageScale, found.transform.position, pierce: true);

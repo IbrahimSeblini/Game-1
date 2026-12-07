@@ -29,7 +29,7 @@ namespace Game.Tests.PlayMode
             Object.FindObjectsByType<UpgradeCard>().Where(c => c.gameObject.activeInHierarchy).ToArray();
 
         [UnityTest]
-        public IEnumerator EveryTab_ShowsItsFourUpgrades()
+        public IEnumerator EveryTab_ShowsItsFiveUpgrades()
         {
             yield return Open();
             UpgradeCatalog catalog = Resources.FindObjectsOfTypeAll<UpgradeCatalog>().First();
@@ -37,8 +37,17 @@ namespace Game.Tests.PlayMode
             {
                 _hangar.Select(tab);
                 UpgradeCard[] cards = Cards();
-                Assert.AreEqual(4, cards.Length);
+                Assert.AreEqual(5, cards.Length);
                 Assert.IsTrue(cards.All(c => c.Upgrade.category == catalog.categories[tab].category));
+                // The cards fit between the tagline and the Play button without touching (top to bottom).
+                cards = cards.OrderByDescending(c => ((RectTransform)c.transform).anchoredPosition.y).ToArray();
+                for (int i = 1; i < cards.Length; i++)
+                {
+                    var above = (RectTransform)cards[i - 1].transform;
+                    var below = (RectTransform)cards[i].transform;
+                    Assert.Greater(above.anchoredPosition.y - below.anchoredPosition.y, below.sizeDelta.y,
+                        $"tab {tab}: cards {i} and {i + 1} overlap");
+                }
             }
         }
 

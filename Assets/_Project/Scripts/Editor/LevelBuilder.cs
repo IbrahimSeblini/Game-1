@@ -243,6 +243,7 @@ namespace Game.EditorTools
             bank.pickup = Sound("SFX/pickup", 0.6f);
             bank.powerDown = Sound("SFX/power_down", 0.5f);
             bank.starLance = Sound("SFX/star_lance", 0.7f);
+            bank.shieldBlock = Sound("SFX/shield_block", 0.6f);
             bank.music = Sound("Music/level1_loop", 0.35f);
             bank.bossMusic = Sound("Music/boss_loop", 0.35f);
         }
@@ -320,6 +321,7 @@ namespace Game.EditorTools
             Set(player.AddComponent<DamageBlink>(), ("health", health), ("config", playerConfig),
                 ("renderers", blinking.ToArray()));
             Set(player.AddComponent<ShipBank>(), ("visual", body.transform));
+            ShieldDome(player, health);
             Set(player.AddComponent<DropShadow>(), ("source", body), ("shadow", shadow));
 
             // ---- Level
@@ -370,7 +372,7 @@ namespace Game.EditorTools
             Set(recall, ("wingmen", wingmen), ("health", health));
             Set(player.AddComponent<ShipUpgrades>(), ("catalog", upgrades), ("weapon", gun), ("power", power),
                 ("health", health), ("repair", repair), ("movement", movement), ("magnet", magnet), ("gold", gold),
-                ("meter", meter), ("lance", lance), ("wingmen", wingmen), ("recall", recall));
+                ("meter", meter), ("lance", lance), ("wingmen", wingmen), ("recall", recall), ("collector", collector));
             Set(collector, ("config", pickupConfig), ("health", health), ("power", power), ("wingmen", wingmen),
                 ("meter", meter));
             Set(new GameObject("WaveRewards").AddComponent<WaveRewards>(), ("director", director), ("spawner", spawner),
@@ -452,6 +454,30 @@ namespace Game.EditorTools
             go.transform.SetParent(parent.transform, false);
             go.transform.localPosition = position;
             return go;
+        }
+
+        /// <summary>
+        /// The Energy shield around the ship: up to three rings (one per shield left, each a little larger and fainter)
+        /// and a burst for each blocked hit. Hidden until the upgrade is bought.
+        /// </summary>
+        static void ShieldDome(GameObject player, PlayerHealth health)
+        {
+            const float radius = 1.55f, ringStep = 0.1f;
+            float[] alphas = { 0.95f, 0.6f, 0.4f };
+            Sprite dome = ProceduralArt.PlayerShield(radius);
+            var shield = Child(player, "Shield", new Vector2(0f, 0.08f));
+            var layers = new SpriteRenderer[alphas.Length];
+            for (int i = 0; i < layers.Length; i++)
+            {
+                GameObject ring = Child(shield, $"Ring{i + 1}");
+                ring.transform.localScale = Vector3.one * (1f + i * ringStep);
+                layers[i] = AddSprite(ring, dome, PlayerOrder + 3);
+                layers[i].color = new Color(1f, 1f, 1f, alphas[i]);
+                layers[i].enabled = false;
+            }
+            SpriteRenderer burst = AddSprite(Child(shield, "Burst"), dome, EffectOrder);
+            burst.enabled = false;
+            Set(shield.AddComponent<ShieldBubble>(), ("health", health), ("layers", layers), ("burst", burst));
         }
 
         /// <summary>The Star Lance: a flickering lightning column from the ship's nose, hidden until fired.</summary>

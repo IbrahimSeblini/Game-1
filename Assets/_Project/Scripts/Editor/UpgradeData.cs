@@ -6,7 +6,7 @@ using Category = Game.UpgradeCatalog.Category;
 namespace Game.EditorTools
 {
     /// <summary>
-    /// The hangar's 20 upgrades (Saqrion only; ally ships come later) and the gold rules. Balancing data: existing
+    /// The hangar's 25 upgrades, five per tab (Saqrion only; ally ships come later) and the gold rules. Balancing data: existing
     /// assets keep hand-tuned values unless the "reset balance data" build is used.
     /// Prices: a first clear of Sector 1 pays about 13,000 gold, enough for most first levels; everything costs about
     /// 160,000, meant to last the whole game (later sectors pay more per kill).
@@ -62,6 +62,8 @@ namespace Game.EditorTools
                     "{0:0%} of shots", new[] { 0.05f, 0.1f, 0.15f, 0.2f }, new[] { 500, 1500, 3500, 7000 }),
                 U(UpgradeStat.Overdrive, weapon, "Overdrive", "Power items push the guns past level 5.",
                     "top power +{0:0}", new[] { 1f, 2f }, new[] { 3000, 9000 }),
+                U(UpgradeStat.PowerGuard, weapon, "Power guard", "Some hits don't cost the guns any power.",
+                    "{0:0} per level", new[] { 1f, 2f, 3f }, new[] { 1500, 4500, 10000 }),
 
                 // Hull
                 U(UpgradeStat.Armour, hull, "Armour plating", "More health points.", "+{0:0} health",
@@ -72,6 +74,8 @@ namespace Game.EditorTools
                     "every {0:0} s", new[] { 45f, 35f, 25f }, new[] { 1000, 3000, 7000 }),
                 U(UpgradeStat.LastStand, hull, "Last stand", "Survive a deadly hit with 1 health left.",
                     "{0:0} per level", new[] { 1f, 2f }, new[] { 2500, 8000 }),
+                U(UpgradeStat.Shield, hull, "Energy shield", "Blocks whole hits: no health or power lost.",
+                    "{0:0} per level", new[] { 1f, 2f, 3f }, new[] { 1200, 4000, 9000 }),
 
                 // Systems
                 U(UpgradeStat.Thrusters, systems, "Thrusters", "Fly a little faster (keys and gamepad).",
@@ -82,6 +86,8 @@ namespace Game.EditorTools
                     new[] { 2f, 3f }, new[] { 1500, 5000 }),
                 U(UpgradeStat.Salvage, systems, "Salvage", "More gold from enemies and wins.", "+{0:0%} gold",
                     new[] { 0.1f, 0.2f, 0.35f }, new[] { 800, 2500, 6000 }),
+                U(UpgradeStat.FieldRepairs, systems, "Field repairs", "Spare items mend 1 health when hurt.",
+                    "{0:0} per level", new[] { 2f, 4f, 6f }, new[] { 1000, 3000, 7000 }),
 
                 // Star Lance
                 U(UpgradeStat.LanceCharge, lance, "Capacitor", "Kills charge the Star Lance faster.",
@@ -92,6 +98,8 @@ namespace Game.EditorTools
                     new[] { 0.3f, 0.6f, 1f }, new[] { 500, 1500, 4000 }),
                 U(UpgradeStat.PreCharge, lance, "Pre-charge", "Start every level with the Lance charged.",
                     "{0:0%} charged", new[] { 0.5f, 1f }, new[] { 1200, 4000 }),
+                U(UpgradeStat.LanceWidth, lance, "Wide strike", "A wider lightning column.", "+{0:0%} width",
+                    new[] { 0.25f, 0.5f, 0.8f }, new[] { 600, 1800, 4500 }),
 
                 // Wingmen
                 U(UpgradeStat.WingmanGuns, wing, "Wingman guns", "Wingmen hit harder.", "+{0:0%} damage",
@@ -101,7 +109,9 @@ namespace Game.EditorTools
                 U(UpgradeStat.Escort, wing, "Escort", "Every level starts with your wingmen.", "on",
                     new[] { 1f }, new[] { 3000 }),
                 U(UpgradeStat.RecallBeacon, wing, "Recall beacon", "Lost wingmen fly back in after a while.",
-                    "back in {0:0} s", new[] { 40f, 25f }, new[] { 2000, 6000 })
+                    "back in {0:0} s", new[] { 40f, 25f }, new[] { 2000, 6000 }),
+                U(UpgradeStat.WingmanFireRate, wing, "Rapid wingmen", "Wingmen fire faster.", "+{0:0%} fire rate",
+                    new[] { 0.25f, 0.5f, 0.8f }, new[] { 500, 1500, 4000 })
             };
         }
     }

@@ -76,6 +76,9 @@ namespace Game.Tests.PlayMode
             Assert.AreEqual(Top(UpgradeStat.LastStand), _health.LastStands);
             Assert.AreEqual(1.2f + Top(UpgradeStat.ShockAbsorbers), _health.RecoveryTime, 0.001f);
             Assert.AreEqual(Top(UpgradeStat.SelfRepair), Part<HullRepair>().Interval);
+            Assert.AreEqual(Top(UpgradeStat.Shield), _health.Shields);
+            Assert.AreEqual(Top(UpgradeStat.PowerGuard), Part<PowerLevel>().Guards);
+            Assert.AreEqual(Top(UpgradeStat.FieldRepairs), Part<PickupCollector>().Repairs);
 
             var weapon = Part<PlayerWeapon>();
             Assert.AreEqual(1f + Top(UpgradeStat.BeamDamage), weapon.DamageScale, 0.001f);
@@ -93,11 +96,13 @@ namespace Game.Tests.PlayMode
             Assert.AreEqual(Top(UpgradeStat.PreCharge), Part<SpecialMeter>().Charge, 0.001f);
             Assert.AreEqual(1.6f + Top(UpgradeStat.LanceDuration), Part<StarLance>().Duration, 0.001f);
             Assert.AreEqual(1f + Top(UpgradeStat.LanceVoltage), Part<StarLance>().DamageScale, 0.001f);
+            Assert.AreEqual(1f + Top(UpgradeStat.LanceWidth), Part<StarLance>().WidthScale, 0.001f);
 
             var wingmen = Part<Wingmen>();
             Assert.IsTrue(wingmen.Active, "Escort: the level starts with wingmen");
             Assert.AreEqual(Top(UpgradeStat.WingmanArmour), wingmen.Armour);
             Assert.AreEqual(1f + Top(UpgradeStat.WingmanGuns), wingmen.DamageScale, 0.001f);
+            Assert.AreEqual(1f + Top(UpgradeStat.WingmanFireRate), wingmen.FireRateScale, 0.001f);
             Assert.AreEqual(Top(UpgradeStat.RecallBeacon), Part<WingmanRecall>().Delay);
 
             // The gauges make room for the extra pips.
@@ -167,6 +172,110 @@ namespace Game.Tests.PlayMode
             yield return WaitUntil(() => !_health.IsRecovering, 3f);
             _health.TakeDamage(99);
             Assert.IsTrue(_health.IsDead, "only one per level");
+        }
+
+        [UnityTest]
+        public IEnumerator EnergyShield_TakesWholeHits_ThenTheHullDoes()
+        {
+            yield return LoadLevel();
+            var power = Part<PowerLevel>();
+            power.Raise();
+            _health.Shields = 2;
+            int blocked = 0;
+            _health.Blocked += () => blocked++;
+            var rings = _ship.GetComponentInChildren<ShieldBubble>().GetComponentsInChildren<SpriteRenderer>()
+                .Where(r => r.name.StartsWith("Ring")).ToArray();
+            yield return null;
+            Assert.AreEqual(2, rings.Count(r => r.enabled), "one ring per shield");
+
+            _health.TakeDamage(3);
+            Assert.AreEqual(_health.Max, _health.Current, "no health lost");
+            Assert.AreEqual(2, power.Current, "no power lost");
+            Assert.AreEqual(1, _health.Shields);
+            Assert.AreEqual(1, blocked);
+            Assert.IsTrue(_health.IsRecovering, "a short safe time after the shield takes a hit");
+            yield return null;
+            Assert.AreEqual(1, rings.Count(r => r.enabled));
+
+            yield return WaitUntil(() => !_health.IsRecovering, 3f);
+            _health.TakeDamage(1);
+            yield return WaitUntil(() => !_health.IsRecovering, 3f);
+            Assert.AreEqual(0, _health.Shields);
+            Assert.AreEqual(_health.Max, _health.Current, "the second shield took the second hit");
+            yield return null;
+            Assert.AreEqual(0, rings.Count(r => r.enabled), "no shield left, no ring");
+
+            _health.TakeDamage(1);
+            Assert.AreEqual(_health.Max - 1, _health.Current, "then the hull takes hits again");
+        }
+
+        [UnityTest]
+        public IEnumerator PowerGuard_KeepsThePowerThroughAHit()
+        {
+            yield return LoadLevel();
+            var power = Part<PowerLevel>();
+            power.Raise();
+            power.Raise();
+            power.Guards = 1;
+            _health.TakeDamage(1);
+            Assert.AreEqual(3, power.Current, "the guard holds");
+            Assert.AreEqual(_health.Max - 1, _health.Current, "the hull still takes the hit");
+
+            yield return WaitUntil(() => !_health.IsRecovering, 3f);
+            _health.TakeDamage(1);
+            Assert.AreEqual(2, power.Current, "the guard is spent");
+        }
+
+        [UnityTest]
+        public IEnumerator FieldRepairs_SpareItemsMendTheHull()
+        {
+            yield return LoadLevel();
+            var collector = Part<PickupCollector>();
+            var meter = Part<SpecialMeter>();
+            collector.Repairs = 1;
+            _health.TakeDamage(2);
+            Part<Wingmen>().Summon(); // after the hit, which would send them away
+
+            collector.Collect(PickupKind.Wingmen); // spare: wingmen already fly
+            Assert.AreEqual(_health.Max - 1, _health.Current, "a spare item mends 1 health");
+            Assert.AreEqual(0f, meter.Charge, "instead of charging the Star Lance");
+            Assert.AreEqual(0, collector.Repairs);
+
+            collector.Collect(PickupKind.Wingmen);
+            Assert.AreEqual(_health.Max - 1, _health.Current, "repairs spent");
+            Assert.Greater(meter.Charge, 0f, "spare items charge the Lance again");
+        }
+
+        [UnityTest]
+        public IEnumerator WideStrike_WidensTheColumnAndWhatItHits()
+        {
+            yield return LoadLevel();
+            var lance = Part<StarLance>();
+            lance.WidthScale = 1.8f;
+            Assert.AreEqual(lance.Config.width * 1.8f, lance.Width, 0.001f);
+            Part<SpecialMeter>().Add(1f);
+            Assert.IsTrue(lance.Activate());
+            Assert.AreEqual(1.8f, _ship.transform.Find("StarLance").localScale.x, 0.001f, "the lightning looks wider");
+        }
+
+        [UnityTest]
+        public IEnumerator WingmanRapidFire_FiresMoreShots()
+        {
+            yield return LoadLevel();
+            var wingmen = Part<Wingmen>();
+            Part<PlayerWeapon>().enabled = false;
+            int Shots() => Object.FindObjectsByType<Bullet>().Count(b => !b.Hostile && b.gameObject.activeSelf);
+
+            wingmen.Summon();
+            yield return new WaitForSeconds(1f);
+            int normal = Shots();
+            wingmen.Dismiss();
+            yield return WaitUntil(() => Shots() == 0, 3f);
+
+            wingmen.FireRateScale = 2f;
+            wingmen.Summon();
+            yield return new WaitForSeconds(1f);
+            Assert.Greater(Shots(), normal, "twice the rate, more shots in the air");
         }
 
         [UnityTest]

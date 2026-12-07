@@ -459,6 +459,53 @@ namespace Game.EditorTools
             }, "VFX");
         }
 
+        /// <summary>
+        /// Saqrion's Energy shield: a honeycomb dome in cyan, clear in the middle so the ship reads through it,
+        /// brightening towards a white-gold rim, with a highlight on the upper left. <paramref name="radius"/> in
+        /// world units.
+        /// </summary>
+        public static Sprite PlayerShield(float radius)
+        {
+            int size = Mathf.CeilToInt(radius * PixelsPerUnit) * 2;
+            float half = size / 2f;
+            const float cell = 9f;
+            Color cyan = Hex("#5FE6FF"), deep = Hex("#2A8CFF"), rim = Hex("#FFF4C8");
+            return Paint("player_shield", size, size, (x, y) =>
+            {
+                float r = Mathf.Sqrt(x * x + y * y) / half;
+                if (r > 1f) return Color.clear;
+                float edge = (1f - r) * half;
+                // Rim: two pixels of white-gold, then a cyan band.
+                if (edge < 2f) return new Color(rim.r, rim.g, rim.b, 0.95f);
+                if (edge < 4f) return new Color(cyan.r, cyan.g, cyan.b, 0.8f);
+
+                // Honeycomb, pressed flatter towards the rim like a dome seen from above.
+                float bend = 1f + 0.6f * r * r;
+                float hx = x * bend, hy = y * bend;
+                float q = (0.57735f * hx - hy / 3f) / cell, s = 2f / 3f * hy / cell;
+                float cq = Mathf.Round(q), cs = Mathf.Round(s), cr = Mathf.Round(-q - s);
+                float dq = Mathf.Abs(cq - q), ds = Mathf.Abs(cs - s), dr = Mathf.Abs(cr + q + s);
+                if (dq > ds && dq > dr) cq = -cs - cr;
+                else if (ds > dr) cs = -cq - cr;
+                float ox = hx - cell * 1.73205f * (cq + cs / 2f), oy = hy - cell * 1.5f * cs;
+                float inner = Mathf.Max(Mathf.Abs(ox), Mathf.Abs(ox) * 0.5f + Mathf.Abs(oy) * 0.866f);
+                bool line = cell * 0.866f - inner < 1.1f;
+
+                // Fresnel: almost clear at the centre, denser towards the edge.
+                float fresnel = Mathf.Pow(r, 3f);
+                Color c = Color.Lerp(deep, cyan, r);
+                c.a = 0.04f + 0.3f * fresnel + (line ? 0.12f + 0.45f * fresnel : 0f);
+                // Highlight arc on the upper left.
+                float light = Mathf.Clamp01((-x + y) / (half * 1.414f));
+                if (r > 0.72f && r < 0.86f && light > 0.55f)
+                {
+                    c = Color.Lerp(c, Color.white, 0.7f);
+                    c.a = Mathf.Max(c.a, 0.55f * light);
+                }
+                return c;
+            }, "VFX");
+        }
+
         /// <summary>A marked path: dashed orange edges and downward chevrons, hanging from its top.</summary>
         public static Sprite WarningColumn(string name, float width, float length, float taper = 0f)
         {

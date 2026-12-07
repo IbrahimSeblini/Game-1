@@ -184,14 +184,18 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
 - Ship unlock requires predecessor ship + required module upgrades. Modules: weapon, fire rate, engine, special.
 - Hangar screen: view, buy, equip, compare.
 
-## Upgrades (built in M5; 20 upgrades, 4 per tab, data in Data/Upgrades; owner to review)
-- Weapon: Beam power, Rapid fire, Critical shots (white shots, x2 damage), Overdrive (power past level 5, up to 7).
+## Upgrades (built in M5; 25 upgrades, 5 per tab since 9e, data in Data/Upgrades; owner to review)
+- Weapon: Beam power, Rapid fire, Critical shots (white shots, x2 damage), Overdrive (power past level 5, up to 7),
+  Power guard (1-3 hits per level don't lower power).
 - Hull: Armour (+health), Shock absorbers (longer safe time after a hit), Self-repair, Last stand (survive one
-  deadly hit per level).
+  deadly hit per level), Energy shield (owner: buy shields; 1-3 per level, each blocks a whole hit, rings round
+  the ship).
 - Systems: Thrusters (speed), Item magnet (pulls items in; gold needs none), Hot start (begin at power 2-3),
-  Salvage (+gold).
-- Star Lance: Charge rate, Duration, Voltage (damage), Pre-charge (start with the meter part full).
-- Wingmen: Guns, Armour (survive hits), Escort (start each level with them), Recall beacon (they come back).
+  Salvage (+gold), Field repairs (spare items mend 1 health, 2-6 per level).
+- Star Lance: Charge rate, Duration, Voltage (damage), Pre-charge (start with the meter part full),
+  Wide strike (wider column).
+- Wingmen: Guns, Armour (survive hits), Escort (start each level with them), Recall beacon (they come back),
+  Rapid wingmen (fire rate).
 - Later (owner): ally ships, new weapons (spread, missiles from the side drums, crescent blades), damage types,
   upgraded ship looks.
 

@@ -78,6 +78,16 @@ MonoBehaviour:
     - 1
     - 2
     costs: b80b000028230000
+  - stat: 20
+    category: 0
+    title: Power guard
+    description: Some hits don't cost the guns any power.
+    effect: '{0:0} per level'
+    values:
+    - 1
+    - 2
+    - 3
+    costs: dc0500009411000010270000
   - stat: 4
     category: 1
     title: Armour plating
@@ -117,6 +127,16 @@ MonoBehaviour:
     - 1
     - 2
     costs: c4090000401f0000
+  - stat: 21
+    category: 1
+    title: Energy shield
+    description: 'Blocks whole hits: no health or power lost.'
+    effect: '{0:0} per level'
+    values:
+    - 1
+    - 2
+    - 3
+    costs: b0040000a00f000028230000
   - stat: 8
     category: 2
     title: Thrusters
@@ -156,6 +176,16 @@ MonoBehaviour:
     - 0.2
     - 0.35
     costs: 20030000c409000070170000
+  - stat: 22
+    category: 2
+    title: Field repairs
+    description: Spare items mend 1 health when hurt.
+    effect: '{0:0} per level'
+    values:
+    - 2
+    - 4
+    - 6
+    costs: e8030000b80b0000581b0000
   - stat: 12
     category: 3
     title: Capacitor
@@ -195,6 +225,16 @@ MonoBehaviour:
     - 0.5
     - 1
     costs: b0040000a00f0000
+  - stat: 23
+    category: 3
+    title: Wide strike
+    description: A wider lightning column.
+    effect: +{0:0%} width
+    values:
+    - 0.25
+    - 0.5
+    - 0.8
+    costs: 580200000807000094110000
   - stat: 16
     category: 4
     title: Wingman guns
@@ -231,3 +271,13 @@ MonoBehaviour:
     - 40
     - 25
     costs: d007000070170000
+  - stat: 24
+    category: 4
+    title: Rapid wingmen
+    description: Wingmen fire faster.
+    effect: +{0:0%} fire rate
+    values:
+    - 0.25
+    - 0.5
+    - 0.8
+    costs: f4010000dc050000a00f0000

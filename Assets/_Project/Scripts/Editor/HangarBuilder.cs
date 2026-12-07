@@ -7,14 +7,15 @@ using UnityEngine.UI;
 namespace Game.EditorTools
 {
     /// <summary>
-    /// Builds the hangar: the purse, Saqrion, a tab per kind of upgrade, four upgrade cards, Play and Main menu.
+    /// Builds the hangar: the purse, Saqrion, a tab per kind of upgrade, five upgrade cards, Play and Main menu.
     /// </summary>
     internal static class HangarBuilder
     {
         public const string ScenePath = LevelBuilder.Root + "/Scenes/Hangar.unity";
-        const int CardCount = 4;
+        const int CardCount = 5;
+        const float FirstCardY = 24f, CardStep = 110f;
         static readonly Vector2 Middle = new(0.5f, 0.5f);
-        static readonly Vector2 CardSize = new(660, 120);
+        static readonly Vector2 CardSize = new(660, 104);
 
         public static void Build()
         {
@@ -82,7 +83,7 @@ namespace Game.EditorTools
             TMP_Text categoryTagline = ui.Body(area, "Tagline", new Vector2(0, 102), 18, UiFactory.Dim);
 
             var cards = new UpgradeCard[CardCount];
-            for (int i = 0; i < CardCount; i++) cards[i] = Card(ui, area, i, new Vector2(0, 16 - i * 132));
+            for (int i = 0; i < CardCount; i++) cards[i] = Card(ui, area, i, new Vector2(0, FirstCardY - i * CardStep));
 
             // ---- Back into the game.
             (Button play, TMP_Text hint) = TitleBuilder.PlayButton(ui, area, new Vector2(-170, -526), new Vector2(330, 96));
@@ -106,12 +107,12 @@ namespace Game.EditorTools
             var card = (RectTransform)plate.transform;
             float left = -CardSize.x / 2f + 20f;
 
-            TMP_Text title = Left(ui.Heading(card, "Title", Vector2.zero, 26, UiFactory.Gold), new Vector2(left, 32), 300);
+            TMP_Text title = Left(ui.Heading(card, "Title", Vector2.zero, 26, UiFactory.Gold), new Vector2(left, 30), 300);
             PipRow levels = LevelUiBuilder.Pips(card, "Levels", new Vector2(290, -24), ui.Kit.PipPower, -3,
                 UiFactory.Gold);
             TMP_Text description = Left(ui.Body(card, "Description", Vector2.zero, 18, UiFactory.Dim), new Vector2(left, 0),
                 450);
-            TMP_Text effect = Left(ui.Body(card, "Effect", Vector2.zero, 20, UiFactory.Ink), new Vector2(left, -32), 450);
+            TMP_Text effect = Left(ui.Body(card, "Effect", Vector2.zero, 20, UiFactory.Ink), new Vector2(left, -30), 450);
 
             Button buy = ui.Button(card, "Buy", Middle, new Vector2(232, 0), new Vector2(170, 76), 26);
             var price = buy.transform.Find("Caption").GetComponent<TMP_Text>();

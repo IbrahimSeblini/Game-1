@@ -44,6 +44,7 @@ namespace Game
             collector.Collected += OnCollected;
             power.Changed += OnPowerChanged;
             lance.Activated += OnLance;
+            player.Blocked += OnBlocked;
             director.Spawned += OnSpawned;
         }
 
@@ -57,6 +58,7 @@ namespace Game
             collector.Collected -= OnCollected;
             power.Changed -= OnPowerChanged;
             lance.Activated -= OnLance;
+            player.Blocked -= OnBlocked;
             director.Spawned -= OnSpawned;
         }
 
@@ -67,6 +69,7 @@ namespace Game
         void OnCompleted() => Play(bank.levelComplete);
         void OnCollected(PickupKind kind, bool used) => Play(bank.pickup);
         void OnLance() => Play(bank.starLance);
+        void OnBlocked() => Play(bank.shieldBlock);
 
         int _lastPower = 1;
 

@@ -34,7 +34,14 @@ namespace Game
         WingmanGuns,
         WingmanArmour,
         Escort,
-        RecallBeacon
+        RecallBeacon,
+
+        // Added with Sector 5, one per tab (appended, so saved profiles keep their meaning)
+        PowerGuard,
+        Shield,
+        FieldRepairs,
+        LanceWidth,
+        WingmanFireRate
     }
 
     /// <summary>The hangar's tabs.</summary>

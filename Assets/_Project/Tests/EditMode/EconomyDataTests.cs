@@ -18,16 +18,16 @@ namespace Game.Tests.EditMode
         static readonly UpgradeStat[] Waits = { UpgradeStat.SelfRepair, UpgradeStat.RecallBeacon };
 
         [Test]
-        public void Catalog_HasTwentyUpgrades_FourPerTab_OnePerStat()
+        public void Catalog_HasTwentyFiveUpgrades_FivePerTab_OnePerStat()
         {
             UpgradeCatalog catalog = Catalog;
-            Assert.AreEqual(20, catalog.upgrades.Length);
+            Assert.AreEqual(25, catalog.upgrades.Length);
             CollectionAssert.AreEquivalent(Enum.GetValues(typeof(UpgradeStat)), catalog.upgrades.Select(u => u.stat));
             Assert.AreEqual(5, catalog.categories.Length);
             foreach (UpgradeCatalog.Category tab in catalog.categories)
             {
                 Assert.IsNotNull(tab.icon, tab.title);
-                Assert.AreEqual(4, catalog.upgrades.Count(u => u.category == tab.category), tab.title);
+                Assert.AreEqual(5, catalog.upgrades.Count(u => u.category == tab.category), tab.title);
             }
         }
 
