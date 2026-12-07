@@ -30,7 +30,7 @@ namespace Game.EditorTools
                     Bullet = shot,
                     Bolt = BoltPrefab(shot),
                     Grabber = GrabberPrefab(shot),
-                    Driller = DrillerPrefab(),
+                    Driller = DrillerPrefab(shot),
                     Rocket = rocket,
                     Rocketeer = RocketeerPrefab(shot, rocket)
                 };
@@ -45,12 +45,12 @@ namespace Game.EditorTools
             var config = Data<EnemyConfig>("EnemyBolt", c =>
             {
                 c.hitPoints = 4; c.fallSpeed = 3.1f; c.contactDamage = 2; c.specialCharge = 0.04f; c.gold = 8;
-                c.firstShotDelay = 0.9f; c.shotInterval = 1.6f; c.telegraphTime = 0.35f;
+                c.firstShotDelay = 0.9f; c.shotInterval = 1.8f; c.telegraphTime = 0.35f;
                 c.bulletSpeed = 6f; c.bulletDamage = 1; c.bulletCount = 1; c.bulletPrefab = shot;
             });
             var spiral = Data<CorkscrewConfig>("BoltSpiral", c =>
             {
-                c.radius = 1.3f; c.turns = 0.5f; c.squash = 0.45f;
+                c.radius = 0.9f; c.turns = 0.5f; c.squash = 0.45f;
             });
             const float scale = 0.95f;
             return SectorTwo.Prefab("EnemyBolt", SectorTwo.Picture("enemy_bolt"), config, 0.42f * scale, 0.8f,
@@ -71,14 +71,14 @@ namespace Game.EditorTools
         {
             var config = Data<EnemyConfig>("EnemyGrabber", c =>
             {
-                c.hitPoints = 20; c.fallSpeed = 4.5f; c.contactDamage = 3; c.specialCharge = 0.15f; c.gold = 30;
-                c.firstShotDelay = 1.6f; c.shotInterval = 2.4f; c.telegraphTime = 0.45f;
-                c.bulletSpeed = 5f; c.bulletDamage = 1; c.bulletCount = 3; c.spreadAngle = 30f; c.bulletPrefab = shot;
+                c.hitPoints = 22; c.fallSpeed = 4.5f; c.contactDamage = 3; c.specialCharge = 0.15f; c.gold = 32;
+                c.firstShotDelay = 1.2f; c.shotInterval = 2.5f; c.telegraphTime = 0.45f;
+                c.bulletSpeed = 5.2f; c.bulletDamage = 1; c.bulletCount = 3; c.spreadAngle = 36f; c.bulletPrefab = shot;
             });
             var hover = Data<HoverConfig>("GrabberHover", c =>
             {
                 c.stopHeight = new Vector2(6.5f, 9f); c.brakeDistance = 3f; c.strafeAmplitude = 0.4f;
-                c.strafeFrequency = 0.4f; c.maxCentreX = 4.5f; c.stayTime = 11f; c.leaveSpeed = 5f; c.leaveSink = 0.3f;
+                c.strafeFrequency = 0.4f; c.maxCentreX = 4.5f; c.stayTime = 9f; c.leaveSpeed = 5f; c.leaveSink = 0.3f;
             });
             GrabConfig grab = Data<GrabConfig>("GrabberClaw", c =>
             {
@@ -110,14 +110,16 @@ namespace Game.EditorTools
 
         /// <summary>
         /// The Driller (foreshadows Goda Goda's piercer): takes a post, turns its drill on the ship, marks the line,
-        /// rams down it and flies back, three times.
+        /// rams down it and flies back, three times, throwing rings of shots.
         /// </summary>
-        static Enemy DrillerPrefab()
+        static Enemy DrillerPrefab(Bullet shot)
         {
             var config = Data<EnemyConfig>("EnemyDrillSaucer", c =>
             {
-                c.hitPoints = 16; c.fallSpeed = 5f; c.contactDamage = 3; c.specialCharge = 0.13f; c.gold = 26;
-                c.bulletPrefab = null;
+                c.hitPoints = 18; c.fallSpeed = 5f; c.contactDamage = 2; c.specialCharge = 0.13f; c.gold = 28;
+                c.firstShotDelay = 1.1f; c.shotInterval = 3.4f; c.telegraphTime = 0.45f;
+                c.bulletSpeed = 4.6f; c.bulletDamage = 1; c.bulletCount = 5; c.bulletPrefab = shot;
+                c.pattern = ShotPattern.Ring; c.ringTwist = 22f;
             });
             RamConfig ram = Data<RamConfig>("DrillerRam", c =>
             {
@@ -128,11 +130,12 @@ namespace Game.EditorTools
             const float scale = 1.3f, halfWidth = 0.6f;
             Sprite line = ProceduralArt.WarningColumn("warning_ram", halfWidth * 2f, SectorTwo.ColumnLength, 0f);
             return SectorTwo.Prefab("EnemyDrillSaucer", SectorTwo.Picture("enemy_drillsaucer"), config, 0.45f * scale,
-                1.5f, (go, body, _) =>
+                1.5f, (go, body, warning) =>
                 {
                     body.transform.localScale = new Vector3(scale, scale, 1f);
                     ColumnWarning column = SectorTwo.Column(go, line, halfWidth, 0.6f);
                     Set(go.AddComponent<RamMovement>(), ("config", ram), ("column", column));
+                    SectorTwo.Shooter(go, warning);
                     SectorTwo.Bob(go, body);
                 });
         }
@@ -145,9 +148,9 @@ namespace Game.EditorTools
         {
             var config = Data<EnemyConfig>("EnemyRocketeer", c =>
             {
-                c.hitPoints = 22; c.fallSpeed = 4f; c.contactDamage = 3; c.specialCharge = 0.15f; c.gold = 30;
-                c.firstShotDelay = 2f; c.shotInterval = 2.2f; c.telegraphTime = 0.45f;
-                c.bulletSpeed = 4.8f; c.bulletDamage = 1; c.bulletCount = 5; c.spreadAngle = 56f; c.bulletPrefab = shot;
+                c.hitPoints = 24; c.fallSpeed = 4f; c.contactDamage = 3; c.specialCharge = 0.15f; c.gold = 34;
+                c.firstShotDelay = 1.6f; c.shotInterval = 2.7f; c.telegraphTime = 0.45f;
+                c.bulletSpeed = 5f; c.bulletDamage = 1; c.bulletCount = 5; c.spreadAngle = 60f; c.bulletPrefab = shot;
             });
             var hover = Data<HoverConfig>("RocketeerHover", c =>
             {
@@ -157,7 +160,7 @@ namespace Game.EditorTools
             LauncherConfig launch = Data<LauncherConfig>("RocketeerLaunch", c =>
             {
                 c.firstDelay = 1.2f; c.interval = 3.2f; c.telegraphTime = 0.5f; c.perLaunch = 2; c.spacing = 1.4f;
-                c.maxAlive = 4; c.bay = new Vector2(0f, -0.4f);
+                c.maxAlive = 2; c.bay = new Vector2(0f, -0.4f);
             });
             launch.launched = rocket;
             EditorUtility.SetDirty(launch);
@@ -231,7 +234,7 @@ namespace Game.EditorTools
             Pickup power = items.Power, wingmen = items.Wingmen;
             var levels = new[]
             {
-                Level("Level26", "LEVEL 26", "The Dark Moon", Hard(3.9f, 1.72f, 2.95f), 2f,
+                Level("Level26", "LEVEL 26", "The Dark Moon", Hard(3.9f, 1.72f, 3f), 2f,
                     Level26Waves(cast, power, wingmen), Pay(4.2f, 9200), Built(4.5f, 2.35f)),
                 Level("Level27", "LEVEL 27", "The launch fields", Hard(4f, 1.74f, 3f), 2f,
                     Level27Waves(cast, power, wingmen), Pay(4.3f, 9400), Built(4.65f, 2.4f))
@@ -253,30 +256,32 @@ namespace Game.EditorTools
         static void Spiral(Waves w, float time, Enemy bolt, int count, float x, Pickup reward = null) =>
             w.Add(time, bolt, count, 0.32f, x, 0f, reward);
 
-        /// <summary>Level 26: Bolt spirals, the Grabber's claw, and late on the Driller.</summary>
+        /// <summary>Level 26: Bolt spirals, the Grabber's claw, and soon the Driller too.</summary>
         static Wave[] Level26Waves(Cast c, Pickup power, Pickup wingmen)
         {
             var w = new Waves();
-            Spiral(w, 3, c.Bolt, 7, -0.55f, power);
-            Spiral(w, 9, c.Bolt, 7, 0.55f, power);
-            Spiral(w, 15, c.Bolt, 8, -0.2f);
-            Spiral(w, 16, c.Bolt, 8, 0.2f, power);
+            // A gentle opening with plenty of items, so the guns are up before the claws crowd in.
+            Spiral(w, 3, c.Bolt, 6, -0.55f, power);
+            Spiral(w, 8, c.Bolt, 6, 0.55f, power);
+            Spiral(w, 13, c.Bolt, 7, -0.2f, power);
+            Spiral(w, 18, c.Bolt, 7, 0.2f, power);
             // The Grabber, alone first: dodge its line, or be caught.
-            w.Add(26, c.Grabber, 1, 0f, 0f, 0f, power);
-            Spiral(w, 38, c.Bolt, 9, -0.6f, wingmen);
-            Spiral(w, 41, c.Bolt, 9, 0.6f);
-            w.Add(50, c.Grabber, 2, 2f, -0.6f, 1.2f, power);
+            w.Add(25, c.Grabber, 1, 0f, 0f, 0f, power);
+            Spiral(w, 31, c.Bolt, 7, -0.65f, power);
+            Spiral(w, 38, c.Bolt, 8, -0.6f, wingmen);
+            Spiral(w, 42, c.Bolt, 8, 0.6f, power);
+            w.Add(48, c.Grabber, 2, 2f, -0.6f, 1.2f, power);
             float[] side = { -0.5f, 0.5f };
-            for (int i = 0; i < 11; i++)
+            for (int i = 0; i < 12; i++)
             {
-                float t = 62f + i * 20f, x = side[i % 2];
-                int size = 8 + i / 3;
+                float t = 55f + i * 18.5f, x = side[i % 2];
+                int size = 8 + i / 2;
                 Spiral(w, t, c.Bolt, size, x, i % 2 == 0 ? power : null);
-                Spiral(w, t + 4f, c.Bolt, size, -x);
-                w.Add(t + 6f, c.Grabber, i >= 6 ? 2 : 1, 1.5f, -x * 0.8f, x * 1.6f, i == 5 ? wingmen : null);
-                // Late on, the Driller arrives: a taste of the next level.
-                if (i >= 6) w.Add(t + 11f, c.Driller, 1, 0f, x * 0.6f);
-                Spiral(w, t + 13f, c.Bolt, size - 2, x * 0.3f, i % 3 == 1 ? power : null);
+                Spiral(w, t + 3f, c.Bolt, size, -x, i % 2 == 1 ? power : null);
+                w.Add(t + 5f, c.Grabber, i >= 5 ? 2 : 1, 1.5f, -x * 0.8f, x * 1.6f, i == 5 ? wingmen : null);
+                // From early on the Driller joins: a taste of the next level.
+                if (i >= 2) w.Add(t + 10f, c.Driller, i >= 9 ? 2 : 1, 1.2f, x * 0.6f, -x * 1.2f);
+                Spiral(w, t + 12f, c.Bolt, size - 2, -x * 0.4f, i % 3 == 1 ? power : null);
             }
             return w.ToArray();
         }
@@ -285,29 +290,29 @@ namespace Game.EditorTools
         static Wave[] Level27Waves(Cast c, Pickup power, Pickup wingmen)
         {
             var w = new Waves();
-            Spiral(w, 3, c.Bolt, 8, -0.55f, power);
-            Spiral(w, 8, c.Bolt, 8, 0.55f, power);
+            Spiral(w, 3, c.Bolt, 6, -0.55f, power);
+            Spiral(w, 8, c.Bolt, 6, 0.55f, power);
             // The Driller, alone first.
-            w.Add(15, c.Driller, 1, 0f, 0f, 0f, power);
-            Spiral(w, 26, c.Bolt, 9, -0.3f);
-            Spiral(w, 28, c.Bolt, 9, 0.3f, power);
+            w.Add(14, c.Driller, 1, 0f, 0f, 0f, power);
+            Spiral(w, 20, c.Bolt, 7, -0.3f, power);
+            Spiral(w, 26, c.Bolt, 7, 0.3f, power);
             // The Rocketeer, alone first: outrun the rockets' rings, or shoot them down.
-            w.Add(36, c.Rocketeer, 1, 0f, 0f, 0f, power);
-            Spiral(w, 48, c.Bolt, 9, 0.6f, wingmen);
-            w.Add(52, c.Driller, 2, 1.5f, -0.6f, 1.2f);
+            w.Add(33, c.Rocketeer, 1, 0f, 0f, 0f, power);
+            Spiral(w, 42, c.Bolt, 8, 0.6f, wingmen);
+            w.Add(48, c.Driller, 2, 1.5f, -0.6f, 1.2f, power);
             float[] side = { -0.5f, 0.5f };
-            for (int i = 0; i < 11; i++)
+            for (int i = 0; i < 12; i++)
             {
-                float t = 62f + i * 20.5f, x = side[i % 2];
-                int size = 9 + i / 3;
+                float t = 55f + i * 18.5f, x = side[i % 2];
+                int size = Mathf.Min(8 + i / 2, 10);
                 Spiral(w, t, c.Bolt, size, x, i % 2 == 0 ? power : null);
-                if (i % 2 == 0) w.Add(t + 3f, c.Rocketeer, 1, 0f, -x * 0.7f);
-                else w.Add(t + 3f, c.Driller, i >= 6 ? 2 : 1, 1.5f, -x * 0.8f, x * 1.6f);
-                Spiral(w, t + 7f, c.Bolt, size, -x, i == 5 ? wingmen : null);
-                w.Add(t + 10f, c.Grabber, 1, 0f, x * 0.6f);
-                Spiral(w, t + 14f, c.Bolt, size - 2, x * 0.3f, i % 3 == 1 ? power : null);
-                // Late on, rams and rockets together.
-                if (i >= 7) w.Add(t + 16f, i % 2 == 0 ? c.Driller : c.Rocketeer, 1, 0f, x * 0.8f);
+                if (i % 2 == 0) w.Add(t + 2f, c.Rocketeer, i >= 10 ? 2 : 1, 1.5f, -x * 0.8f, x * 1.6f);
+                else w.Add(t + 2f, c.Driller, i >= 5 ? 2 : 1, 1.5f, -x * 0.8f, x * 1.6f);
+                Spiral(w, t + 5f, c.Bolt, size, -x, i == 5 ? wingmen : i % 2 == 1 ? power : null);
+                w.Add(t + 8f, c.Grabber, i >= 7 ? 2 : 1, 1.5f, x * 0.6f, -x * 1.2f);
+                Spiral(w, t + 13f, c.Bolt, size - 2, -x * 0.4f, i % 3 == 1 ? power : null);
+                // Rams and rockets together.
+                if (i >= 7) w.Add(t + 15f, i % 2 == 0 ? c.Driller : c.Rocketeer, 1, 0f, x * 0.8f);
             }
             return w.ToArray();
         }

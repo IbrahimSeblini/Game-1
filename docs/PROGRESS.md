@@ -512,5 +512,15 @@ Owner agreed; the concept files were deleted (2026-12-05).
   the Rocketeer also fires a 5-shot spread (its bay glows before a launch); a Grabber in every L27 cycle.
 - Not checked: perf (owner's PC), the hold feel by hand, gamepad/touch while held.
 
+## 10b harder (owner: L26-27 felt too easy next to Sector 5) — done, awaiting playtest
+- Before: health/min 1532, 1749 and bot bullets 7.9, 12.0 (Sector 5 L24 1988 and 21.9, L25 25.7). The "harder than
+  the level before" checks only looked inside a sector, so the drop passed. Now SectorSix_IsNoEasierThanSectorFive.
+- More Bolts, the heavier saucers earlier and in pairs, the Driller throws shot rings (contact 3 -> 2), more power
+  items, tighter Bolt spiral (0.9), one rocket pair at a time. The claw's line now stays while the claw flies.
+- Now: health/min 2016, 2032; bot bullets L26 22.1, L27 24.1.
+- Bot (last run): L26 won both (health 4, 5 of 8); L27 won one (4), lost one at 103 s stuck at power 1, so the
+  Sector 6 bot test FAILS on that run. Its results swing a lot from run to run (a ship that loses power early snowballs).
+- Tests: 40 EditMode, 6 SectorSix PlayMode pass. Not rerun: older sectors, LevelPicker; not checked: perf.
+
 ## Next: owner playtests L26-27; then 10c (L28-29: Sawblade, Mender, Lander, Flail, Jammer, Pounder).
 Also pending: owner playtest of BOSS TEST 5 and the new upgrades; perf run when the PC is free.

@@ -77,7 +77,7 @@ namespace Game.Tests.PlayMode
                 highX = Mathf.Max(highX, left.transform.position.x);
                 yield return null;
             }
-            Assert.Greater(highX - lowX, 2.5f, "it circles");
+            Assert.Greater(highX - lowX, 1.5f, "it circles");
             Assert.Less(left.transform.position.y, 10f, "while it falls");
             Assert.AreEqual(-left.transform.position.x, right.transform.position.x, 0.05f, "the halves mirror");
             Assert.AreEqual(left.transform.position.y, right.transform.position.y, 0.05f);
@@ -93,12 +93,12 @@ namespace Game.Tests.PlayMode
             var line = grabber.GetComponent<ColumnWarning>();
             yield return WaitUntil(() => line.Active, 6f);
             Assert.IsTrue(line.Active, "the line warns first");
-            yield return WaitUntil(() => !line.Active, 2f);
-            Assert.IsTrue(line.Contains(_player.transform.position, 0f), "aimed at the ship");
-
             int full = _player.Current;
+            yield return new WaitForSeconds(claw.Config.warnTime - 0.05f);
+            Assert.IsTrue(line.Contains(_player.transform.position, 0f), "aimed at the ship");
             yield return WaitUntil(() => claw.Holding, 2f);
             Assert.IsTrue(claw.Holding, "caught");
+            Assert.IsFalse(line.Active, "the line goes once the claw has the ship");
             Assert.AreEqual(full - 1, _player.Current, "1 health (owner)");
             Assert.IsTrue(_movement.Held);
             Vector2 caught = _player.transform.position;

@@ -540,6 +540,25 @@ namespace Game.Tests.EditMode
             }
         }
 
+        /// <summary>Enemy shots per minute of level if every shooter lived: a paper measure of how much fire it brings.</summary>
+        static float ShotsPerMinute(LevelDefinition level) =>
+            level.waves.Where(w => w.enemy.Config.bulletPrefab != null).Sum(w =>
+                w.count * w.enemy.Config.bulletCount * Mathf.Max(1, w.enemy.Config.burstCount) *
+                level.difficulty.fireRate / w.enemy.Config.shotInterval) / (level.Duration / 60f);
+
+        [Test]
+        public void SectorSix_IsNoEasierThanSectorFive()
+        {
+            LevelDefinition[] levels = Catalog().levels;
+            // The last Sector 5 level without a boss (owner: the new sector felt easier than the one before).
+            LevelDefinition before = levels[23];
+            foreach (LevelDefinition level in levels.Skip(25))
+            {
+                Assert.GreaterOrEqual(HitPointsPerMinute(level), HitPointsPerMinute(before), $"{level.title}: health");
+                Assert.GreaterOrEqual(ShotsPerMinute(level), ShotsPerMinute(before), $"{level.title}: firepower");
+            }
+        }
+
         [Test]
         public void Ring_SpreadsBulletsEvenly_StartingDownwards()
         {

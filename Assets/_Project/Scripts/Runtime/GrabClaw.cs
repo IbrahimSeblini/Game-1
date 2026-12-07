@@ -72,7 +72,7 @@ namespace Game
                     _timer -= Time.deltaTime;
                     if (_timer > config.lockTime && TargetAlive) TurnTowards(_target.position - transform.position);
                     if (_timer > 0f) break;
-                    column.Show(false);
+                    // The line stays up while the claw flies down it.
                     _phase = Phase.Shoot;
                     _fired?.Invoke();
                     break;
@@ -81,6 +81,7 @@ namespace Game
                     Lay();
                     if (CanCatch()) Catch();
                     else if (_reach >= config.reach) _phase = Phase.Reel;
+                    if (_phase == Phase.Reel) column.Show(false);
                     break;
                 default:
                     _reach = Mathf.Max(0f, _reach - config.reelSpeed * Time.deltaTime);
