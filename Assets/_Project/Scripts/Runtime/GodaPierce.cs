@@ -49,7 +49,9 @@ namespace Game
                     yield return null;
                 }
                 for (float t = 0f; t < config.stuckTime && drill.IsOut; t += Time.deltaTime) yield return null;
-                yield return drill.FlyHome(config.returnSpeed, config.returnBend, config.bounds.x);
+                // The last flight home goes on while his next attack starts (owner: no waiting).
+                if (i + 1 < attack.count) yield return drill.FlyHome(config.returnSpeed, config.returnBend, config.bounds.x);
+                else StartCoroutine(drill.FlyHome(config.returnSpeed, config.returnBend, config.bounds.x));
             }
         }
     }

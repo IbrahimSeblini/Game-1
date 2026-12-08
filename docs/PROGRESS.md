@@ -562,6 +562,11 @@ Owner agreed; the concept files were deleted (2026-12-05).
   hand swings through and flings the ship 8 units down and to the side with more room, then goes home. Cooldowns
   30 % shorter again: attack rate 1.7, reel 25, drill back 22, heads regrow after 2.5 s. Warnings unchanged.
   7 Goda + 42 EditMode tests pass; bot not rerun (owner).
+- Owner round 4 ("hands and drill feel disconnected"): found his body picture bobs and breathes (Hover) while the
+  limbs followed only his centre, so they slid against the tube ends; limbs now rest on the picture itself (GodaArms
+  body, GodaLimb anchor), no idle sway, and breathe with it. All red outlines sit under every picture, so his whole
+  shape has one glow (it used to cross each wrist). Phase 1 pauses 0, and an attack now ends as its limbs head home
+  (grab, clap, last drill rush), so the next one starts at once. 8 Goda tests pass; bot not rerun (owner).
 - Unused files left, not deleted (ask owner): Art/Sprites/goda_arm.png (never committed), goda_shoulder.png,
   goda_cuff.png.
 

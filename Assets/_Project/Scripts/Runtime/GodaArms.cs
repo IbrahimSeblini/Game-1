@@ -10,6 +10,8 @@ namespace Game
     public class GodaArms : MonoBehaviour, IEnemyPart, IBringsEnemies
     {
         [SerializeField] GodaArmsConfig config;
+        [Tooltip("His body picture: it bobs and breathes, and the limbs rest on it so that they stay attached (owner).")]
+        [SerializeField] Transform body;
 
         Enemy _self;
         GodaLimb[] _limbs = Array.Empty<GodaLimb>();
@@ -41,7 +43,7 @@ namespace Game
                 GodaArmsConfig.Limb limb = config.limbs[i];
                 Enemy part = context.Spawner.Spawn(limb.prefab, (Vector2)transform.position + limb.home);
                 _limbs[i] = part.GetComponent<GodaLimb>();
-                _limbs[i].Attach(_self, limb.shoulder, limb.home, limb.restAngle);
+                _limbs[i].Attach(_self, body, limb.shoulder, limb.home, limb.restAngle);
                 if (limb.drill) Drill = _limbs[i];
             }
         }

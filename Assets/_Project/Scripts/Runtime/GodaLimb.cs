@@ -35,10 +35,13 @@ namespace Game
         [SerializeField] float pictureAngle;
 
         Enemy _enemy, _boss;
+        // His body picture, which bobs and breathes: the limb's rest place and shoulder ride on it (owner: attached).
+        Transform _anchor;
+        Vector3 _homeLocal, _shoulderLocal;
         Collider2D _body;
         ColumnWarning _column;
         Sprite _open;
-        Vector2 _shoulder, _home, _aim = Vector2.down;
+        Vector2 _home, _aim = Vector2.down;
         float _restAngle, _timer, _age, _swayPhase;
 
         public GodaLimbConfig Config => config;
@@ -58,9 +61,17 @@ namespace Game
         public float ArmLength => arm != null ? armSegments.size.y * armSegments.transform.localScale.y : 0f;
         Vector2 Origin => _boss.transform.position;
 
-        /// <summary>Its place by the body, swaying a little.</summary>
-        public Vector2 HomePosition => Origin + _home + config.idleSway * new Vector2(
+        /// <summary>Its place on his body, moving as his body picture bobs (plus any idle sway).</summary>
+        public Vector2 HomePosition => OnBody(_homeLocal) + config.idleSway * new Vector2(
             Mathf.Sin(_age * config.idleSpeed + _swayPhase), Mathf.Cos(_age * config.idleSpeed * 0.8f + _swayPhase));
+
+        /// <summary>Where its arm leaves his body.</summary>
+        public Vector2 Shoulder => OnBody(_shoulderLocal);
+
+        Vector2 OnBody(Vector3 local) => _anchor != null ? (Vector2)_anchor.TransformPoint(local) : Origin + (Vector2)local;
+
+        /// <summary>His body picture's breathing, which a resting limb follows.</summary>
+        float BodyScale => _anchor != null ? _anchor.localScale.x : 1f;
 
         public event Action KnockedOut;
 
@@ -72,12 +83,20 @@ namespace Game
             _open = picture.sprite;
         }
 
+        /// <param name="anchor">His body picture (it bobs and breathes); the limb rests on it. Optional.</param>
+        /// <param name="shoulder">Where the arm leaves him, and <paramref name="home"/> where the limb rests, both from
+        /// his centre with his body picture at rest.</param>
         /// <param name="restAngle">The way the hand points at rest, in degrees.</param>
-        public void Attach(Enemy boss, Vector2 shoulder, Vector2 home, float restAngle)
+        public void Attach(Enemy boss, Transform anchor, Vector2 shoulder, Vector2 home, float restAngle)
         {
             _boss = boss;
-            _shoulder = shoulder;
+            _anchor = anchor;
             _home = home;
+            // In the space the picture bobs in (its parent), which is its own space when it is at rest.
+            Transform still = anchor != null ? anchor.parent : boss.transform;
+            Vector2 centre = boss.transform.position;
+            _homeLocal = anchor != null ? still.InverseTransformPoint(centre + home) : (Vector3)home;
+            _shoulderLocal = anchor != null ? still.InverseTransformPoint(centre + shoulder) : (Vector3)shoulder;
             _restAngle = restAngle;
             _swayPhase = UnityEngine.Random.value * Mathf.PI * 2f;
             Settle();
@@ -250,6 +269,7 @@ namespace Game
             {
                 case State.Home:
                     MoveTo(HomePosition);
+                    hand.localScale = Vector3.one * BodyScale;
                     break;
                 case State.Limp:
                     picture.color = config.limpTint;
@@ -281,7 +301,7 @@ namespace Game
         /// </summary>
         void LayArm()
         {
-            Vector2 from = Origin + _shoulder;
+            Vector2 from = Shoulder;
             if (shoulderJoint != null) shoulderJoint.position = from;
             if (arm == null) return;
             Vector2 back = from - Position;

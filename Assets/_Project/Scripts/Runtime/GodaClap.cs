@@ -96,9 +96,9 @@ namespace Game
             if (left.IsOut || right.IsOut) Burst(new Vector2(0f, y));
             for (float t = 0f; t < config.rest; t += Time.deltaTime) yield return null;
 
-            Coroutine back = StartCoroutine(left.Return(config.returnSpeed));
-            yield return right.Return(config.returnSpeed);
-            yield return back;
+            // The hands go home while his next attack starts (owner: no waiting).
+            StartCoroutine(left.Return(config.returnSpeed));
+            StartCoroutine(right.Return(config.returnSpeed));
         }
 
         bool Gather(GodaLimb hand, float side, float y)

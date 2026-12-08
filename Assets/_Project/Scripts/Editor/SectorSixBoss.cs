@@ -91,7 +91,8 @@ namespace Game.EditorTools
             GameObject handPicture = Child(hand, "Picture");
             handPicture.transform.localScale = new Vector3(GodaScale, GodaScale, 1f);
             SpriteRenderer picture = AddSprite(handPicture, pictures[0], EnemyOrder + 4);
-            Outline(picture, EnemyOrder + 3, EnemyOutline);
+            // Its red glow under every picture of his, so it joins his body's glow instead of crossing the tube.
+            Outline(picture, EnemyOrder - 4, EnemyOutline);
             if (pictures.Length > 1) Set(handPicture.AddComponent<FrameLoop>(), ("frames", pictures));
             Set(go.AddComponent<HitFlash>(), ("body", picture));
             GameObject jet = null;
@@ -174,7 +175,7 @@ namespace Game.EditorTools
             GodaLimbConfig limb = Data<GodaLimbConfig>("GodaLimb", l =>
             {
                 l.limpSpeed = 7f; l.limpSpin = 400f; l.limpTint = new Color(0.45f, 0.45f, 0.55f, 1f); l.stunTime = 3.5f;
-                l.regrowTime = 0.6f; l.stunnedScale = 0.55f; l.idleSway = 0.04f; l.idleSpeed = 1.6f; l.turnHome = 540f;
+                l.regrowTime = 0.6f; l.stunnedScale = 0.55f; l.idleSway = 0f; l.idleSpeed = 1.6f; l.turnHome = 540f;
                 l.launchTime = 0.14f; l.launchStart = 0.3f; l.settleRate = 6f; l.settleSpeed = 2.5f; l.dockShare = 0.2f;
             });
             Sprite fist = SectorTwo.Picture("goda_fist");
@@ -231,7 +232,7 @@ namespace Game.EditorTools
 
             return go =>
             {
-                Set(go.AddComponent<GodaArms>(), ("config", arms));
+                Set(go.AddComponent<GodaArms>(), ("config", arms), ("body", go.transform.Find("Giant/Visual")));
                 Set(go.AddComponent<GodaGrab>(), ("config", grab));
                 Set(go.AddComponent<GodaPierce>(), ("config", pierce));
                 Set(go.AddComponent<GodaClap>(), ("config", clap));
@@ -264,8 +265,10 @@ namespace Game.EditorTools
                 };
                 for (int i = 0; i < tubes.Length; i++)
                 {
+                    // On the body's order but a hair behind it: over his body's red glow, under his body.
                     GameObject tube = Child(visual.gameObject, $"Tube_{tubes[i]}", tubeAt[i]);
-                    SpriteRenderer tubePicture = AddSprite(tube, SectorTwo.Picture($"goda_sleeve_{tubes[i]}"), EnemyOrder - 1);
+                    tube.transform.localPosition += new Vector3(0f, 0f, 0.01f);
+                    SpriteRenderer tubePicture = AddSprite(tube, SectorTwo.Picture($"goda_sleeve_{tubes[i]}"), EnemyOrder);
                     Outline(tubePicture, EnemyOrder - 3, EnemyOutline);
                 }
             };
@@ -337,12 +340,12 @@ namespace Game.EditorTools
                     {
                         fromHealth = 1f, moveScale = 1f, attacks = new[]
                         {
-                            Fan(3, 24f, 4.8f, 3, 0.4f, 0.5f, BandLights),
-                            Grab(1, 0.8f, 0.25f),
-                            Ring(16, 11f, 3.8f, 2, 0.5f, 0.6f),
-                            Pierce(1, 0.75f, 0.25f),
-                            Fan(5, 50f, 4.8f, 2, 0.45f, 0.5f, AllBandLights),
-                            Grab(1, 0.8f, 0.3f)
+                            Fan(3, 24f, 4.8f, 3, 0.4f, 0f, BandLights),
+                            Grab(1, 0.8f, 0f),
+                            Ring(16, 11f, 3.8f, 2, 0.5f, 0f),
+                            Pierce(1, 0.75f, 0f),
+                            Fan(5, 50f, 4.8f, 2, 0.45f, 0f, AllBandLights),
+                            Grab(1, 0.8f, 0f)
                         }
                     },
                     new BossConfig.Phase

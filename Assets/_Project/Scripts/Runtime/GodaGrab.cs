@@ -46,21 +46,16 @@ namespace Game
             {
                 GodaLimb hand = _arms.ReadyHand(_target.position);
                 if (hand == null) break;
-                StartCoroutine(Counted(GrabWith(hand, attack.telegraph)));
+                StartCoroutine(GrabWith(hand, attack.telegraph));
                 if (i + 1 < attack.count) yield return Wait(config.stagger);
             }
+            // Over once every hand has let go or missed: the next attack starts while they reel home (owner).
             while (_running > 0) yield return null;
-        }
-
-        IEnumerator Counted(IEnumerator move)
-        {
-            _running++;
-            yield return move;
-            _running--;
         }
 
         IEnumerator GrabWith(GodaLimb hand, float warn)
         {
+            _running++;
             hand.Send();
             yield return hand.TakeAim(_target, warn, config.lockTime, config.pullBack);
             Vector2 from = hand.Position, way = hand.Aim;
@@ -81,6 +76,7 @@ namespace Game
                 yield return null;
             }
             if (caught) yield return Hold(hand);
+            _running--;
             yield return hand.Return(config.reelSpeed);
         }
 

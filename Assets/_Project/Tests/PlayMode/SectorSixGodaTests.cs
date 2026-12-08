@@ -68,6 +68,7 @@ namespace Game.Tests.PlayMode
                 yield return grab.Current;
             }
             Assert.Less(lowest, -10f, "it reached far down");
+            yield return WaitUntil(() => limbs.All(l => l.Ready), 3f);
             Assert.IsTrue(limbs.All(l => l.gameObject.activeSelf), "no hand was lost off screen");
             Assert.IsTrue(limbs.All(l => l.Ready), "all back by his body");
         }
@@ -110,7 +111,8 @@ namespace Game.Tests.PlayMode
             bool done = false;
             pierce.StartCoroutine(Then(pierce.Perform(Move(BossAttackKind.Pierce, 1, 0.7f)), () => done = true));
             var path = new System.Collections.Generic.List<Vector2>();
-            for (float t = 0f; !done && t < 10f; t += Time.deltaTime)
+            // The attack ends as the drill heads home; it is watched until it is back.
+            for (float t = 0f; !(done && drill.Ready) && t < 10f; t += Time.deltaTime)
             {
                 farthest = Mathf.Max(farthest, Vector2.Distance(drill.Position, goda.transform.position));
                 lowest = Mathf.Min(lowest, drill.Position.y);
@@ -146,6 +148,7 @@ namespace Game.Tests.PlayMode
             clap.Clapped += () => claps++;
             yield return clap.Perform(Move(BossAttackKind.Clap, 2, 0.8f));
             Assert.AreEqual(1, claps);
+            Assert.IsTrue(goda.GetComponent<GodaArms>().Limbs.Any(l => l.IsOut), "the attack is over before the hands are home");
             Assert.Less(Mathf.Abs(clap.LastMeeting.y - -5f), 1.5f, "at the ship's height");
             yield return WaitUntil(() => goda.GetComponent<GodaArms>().Limbs.All(l => l.Ready), 3f);
             Assert.IsTrue(goda.GetComponent<GodaArms>().Limbs.All(l => l.Ready), "both hands back");
@@ -165,6 +168,25 @@ namespace Game.Tests.PlayMode
             GodaHeadsConfig config = heads.Config;
             yield return WaitUntil(() => heads.HeadsOn == 2, config.regrowDelay + config.regrowTime + 2f);
             Assert.AreEqual(2, heads.HeadsOn, "two new heads (owner)");
+        }
+
+        [UnityTest]
+        public IEnumerator Goda_RestingLimbs_RideOnHisBobbingBody()
+        {
+            Enemy goda = Goda();
+            yield return null;
+            Transform body = goda.transform.Find("Giant/Visual");
+            GodaLimb hand = goda.GetComponent<GodaArms>().Limbs.First(l => l.HasArm);
+            yield return new WaitForEndOfFrame();
+            Vector3 before = body.InverseTransformPoint(hand.Position);
+            float moved = 0f;
+            for (int i = 0; i < 40; i++)
+            {
+                // At the end of the frame, once both have moved.
+                yield return new WaitForEndOfFrame();
+                moved = Mathf.Max(moved, Vector3.Distance(body.InverseTransformPoint(hand.Position), before));
+            }
+            Assert.Less(moved, 0.01f, "it stays put on his body picture as that bobs (owner: attached)");
         }
 
         [UnityTest]
