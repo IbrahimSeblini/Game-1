@@ -12,38 +12,38 @@ namespace Game.EditorTools
     /// fly out on their arms to grab the ship and squeeze and throw it; his drill rushes at it and flies back; his heads
     /// fly off as rockets that blow up near it, and two new heads grow back. Hands and drill can be shot while out:
     /// they are knocked limp and regrow. His body is what takes him down. No other enemies in his fight (owner).
-    /// Placeholder pictures cut from concept G3 until his final art (10e).
+    /// His pictures are cut from his final art, concept C2 (tools/staging/sector6/cut_godc.ps1).
     /// </summary>
     public static partial class SectorSix
     {
-        // Concept G3 (160 px), drawn GodaScale times (bigger, owner); points measured on it in pixels from the top left.
-        const float GodaScale = 3.7f, GodaPictureCentre = 80f, GodaHover = 4f;
-        /// <summary>Sizes on him grow with his scale: this many times what they were at a scale of 3.</summary>
-        const float GodaGrowth = GodaScale / 3f;
+        // His size (owner: bigger) is GodaSize times concept G3 (160 px). His final pictures, cut from concept C2
+        // (512 px), are drawn GodaArt times their size, which makes him as big; points are measured on C2 in pixels
+        // from the top left.
+        const float GodaSize = 3.7f, GodaArt = 1f, GodaPictureCentre = 256f, GodaHover = 4.4f;
+        /// <summary>Sizes on him grow with his size: this many times what they were at a size of 3.</summary>
+        const float GodaGrowth = GodaSize / 3f;
+        /// <summary>His red glow, in C2 pixels: as wide as it was round the smaller concept drawn bigger (owner: keep it).</summary>
+        const int GodaOutline = 7;
         /// <summary>He arrives after two and a half minutes of his fleet.</summary>
         const float GodaTime = 155f;
 
         static Vector2 OnGoda(float px, float py) =>
-            new Vector2(px - GodaPictureCentre, GodaPictureCentre - py) * (GodaScale / ProceduralArt.PixelsPerUnit);
+            new Vector2(px - GodaPictureCentre, GodaPictureCentre - py) * (GodaArt / ProceduralArt.PixelsPerUnit);
 
         /// <summary>A point on his body picture in its own space (before the giant's scale).</summary>
-        static Vector2 OnGodaPicture(float px, float py) => OnGoda(px, py) / GodaScale;
+        static Vector2 OnGodaPicture(float px, float py) => OnGoda(px, py) / GodaArt;
 
-        static Vector2 GodaBody => OnGoda(80f, 71f);
+        /// <summary>A distance in C2 pixels, in a picture's own space.</summary>
+        static float GodaPixels(float px) => px / ProceduralArt.PixelsPerUnit;
+
+        static Vector2 GodaBody => OnGoda(255.5f, 252.9f);
         const float GodaBodyRadius = 2.4f * GodaGrowth;
-        static Vector2 GodaDome => OnGoda(80f, 124f);
-        static Vector2[] BandLights => new[] { OnGoda(60f, 70f), OnGoda(100f, 70f) };
-        static Vector2[] AllBandLights => new[] { OnGoda(44f, 73f), OnGoda(60f, 70f), OnGoda(100f, 70f), OnGoda(117f, 73f) };
+        static Vector2 GodaDome => OnGoda(256f, 459f);
+        static Vector2[] BandLights => new[] { OnGoda(183.5f, 241.7f), OnGoda(327.5f, 241.7f) };
+        static Vector2[] AllBandLights => new[]
+            { OnGoda(116.5f, 251.4f), OnGoda(183.5f, 241.7f), OnGoda(327.5f, 241.7f), OnGoda(394.8f, 251.6f) };
 
         static readonly Color GodaRed = Hex("#FF3B3B");
-
-        /// <summary>
-        /// Where a limb rests: docked in its socket on his rim, its wrist (or the drill's collar) on the socket, pointing
-        /// out at <paramref name="angle"/> degrees; <paramref name="px"/> is from the socket to the limb's middle.
-        /// </summary>
-        static Vector2 Docked(float sx, float sy, float angle, float px) =>
-            OnGoda(sx, sy) + new Vector2(Mathf.Cos(angle * Mathf.Deg2Rad), Mathf.Sin(angle * Mathf.Deg2Rad)) *
-            (px * GodaScale / ProceduralArt.PixelsPerUnit);
 
         // ------------------------------------------------------------------------------------------ his parts
 
@@ -78,7 +78,7 @@ namespace Game.EditorTools
             {
                 arm = Child(go, "Arm");
                 GameObject armPicture = Child(arm, "Segments");
-                armPicture.transform.localScale = new Vector3(GodaScale, GodaScale, 1f);
+                armPicture.transform.localScale = new Vector3(GodaSize, GodaSize, 1f);
                 segments = AddSprite(armPicture, ProceduralArt.GodaArmSegment(), EnemyOrder - 2);
                 segments.drawMode = SpriteDrawMode.Tiled;
                 segments.tileMode = SpriteTileMode.Continuous;
@@ -89,10 +89,11 @@ namespace Game.EditorTools
             // The hand is turned by code; its picture below it carries the giant's scale.
             GameObject hand = Child(go, "Hand");
             GameObject handPicture = Child(hand, "Picture");
-            handPicture.transform.localScale = new Vector3(GodaScale, GodaScale, 1f);
+            handPicture.transform.localScale = new Vector3(GodaArt, GodaArt, 1f);
             SpriteRenderer picture = AddSprite(handPicture, pictures[0], EnemyOrder + 4);
             // Its red glow under every picture of his, so it joins his body's glow instead of crossing the tube.
-            Outline(picture, EnemyOrder - 4, EnemyOutline);
+            SpriteRenderer outline = Outline(picture, EnemyOrder - 4, EnemyOutline, GodaOutline);
+            Sprite closedOutline = closed != null ? ProceduralArt.Outline(closed, GodaOutline) : null;
             if (pictures.Length > 1) Set(handPicture.AddComponent<FrameLoop>(), ("frames", pictures));
             Set(go.AddComponent<HitFlash>(), ("body", picture));
             GameObject jet = null;
@@ -100,7 +101,7 @@ namespace Game.EditorTools
             {
                 // Behind the drill, which points along the picture angle.
                 Vector2 behind = -new Vector2(Mathf.Cos(pictureAngle * Mathf.Deg2Rad), Mathf.Sin(pictureAngle * Mathf.Deg2Rad));
-                jet = Child(hand, "Jet", behind * (1.15f * GodaGrowth));
+                jet = Child(hand, "Jet", behind * GodaPixels(88f) * GodaArt);
                 jet.transform.localScale = Vector3.one * (0.9f * GodaGrowth);
                 SpriteRenderer burn = AddSprite(jet, ProceduralArt.Glow("glow_goda_flame", 24, Hex("#FF8A1E")), EnemyOrder + 3);
                 Set(jet.AddComponent<Flicker>(), ("targets", new[] { burn }));
@@ -116,7 +117,8 @@ namespace Game.EditorTools
             Sprite line = ProceduralArt.WarningColumn($"warning_{name}", laneHalfWidth * 2f, 24f, 0f);
             ColumnWarning column = SectorTwo.Column(go, line, laneHalfWidth, 0.6f, null, 24f);
             Set(go.AddComponent<GodaLimb>(), ("config", limb), ("hand", hand.transform), ("picture", picture),
-                ("closed", closed), ("arm", arm != null ? arm.transform : null), ("armSegments", segments),
+                ("closed", closed), ("outline", outline), ("closedOutline", closedOutline),
+                ("arm", arm != null ? arm.transform : null), ("armSegments", segments),
                 ("shoulderJoint", shoulder != null ? shoulder.transform : null), ("glow", glow), ("trail", jet),
                 ("pictureAngle", pictureAngle));
             _ = column;
@@ -142,9 +144,9 @@ namespace Game.EditorTools
             float flashScale = fuse.radius * 2f / (32f / ProceduralArt.PixelsPerUnit);
             return SectorTwo.Prefab("GodaHeadRocket", head, config, 0.55f, 1.6f, (go, body, _) =>
             {
-                body.transform.localScale = new Vector3(GodaScale, GodaScale, 1f);
-                GameObject jet = Child(body.gameObject, "Flame", new Vector2(0f, -0.3f));
-                jet.transform.localScale = Vector3.one * 0.5f;
+                body.transform.localScale = new Vector3(GodaArt, GodaArt, 1f);
+                GameObject jet = Child(body.gameObject, "Flame", new Vector2(0f, -GodaPixels(52f)));
+                jet.transform.localScale = Vector3.one * (0.5f * GodaSize / GodaArt);
                 AddSprite(jet, flame, EnemyOrder - 1);
                 Set(jet.AddComponent<Flicker>(), ("targets", new[] { jet.GetComponent<SpriteRenderer>() }));
                 GameObject ring = Child(go, "Mark");
@@ -178,27 +180,31 @@ namespace Game.EditorTools
                 l.regrowTime = 0.6f; l.stunnedScale = 0.55f; l.idleSway = 0f; l.idleSpeed = 1.6f; l.turnHome = 540f;
                 l.launchTime = 0.14f; l.launchStart = 0.3f; l.settleRate = 6f; l.settleSpeed = 2.5f; l.dockShare = 0.2f;
             });
-            Sprite fist = SectorTwo.Picture("goda_fist");
+            // Each hand points out along its tube (angles measured on C2); its fist points the same way.
             const float handRadius = 0.85f * GodaGrowth, handLane = 0.75f * GodaGrowth;
-            Enemy handTL = LimbPrefab("GodaHandTL", new[] { SectorTwo.Picture("goda_hand_tl") }, fist, 135f, 10, 0,
-                handRadius, handLane, limb, true);
-            Enemy handTR = LimbPrefab("GodaHandTR", new[] { SectorTwo.Picture("goda_hand_tr") }, fist, 45f, 10, 0,
-                handRadius, handLane, limb, true);
-            Enemy handBL = LimbPrefab("GodaHandBL", new[] { SectorTwo.Picture("goda_hand_bl") }, fist, -135f, 10, 0,
-                handRadius, handLane, limb, true);
-            Enemy drill = LimbPrefab("GodaDrill", ProceduralArt.GodaDrill(), null, -90f, 14, 2, 0.6f * GodaGrowth,
-                0.55f * GodaGrowth, limb, false);
+            const float angleTL = 138.7f, angleTR = 41.4f, angleBL = -131.2f, angleDrill = -48.7f;
+            Enemy handTL = LimbPrefab("GodaHandTL", new[] { SectorTwo.Picture("goda_hand_tl") }, SectorTwo.Picture("goda_fist"),
+                angleTL, 10, 0, handRadius, handLane, limb, true);
+            Enemy handTR = LimbPrefab("GodaHandTR", new[] { SectorTwo.Picture("goda_hand_tr") }, SectorTwo.Picture("goda_fist_tr"),
+                angleTR, 10, 0, handRadius, handLane, limb, true);
+            Enemy handBL = LimbPrefab("GodaHandBL", new[] { SectorTwo.Picture("goda_hand_bl") }, SectorTwo.Picture("goda_fist_bl"),
+                angleBL, 10, 0, handRadius, handLane, limb, true);
+            // The drill spins: its grooves run down it (tools/staging/sector6/drill_frames.ps1).
+            Sprite[] drillFrames = new Sprite[4];
+            for (int i = 0; i < drillFrames.Length; i++) drillFrames[i] = SectorTwo.Picture($"goda_drill_{i}");
+            Enemy drill = LimbPrefab("GodaDrill", drillFrames, null, angleDrill, 14, 2, 0.75f * GodaGrowth,
+                0.6f * GodaGrowth, limb, false);
 
             GodaArmsConfig arms = Data<GodaArmsConfig>("GodaArms", _ => { });
             arms.limbs = new[]
             {
-                // At rest each hand is where concept G3 has it, on the end of its tube (owner); the arm comes out of
-                // the tube's end.
-                new GodaArmsConfig.Limb { prefab = handTL, shoulder = OnGoda(37f, 42f), home = OnGoda(28.5f, 30.5f), restAngle = 135f },
-                new GodaArmsConfig.Limb { prefab = handTR, shoulder = OnGoda(123f, 42f), home = OnGoda(132.5f, 30.5f), restAngle = 45f },
-                new GodaArmsConfig.Limb { prefab = handBL, shoulder = OnGoda(37f, 100f), home = OnGoda(28.5f, 119.5f), restAngle = -135f },
+                // At rest each hand is where concept C2 has it, on the end of its tube (owner); the arm comes out of
+                // the tube's end, just inside it.
+                new GodaArmsConfig.Limb { prefab = handTL, shoulder = OnGoda(121.8f, 135.4f), home = OnGoda(69f, 88f), restAngle = angleTL },
+                new GodaArmsConfig.Limb { prefab = handTR, shoulder = OnGoda(389f, 135.1f), home = OnGoda(442.5f, 88f), restAngle = angleTR },
+                new GodaArmsConfig.Limb { prefab = handBL, shoulder = OnGoda(138.2f, 386.8f), home = OnGoda(73f, 424f), restAngle = angleBL },
                 // The drill has no arm: it sits on the end of the fourth tube and leaves it to fly (owner).
-                new GodaArmsConfig.Limb { prefab = drill, shoulder = OnGoda(123f, 100f), home = Docked(123f, 100f, -45f, 15f), restAngle = -45f, drill = true }
+                new GodaArmsConfig.Limb { prefab = drill, shoulder = OnGoda(362.6f, 385f), home = OnGoda(434f, 426.5f), restAngle = angleDrill, drill = true }
             };
             EditorUtility.SetDirty(arms);
             GodaGrabConfig grab = Data<GodaGrabConfig>("GodaGrab", g =>
@@ -229,6 +235,10 @@ namespace Game.EditorTools
             headsConfig.rocket = HeadRocketPrefab(headA);
             EditorUtility.SetDirty(headsConfig);
             Sprite flame = ProceduralArt.Glow("glow_goda_flame", 24, Hex("#FF8A1E"));
+            WingFlapConfig wings = Data<WingFlapConfig>("GodaWings", w =>
+            {
+                w.angle = 7f; w.beatsPerSecond = 1.6f; w.squash = 0.08f;
+            });
 
             return go =>
             {
@@ -240,13 +250,13 @@ namespace Game.EditorTools
                 Transform visual = go.transform.Find("Giant/Visual");
                 var heads = new Transform[2];
                 var flames = new GameObject[2];
-                Vector2[] at = { OnGodaPicture(80f, 53.5f), OnGodaPicture(80f, 86f) };
-                Vector2[] under = { OnGodaPicture(80f, 70f), OnGodaPicture(80f, 99f) };
+                Vector2[] at = { OnGodaPicture(256f, 187f), OnGodaPicture(257f, 300f) };
+                Vector2[] under = { OnGodaPicture(256f, 232f), OnGodaPicture(257f, 342f) };
                 Sprite[] pictures = { headA, headB };
                 for (int i = 0; i < 2; i++)
                 {
                     GameObject fire = Child(visual.gameObject, $"Flame{i + 1}", under[i]);
-                    fire.transform.localScale = Vector3.one * 0.5f;
+                    fire.transform.localScale = Vector3.one * (0.5f * GodaSize / GodaArt);
                     SpriteRenderer burn = AddSprite(fire, flame, EnemyOrder + 1);
                     Set(fire.AddComponent<Flicker>(), ("targets", new[] { burn }));
                     fire.SetActive(false);
@@ -256,12 +266,12 @@ namespace Game.EditorTools
                     heads[i] = head.transform;
                 }
                 Set(go.AddComponent<GodaHeads>(), ("config", headsConfig), ("heads", heads), ("flames", flames));
-                // His four arm tubes, cut from concept G3, on his body (owner: the hands must look attached to him).
+                // His four arm tubes, cut from concept C2, on his body (owner: the hands must look attached to him).
                 string[] tubes = { "tl", "tr", "bl", "br" };
                 Vector2[] tubeAt =
                 {
-                    OnGodaPicture(42.5f, 46.5f), OnGodaPicture(118.5f, 46.5f), OnGodaPicture(42.5f, 100.5f),
-                    OnGodaPicture(118.5f, 100.5f)
+                    OnGodaPicture(121.5f, 142f), OnGodaPicture(391f, 142f), OnGodaPicture(124f, 369f),
+                    OnGodaPicture(386f, 365f)
                 };
                 for (int i = 0; i < tubes.Length; i++)
                 {
@@ -269,8 +279,22 @@ namespace Game.EditorTools
                     GameObject tube = Child(visual.gameObject, $"Tube_{tubes[i]}", tubeAt[i]);
                     tube.transform.localPosition += new Vector3(0f, 0f, 0.01f);
                     SpriteRenderer tubePicture = AddSprite(tube, SectorTwo.Picture($"goda_sleeve_{tubes[i]}"), EnemyOrder);
-                    Outline(tubePicture, EnemyOrder - 3, EnemyOutline);
+                    Outline(tubePicture, EnemyOrder - 3, EnemyOutline, GodaOutline);
                 }
+                // His wings beat (10e): each turns about its root, hidden under his upper head; over his body.
+                var roots = new Transform[2];
+                string[] sides = { "l", "r" };
+                Vector2[] rootAt = { OnGodaPicture(228f, 185f), OnGodaPicture(284f, 185f) };
+                Vector2[] wingAt = { OnGodaPicture(178.5f, 127f), OnGodaPicture(334f, 127f) };
+                for (int i = 0; i < 2; i++)
+                {
+                    GameObject root = Child(visual.gameObject, $"Wing_{sides[i]}", rootAt[i]);
+                    GameObject wing = Child(root, "Picture", wingAt[i] - rootAt[i]);
+                    SpriteRenderer wingPicture = AddSprite(wing, SectorTwo.Picture($"goda_wing_{sides[i]}"), EnemyOrder + 1);
+                    Outline(wingPicture, EnemyOrder - 3, EnemyOutline, GodaOutline);
+                    roots[i] = root.transform;
+                }
+                Set(go.AddComponent<WingFlap>(), ("config", wings), ("left", roots[0]), ("right", roots[1]));
             };
         }
 
@@ -379,7 +403,8 @@ namespace Game.EditorTools
         static BossLook GodaLook(Cast c) => new()
         {
             Sprite = SectorTwo.Picture("boss_goda_body"),
-            Scale = GodaScale,
+            Scale = GodaArt,
+            OutlineWidth = GodaOutline,
             Core = GodaBody,
             CoreRadius = GodaBodyRadius,
             GlowAt = GodaDome,

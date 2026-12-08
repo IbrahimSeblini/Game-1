@@ -160,39 +160,6 @@ namespace Game.EditorTools
             return Hex("#282E5E");
         }, fullRect: true, pivot: new Vector2(0.5f, 0f));
 
-        /// <summary>
-        /// Goda Goda's drill (placeholder until his final art), pointing down: a silver cone with spiral grooves under a
-        /// blue collar. Four frames, the grooves moving, so it turns.
-        /// </summary>
-        public static Sprite[] GodaDrill()
-        {
-            const int width = 18, height = 36, frames = 4, collar = 6;
-            var sprites = new Sprite[frames];
-            for (int f = 0; f < frames; f++)
-            {
-                int frame = f;
-                sprites[f] = Paint($"goda_drill_{f}", width, height, (x, y) =>
-                {
-                    // y from -18 (the tip) to 18 (the collar).
-                    float fromTip = y + height / 2f, cone = height - collar;
-                    if (fromTip > cone)
-                    {
-                        if (Mathf.Abs(x) > 8.5f) return Color.clear;
-                        if (Mathf.Abs(x) > 7.5f || fromTip > height - 1f) return Hex("#141A2C");
-                        return x < -2f ? Hex("#6FD0FF") : x < 3f ? Hex("#3AA8E8") : Hex("#2276B8");
-                    }
-                    float half = 8f * fromTip / cone;
-                    if (Mathf.Abs(x) > half + 0.5f) return Color.clear;
-                    if (Mathf.Abs(x) > half - 0.6f) return Hex("#1E2430");
-                    bool groove = Mathf.Repeat(fromTip * 0.9f + x * 0.7f + frame * 1.5f, 6f) < 1.6f;
-                    float side = half > 0.5f ? x / half : 0f;
-                    Color steel = side < -0.4f ? Hex("#F2F6FA") : side < 0.2f ? Hex("#C4CCD8") : Hex("#8C96A6");
-                    return groove ? Color.Lerp(steel, Hex("#4A5262"), 0.7f) : steel;
-                });
-            }
-            return sprites;
-        }
-
         /// <summary>The Mender's repair beam: soft green light with a bright thread, one unit long.</summary>
         public static Sprite RepairBeam() => Paint("repair_beam", 12, PixelsPerUnit, (x, y) =>
         {
@@ -750,12 +717,12 @@ namespace Game.EditorTools
         }
 
         /// <summary>
-        /// A white two-pixel edge around a sprite's shape (solid inner ring, faint outer ring), on a canvas two pixels
-        /// larger on every side so the centre stays put. Tinted by the renderer.
+        /// A white edge <paramref name="width"/> pixels wide around a sprite's shape (solid inner half, faint outer
+        /// half), on a canvas that much larger on every side so the centre stays put. Tinted by the renderer.
         /// </summary>
-        public static Sprite Outline(Sprite source)
+        public static Sprite Outline(Sprite source, int width = 2)
         {
-            const int pad = 2;
+            int pad = Mathf.Max(2, width), solid = pad / 2;
             var texture = new Texture2D(2, 2);
             texture.LoadImage(File.ReadAllBytes(AssetDatabase.GetAssetPath(source)));
             int sw = texture.width, sh = texture.height, w = sw + pad * 2, h = sh + pad * 2;
@@ -777,8 +744,8 @@ namespace Game.EditorTools
                     for (int oy = -pad; oy <= pad; oy++)
                         for (int ox = -pad; ox <= pad; ox++)
                             if (Solid(x + ox, y + oy)) nearest = Mathf.Min(nearest, Mathf.Max(Mathf.Abs(ox), Mathf.Abs(oy)));
-                    if (nearest == 1) pixels[y * w + x] = new Color32(255, 255, 255, 255);
-                    else if (nearest == 2) pixels[y * w + x] = new Color32(255, 255, 255, 90);
+                    if (nearest <= solid) pixels[y * w + x] = new Color32(255, 255, 255, 255);
+                    else if (nearest <= pad) pixels[y * w + x] = new Color32(255, 255, 255, 90);
                 }
             return Save("Sprites", source.name + "_outline", w, h, pixels);
         }

@@ -569,5 +569,15 @@ Owner agreed; the concept files were deleted (2026-12-05).
   (grab, clap, last drill rush), so the next one starts at once. 8 Goda tests pass; bot not rerun (owner).
 - Owner: deleted the unused goda_arm, goda_shoulder, goda_cuff pictures; keep the red glow outline on the boss.
 
-## Next: 10e (final Goda art, wings flapping); bot rerun for L30 at the new attack pace.
+## Milestone 10e (final Goda Goda art) — done, owner approved (2026-12-08)
+- Owner picked concept C2 (cand/godc_2.png, 512 px). tools/staging/sector6/cut_godc.ps1 cuts it into body (head
+  sockets dark, sphere filled under the wings), 2 heads, 2 wings, 4 tubes, 3 hands, drill; drill_frames.ps1 makes
+  4 spin frames (grooves slide down the cone). New fist (PixelLab, 10 generations), mirrored per hand; the hand's
+  glow swaps to the fist's shape while it squeezes (GodaLimb outline/closedOutline).
+- Drawn at scale 1.0 (same size as before: GodaSize 3.7 x G3), hover 4 -> 4.4; red glow 7 px (Outline width option,
+  BossLook.OutlineWidth; other sprites keep 2 px). Wings beat about their roots (WingFlap, GodaWings config).
+  Procedural drill removed. Shared code: LevelBuilder.Outline/BossPrefab and ProceduralArt.Outline (default unchanged).
+- Owner: no tests this time; compiled with no errors and rebuilt only. Not checked: tests, bot, perf, gamepad.
+
+## Next: bot rerun for L30 at the new attack pace (owner decides when).
 Also pending: owner playtest of BOSS TEST 5 and the new upgrades; perf run when the PC is free.

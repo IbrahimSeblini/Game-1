@@ -22,6 +22,9 @@ namespace Game
         [SerializeField] SpriteRenderer picture;
         [Tooltip("Shown instead of the open hand while it squeezes. Optional.")]
         [SerializeField] Sprite closed;
+        [Tooltip("The hand's red glow, and the glow shown with the closed hand (so it wraps the fist). Optional.")]
+        [SerializeField] SpriteRenderer outline;
+        [SerializeField] Sprite closedOutline;
         [Tooltip("The arm, laid from the hand back to his shoulder. None: it flies free (the drill).")]
         [SerializeField] Transform arm;
         [Tooltip("The arm's tiled segments, pivot at the hand end; their length is set to reach the shoulder.")]
@@ -40,7 +43,7 @@ namespace Game
         Vector3 _homeLocal, _shoulderLocal;
         Collider2D _body;
         ColumnWarning _column;
-        Sprite _open;
+        Sprite _open, _openOutline;
         Vector2 _home, _aim = Vector2.down;
         float _restAngle, _timer, _age, _swayPhase;
 
@@ -81,6 +84,7 @@ namespace Game
             _body = GetComponent<Collider2D>();
             _column = GetComponent<ColumnWarning>();
             _open = picture.sprite;
+            if (outline != null) _openOutline = outline.sprite;
         }
 
         /// <param name="anchor">His body picture (it bobs and breathes); the limb rests on it. Optional.</param>
@@ -111,7 +115,7 @@ namespace Game
             Glow(false);
             Trail(false);
             _column.Show(false);
-            picture.sprite = _open;
+            Squeeze(false);
             picture.color = Color.white;
             hand.localScale = Vector3.one;
             transform.rotation = Quaternion.identity;
@@ -138,7 +142,12 @@ namespace Game
             if (trail != null && trail.activeSelf != on) trail.SetActive(on);
         }
 
-        public void Squeeze(bool on) => picture.sprite = on && closed != null ? closed : _open;
+        public void Squeeze(bool on)
+        {
+            bool shut = on && closed != null;
+            picture.sprite = shut ? closed : _open;
+            if (outline != null && closedOutline != null) outline.sprite = shut ? closedOutline : _openOutline;
+        }
 
         public void MoveTo(Vector2 position) => transform.position = position;
 

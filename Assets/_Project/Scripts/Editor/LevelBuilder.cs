@@ -563,9 +563,9 @@ namespace Game.EditorTools
         }
 
         /// <summary>A coloured edge drawn just behind the ship, moving with its visual.</summary>
-        internal static SpriteRenderer Outline(SpriteRenderer body, int order, Color color)
+        internal static SpriteRenderer Outline(SpriteRenderer body, int order, Color color, int width = 2)
         {
-            SpriteRenderer outline = AddSprite(Child(body.gameObject, "Outline"), ProceduralArt.Outline(body.sprite), order);
+            SpriteRenderer outline = AddSprite(Child(body.gameObject, "Outline"), ProceduralArt.Outline(body.sprite, width), order);
             outline.color = color;
             return outline;
         }
@@ -665,6 +665,8 @@ namespace Game.EditorTools
             public Sprite Sprite;
             [Tooltip("Bosses are giants: the picture is drawn this many times its normal size.")]
             public float Scale;
+            [Tooltip("Width of its red edge in picture pixels; 0: the usual 2.")]
+            public int OutlineWidth;
             [Tooltip("The weak point, from the boss centre (world units): the only part shots and the ship touch.")]
             public Vector2 Core;
             public float CoreRadius;
@@ -697,7 +699,7 @@ namespace Game.EditorTools
             giant.transform.localScale = new Vector3(look.Scale, look.Scale, 1f);
             SpriteRenderer body = AddSprite(Child(giant, "Visual"), look.Sprite, EnemyOrder);
             SpriteRenderer shadow = Shadow(giant, body);
-            Outline(body, EnemyOrder - 1, EnemyOutline);
+            Outline(body, EnemyOrder - 1, EnemyOutline, look.OutlineWidth > 0 ? look.OutlineWidth : 2);
             var collider = go.AddComponent<CircleCollider2D>();
             collider.isTrigger = true;
             collider.offset = look.Core;
