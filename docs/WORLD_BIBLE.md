@@ -21,8 +21,8 @@ all the way to the emperor's throne. **Every boss must be defeated to finish the
 | 4 | **Red Ghost** — a dead red planet wrapped in mist | Dark red fog, ghost-lights | Queen Mireth |
 | 5 | **Zharuun's frontier** — the edge of the empire (owner 2026-12-07) | Saucer docks, warning beacons, nebula; the violet-gold throne world far away, bigger each sector from here on | Admiral Blaki |
 | 6 | **The Dark Moon** — Zharuun's forward fortress | Black rock, skull-shaped domes, launch tubes; the throne world much closer behind | Al-Sahn Goda Goda |
-| 7 | **Zharuun's Outer Rings** — shipyards and war-docks | Steel-blue rings, violet energy | Marshal Morgath & Lady Morgath |
-| 8 | **Zharuun** — the throne world | Violet-gold palace planet, dying blue star | Emperor Zharuun Al-Kabeer |
+| 7 | **Zharuun's Outer Rings** — shipyards and war-docks | Steel-blue rings, violet energy; the violet-gold throne world grows until it fills the sky (owner 2026-12-09) | Admiral Minos |
+| 8 | **Zharuun** — the throne world | Inside the throne world's atmosphere (owner 2026-12-09): violet-gold palace planet, dying blue star | Emperor Zharuun Al-Kabeer |
 
 ## The hero machine: SAQRION ("falcon" in Arabic)
 The last guardian machine of Najmara: a horned super-robot built as a flying war-machine.
@@ -55,7 +55,8 @@ Three lines, three tiers each. Each ally machine shares Saqrion's colours so the
 | **Admiral Blaki** | Flagship saucer (owner's drawing): pink disk, purple cross lines, hangar holes in the rim, white antenna, gun hub below (red core, 3 cannons, 2 lasers) | Ruthless admiral of the saucer fleet that guards the frontier; a full villain. Named by the owner after his father's uncle. |
 | (King Khorvath, *Ash Titan*) | Was the Sector 5 boss with Najmara; replaced by Blaki (owner 2026-12-07). | Whether Najmara or Khorvath come back later: owner to decide. |
 | **Al-Sahn Goda Goda** | Round machine of many tools (owner's drawing): blue body, two heads that fly off as rockets and regrow, three grabbing fists and a drill on long arms, green wings | Master of the Dark Moon (replaces General Ozrak, owner 2026-12-07). Named by the owner. |
-| **Marshal Morgath & Lady Morgath** | *Iron Consort* and *Violet Consort* (two-boss fight) | The emperor's scheming married commanders. One alone is weak; together they combo. |
+| **Admiral Minos** | Horned beast-face war machine (owner's drawing): maroon cup-shaped shell with two tall horns, cream face with pink petal panels, orange-black striped band over a blue eye, purple curled trunk with green spots, two blade fangs, toothed mouth with long tusks, four white whiskers each side | Master of the Outer Rings, last guard before the throne world. Named by the owner (2026-12-09). |
+| (Marshal Morgath & Lady Morgath) | Were the Sector 7 two-boss fight; replaced by Admiral Minos (owner 2026-12-09). | |
 | **Emperor Zharuun Al-Kabeer** | *Throne of Zharuun* (3 phases) | Ancient tyrant of a dying star. Final phase: he leaves the throne and fights as a colossal horned king. |
 
 **Ending:** the emperor falls, Zharuun's fleets surrender, and Siblini President flies home to Earth.

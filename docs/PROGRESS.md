@@ -579,5 +579,13 @@ Owner agreed; the concept files were deleted (2026-12-05).
   Procedural drill removed. Shared code: LevelBuilder.Outline/BossPrefab and ProceduralArt.Outline (default unchanged).
 - Owner: no tests this time; compiled with no errors and rebuilt only. Not checked: tests, bot, perf, gamepad.
 
-## Next: Sector 6 done (owner: no bot rerun for L30). Next milestone to be chosen by the owner.
+## Milestone 11a (Sector 7 art samples) — waiting for the owner's picks
+- Owner 2026-12-09: Sector 7 boss = Admiral Minos from his drawing (replaces the Morgaths); throne world as big as
+  possible by L35 (Sector 8 is fought in its atmosphere); 10 new enemies of my design. GDD Sector 7, WORLD_BIBLE.
+- Samples in tools/staging/sector7: sheet_minos (M1-M4, my pick M1), sheet_fleet (E1-E16: 10 enemies + 6
+  alternates), planet_mockup (old 512 px planet at L31-35 sizes: blocky past ~2x), sheet_sky (close-up skies S1-S3).
+- PixelLab: 53 generations (25 wasted on a close-up planet that came out as a floating city). 166 left until
+  2027-01-04, and Sector 8 still needs art: keep using the cheap tools (64 px object packs, Pixen at 1 generation).
+- Known: Crane sample has truck wheels (needs a space version); Hornlet b points up (flip).
+
 Also pending: owner playtest of BOSS TEST 5 and the new upgrades; perf run when the PC is free.

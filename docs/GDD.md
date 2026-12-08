@@ -35,7 +35,7 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
   strong, buff the enemies instead: more of them, more HP.
 
 ## Structure
-- 8 sectors x 5 levels = 40 levels, ~5 minutes each. Boss on every 5th level (8 bosses; sector 7 is a two-boss fight).
+- 8 sectors x 5 levels = 40 levels, ~5 minutes each. Boss on every 5th level (8 bosses).
 - All bosses must be defeated to finish the game.
 - Each sector: own background, enemy variations, music, boss (lore in WORLD_BIBLE.md).
 - Bosses: 2+ phases with distinct patterns; final boss 3 phases. Art style: 1970s super-robot anime spirit (see WORLD_BIBLE.md). One new idea introduced per level.
@@ -202,6 +202,23 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
   way up (2.6 s; can't hit or be hit) and become enemies near the top.
 - Owner: a new sector is never easier than the one before (checked by SectorDataTests and the bot's pressure).
 - Milestones: 10a art samples (owner picks), 10b art + L26-27, 10c L28-29, 10d L30 + Goda Goda, 10e final boss art.
+
+## Sector 7: Zharuun's Outer Rings (levels 31-35; owner 2026-12-09: boss from his drawing, 10 new enemies of my design)
+- Boss **Admiral Minos** (owner's drawing; replaces the Morgaths): see WORLD_BIBLE. Fight designed in 11d (Opus).
+  Ideas to offer then: whiskers lash as sweeping whips, tusk cannons, trunk spiral, blue eye beam, lightning
+  between the horns, mouth that breathes in (pull) and spits a ring, pink petals open as gun ports.
+- Backgrounds (owner): the violet-gold throne world literally as big as possible by L35, because Sector 8 is fought
+  inside its atmosphere. The 512 px throne world blurs past about 2x, so L33-35 use a new close-up sky (samples S1-S3).
+- Fleet (proposal, names provisional), in Minos's colours (maroon, cream, pink, orange-black hazard stripes):
+  Hornlet (swarm fodder, V flocks, one dart each), Lasher (lashes whip tendrils out to its sides), Watcher (sweeping
+  searchlight: caught for 0.5 s = alarm, every enemy fires at the ship), Reaper (throws two sickle blades that arc
+  out and fly back), Welder (short spark cone at the ship's height that keeps burning), Crane (dock crane at a side
+  edge swings its girder arm across; the arm blocks shots; destroy the cab), Tug (tows an armoured Barge across that
+  blocks shots both ways: cover for both sides), Mimic (cargo crates drift down; real ones break for gold, mimics
+  bite and fire a ring when the ship comes near), Lodestone (magnet: bends the ship's shots away around it), Bellower
+  (roar wave pushes the ship, no damage).
+- Sector idea (proposal): the labyrinth docks: girder walls with gaps scroll down, shots stop on them.
+- Milestones: 11a art samples (owner picks), 11b-c levels 31-34, 11d L35 + Minos, 11e final boss art.
 
 ## Audio
 - Free packs with clear licences only (CC0 preferred, e.g. Kenney, OpenGameArt CC0, Freesound CC0). Log source + licence in ASSET_LOG.
