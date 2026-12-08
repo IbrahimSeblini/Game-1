@@ -537,7 +537,7 @@ Owner agreed; the concept files were deleted (2026-12-05).
   L29 once at 268 s), so the Sector 6 bot test FAILS; bullets L26 23, L27 21, L28 25, L29 30. Runs swing a lot.
 - Not checked: perf (owner's PC), play by hand, gamepad/touch, the new sounds mix (no new sounds).
 
-## Milestone 10d (level 30 + Al-Sahn Goda Goda) — done, awaiting playtest
+## Milestone 10d (level 30 + Al-Sahn Goda Goda) — done, owner approved the boss (2026-12-08)
 - Boss built from the owner's design (Editor/SectorSixBoss.cs, runtime Goda*.cs): hands fly out on armoured arms to
   grab (no control, 1 health squeeze, short throw down, then the blink), the drill flies free at the ship and curves
   back, the clap, rocket heads that regrow, band-light fans and dome rings. Hands and drill can be shot limp; they
@@ -570,5 +570,5 @@ Owner agreed; the concept files were deleted (2026-12-05).
 - Unused files left, not deleted (ask owner): Art/Sprites/goda_arm.png (never committed), goda_shoulder.png,
   goda_cuff.png.
 
-## Next: owner playtests BOSS TEST 6 / level 30; then 10e (final Goda art, wings flapping).
+## Next: 10e (final Goda art, wings flapping); bot rerun for L30 at the new attack pace.
 Also pending: owner playtest of BOSS TEST 5 and the new upgrades; perf run when the PC is free.
