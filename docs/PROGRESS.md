@@ -587,5 +587,8 @@ Owner agreed; the concept files were deleted (2026-12-05).
 - PixelLab: 53 generations (25 wasted on a close-up planet that came out as a floating city). 166 left until
   2027-01-04, and Sector 8 still needs art: keep using the cheap tools (64 px object packs, Pixen at 1 generation).
 - Known: Crane sample has truck wheels (needs a space version); Hornlet b points up (flip).
+- Owner then made Minos himself in PixelLab (top-down, head at the bottom, magenta/yellow spotted shell, green
+  tentacles; owner_minos_topdown.png) and asked to use it with a bigger, round body: R1 (cand/minos_round_1.png,
+  9 generations). Replaces M1-M4 if approved. Open: enemies stay maroon or take his colours; S1-S3; shots; maze.
 
 Also pending: owner playtest of BOSS TEST 5 and the new upgrades; perf run when the PC is free.
