@@ -567,8 +567,7 @@ Owner agreed; the concept files were deleted (2026-12-05).
   body, GodaLimb anchor), no idle sway, and breathe with it. All red outlines sit under every picture, so his whole
   shape has one glow (it used to cross each wrist). Phase 1 pauses 0, and an attack now ends as its limbs head home
   (grab, clap, last drill rush), so the next one starts at once. 8 Goda tests pass; bot not rerun (owner).
-- Unused files left, not deleted (ask owner): Art/Sprites/goda_arm.png (never committed), goda_shoulder.png,
-  goda_cuff.png.
+- Owner: deleted the unused goda_arm, goda_shoulder, goda_cuff pictures; keep the red glow outline on the boss.
 
 ## Next: 10e (final Goda art, wings flapping); bot rerun for L30 at the new attack pace.
 Also pending: owner playtest of BOSS TEST 5 and the new upgrades; perf run when the PC is free.
