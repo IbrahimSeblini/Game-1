@@ -579,5 +579,5 @@ Owner agreed; the concept files were deleted (2026-12-05).
   Procedural drill removed. Shared code: LevelBuilder.Outline/BossPrefab and ProceduralArt.Outline (default unchanged).
 - Owner: no tests this time; compiled with no errors and rebuilt only. Not checked: tests, bot, perf, gamepad.
 
-## Next: bot rerun for L30 at the new attack pace (owner decides when).
+## Next: Sector 6 done (owner: no bot rerun for L30). Next milestone to be chosen by the owner.
 Also pending: owner playtest of BOSS TEST 5 and the new upgrades; perf run when the PC is free.
