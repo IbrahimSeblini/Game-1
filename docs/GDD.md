@@ -248,6 +248,46 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
 - Milestones: 11a art samples (done), 11b-c levels 31-34 (done), 11d L35 + Minos (done; art is final R1),
   11e three more Minos moves: thunder, spores, whirlpool (done).
 
+## Sector 8: Zharuun, the throne world (levels 36-40; owner 2026-12-09: 20 new enemies + 10 from Sectors 5-6)
+- Fought inside the throne world's atmosphere (owner overrides "never sky" here). Sky: cand/sky_b2 (owner pick,
+  castles removed). Shots: electric cyan with a white core (reads on violet and gold).
+- Boss **Emperor Zharuun Al-Kabeer** in the *Throne of Zharuun* (owner's drawing, art boss_b; boss on Opus). Whole hull
+  is the target. **Shield (owner): every 20 s a 5 s shield makes him invulnerable** (bubble, shots fizzle).
+  15 attacks (1-3 from the owner):
+  1. Electro lance (nose spike): crackles 2 s while a wide column is marked, then a huge electric laser fires down
+     for 2.5 s, tracking the ship slowly. It destroys everything in its way: his own ships and all shots.
+  2. Side hangars: the pods along his sides open and launch Sector 8 fighters sideways.
+  3. Saucer mast: the tiny saucer on the mast spins and launches Sector 5 saucers.
+  4. Fin glaives: both fins fly off as huge boomerangs on wide arcs and come back.
+  5. Band broadsides: the rivets of his purple bands fire rows out sideways that bend down.
+  6. Band spiral: the bands turn and spray a double spiral.
+  7. Ram: his column is marked, he plunges nose-first down the screen and climbs back.
+  8. Pendulum lance: he swings about his tail while a thin bolt from the nose sweeps an arc.
+  9. Porthole mines: the hatch opens and drops mines linked by arcs; shoot a mine to open a gap.
+  10. Spike needles: aimed fans of long needles.
+  11. Storm halo: a ring of orbs surrounds the ship and closes in; shoot one to escape.
+  12. Exhaust embers: his tail blasts and embers rain from the top in curtains with gaps.
+  13. Pod rockets: homing rockets from the side pods (can be shot down).
+  14. Stasis net: shots fill the screen, freeze, then all turn on the ship at once.
+  15. Electro grid: lightning bars sweep down the screen, each with one gap.
+  Phases: 1 (lance, hangars, saucers, needles, broadsides, spiral, mines); 2/3 "THE EMPEROR RISES!" (+ glaives,
+  ram, pendulum, stasis, rockets, grid); 1/3 enraged (+ halo, embers; the lance sweeps; everything faster).
+- 20 new enemies, the Imperial Guard (boss colours: pale blue hulls, purple bands, khaki fins, cyan lights):
+  Spark (fodder, zigzag chains), Glaive (throws a boomerang blade), Herald (horn: nearby enemies fire faster while
+  it lives), Gale (fan: a marked gust lane pushes the ship sideways), Stasis (fan of shots that stop, then re-aim),
+  Aegis (shield on 2 s every 6 s), Relay (lightning links nearby enemies; the links hurt), Comet (dives, leaves a
+  burning trail), Ricochet (shots bounce off the sides), Beacon (lighthouse beam turning a full circle), Echo
+  (follows the ship's path 1.5 s late), Lancelet (small electro lance that also kills its own side), Crossfire
+  (two beams in a turning X), Halo (orb ring closes round the ship), Hurler (slow shells that speed up),
+  Dreadnought (cruiser with 3 turret pods to shoot off), Carrier (launches fighters from its sides), Serpent
+  (wavy shot streams), Zealot (locks on and rams; bursts if shot near), Spire (palace turret rising from below).
+- 10 back (owner): Disklet, Raptor, Beamer, Blinker, Orbiter (Sector 5); Bolt, Grabber, Rocketeer, Sawblade,
+  Flail (Sector 6). Zharuun's last fleets gather.
+- Levels: L36 The storm gate (Spark, Glaive, Herald, Gale, Stasis), L37 The palace skies (Aegis, Relay, Comet,
+  Ricochet, Beacon), L38 The golden avenues (Echo, Lancelet, Crossfire, Halo, Hurler), L39 The throne approach
+  (Dreadnought, Carrier, Serpent, Zealot, Spire), L40 everything + the Emperor. Returning enemies mixed in from L36.
+- Milestones: 12a design + art samples, 12b L36-37, 12c L38-39, 12d L40 + Emperor, 12e ending.
+
 ## Audio
 - Free packs with clear licences only (CC0 preferred, e.g. Kenney, OpenGameArt CC0, Freesound CC0). Log source + licence in ASSET_LOG.
 

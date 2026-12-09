@@ -667,3 +667,19 @@ Owner agreed; the concept files were deleted (2026-12-05).
 - Not checked: by hand, gamepad.
 
 Also pending: owner playtest of BOSS TEST 5 and the new upgrades; perf run when the PC is free.
+
+## Sector 8 samples (2026-12-09) - owner picks made, levels not started
+- Final boss warship from the owner's drawing (tools/staging/sector8/owner_final_ship_drawing.png): pale blue hull,
+  purple bands, khaki fins and nose spike, a small mast in the middle carrying a tiny copy of Blaki's saucer.
+  Owner: "I love boss_b" (cand/boss_b.png). Sky: owner likes sky_b's view without castles = cand/sky_b2.png.
+- PixelLab: 130 generations (owner: no budget; tell them when it reaches 0). Owner upgraded to Tier 2 (2026-12-09):
+  2523 left until 2027-01-04, 512 px images, animation tools. Owner: "add animations and details as much as
+  possible, this should be polished a lot".
+
+## Milestone 12a (Sector 8 design + samples) - done, waiting for the owner's enemy picks
+- Owner's design: the Emperor's ship (boss_b), electro lance from the nose spike, side hangars launch ships, the
+  mast saucer launches ships, 15 attacks, a 5 s shield every 20 s; 20 new enemies + 10 from Sectors 5-6.
+  Written into GDD Sector 8 (my 12 extra attacks, 20 enemies, the 10 returning, levels) and WORLD_BIBLE.
+- Fleet samples: tools/staging/sector8/sheet_fleet.png (20 + 12 alternates, 64 px). After the picks: redraw each
+  at 128 px with more detail (create_image_pro, the pick as reference) and animate them (animate_image); cut the
+  boss into parts and animate them (fins, mast saucer, pods, porthole, lance).
