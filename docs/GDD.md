@@ -250,7 +250,11 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
 
 ## Sector 8: Zharuun, the throne world (levels 36-40; owner 2026-12-09: 20 new enemies + 10 from Sectors 5-6)
 - Fought inside the throne world's atmosphere (owner overrides "never sky" here). Sky: cand/sky_b2 (owner pick,
-  castles removed). Shots: electric cyan with a white core (reads on violet and gold).
+  castles removed). Shots: electric lime #B6FF3A with a white core (reads on violet and gold; cyan is the ship's own shot colour).
+- The planet's surface scrolls past below (owner): one long strip of districts that loops (throne_surface).
+- Half the Guard comes up from the planet (owner): a golden circle on the ground flares open and the ship rises out
+  of it, tiny and growing, joining the fight at the top. L36 Glaive, Stasis, Herald; L37 Aegis, Comet; L38-39 the
+  same share. Ports: SurfacePortsConfig ThronePorts (pixel positions on the strip; one is always in sight).
 - Boss **Emperor Zharuun Al-Kabeer** in the *Throne of Zharuun* (owner's drawing, art boss_b; boss on Opus). Whole hull
   is the target. **Shield (owner): every 20 s a 5 s shield makes him invulnerable** (bubble, shots fizzle).
   15 attacks (1-3 from the owner):

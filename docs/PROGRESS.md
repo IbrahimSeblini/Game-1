@@ -1,11 +1,11 @@
 # Progress
 
-## Status: Milestone 0 (setup) — DONE
+## Status: Milestone 0 (setup) â€” DONE
 Done (2026-12-04):
 - Standalone Claude CLI 2.1.336, Unity plugin for Claude (enabled), PixelLab MCP connected.
 - Unity 6000.4.10f1 2D URP project, Input System / Test Framework / VS Editor packages, Pipeline package; VS Code set as script editor; VS Code Unity extension installed.
 - Folder structure, asmdefs, smoke tests (EditMode + PlayMode pass).
-- tools/: test.ps1, build.ps1, import_assets.ps1, gen_audio.py, make_placeholders.py — all ran OK; gen_audio.py unused (no ElevenLabs).
+- tools/: test.ps1, build.ps1, import_assets.ps1, gen_audio.py, make_placeholders.py â€” all ran OK; gen_audio.py unused (no ElevenLabs).
 - Test build OK (Builds/Windows/Game.exe). Placeholder sprite + sound imported.
 - Git repo with LFS; GitHub CLI installed.
 
@@ -16,12 +16,12 @@ Open items:
 - [x] WORLD_BIBLE v2 approved (8 sectors x 5 levels = 40). STYLE_GUIDE.md written.
 - Later: opening/ending dedication to the owner's father (owner writes it near the end).
 
-## Milestone 1 — done (owner playtested: "great")
+## Milestone 1 â€” done (owner playtested: "great")
 - Scene `Scenes/Level.unity`: move (WASD/arrows/stick/hold left mouse), auto-fire, one enemy type with a warned aimed shot, one-hit death, restart after 0.7 s.
 - Placeholder art; no sound yet. Balance in `Data/`. Rebuild scene/prefabs: menu Game > Build Milestone 1 Level (keeps Data assets).
 - 9/9 tests pass, Windows build OK. Not checked: gamepad, feel, frame rate, the built exe running.
 
-## Milestone 2 (Complete Level 1) — done, playtested
+## Milestone 2 (Complete Level 1) â€” done, playtested
 - Earth level, ~5 min: scouts, divers, gunships; progress bar, title, pause (Esc/P/Start), level-complete screen.
 - Art approved by owner: hero = round design "hero_3". Their reference photo of the show's saucer was NOT copied or uploaded.
 - Enemies (PixelLab), backdrop/explosions/bullets (code-drawn). 56/2000 generations used (Milestone budget 200: 55 used).
@@ -42,7 +42,7 @@ Open items:
 2. M4 1945-style mechanics: power-ups, special attack, wingmen, levels 1-5 (5 min each), first boss.
 3. M5 Money + ship upgrades. 4. Android port (Xiaomi 15T Pro). 5. Menus + sound polish.
 
-## Milestone 3 (Look & feel) — done, waiting for playtest
+## Milestone 3 (Look & feel) â€” done, waiting for playtest
 - Portrait 9:16 play area (720x1280, fitted to any screen), HUD: health pips, progress bar, pause button.
 - Health bar: 5 points, bullet 1, enemy body 2-3, 1.2 s blink. Drag with mouse/finger to fly. Enemies tougher.
 - Level 1 is now **space** (owner rejected the ground/cloud version): orbital station + Earth at launch, two star
@@ -58,7 +58,7 @@ Open items:
 
 Owner: "love the background, love everything" (M3 approved).
 
-## Milestone 4a (Arsenal) — done, waiting for playtest
+## Milestone 4a (Arsenal) â€” done, waiting for playtest
 - Owner choices: M4 split in two (~250 generations total); lose 1 power per hit; Star Lance charged by kills;
   wingmen from an item, lost when hit.
 - Power 1-5, wave rewards (8 power + 3 wingmen items in Level 1), Star Lance (meter, button, lightning column),
@@ -74,7 +74,7 @@ Owner: "love the background, love everything" (M3 approved).
 - Build at 2560x1440 / 144 Hz, worst case (-perfarsenal, Moon finale): 144.0 average, worst frame 7.06 ms,
   0 missed refreshes; uncapped ~1,650 FPS. 38/38 tests pass.
 
-## Milestone 4b (Sector 1: levels 2-5 and Captain Grax) — done, waiting for playtest
+## Milestone 4b (Sector 1: levels 2-5 and Captain Grax) â€” done, waiting for playtest
 - One scene plays every level from `Data/Levels.asset`; content in `Scripts/Editor/SectorOne.cs`; rebuild with
   menu Game > Build Levels. Winning a level opens the next (saved); complete screen has "Next level"; the pause menu
   has a level picker (opened levels only). `Game.exe -level N` starts at level N (testing).
@@ -101,7 +101,7 @@ Owner: "love the background, love everything" (M3 approved).
 - Owner request: the pause menu offers every level (`allLevelsOpen` in Data/Levels.asset, set in SectorOne.cs).
   **Before the gift: ask the owner whether to turn it off** (GDD: levels open one at a time).
 
-## Milestone 4c (owner playtest of L5: balance, beatability tests, giant boss) — done, waiting for playtest
+## Milestone 4c (owner playtest of L5: balance, beatability tests, giant boss) â€” done, waiting for playtest
 - Owner: L5 "very very hard": no room to dodge, enemies with too much HP; asked for less HP or fewer enemies, tests
   that the game is humanly beatable, and a giant boss with a central hitbox.
 - Cause found by the new bot test: at power 1 whole waves could not be destroyed, so no items dropped and power
@@ -120,7 +120,7 @@ Owner: "love the background, love everything" (M3 approved).
 - 55/55 tests pass (17 EditMode, 38 PlayMode, ~5 min).
 - Not checked: feel by hand, gamepad, phone.
 
-## Milestone 4d (owner playtest: boss patterns, L5 run, boss test) — done; owner: "the boss fight is good"
+## Milestone 4d (owner playtest: boss patterns, L5 run, boss test) â€” done; owner: "the boss fight is good"
 - Boss: fewer bullets per attack, longer pauses. For the bot: boss fight about 30 bullets on screen (was 50), peak 86
   (was 120), tightest moment 65% free (was 55%).
 - L5: 7 power items (was 8). Six, or health x1.6, left a bot run under-powered; health stays x1.5.
@@ -131,7 +131,7 @@ Owner: "love the background, love everything" (M3 approved).
   144 Hz pacing was not re-verified. Do not press Play in the Editor while tests run (it breaks the run).
 - Not checked: the Level 5 run by hand.
 
-## Milestone 4e (polish: cockpit interface and title screen) — done, waiting for playtest
+## Milestone 4e (polish: cockpit interface and title screen) â€” done, waiting for playtest
 - Owner choices: "robot cockpit" look; code-drawn art plus a few PixelLab pieces; free retro font; title screen now.
 - New: title scene (crest, hero ship, Play / levels / Quit), cockpit HUD, boss bar, Star Lance button, pause and
   level-complete screens with "Main menu". Both scenes are built by menu Game > Build Levels.
@@ -148,7 +148,7 @@ Owner: "love the background, love everything" (M3 approved).
 - Crest 1 recoloured to the owner's colours; owner kept wings version A.
 - Open: dedication text and final game name, later.
 
-## Milestone 5 (gold, hangar, 20 upgrades) — done, waiting for playtest
+## Milestone 5 (gold, hangar, 20 upgrades) â€” done, waiting for playtest
 - Owner choices: money + hangar + upgrades now (ally ships, new weapons later); gold counted automatically; about 20
   upgrades of my design for the owner to judge; ship look later. "Coin magnet" became an Item magnet (no coins).
 - Gold: kills pay at once (kept on death), win bonus in full once, 25% on replays. Shown in the HUD, on the
@@ -176,7 +176,7 @@ Owner: "love the background, love everything" (M3 approved).
 - Developer button "+1,000" beside the hangar purse (owner request; amount in Data/Economy). Remove before the gift,
   with the BOSS TEST button.
 
-## Milestone 6a (Sector 2, levels 6-9) — done, waiting for playtest
+## Milestone 6a (Sector 2, levels 6-9) â€” done, waiting for playtest
 - Owner choices: hybrid difficulty; breakable asteroids, shield carrier, mine layer, at least 6 new enemies; art
   sample first (cap 250 generations); shield carrier A2; colours C1 (rust-orange + toxic green).
 - New: breakable rocks, drone, Driller, Sower + mines, Pincer, Warden, Tumbler, Lancer. Levels 6-9 (about 5 min
@@ -194,7 +194,7 @@ Owner: "love the background, love everything" (M3 approved).
   growth, no GC): watch for hitches while playing.
 - Not checked: levels 6-9 played by hand, gamepad.
 
-## Milestone 6b (level 10 and Skarvo the Twin-Horn) — done, waiting for playtest and art pick
+## Milestone 6b (level 10 and Skarvo the Twin-Horn) â€” done, waiting for playtest and art pick
 - Skarvo (GDD): each head is a separate target; the chest core is sealed until both heads are destroyed. A head
   destroyed = burnt wreck and a new phase; 3 phases. Fights with rocks (throws, rocks from the sky), horn beams,
   mines, mites, fans, rings and spirals. Boss parts, beams, phase shouts and the combined health bar are reusable for
@@ -211,7 +211,7 @@ Owner: "love the background, love everything" (M3 approved).
   refreshes, no pool growth. PerfProbe's boss_health is now the combined health (heads included).
 - Not checked: levels 6-10 by hand, gamepad.
 
-## Milestone 6c (owner: harder Skarvo, beam look, fuller levels) — done, waiting for playtest
+## Milestone 6c (owner: harder Skarvo, beam look, fuller levels) â€” done, waiting for playtest
 - Beams flare open from the emitter ("<====") and shoot out; the end fades. Warning lines taper the same way.
 - Skarvo: beams keep firing while the next attack starts (horn beam + fan, both horns at once, furnace beam with
   fans). Health 820 -> 700 (bot fights were 3+ minutes); each destroyed head drops a power item.
@@ -228,7 +228,7 @@ Owner: "love the background, love everything" (M3 approved).
 
 Owner: "the boss is good like this" (6c approved).
 
-## Milestone 6d (final Skarvo art) — done, waiting for playtest
+## Milestone 6d (final Skarvo art) â€” done, waiting for playtest
 - Owner picked A2. Final 512 px picture `Art/Sprites/boss_skarvo.png` (25 generations; Sector 2: 165 of 250).
   Heads, drill tips, claws, core and furnace mouth re-measured on it (SectorTwo.cs); beams leave the drill tips.
 - The concept files boss_skarvo_concept(_outline).png are no longer used.
@@ -240,7 +240,7 @@ Owner: "the boss is good like this" (6c approved).
 
 Owner agreed; the concept files were deleted (2026-12-05).
 
-## Milestone 7a (Sector 3, levels 11-12) — done, waiting for playtest and art check
+## Milestone 7a (Sector 3, levels 11-12) â€” done, waiting for playtest and art check
 - Owner choices (2026-12-05): 8 new enemies; shatter crystals and mirror shields; cap 250 generations; colours B
   (deep crimson armour, gold trim, pink crystal); Mirrorback C12 (redrawn in B); crystal K5.
 - Art for all 8 enemies, the crystal, the ruby planet and 4 crystal formations (PixelLab, 135 of the 250 cap).
@@ -259,7 +259,7 @@ Owner agreed; the concept files were deleted (2026-12-05).
   Editor, Discord and Chrome open. PerfProbe now names the main-thread and GPU-wait time of each stall.
 - Not checked: levels 11-12 by hand, gamepad.
 
-## Milestone 7b (levels 13-14, crystal snakes, six more enemies) — done, waiting for playtest and art check
+## Milestone 7b (levels 13-14, crystal snakes, six more enemies) â€” done, waiting for playtest and art check
 - Owner request: enemy snakes (trains of about 15) and two more unique enemies in this sector.
 - Snakes: a head (fires fans) and 14 wagons on one winding path, three paths (S curves down the screen, back and
   forth across the top, a loop), mirrored when sent from the right. In levels 11-14 (6-8 trains per level).
@@ -280,7 +280,7 @@ Owner agreed; the concept files were deleted (2026-12-05).
   refreshes, no pool growth (vSync engaged in these runs).
 - Not checked: levels 13-14 by hand, gamepad. Level 13 pressure is only about 1.5 above level 12 (bot runs vary).
 
-## Milestone 7c (level 15 and Commander Ruvane) — done, waiting for playtest and art pick
+## Milestone 7c (level 15 and Commander Ruvane) â€” done, waiting for playtest and art pick
 - Ruvane, the Crimson Mantis (GDD): two scythe arms, each its own target; the crescent core is sealed while an arm
   stands. Arms sweep pink beams (outward, both at once = the scissor; inward once one arm is down). The warning
   line travels the path and comes back to where the beam starts. With both arms gone a mirror closes over the core
@@ -305,7 +305,7 @@ Owner agreed; the concept files were deleted (2026-12-05).
   One pool grew by one object in level 15.
 - Not checked: level 15 by hand, gamepad, Sector 1-2 tests.
 
-## Milestone 7d (owner: Ruvane 20 % faster, final art B3) — done, waiting for playtest
+## Milestone 7d (owner: Ruvane 20 % faster, final art B3) â€” done, waiting for playtest
 - BossConfig.attackRate: rests and volley gaps divided by it (warnings unchanged). Ruvane 1.2; Grax and Skarvo 1.
 - Final art `Art/Sprites/boss_ruvane.png` (owner: pick from B1-B4; B3 chosen, 512 px, 25 generations; Sector 3:
   230 of 250); points re-measured. The concept files boss_ruvane_concept(_outline).png are no longer used.
@@ -319,7 +319,7 @@ Owner agreed; the concept files were deleted (2026-12-05).
   restart the same runs engaged vSync with 0-2 misses. Nothing in rendering changed; not proven why.
 - Not checked: level 15 by hand, gamepad, Sector 1-2 tests (owner: not needed).
 
-## Milestone 8a (Sector 4 art, levels 16-17) — done, waiting for playtest
+## Milestone 8a (Sector 4 art, levels 16-17) â€” done, waiting for playtest
 - Owner picks: bone-white armour, black joints, ghost-green lights; decoys, webs that slow you, revenants; 10 new
   enemies + snakes, art cap 250; more planets and variety in the backgrounds. Plan in GDD (Sector 4).
 - New: Wisp (fodder), Bone Hound (breaks into a ring of bone shards, then rises once as a ghost that fades in
@@ -339,7 +339,7 @@ Owner agreed; the concept files were deleted (2026-12-05).
   ms); 5-7 missed refreshes per 40 s from 1-2 stalls of 44-49 ms with only 2-3 enemies alive. No pool grew.
 - Not checked: levels 16-17 by hand, gamepad, Sector 1-3 tests.
 
-## Milestone 8a2 (owner, after playtesting 16-17: harder, keep moving, 2 disk throwers, more snakes) — done
+## Milestone 8a2 (owner, after playtesting 16-17: harder, keep moving, 2 disk throwers, more snakes) â€” done
 - Slinger (hovers, throws a small spinning disk at the ship) and Harrower (crosses high, drops disks down to the
   ship's height). The disk bursts into 4 small pieces (X / +) that fly off their own ways like ordinary shots; a
   disk that hits the ship does not burst. Data: DiskConfig SlingerDisk / HarrowerDisk. (First version: bomblets that
@@ -359,7 +359,7 @@ Owner agreed; the concept files were deleted (2026-12-05).
   each 2 missed refreshes from one 37-39 ms stall (cause still unknown). One pool grew by one object in L16.
 - Not checked: levels 16-17 by hand, gamepad, Sector 1-3 tests.
 
-## Milestone 8b (levels 18-19) — done
+## Milestone 8b (levels 18-19) â€” done
 - Six new enemies, all from existing parts where possible: Gravecaller (enemies killed near it rise once as Wraith
   ghosts; Necromancy), Banshee (2 rings with a gap that twists; RingWail), Derelict (sleeps, wakes within 5.5 units and
   fires 3 rings; WreckWake), Widowling (drops on a thread over the ship, hangs 3.6 s, climbs; ThreadDrop), Hexer
@@ -377,7 +377,7 @@ Owner agreed; the concept files were deleted (2026-12-05).
   (uncapped ~900 FPS; vSync not engaged), 0 pool growth.
 - Not checked: levels 18-19 by hand, gamepad, Sector 1-3 tests, picker tests.
 
-## Milestone 8c (level 20 + Queen Mireth) — done, bot not fully confirmed
+## Milestone 8c (level 20 + Queen Mireth) â€” done, bot not fully confirmed
 - Mireth (GDD): new kinds of attack, not a top-line boss. Descend (BossDescent: crosses over the ship, marks its
   column, drops to mid-screen, rings, climbs back), Shuffle (BossDecoys: mist, two see-through copies at the other
   hanging spots that echo her attacks), Web (BossWebs, reusing WebStrand). 420 HP, attacks 1.15x (both above Ruvane).
@@ -397,7 +397,7 @@ Owner agreed; the concept files were deleted (2026-12-05).
 - Title screen moved up so Quit fits at 16:9 (checked by capture); pause menu fits.
 - Not checked: L20/Mireth by hand, gamepad, Sector 1-3 tests, picker test, a second bot run on the final data.
 
-## Milestone 8d (final Mireth art, C3) — done
+## Milestone 8d (final Mireth art, C3) â€” done
 - Final art `Art/Sprites/boss_mireth.png` (owner: C3; 512 px, 25 generations; Sector 4: 245 of 250), drawn at 0.8x so
   she is as big as the concept (11.7 units wide). Points re-measured; the core (hit circle) sits where it was (3.5
   units above her centre, same radius), so the fight plays the same. boss_mireth_concept(_outline).png are no longer
@@ -409,7 +409,7 @@ Owner agreed; the concept files were deleted (2026-12-05).
   frame as she arrives; two 39-56 ms main-thread stalls, no GC, no pool growth: like the unexplained 8a stall).
 - Not checked: L20/Mireth by hand, gamepad, Sector 1-3 tests, picker test.
 
-## Milestone 9a (Sector 5 art + levels 21-22) — done, one bot rule fails
+## Milestone 9a (Sector 5 art + levels 21-22) â€” done, one bot rule fails
 - Owner playtested L20 and Mireth: "all is good". Sector 5 = Zharuun's frontier, boss Admiral Blaki (owner's drawing,
   GDD). Owner agreed to samples B1 (Blaki, for 9c/9d), D12, R14, P4 and orange enemy shots.
 - Art for all 10 saucers, the throne world, dock and beacon is imported (200 generations; 769 left until 2027-01-04).
@@ -427,13 +427,13 @@ Owner agreed; the concept files were deleted (2026-12-05).
   LevelBuilder, picker layout. Picker tests updated to 22 levels (one was stale since 8c), not run.
 - Not checked: L21-22 by hand, gamepad, Sector 1-4 tests and bot.
 
-## Milestone 9a2 (richer Sector 5 backdrop; owner: "I want to see more stuff") — done
+## Milestone 9a2 (richer Sector 5 backdrop; owner: "I want to see more stuff") â€” done
 - Owner playtest of L21-22: "the level is good". Added carrier, shipyards, jump gate, floating cities, emperor
   monument, wreck, moons and drifting clutter (80 generations); a structure passes about every 15 s
   (`SectorFiveScenery.cs`). Checked by captures at 6 moments. Deleted the unused boss_mireth_concept images (owner).
 - Frame rate with the new scenery: not measured yet (do it with 9b).
 
-## Milestone 9b (levels 23-24) — done, awaiting playtest
+## Milestone 9b (levels 23-24) â€” done, awaiting playtest
 - L23 "The wreck fields": Probe, Blinker, Hatcher. L24 "The admiral's anchorage": Gate, Bulwark, Orbiter. All 10
   saucers are now in (names provisional). New: GateFence (warned laser fence; Autopilot avoids it), OrbitGuard +
   OrbitDrone. Reused: PhantomBlink, SplitOnDeath, DiverMovement, ShieldAura. Throne world 0.74 / 0.82.
@@ -445,7 +445,7 @@ Owner agreed; the concept files were deleted (2026-12-05).
   game window was not in front). Stalls of 22-42 ms, no GC, no pool growth. Measure with the PC left alone.
 - Not checked: L23-24 by hand, gamepad.
 
-## Milestone 9c (level 25 + Admiral Blaki) — built, bot does NOT beat Blaki yet
+## Milestone 9c (level 25 + Admiral Blaki) â€” built, bot does NOT beat Blaki yet
 - Owner went straight on from 9b (no L23-24 playtest note). Blaki (GDD): concept B1 at 4.1x; core = red hub centre,
   always open (new BossConfig.partsArmourCore, default on for older bosses); 2 laser cannons (parts, sweeping beams,
   power drop); 3 long guns; rim-port broadsides; his tractor (new BossAttackKind.Tractor + BossTractor; TractorConfig
@@ -461,7 +461,7 @@ Owner agreed; the concept files were deleted (2026-12-05).
 - Perf: NOT measured (lock not held; the run ended with no boss alive, so the fight was not captured).
 - Not checked: Blaki by hand, picker with 30 buttons, gamepad.
 
-## Milestone 9e (owner: Blaki is good; 5 new hangar upgrades, one buys shields) — done
+## Milestone 9e (owner: Blaki is good; 5 new hangar upgrades, one buys shields) â€” done
 - One per tab, so each tab has 5 cards (cards 104 px tall, 110 apart): Power guard (Weapon), Energy shield (Hull),
   Field repairs (Systems), Wide strike (Star Lance), Rapid wingmen (Wingmen). Enum values appended (saves safe).
 - Energy shield: PlayerHealth.Shields; a blocked hit costs no health or power, raises Blocked (not Damaged) and
@@ -473,11 +473,11 @@ Owner agreed; the concept files were deleted (2026-12-05).
 - Tests: 38 EditMode, 15 Upgrade (5 new) and 5 Hangar PlayMode pass.
 - Not checked: perf (one small sprite object added); gamepad in the hangar's 5th card; the new upgrades by hand.
 
-## Sector 5 shot 20 % smaller (owner) — done
+## Sector 5 shot 20 % smaller (owner) â€” done
 - SaucerShot only (all saucers and Blaki): hitbox radius 0.15 -> 0.12, sprite 20 -> 16 px. 38 EditMode, 9 Sector 5
   PlayMode pass. Not rerun: the bot.
 
-## 9d (final Blaki art F2, owner pick; tractor 15 % stronger) — done, awaiting playtest
+## 9d (final Blaki art F2, owner pick; tractor 15 % stronger) â€” done, awaiting playtest
 - Art/Sprites/boss_blaki.png at 1.2x (disk ~11 units); positions redone in SectorFiveBoss (core, 3 guns, 2 box
   cannons, hangars, 10 rim ports as before, antenna light on the mast). BlakiTractor pullSpeed 3 -> 3.45.
 - Checked in captures (alignment, beam, lasers' start). 38 EditMode, 9 Sector 5 PlayMode pass.
@@ -485,7 +485,7 @@ Owner agreed; the concept files were deleted (2026-12-05).
 - Blaki's concept picture and its outline deleted (owner). Owner: "I love the rest".
 - Not checked: bot, perf (owner at the PC; still unconfirmed since 9a), the new pull strength by hand.
 
-## Milestone 10a (Sector 6 art samples) — waiting for the owner's picks
+## Milestone 10a (Sector 6 art samples) â€” waiting for the owner's picks
 - Owner 2026-12-07: Sector 6 = The Dark Moon, boss Al-Sahn Goda Goda (owner's drawing, replaces Ozrak; no other
   enemies in his fight), 10 new UFO-disk enemies, throne world closer, more planets; grab = 1 health + short throw;
   fists/drill stun and regrow; no art budget limit. Design in GDD.
@@ -497,7 +497,7 @@ Owner agreed; the concept files were deleted (2026-12-05).
 
 - Owner: "I agree with you go ahead" (Goda concept G3, moon M2 redraw).
 
-## Milestone 10b (Sector 6 art, levels 26-27) — done, awaiting playtest
+## Milestone 10b (Sector 6 art, levels 26-27) â€” done, awaiting playtest
 - Art: 10 enemy disks + claw, rocket, flail ball; Dark Moon, 2 gas giants, 4 ice moons, 2 forts, 2 rails, warship,
   radar, 6 clutter props (190 generations; Sector 6: 260). Red shot GodaShot (same size as SaucerShot).
 - New code: CorkscrewMovement (Bolt), GrabClaw (Grabber; PlayerMovement.Held, PlayerHealth.Recover/CanBeHurt public),
@@ -512,7 +512,7 @@ Owner agreed; the concept files were deleted (2026-12-05).
   the Rocketeer also fires a 5-shot spread (its bay glows before a launch); a Grabber in every L27 cycle.
 - Not checked: perf (owner's PC), the hold feel by hand, gamepad/touch while held.
 
-## 10b harder (owner: L26-27 felt too easy next to Sector 5) — done, awaiting playtest
+## 10b harder (owner: L26-27 felt too easy next to Sector 5) â€” done, awaiting playtest
 - Before: health/min 1532, 1749 and bot bullets 7.9, 12.0 (Sector 5 L24 1988 and 21.9, L25 25.7). The "harder than
   the level before" checks only looked inside a sector, so the drop passed. Now SectorSix_IsNoEasierThanSectorFive.
 - More Bolts, the heavier saucers earlier and in pairs, the Driller throws shot rings (contact 3 -> 2), more power
@@ -522,7 +522,7 @@ Owner agreed; the concept files were deleted (2026-12-05).
   Sector 6 bot test FAILS on that run. Its results swing a lot from run to run (a ship that loses power early snowballs).
 - Tests: 40 EditMode, 6 SectorSix PlayMode pass. Not rerun: older sectors, LevelPicker; not checked: perf.
 
-## Milestone 10c (levels 28-29, clearer Dark Moon, moon launches) — done, awaiting playtest
+## Milestone 10c (levels 28-29, clearer Dark Moon, moon launches) â€” done, awaiting playtest
 - Owner: add the remaining levels, say when it's time for the boss; the moon looked cheap; some enemies should come
   out of it, tiny and growing.
 - Dark Moon redrawn at 512 px (was 256 stretched), with a launch hatch (75 generations; Sector 6: 335).
@@ -537,7 +537,7 @@ Owner agreed; the concept files were deleted (2026-12-05).
   L29 once at 268 s), so the Sector 6 bot test FAILS; bullets L26 23, L27 21, L28 25, L29 30. Runs swing a lot.
 - Not checked: perf (owner's PC), play by hand, gamepad/touch, the new sounds mix (no new sounds).
 
-## Milestone 10d (level 30 + Al-Sahn Goda Goda) — done, owner approved the boss (2026-12-08)
+## Milestone 10d (level 30 + Al-Sahn Goda Goda) â€” done, owner approved the boss (2026-12-08)
 - Boss built from the owner's design (Editor/SectorSixBoss.cs, runtime Goda*.cs): hands fly out on armoured arms to
   grab (no control, 1 health squeeze, short throw down, then the blink), the drill flies free at the ship and curves
   back, the clap, rocket heads that regrow, band-light fans and dome rings. Hands and drill can be shot limp; they
@@ -569,7 +569,7 @@ Owner agreed; the concept files were deleted (2026-12-05).
   (grab, clap, last drill rush), so the next one starts at once. 8 Goda tests pass; bot not rerun (owner).
 - Owner: deleted the unused goda_arm, goda_shoulder, goda_cuff pictures; keep the red glow outline on the boss.
 
-## Milestone 10e (final Goda Goda art) — done, owner approved (2026-12-08)
+## Milestone 10e (final Goda Goda art) â€” done, owner approved (2026-12-08)
 - Owner picked concept C2 (cand/godc_2.png, 512 px). tools/staging/sector6/cut_godc.ps1 cuts it into body (head
   sockets dark, sphere filled under the wings), 2 heads, 2 wings, 4 tubes, 3 hands, drill; drill_frames.ps1 makes
   4 spin frames (grooves slide down the cone). New fist (PixelLab, 10 generations), mirrored per hand; the hand's
@@ -579,7 +579,7 @@ Owner agreed; the concept files were deleted (2026-12-05).
   Procedural drill removed. Shared code: LevelBuilder.Outline/BossPrefab and ProceduralArt.Outline (default unchanged).
 - Owner: no tests this time; compiled with no errors and rebuilt only. Not checked: tests, bot, perf, gamepad.
 
-## Milestone 11a (Sector 7 art samples) — done; owner picked R1, kept the enemies as they are, sky S3
+## Milestone 11a (Sector 7 art samples) â€” done; owner picked R1, kept the enemies as they are, sky S3
 - Owner 2026-12-09: Sector 7 boss = Admiral Minos from the owner's drawing (replaces the Morgaths); throne world as big as
   possible by L35 (Sector 8 is fought in its atmosphere); 10 new enemies of my design. GDD Sector 7, WORLD_BIBLE.
 - Samples in tools/staging/sector7: sheet_minos (M1-M4, my pick M1), sheet_fleet (E1-E16: 10 enemies + 6
@@ -591,7 +591,7 @@ Owner agreed; the concept files were deleted (2026-12-05).
   tentacles; owner_minos_topdown.png) and asked to use it with a bigger, round body: R1 (cand/minos_round_1.png,
   9 generations). Replaces M1-M4 if approved. Open: enemies stay maroon or take his colours; S1-S3; shots; maze.
 
-## Milestone 11b-c (Sector 7 levels 31-34, up to the boss) — done, owner: "good" (2026-12-09)
+## Milestone 11b-c (Sector 7 levels 31-34, up to the boss) â€” done, owner: "good" (2026-12-09)
 - Owner: "build the whole level, until the boss fight, don't ask me anything". GDD Sector 7 is written as built.
 - 10 enemies (art = owner-approved fleet sheet): Hornlet, Lasher, Watcher, Reaper, Welder, Crane, Tug (+ barge),
   Mimic (+ real crates), Lodestone, Bellower; dock walls. Hot-pink MinosShot. Dock pack (PixelLab, 10 generations):
@@ -615,7 +615,7 @@ Owner agreed; the concept files were deleted (2026-12-05).
   Chrome and the Editor open. Two early L33 runs had 141-148 ms stalls that did not come back: not explained.
 - Not checked: by hand, gamepad, a vSync-locked Sector 7 run. Boss (Admiral Minos) and level 35 come next.
 
-## Milestone 11d (level 35 + Admiral Minos) — done (owner: "I like the boss")
+## Milestone 11d (level 35 + Admiral Minos) â€” done (owner: "I like the boss")
 - Owner: "continue with admiral Minos and level 35". Art = owner-approved R1, cut into body + 8 tentacles by
   tools/staging/sector7/cut_minos.ps1 (no new generations; 137 left). Editor/SectorSevenBoss.cs; runtime
   MinosTentacles (+ MinosTentacleConfig), MinosHorns; BossAttackKind.Lash. Fight as in GDD Sector 7.
@@ -643,7 +643,7 @@ Owner agreed; the concept files were deleted (2026-12-05).
   refreshes, no pool growth; vSync again did not engage (~1750 FPS "capped"). Phases 2-3 not measured.
 - Not checked: by hand, gamepad, his phases 2-3 in a build, the throne_close sky in the boss test.
 
-## Milestone 11e (three more Admiral Minos moves) — done (owner 2026-12-09: "its good")
+## Milestone 11e (three more Admiral Minos moves) â€” done (owner 2026-12-09: "its good")
 - Owner: "I like the boss, if it's possible to add 3 more new attacks". Thunder (antennae), spore pods (shell spots),
   whirlpool (mouth + lowest tentacles); details in GDD Sector 7. No new generations (137 left): the spore pod is cut
   from his own picture, the rest drawn in code.
@@ -675,6 +675,40 @@ Also pending: owner playtest of BOSS TEST 5 and the new upgrades; perf run when 
 - PixelLab: 130 generations (owner: no budget; tell them when it reaches 0). Owner upgraded to Tier 2 (2026-12-09):
   2523 left until 2027-01-04, 512 px images, animation tools. Owner: "add animations and details as much as
   possible, this should be polished a lot".
+
+## Milestone 12b (Sector 8 levels 36-37, the Guard at 128 px, animated) - done, waiting for playtest
+- Owner picks: alternates "pick whatever" -> Herald 3b, Aegis 6b, Echo 11b, Dreadnought 16b, Carrier 17b.
+- Art: all 20 Guard ships redrawn at 128 px (160 for Dreadnought, Carrier) and given 8-frame idle loops; the
+  Glaive's blade cut off its back to be thrown. Shots electric lime #B6FF3A (cyan is the ship's own colour).
+- Owner (watching the test runs): "I want to see the planet in the background moving ... generate the whole level
+  planet surface". The sky is now one 384 x 3240 surface strip that loops (sky_b2 extended upwards: circuit web,
+  sun plaza, terraces, disc city, reactors, citadel; each join and the loop point under a storm-cloud bank;
+  tools/staging/sector8/surface). At 0.6 u/s it looked still (a screen every 44 s): now 1.3 (L36) / 1.5 (L37) u/s,
+  a new screen of ground every ~18 s, one turn of the strip every ~100 s; the hazy warships pass faster than the
+  ground and slower than the clouds. Two cloud sprites were cut off at their sides (a box showed in game): ends
+  repainted.
+- Owner: "half the enemies unique to this sector come from the planet ... those big golden circles". 19 ports
+  (golden circles measured on the strip, plus a launch well painted into the terraces so one is always in sight).
+  A port flares open (PortOpenings, drawn in code) and the ship rises from it like the Sector 6 moon launches,
+  start point moving with the ground. L36: Glaive, Stasis, Herald; L37: Aegis, Comet (all their waves).
+- Comet embers are prewarmed at level start (EnemySpawner, 220): the perf run had shown 101 objects made mid-level.
+- L36 The storm gate: Spark chains, Glaive, Gale, Stasis, Herald; Disklets, Raptors, Bolts, Rocketeers back.
+  L37 The palace skies: Aegis, Comet, Ricochet, Relay, Beacon; Beamers, Blinkers, Grabbers, Sawblades back.
+- Runtime (new): HeraldHorn, GustLane, StasisVolley, PulseShield, RelayLinks, CometTrail + Ember, BounceOffSides,
+  BeaconBeam, OutlineFrames (+ configs). Editor: SectorEight, SectorEightPalace, SectorEightLevels,
+  SectorEightScenery, ProceduralArtSectorEight.
+- Shared code changed: EnemyShooter (Hasten), Bullet (Serial), FrameLoop (randomStart, Frames), DiverMovement
+  (Diving), ProceduralArt.Load/Save/Outline (pixels per unit), LevelBuilder (Set takes bools; keeps the Sector 5/6
+  casts; PortOpenings in the scene), SectorTests level count 35 -> 37, BeatabilityTests (Sector 8), EnemySpawner
+  (ember prewarm), ScrollingBackdrop (RepeatY, same result), MoonLaunches (optional drift/spread; moon unchanged),
+  LevelDirector (ports), LevelDefinition (ports field). Older sectors' tests not rerun.
+- Tests: 7 Sector 8 EditMode, 10 Sector 8 PlayMode, 2 LevelPicker pass (the Ricochet test's direction check was
+  wrong for left-wall bounces; fixed). Bot BeatsSector8 (with the planet launches): all 4 runs won, health 5-8/8,
+  power avg 5.8-6.4; pressure L36 8.9, L37 11.4 bullets on screen.
+- Not checked: by hand, gamepad, perf with the planet launches (measured just before them), Sector 6 moon test.
+- Perf (build, 2560x1440, -perfarsenal, before the planet launches): L37 from 60 s and L36 from 90 s, 30 s each:
+  142.5 FPS (vSync), p99 7.0 ms, 0 pool growth; only a 0.2-0.3 s hitch as measuring starts (the jump ahead).
+- PixelLab: 747 generations in 12b so far; 1776 left until 2027-01-04.
 
 ## Milestone 12a (Sector 8 design + samples) - done, waiting for the owner's enemy picks
 - Owner's design: the Emperor's ship (boss_b), electro lance from the nose spike, side hangars launch ships, the

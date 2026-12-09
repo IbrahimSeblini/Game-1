@@ -16,14 +16,16 @@ namespace Game.EditorTools
         const string Folder = "Assets/_Project/Art";
 
         /// <param name="pivot">Its pivot (0 to 1 across the picture); none: the centre.</param>
-        public static Sprite Load(string path, bool fullRect = false, Vector2? pivot = null)
+        /// <param name="pixelsPerUnit">Picture pixels per world unit; 0: the usual 48. Sector 8 art is drawn at twice
+        /// the detail, so it is imported at about 96 to keep the usual size on screen.</param>
+        public static Sprite Load(string path, bool fullRect = false, Vector2? pivot = null, float pixelsPerUnit = 0f)
         {
             AssetDatabase.ImportAsset(path);
             var importer = (TextureImporter)AssetImporter.GetAtPath(path);
             if (importer == null) throw new FileNotFoundException("Missing art: " + path);
             importer.textureType = TextureImporterType.Sprite;
             importer.spriteImportMode = SpriteImportMode.Single;
-            importer.spritePixelsPerUnit = PixelsPerUnit;
+            importer.spritePixelsPerUnit = pixelsPerUnit > 0f ? pixelsPerUnit : PixelsPerUnit;
             importer.filterMode = FilterMode.Point;
             importer.textureCompression = TextureImporterCompression.Uncompressed;
             importer.mipmapEnabled = false;
@@ -43,7 +45,7 @@ namespace Game.EditorTools
         }
 
         static Sprite Save(string subFolder, string name, int width, int height, Color32[] pixels, bool fullRect = false,
-            Vector2? pivot = null)
+            Vector2? pivot = null, float pixelsPerUnit = 0f)
         {
             Directory.CreateDirectory($"{Folder}/{subFolder}");
             string path = $"{Folder}/{subFolder}/{name}.png";
@@ -51,7 +53,7 @@ namespace Game.EditorTools
             texture.SetPixels32(pixels);
             File.WriteAllBytes(path, texture.EncodeToPNG());
             UnityEngine.Object.DestroyImmediate(texture);
-            return Load(path, fullRect, pivot);
+            return Load(path, fullRect, pivot, pixelsPerUnit);
         }
 
         static Sprite Paint(string name, int width, int height, Func<float, float, Color> paint, string folder = "Sprites",
@@ -747,7 +749,8 @@ namespace Game.EditorTools
                     if (nearest <= solid) pixels[y * w + x] = new Color32(255, 255, 255, 255);
                     else if (nearest <= pad) pixels[y * w + x] = new Color32(255, 255, 255, 90);
                 }
-            return Save("Sprites", source.name + "_outline", w, h, pixels);
+            // Same density as the picture, so the edge sits exactly round it.
+            return Save("Sprites", source.name + "_outline", w, h, pixels, pixelsPerUnit: source.pixelsPerUnit);
         }
 
         /// <summary>

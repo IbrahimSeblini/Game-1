@@ -62,6 +62,7 @@ namespace Game
             if (prefab.TryGetComponent(out GateFence gate)) Prewarm(gate.Config.partner, count);
             if (prefab.TryGetComponent(out OrbitGuard orbit)) Prewarm(orbit.Config.drone, count * orbit.Config.drones);
             if (prefab.TryGetComponent(out WebSpinner web)) pools.For(web.Config.strandPrefab).Prewarm(count);
+            if (prefab.TryGetComponent(out CometTrail comet)) pools.For(comet.Config.ember).Prewarm(comet.Config.prewarm);
             if (prefab.TryGetComponent(out Necromancy necro)) Prewarm(necro.Config.ghost, count * necro.Config.maxGhosts);
             if (prefab.TryGetComponent(out Launcher launcher)) Prewarm(launcher.Config.launched, count * launcher.Config.maxAlive);
             if (prefab.TryGetComponent(out DiskThrower thrower))

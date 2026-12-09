@@ -201,11 +201,16 @@ namespace Game.EditorTools
             SectorThree.Build(display, catalog, SectorThree.Cast.Build(shard, needle), cast);
             SectorFour.Build(display, catalog, SectorFour.Cast.Build(enemyBullet), cast);
             Bullet saucerShot = BulletPrefab("SaucerShot", ProceduralArt.SaucerBullet(), true, 0.12f);
-            SectorFive.Build(display, catalog, SectorFive.Cast.Build(saucerShot), cast);
+            SectorFive.Cast saucers = SectorFive.Cast.Build(saucerShot);
+            SectorFive.Build(display, catalog, saucers, cast);
             Bullet godaShot = BulletPrefab("GodaShot", ProceduralArt.GodaBullet(), true, 0.12f);
-            SectorSix.Build(display, catalog, SectorSix.Cast.Build(godaShot), cast);
+            SectorSix.Cast goda = SectorSix.Cast.Build(godaShot);
+            SectorSix.Build(display, catalog, goda, cast);
             Bullet minosShot = BulletPrefab("MinosShot", ProceduralArt.MinosBullet(), true, 0.12f);
             SectorSeven.Build(display, catalog, SectorSeven.Cast.Build(minosShot), cast);
+            // Sector 8 brings back fleets from Sectors 5 and 6.
+            Bullet throneShot = BulletPrefab("ThroneShot", ProceduralArt.ThroneBullet(), true, 0.12f);
+            SectorEight.Build(display, catalog, SectorEight.Cast.Build(throneShot, saucers, goda), cast);
 
             BuildScene(scene, display, hero, playerConfig, weapon, area, config, catalog, sounds, smallBlast, bigBlast, spark,
                 pickupConfig, special, wingmanConfig, kit, economy, upgrades);
@@ -337,7 +342,7 @@ namespace Game.EditorTools
             Set(adaptive, ("balance", UpgradeData.Balance()), ("upgrades", upgrades), ("player", playerConfig),
                 ("weapon", weapon));
             Set(director, ("level", catalog.levels[0]), ("catalog", catalog), ("spawner", spawner), ("player", health),
-                ("adaptive", adaptive), ("moon", MoonLaunchPad()));
+                ("adaptive", adaptive), ("moon", MoonLaunchPad()), ("ports", PortOpeningsPad(display)));
             Set(director.gameObject.AddComponent<LevelUnlocker>(), ("director", director));
             Set(new GameObject("BossDefeat").AddComponent<BossDefeat>(), ("spawner", spawner));
 
@@ -466,6 +471,14 @@ namespace Game.EditorTools
             EditorUtility.SetDirty(config);
             var pad = new GameObject("MoonLaunches").AddComponent<MoonLaunches>();
             Set(pad, ("config", config));
+            return pad;
+        }
+
+        /// <summary>The planet's ports opening for launches (levels with ground ports only; see SurfacePortsConfig).</summary>
+        static PortOpenings PortOpeningsPad(DisplayConfig display)
+        {
+            var pad = new GameObject("PortOpenings").AddComponent<PortOpenings>();
+            Set(pad, ("display", display), ("material", _unlit));
             return pad;
         }
 
@@ -810,6 +823,7 @@ namespace Game.EditorTools
                 }
                 else if (value is int number) property.intValue = number;
                 else if (value is float real) property.floatValue = real;
+                else if (value is bool flag) property.boolValue = flag;
                 else if (value is LayerMask mask) property.intValue = mask.value;
                 else property.objectReferenceValue = (UnityEngine.Object)value;
             }

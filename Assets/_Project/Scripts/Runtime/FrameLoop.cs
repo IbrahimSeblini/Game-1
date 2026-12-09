@@ -8,13 +8,17 @@ namespace Game
     {
         [SerializeField] Sprite[] frames;
         [SerializeField] float framesPerSecond = 20f;
+        [Tooltip("Starts at a random frame, so a squadron of the same ship does not flicker in step.")]
+        [SerializeField] bool randomStart;
 
         SpriteRenderer _renderer;
         float _age;
 
+        public Sprite[] Frames => frames;
+
         void Awake() => _renderer = GetComponent<SpriteRenderer>();
 
-        void OnEnable() => _age = 0f;
+        void OnEnable() => _age = randomStart ? Random.value * frames.Length / Mathf.Max(0.01f, framesPerSecond) : 0f;
 
         void Update()
         {

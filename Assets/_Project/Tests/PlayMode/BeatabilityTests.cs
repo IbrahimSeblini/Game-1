@@ -69,6 +69,14 @@ namespace Game.Tests.PlayMode
             (UpgradeStat.PowerGuard, 1)
         };
 
+        /// <summary>And after Sector 7: Overdrive and Power Guard raised once more.</summary>
+        static readonly (UpgradeStat stat, int level)[] SectorEightUpgrades =
+        {
+            (UpgradeStat.BeamDamage, 5), (UpgradeStat.FireRate, 5), (UpgradeStat.CriticalShots, 4),
+            (UpgradeStat.Armour, 3), (UpgradeStat.ShockAbsorbers, 3), (UpgradeStat.Overdrive, 2),
+            (UpgradeStat.PowerGuard, 2)
+        };
+
         int _savedUnlocked, _savedVSync, _savedFrameRate;
         float _savedVolume;
         SimulationMode2D _savedPhysics;
@@ -118,6 +126,9 @@ namespace Game.Tests.PlayMode
         [UnityTest, Timeout(3600000)]
         public IEnumerator Bot_BeatsSector7_EachLevelHarderThanTheLast() => BeatsSector(7);
 
+        [UnityTest, Timeout(3600000)]
+        public IEnumerator Bot_BeatsSector8_EachLevelHarderThanTheLast() => BeatsSector(8);
+
         IEnumerator BeatsSector(int sector)
         {
             int first = (sector - 1) * LevelsPerSector + 1;
@@ -159,7 +170,8 @@ namespace Game.Tests.PlayMode
             LevelProgress.Current = level - 1;
             Profile.Clear();
             if (level > LevelsPerSector)
-                foreach ((UpgradeStat stat, int bought) in level > 6 * LevelsPerSector ? SectorSevenUpgrades
+                foreach ((UpgradeStat stat, int bought) in level > 7 * LevelsPerSector ? SectorEightUpgrades
+                             : level > 6 * LevelsPerSector ? SectorSevenUpgrades
                              : level > 5 * LevelsPerSector ? SectorSixUpgrades
                              : level > 4 * LevelsPerSector ? SectorFiveUpgrades
                              : level > 3 * LevelsPerSector ? SectorFourUpgrades

@@ -67,14 +67,19 @@ namespace Game
                 if (alpha <= 0f) continue;
 
                 float travelled = layer.speed * time;
-                float y = layer.repeat
-                    ? -display.WorldHeight / 2f - Mathf.Repeat(travelled, live.Height) + live.Height / 2f
-                    : layer.start.y - travelled;
+                float y = layer.repeat ? RepeatY(travelled, live.Height, display.WorldHeight) : layer.start.y - travelled;
                 // Whole art pixels only, so the picture does not shimmer while scrolling.
                 y = Mathf.Round(y / (snap * layer.scale)) * snap * layer.scale;
                 live.Root.localPosition = new Vector3(layer.start.x, y, 0f);
             }
         }
+
+        /// <summary>
+        /// Centre height of a repeating layer's first copy after it has scrolled <paramref name="travelled"/> units; the
+        /// next copies sit one <paramref name="height"/> above each other.
+        /// </summary>
+        public static float RepeatY(float travelled, float height, float worldHeight) =>
+            -worldHeight / 2f - Mathf.Repeat(travelled, height) + height / 2f;
 
         static void SetAlpha(ref Live live, Color tint, float alpha)
         {

@@ -16,10 +16,17 @@ namespace Game
         SpriteRenderer _renderer;
         Sprite _normalSprite;
 
+        static int _launches;
+
         public bool Hostile => hostile;
         public float Damage { get; private set; }
         public bool Critical { get; private set; }
         public Vector2 Velocity => _velocity;
+        /// <summary>
+        /// Different for every launch: whoever keeps hold of a fired bullet (a Stasis volley) can tell that it is
+        /// still the same shot and not the pool's reuse of it.
+        /// </summary>
+        public int Serial { get; private set; }
 
         void Awake()
         {
@@ -32,6 +39,7 @@ namespace Game
             _velocity = velocity;
             Damage = damage;
             _release = release;
+            Serial = ++_launches;
             if (critical == Critical) return;
             Critical = critical;
             if (criticalSprite != null && _renderer != null) _renderer.sprite = critical ? criticalSprite : _normalSprite;

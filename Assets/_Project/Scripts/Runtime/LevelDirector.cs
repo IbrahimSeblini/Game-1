@@ -25,6 +25,8 @@ namespace Game
         [SerializeField] AdaptiveDifficulty adaptive;
         [Tooltip("Brings up the waves that start on the moon. Optional.")]
         [SerializeField] MoonLaunches moon;
+        [Tooltip("Opens the planet's ports for launches, in levels that have ports. Optional.")]
+        [SerializeField] PortOpenings ports;
 
         readonly List<Spawn> _timeline = new();
         bool _loaded;
@@ -72,6 +74,7 @@ namespace Game
 
             _timeline.Clear();
             if (moon != null) moon.Clear();
+            if (ports != null) ports.Clear();
             spawner.Difficulty = adaptive != null ? adaptive.For(level) : level.difficulty;
             for (int w = 0; w < level.waves.Length; w++)
             {
@@ -105,6 +108,17 @@ namespace Game
 
         void Update() => Tick(Time.deltaTime);
 
+        /// <summary>From the moon, or from a port on the planet's ground when the level has ports.</summary>
+        void LaunchFromBelow(Spawn spawn, float x)
+        {
+            if (level.ports == null)
+                moon.Launch(spawn.Enemy, level.moonSite + Vector2.down * (level.moonDrift * Elapsed), x, spawn.Wave);
+            else if (ports != null && ports.TryOpen(level, Elapsed, x, out SurfacePorts.Port port))
+                moon.Launch(spawn.Enemy, port.Position, x, spawn.Wave, port.Drift, 0f);
+            // No port on screen (the ports are spaced closer than a screen, so this should not happen): from the top.
+            else Enter(spawn.Enemy, new Vector2(x, spawner.Config.spawnHeight), spawn.Wave);
+        }
+
         public void Tick(float deltaTime)
         {
             if (IsComplete || player.IsDead) return;
@@ -114,8 +128,7 @@ namespace Game
             {
                 Spawn spawn = _timeline[_next++];
                 float x = spawn.X * spawner.Config.spawnHalfWidth;
-                if (spawn.FromMoon && moon != null)
-                    moon.Launch(spawn.Enemy, level.moonSite + Vector2.down * (level.moonDrift * Elapsed), x, spawn.Wave);
+                if (spawn.FromMoon && moon != null) LaunchFromBelow(spawn, x);
                 else Enter(spawn.Enemy, new Vector2(x, spawner.Config.spawnHeight), spawn.Wave);
             }
             if (moon != null) moon.Tick(deltaTime, _arrived ??= Enter);

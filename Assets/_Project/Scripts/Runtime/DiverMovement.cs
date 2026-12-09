@@ -17,6 +17,9 @@ namespace Game
         Vector2 _direction;
         float _timer;
 
+        /// <summary>Charging at where the player was (after its warning).</summary>
+        public bool Diving => _phase == Phase.Dive;
+
         void Awake() => _enemy = GetComponent<Enemy>();
 
         public void Arm(Transform target)

@@ -20,7 +20,7 @@ namespace Game
         {
             public View View;
             public Enemy Prefab;
-            public Vector2 From, To;
+            public Vector2 From, To, Drift;
             public float Age, Scale, Bow;
             public int Wave;
         }
@@ -57,7 +57,14 @@ namespace Game
 
         /// <summary>Sends up one <paramref name="prefab"/> from around <paramref name="site"/>.</summary>
         /// <param name="x">Where it should arrive across the screen.</param>
-        public void Launch(Enemy prefab, Vector2 site, float x, int wave)
+        public void Launch(Enemy prefab, Vector2 site, float x, int wave) =>
+            Launch(prefab, site, x, wave, Vector2.zero, config.siteSpread);
+
+        /// <summary>
+        /// Sends up one <paramref name="prefab"/> from within <paramref name="spread"/> of <paramref name="site"/>; the
+        /// place it leaves from keeps moving at <paramref name="drift"/> (a port on the scrolling ground).
+        /// </summary>
+        public void Launch(Enemy prefab, Vector2 site, float x, int wave, Vector2 drift, float spread)
         {
             View view = _free.Count > 0 ? _free.Pop() : Create();
             SpriteRenderer picture = prefab.transform.Find("Visual").GetComponent<SpriteRenderer>();
@@ -68,7 +75,7 @@ namespace Game
             var flight = new Flight
             {
                 View = view, Prefab = prefab, Wave = wave, To = to,
-                From = site + UnityEngine.Random.insideUnitCircle * config.siteSpread,
+                From = site + UnityEngine.Random.insideUnitCircle * spread, Drift = drift,
                 Scale = picture.transform.localScale.x,
                 // Bows out away from the middle, so that a stream fans a little.
                 Bow = to.x >= 0f ? config.arc : -config.arc
@@ -114,7 +121,7 @@ namespace Game
         {
             float t = Mathf.Clamp01(flight.Age / config.flightTime);
             float along = t * t * (3f - 2f * t);
-            Vector2 at = Vector2.Lerp(flight.From, flight.To, along);
+            Vector2 at = Vector2.Lerp(flight.From + flight.Drift * flight.Age, flight.To, along);
             at.x += Mathf.Sin(t * Mathf.PI) * flight.Bow;
             flight.View.Root.position = at;
             // Grows a little faster the closer it gets, like something coming up towards us.
