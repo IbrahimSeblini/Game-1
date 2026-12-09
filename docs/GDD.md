@@ -245,8 +245,8 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
 - Levels: L31 The outer rings (Hornlet, Lasher, Watcher), L32 The shipyards (Reaper, Welder, Crane), L33 The cargo
   lanes (Tug, crates and Mimic, Lodestone, first walls), L34 The labyrinth docks (Bellower, walls, everything),
   L35 Admiral Minos (his whole fleet, an extra Bellower a round from the third, until ~140 s; the Admiral at 152 s; BOSS TEST 7 starts at 148 s).
-- Milestones: 11a art samples (done), 11b-c levels 31-34 (done), 11d L35 + Minos (built; art is final R1),
-  11e three more Minos moves: thunder, spores, whirlpool (owner request).
+- Milestones: 11a art samples (done), 11b-c levels 31-34 (done), 11d L35 + Minos (done; art is final R1),
+  11e three more Minos moves: thunder, spores, whirlpool (done).
 
 ## Audio
 - Free packs with clear licences only (CC0 preferred, e.g. Kenney, OpenGameArt CC0, Freesound CC0). Log source + licence in ASSET_LOG.

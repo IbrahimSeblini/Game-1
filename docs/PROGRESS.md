@@ -615,7 +615,7 @@ Owner agreed; the concept files were deleted (2026-12-05).
   Chrome and the Editor open. Two early L33 runs had 141-148 ms stalls that did not come back: not explained.
 - Not checked: by hand, gamepad, a vSync-locked Sector 7 run. Boss (Admiral Minos) and level 35 come next.
 
-## Milestone 11d (level 35 + Admiral Minos) — built, awaiting owner review
+## Milestone 11d (level 35 + Admiral Minos) — done (owner: "I like the boss")
 - Owner: "continue with admiral Minos and level 35". Art = owner-approved R1, cut into body + 8 tentacles by
   tools/staging/sector7/cut_minos.ps1 (no new generations; 137 left). Editor/SectorSevenBoss.cs; runtime
   MinosTentacles (+ MinosTentacleConfig), MinosHorns; BossAttackKind.Lash. Fight as in GDD Sector 7.
@@ -643,7 +643,7 @@ Owner agreed; the concept files were deleted (2026-12-05).
   refreshes, no pool growth; vSync again did not engage (~1750 FPS "capped"). Phases 2-3 not measured.
 - Not checked: by hand, gamepad, his phases 2-3 in a build, the throne_close sky in the boss test.
 
-## Milestone 11e (three more Admiral Minos moves) — built, awaiting owner review
+## Milestone 11e (three more Admiral Minos moves) — done (owner 2026-12-09: "its good")
 - Owner: "I like the boss, if it's possible to add 3 more new attacks". Thunder (antennae), spore pods (shell spots),
   whirlpool (mouth + lowest tentacles); details in GDD Sector 7. No new generations (137 left): the spore pod is cut
   from his own picture, the rest drawn in code.
