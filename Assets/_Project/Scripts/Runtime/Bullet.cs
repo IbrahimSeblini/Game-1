@@ -37,6 +37,13 @@ namespace Game
             if (criticalSprite != null && _renderer != null) _renderer.sprite = critical ? criticalSprite : _normalSprite;
         }
 
+        /// <summary>Bends its flight (a Lodestone's field): new velocity, picture turned to match.</summary>
+        public void Steer(Vector2 velocity)
+        {
+            _velocity = velocity;
+            transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(velocity.y, velocity.x) * Mathf.Rad2Deg - 90f);
+        }
+
         public void Despawn() => _release?.Invoke(this);
 
         void Update()

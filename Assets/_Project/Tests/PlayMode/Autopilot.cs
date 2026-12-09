@@ -43,6 +43,10 @@ namespace Game.Tests.PlayMode
         const float EdgeMargin = 1.5f, EdgeWeight = 5f, AimClearance = 1.5f, PlanStep = 1f / 30f;
         // A laser fence is seen as a row of small dots.
         const float FenceStep = 0.4f, FenceRadius = 0.25f;
+        // A dock wall this close above the ship makes its gap the place to be.
+        const float WallLookAhead = 7f;
+        // Being lined up with that gap matters more than any pickup: the steel cannot be dodged late.
+        const float GapWeight = 8f;
         static readonly Vector2 WholeScreen = new(24f, 32f);
         static readonly Vector2[] KeyboardDirections = MakeDirections(8, 1f);
         static readonly Vector2[] AnyDirection = MakeDirections(16, 1f, 0.5f);
@@ -57,6 +61,11 @@ namespace Game.Tests.PlayMode
         readonly Dictionary<Enemy, float> _circleSeen = new();
         // Jammers' fields: no harm, but the guns stop in them.
         readonly List<JamField> _fields = new();
+        // Dangers enemies mark themselves (whips, blades, flames, arms, walls); soft ones (a searchlight) only cost a
+        // little to stand in.
+        readonly List<DangerSpot> _spots = new();
+        readonly List<DangerSpot> _soft = new();
+        readonly List<IMarksDanger> _markers = new();
         readonly Dictionary<Bullet, float> _firstSeen = new();
         readonly Dictionary<Bullet, int> _seenFrame = new();
         readonly List<Bullet> _stale = new();
@@ -170,8 +179,8 @@ namespace Game.Tests.PlayMode
         {
             GatherThreats();
             Vector2 start = transform.position;
-            float aimX = AimTarget(start, out bool hasAim);
-            bool hasPickup = NearestPickup(start, out Vector2 pickup, out Vector2 pickupVelocity);
+            float aimX = AimTarget(start, out bool hasAim, out bool isGap);
+            bool hasPickup = NearestPickup(start, out Vector2 pickup, out Vector2 pickupVelocity) && !isGap;
 
             float best = float.MaxValue, bestDanger = 0f;
             Vector2 bestInput = Vector2.zero;
@@ -180,7 +189,8 @@ namespace Game.Tests.PlayMode
                 float danger = Danger(start, input);
                 Vector2 end = _path[^1];
                 float cost = danger + HomeWeight * Mathf.Abs(end.y - HomeHeight);
-                if (hasAim) cost += AimWeight * Mathf.Min(Mathf.Abs(end.x - aimX), AimReach);
+                if (isGap) cost += GapWeight * Mathf.Abs(end.x - aimX);
+                else if (hasAim) cost += AimWeight * Mathf.Min(Mathf.Abs(end.x - aimX), AimReach);
                 if (hasPickup) cost += PickupWeight * Vector2.Distance(end, pickup + pickupVelocity * _limits.lookahead);
                 cost += EdgeWeight * Mathf.Max(0f, Mathf.Abs(end.x) - (_movement.Config.boundsHalfSize.x - EdgeMargin));
                 if (cost >= best) continue;
@@ -223,6 +233,24 @@ namespace Game.Tests.PlayMode
             }
             GatherFences();
             GatherBallsAndFields();
+            GatherMarkedSpots();
+        }
+
+        /// <summary>Spots enemies mark as dangerous themselves (Sector 7 onwards).</summary>
+        void GatherMarkedSpots()
+        {
+            _spots.Clear();
+            _soft.Clear();
+            foreach (Enemy enemy in _spawner.Alive)
+            {
+                enemy.GetComponents(_markers);
+                foreach (IMarksDanger marker in _markers) marker.AddDanger(_spots);
+            }
+            foreach (DangerSpot spot in _spots)
+            {
+                if (spot.Soft) _soft.Add(spot);
+                else _threats.Add(new Threat { Position = spot.Position, Velocity = spot.Velocity, Radius = spot.Radius });
+            }
         }
 
         /// <summary>Flail balls, which hurt like shots, and jamming fields.</summary>
@@ -310,18 +338,30 @@ namespace Game.Tests.PlayMode
             }
             foreach (JamField field in _fields)
                 if (Vector2.Distance(_path[^1], field.transform.position) < field.Config.radius) danger += NearCost;
+            foreach (DangerSpot spot in _soft)
+                if (Vector2.Distance(_path[^1], spot.Position) < spot.Radius + own) danger += NearCost;
             return danger;
         }
 
         /// <summary>The x of the enemy to shoot first: a shield carrier, else the lowest unshielded one above the ship.</summary>
-        float AimTarget(Vector2 from, out bool found)
+        float AimTarget(Vector2 from, out bool found, out bool isGap)
         {
-            found = false;
+            found = isGap = false;
             float lowest = float.MaxValue, x = 0f;
             foreach (Enemy enemy in _spawner.Alive)
             {
                 // Aim at the part that can be hit (a boss's core).
                 Vector2 p = enemy.transform.position;
+                // A dock wall cannot be hit: line up with its gap instead, before it arrives.
+                if (enemy.TryGetComponent(out DockWall _))
+                {
+                    if (p.y > from.y && p.y < from.y + WallLookAhead)
+                    {
+                        found = isGap = true;
+                        return p.x;
+                    }
+                    continue;
+                }
                 if (enemy.TryGetComponent(out CircleCollider2D body))
                 {
                     // An armoured weak point (a boss whose heads still stand) cannot be hit.

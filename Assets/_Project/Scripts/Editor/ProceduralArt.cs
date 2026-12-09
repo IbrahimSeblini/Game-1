@@ -10,7 +10,7 @@ namespace Game.EditorTools
     /// Builds the code-made art: the ground assembled from PixelLab tiles, stars, bullets, sparks, glows
     /// and explosions. Also sets sprite import settings.
     /// </summary>
-    public static class ProceduralArt
+    public static partial class ProceduralArt
     {
         public const int PixelsPerUnit = 48;
         const string Folder = "Assets/_Project/Art";

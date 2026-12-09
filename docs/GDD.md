@@ -203,22 +203,29 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
 - Owner: a new sector is never easier than the one before (checked by SectorDataTests and the bot's pressure).
 - Milestones: 10a art samples (owner picks), 10b art + L26-27, 10c L28-29, 10d L30 + Goda Goda, 10e final boss art.
 
-## Sector 7: Zharuun's Outer Rings (levels 31-35; owner 2026-12-09: boss from his drawing, 10 new enemies of my design)
-- Boss **Admiral Minos** (owner's drawing; replaces the Morgaths): see WORLD_BIBLE. Fight designed in 11d (Opus).
-  Ideas to offer then: whiskers lash as sweeping whips, tusk cannons, trunk spiral, blue eye beam, lightning
-  between the horns, mouth that breathes in (pull) and spits a ring, pink petals open as gun ports.
+## Sector 7: Zharuun's Outer Rings (levels 31-35; owner 2026-12-09: boss from the owner's drawing, 10 new enemies)
+- Boss **Admiral Minos** (owner's drawing, top-down version R1; replaces the Morgaths): see WORLD_BIBLE. Fight
+  designed in 11d (Opus). Ideas to offer then: whiskers lash as sweeping whips, tusk cannons, trunk spiral, blue eye
+  beam, lightning between the horns, mouth that breathes in (pull) and spits a ring, pink petals open as gun ports.
 - Backgrounds (owner): the violet-gold throne world literally as big as possible by L35, because Sector 8 is fought
-  inside its atmosphere. The 512 px throne world blurs past about 2x, so L33-35 use a new close-up sky (samples S1-S3).
-- Fleet (proposal, names provisional), in Minos's colours (maroon, cream, pink, orange-black hazard stripes):
-  Hornlet (swarm fodder, V flocks, one dart each), Lasher (lashes whip tendrils out to its sides), Watcher (sweeping
-  searchlight: caught for 0.5 s = alarm, every enemy fires at the ship), Reaper (throws two sickle blades that arc
-  out and fly back), Welder (short spark cone at the ship's height that keeps burning), Crane (dock crane at a side
-  edge swings its girder arm across; the arm blocks shots; destroy the cab), Tug (tows an armoured Barge across that
-  blocks shots both ways: cover for both sides), Mimic (cargo crates drift down; real ones break for gold, mimics
-  bite and fire a ring when the ship comes near), Lodestone (magnet: bends the ship's shots away around it), Bellower
-  (roar wave pushes the ship, no damage).
-- Sector idea (proposal): the labyrinth docks: girder walls with gaps scroll down, shots stop on them.
-- Milestones: 11a art samples (owner picks), 11b-c levels 31-34, 11d L35 + Minos, 11e final boss art.
+  inside its atmosphere. L31 throne_world x1.6, L32 x2.0; L33-34 the close-up sky S3 (owner pick) fills the screen
+  (x2.06, x2.35, dimmed), with docks, rails and yards passing over it.
+- Shots: hot pink with a white core (rosier than Sector 1's magenta; checked by a test).
+- Fleet (built 11b-c; maroon as sampled, owner: "keep the enemies like they are"):
+  Hornlet (popcorn columns, 2 HP, weaves, aimed pairs every 3 s), Lasher (hovers low; flanks flicker red, then whips lash 4.5 units
+  sideways), Watcher (searchlight sweeps; 0.5 s on the ship = "ALARM!", then the Watcher and up to 9 machines above
+  the ship fire one aimed shot each), Reaper (blades glow, then loop out to where the ship was, one each side, and
+  back), Welder (slides in at the ship's height and follows it slowly; torch sputters 0.9 s, then a 6.5-unit flame
+  cone), Crane (holds at a side; its girder unfolds and sweeps 100 degrees; the girder hurts and stops the ship's
+  shots; shoot the cab), Tug (flies down towing a steel barge above it; the barge stops both sides' shots), Mimic
+  (looks like a cargo crate; wakes when shot or when the ship comes within 4.5 units, then fires 10-shot rings;
+  real crates pay 60 gold and never shoot; the Mimic breathes, crates do not), Lodestone (field bends the ship's
+  shots away; aim at its middle), Bellower (swells, roars: the ring shoves the ship 1.8 units, no damage).
+- The labyrinth docks: girder walls drift down (3.6 u/s) with a 3.6-unit gap at the wave's x; they hurt (1) and
+  stop everyone's shots; they cannot be destroyed. First in L33, a corridor of them in L34.
+- Levels: L31 The outer rings (Hornlet, Lasher, Watcher), L32 The shipyards (Reaper, Welder, Crane), L33 The cargo
+  lanes (Tug, crates and Mimic, Lodestone, first walls), L34 The labyrinth docks (Bellower, walls, everything).
+- Milestones: 11a art samples (done), 11b-c levels 31-34 (built), 11d L35 + Minos, 11e final boss art.
 
 ## Audio
 - Free packs with clear licences only (CC0 preferred, e.g. Kenney, OpenGameArt CC0, Freesound CC0). Log source + licence in ASSET_LOG.

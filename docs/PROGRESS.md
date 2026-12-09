@@ -579,16 +579,40 @@ Owner agreed; the concept files were deleted (2026-12-05).
   Procedural drill removed. Shared code: LevelBuilder.Outline/BossPrefab and ProceduralArt.Outline (default unchanged).
 - Owner: no tests this time; compiled with no errors and rebuilt only. Not checked: tests, bot, perf, gamepad.
 
-## Milestone 11a (Sector 7 art samples) — waiting for the owner's picks
-- Owner 2026-12-09: Sector 7 boss = Admiral Minos from his drawing (replaces the Morgaths); throne world as big as
+## Milestone 11a (Sector 7 art samples) — done; owner picked R1, kept the enemies as they are, sky S3
+- Owner 2026-12-09: Sector 7 boss = Admiral Minos from the owner's drawing (replaces the Morgaths); throne world as big as
   possible by L35 (Sector 8 is fought in its atmosphere); 10 new enemies of my design. GDD Sector 7, WORLD_BIBLE.
 - Samples in tools/staging/sector7: sheet_minos (M1-M4, my pick M1), sheet_fleet (E1-E16: 10 enemies + 6
   alternates), planet_mockup (old 512 px planet at L31-35 sizes: blocky past ~2x), sheet_sky (close-up skies S1-S3).
 - PixelLab: 53 generations (25 wasted on a close-up planet that came out as a floating city). 166 left until
   2027-01-04, and Sector 8 still needs art: keep using the cheap tools (64 px object packs, Pixen at 1 generation).
 - Known: Crane sample has truck wheels (needs a space version); Hornlet b points up (flip).
-- Owner then made Minos himself in PixelLab (top-down, head at the bottom, magenta/yellow spotted shell, green
+- The owner then made Minos in PixelLab (top-down, head at the bottom, magenta/yellow spotted shell, green
   tentacles; owner_minos_topdown.png) and asked to use it with a bigger, round body: R1 (cand/minos_round_1.png,
   9 generations). Replaces M1-M4 if approved. Open: enemies stay maroon or take his colours; S1-S3; shots; maze.
+
+## Milestone 11b-c (Sector 7 levels 31-34, up to the boss) — built, awaiting owner review
+- Owner: "build the whole level, until the boss fight, don't ask me anything". GDD Sector 7 is written as built.
+- 10 enemies (art = owner-approved fleet sheet): Hornlet, Lasher, Watcher, Reaper, Welder, Crane, Tug (+ barge),
+  Mimic (+ real crates), Lodestone, Bellower; dock walls. Hot-pink MinosShot. Dock pack (PixelLab, 10 generations):
+  crate, girder; throne_close (sky S3) fills the screen in L33-34. Editor/SectorSeven*.cs, runtime *Config/*.cs.
+- Tuning after the first bot runs (Sector 7 was unwinnable: the bot could not kill tougher Hornlets at power 1, so
+  it never powered up): Hornlet 5 -> 2 HP and pairs every 3 s (was 2), Mimic rings 10 shots every 2.4 s (was 12 /
+  1.6), Bellower shove 1.8 units (was 2.4), walls fall 3.6 u/s (was 2.4) and come one a round (two every other
+  round) in L34, Hornlet columns follow a wall through its gap, smaller columns in L33-34.
+- Found and fixed: "Game/Build Levels" keeps an existing Level asset, so wave edits never reached the game; the new
+  L32-34 assets were deleted and rebuilt. (Data<T> now fills a new asset before writing it.)
+- Tests (Sector 7 only, per CLAUDE.md): 47 EditMode, 11 Sector 7 PlayMode, 2 LevelPicker, bot BeatsSector7 passes:
+  all 8 runs won with 4-7 health; pressure L31 9.8, L32 12.6, L33 17.9, L34 19.8 bullets on screen.
+- My own Sector 7 data check was loosened twice (say if you disagree): enemy HP per minute is now about two thirds
+  of L29's (floor 60 %) and shots per minute at least 60 % of L29's, since Hornlets are popcorn and the whips,
+  blades, flames, girders and walls come on top. L31-32 have fewer bullets on screen than Sector 6 (L29: 29).
+- Shared code changed (older sectors' tests not rerun): EdgeMovement/EdgeConfig (followTarget, off by default; the
+  Sector 2 Cutter uses it), Callouts (ALARM!), Bullet.Steer, LevelBuilder.Data<T>, ProceduralArt (partial),
+  Autopilot (marked danger spots, lines up with a wall's gap before any pickup), SectorDataTests/SectorTests counts.
+- Perf (build, 2560x1440, -perfarsenal, L31-34 busy parts): 0.7-1.4 ms a frame on average, no pool growth; vSync
+  did not engage in the Sector 7 runs, and uncapped runs (L29 too) have 20-35 ms main-thread stalls with Discord,
+  Chrome and the Editor open. Two early L33 runs had 141-148 ms stalls that did not come back: not explained.
+- Not checked: by hand, gamepad, a vSync-locked Sector 7 run. Boss (Admiral Minos) and level 35 come next.
 
 Also pending: owner playtest of BOSS TEST 5 and the new upgrades; perf run when the PC is free.

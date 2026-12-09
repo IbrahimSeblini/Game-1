@@ -22,8 +22,8 @@ namespace Game.Tests.EditMode
         public void Catalog_HasEveryLevelBuiltSoFar_EachSectorEndingWithItsBoss()
         {
             LevelCatalog catalog = Catalog();
-            // Six sectors of five.
-            Assert.AreEqual(30, catalog.Count);
+            // Six sectors of five, and Sector 7 up to its boss (level 35 is not built yet).
+            Assert.AreEqual(34, catalog.Count);
             Assert.IsTrue(catalog.levels.All(l => l != null));
             string[] bosses = { "CAPTAIN GRAX", "SKARVO", "RUVANE", "QUEEN MIRETH", "ADMIRAL BLAKI", "AL-SAHN GODA GODA" };
             for (int sector = 0; sector < bosses.Length; sector++)
@@ -471,7 +471,7 @@ namespace Game.Tests.EditMode
         {
             LevelDefinition[] levels = Catalog().levels;
             var old = levels.Take(25).SelectMany(l => l.waves).Select(w => w.enemy).ToHashSet();
-            LevelDefinition[] sector = levels.Skip(25).ToArray();
+            LevelDefinition[] sector = levels.Skip(25).Take(5).ToArray();
             var added = sector.SelectMany(l => l.waves).Select(w => w.enemy).Distinct().ToList();
             Assert.IsFalse(added.Any(old.Contains), "Sector 6 has its own enemies");
 
@@ -544,7 +544,7 @@ namespace Game.Tests.EditMode
         public void SectorSix_HasTenSaucers_AndSomeWavesRiseFromTheMoon()
         {
             LevelDefinition[] levels = Catalog().levels;
-            LevelDefinition[] sector = levels.Skip(25).ToArray();
+            LevelDefinition[] sector = levels.Skip(25).Take(5).ToArray();
             var added = sector.SelectMany(l => l.waves).Select(w => w.enemy)
                 .Where(e => e.GetComponent<BossBrain>() == null).Distinct().ToList();
             Assert.AreEqual(10, added.Count, "10 saucers (owner); the Rocketeer's rocket is launched, not in a wave");
@@ -632,7 +632,7 @@ namespace Game.Tests.EditMode
             LevelDefinition[] levels = Catalog().levels;
             // The last Sector 5 level without a boss (owner: the new sector felt easier than the one before).
             LevelDefinition before = levels[23];
-            foreach (LevelDefinition level in levels.Skip(25))
+            foreach (LevelDefinition level in levels.Skip(25).Take(5))
             {
                 Assert.GreaterOrEqual(HitPointsPerMinute(level), HitPointsPerMinute(before), $"{level.title}: health");
                 Assert.GreaterOrEqual(ShotsPerMinute(level), ShotsPerMinute(before), $"{level.title}: firepower");

@@ -5,7 +5,8 @@ using UnityEngine.UI;
 namespace Game
 {
     /// <summary>
-    /// Short shouted messages in the middle of the screen: items picked up, the Star Lance, and upgrades at work.
+    /// Short shouted messages in the middle of the screen: items picked up, the Star Lance, upgrades at work
+    /// and a Watcher's alarm.
     /// </summary>
     public class Callouts : MonoBehaviour
     {
@@ -28,6 +29,7 @@ namespace Game
         [SerializeField] Color repairColor = new(0.55f, 1f, 0.6f);
         [SerializeField] Color shieldColor = new(0.45f, 0.9f, 1f);
         [SerializeField] Color jamColor = new(0.85f, 0.55f, 1f);
+        [SerializeField] Color alarmColor = new(1f, 0.3f, 0.35f);
 
         float _age = float.MaxValue;
 
@@ -43,6 +45,7 @@ namespace Game
             power.Guarded += OnPowerHeld;
             collector.Mended += OnRepaired;
             weapon.JamStarted += OnJammed;
+            Searchlight.Alarmed += OnAlarm;
             group.alpha = 0f;
         }
 
@@ -58,6 +61,7 @@ namespace Game
             power.Guarded -= OnPowerHeld;
             collector.Mended -= OnRepaired;
             weapon.JamStarted -= OnJammed;
+            Searchlight.Alarmed -= OnAlarm;
         }
 
         void OnRescued() => Show("LAST STAND!", rescueColor);
@@ -67,6 +71,7 @@ namespace Game
         void OnShield() => Show("SHIELD!", shieldColor);
         void OnPowerHeld() => Show("POWER HELD!", powerColor);
         void OnJammed() => Show("GUNS JAMMED!", jamColor);
+        void OnAlarm() => Show("ALARM!", alarmColor);
 
         void OnCollected(PickupKind kind, bool used)
         {

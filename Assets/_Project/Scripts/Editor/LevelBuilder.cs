@@ -204,6 +204,8 @@ namespace Game.EditorTools
             SectorFive.Build(display, catalog, SectorFive.Cast.Build(saucerShot), cast);
             Bullet godaShot = BulletPrefab("GodaShot", ProceduralArt.GodaBullet(), true, 0.12f);
             SectorSix.Build(display, catalog, SectorSix.Cast.Build(godaShot), cast);
+            Bullet minosShot = BulletPrefab("MinosShot", ProceduralArt.MinosBullet(), true, 0.12f);
+            SectorSeven.Build(display, catalog, SectorSeven.Cast.Build(minosShot), cast);
 
             BuildScene(scene, display, hero, playerConfig, weapon, area, config, catalog, sounds, smallBlast, bigBlast, spark,
                 pickupConfig, special, wingmanConfig, kit, economy, upgrades);
@@ -821,8 +823,12 @@ namespace Game.EditorTools
             if (asset != null && !_resetData) return asset;
             if (asset == null)
             {
+                // Filled before it is written: a reimport later in the build (new art) can reload an asset from
+                // disk, and one written empty would come back empty.
                 asset = ScriptableObject.CreateInstance<T>();
+                init(asset);
                 AssetDatabase.CreateAsset(asset, path);
+                return asset;
             }
             init(asset);
             EditorUtility.SetDirty(asset);

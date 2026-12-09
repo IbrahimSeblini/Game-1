@@ -14,5 +14,10 @@ namespace Game
         [Min(0.1f)] public float speed = 4f;
         [Tooltip("Seconds it holds before sliding back out.")]
         [Min(0)] public float stayTime = 6f;
+        [Tooltip("Takes the ship's height (within the height range) instead of a random one, and follows it while it " +
+                 "holds at trackSpeed (the Welder).")]
+        public bool followTarget;
+        [Tooltip("Units a second it follows the ship's height while holding (0: stays where it arrived).")]
+        [Min(0)] public float trackSpeed;
     }
 }
