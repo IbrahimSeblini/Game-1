@@ -633,5 +633,14 @@ Owner agreed; the concept files were deleted (2026-12-05).
   Older sectors' tests not rerun.
 - Bot runs vary between runs with the same seed (levels 31-34 did not change, yet L33 seed 1 went from 20.6 to
   25.2 bullets and 6 to 4 health), so the "each level harder" rule can flip between L33 and L34.
+- Tests: 50 EditMode (3 new Minos), 17 Sector 7 PlayMode (6 new Minos: lash warns then hurts, the far side and
+  the gap under him are safe, lightning with the beam, mouth pull, hatch Hornlets), LevelPicker, BossTest pass.
+- Bot BeatsSector7 FAILS on its last run, on unchanged levels: L33 seed 2 died, L34 seed 1 won with 1 health,
+  pressure L33 22.9 > L34 21.7. Level 35 won in all its last 4 runs (4-6 health, 87-97 s fights; pressure 22.4,
+  above L34). Earlier full runs today: all won but L35 seed 2 once (before the last fleet change). Worth making the
+  bot runs repeatable before trusting one run.
+- Perf (build, 2560x1440, -level boss7 -perfarsenal, 30 s of his phase 1): 0.57 ms average, worst 3.0 ms, 0 missed
+  refreshes, no pool growth; vSync again did not engage (~1750 FPS "capped"). Phases 2-3 not measured.
+- Not checked: by hand, gamepad, his phases 2-3 in a build, the throne_close sky in the boss test.
 
 Also pending: owner playtest of BOSS TEST 5 and the new upgrades; perf run when the PC is free.
