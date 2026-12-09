@@ -224,8 +224,30 @@ namespace Game.Tests.EditMode
                 Assert.Contains(kind, Kinds(1), $"the hatch phase has {kind}");
             Assert.IsTrue(boss.phases[2].attacks.Any(a => a.kind == BossAttackKind.Lash && a.volleys >= 2 && a.count >= 2),
                 "enraged: two tentacles a side");
-            Assert.IsTrue(boss.phases.SelectMany(p => p.attacks).Where(a => a.kind == BossAttackKind.Summon)
-                .All(a => a.summon != null && a.summon.name == "EnemyHornlet"), "his hatch launches Hornlets");
+            // His hatch launches Hornlets; his spots drop spore pods.
+            BossConfig.Attack[] summons = boss.phases.SelectMany(p => p.attacks)
+                .Where(a => a.kind == BossAttackKind.Summon).ToArray();
+            Assert.IsTrue(summons.All(a => a.summon != null &&
+                                           (a.summon.name == "EnemyHornlet" || a.summon.name == "EnemyMinosSpore")));
+            Assert.IsTrue(summons.Any(a => a.summon.name == "EnemyHornlet"), "his hatch launches Hornlets");
+            Assert.IsTrue(summons.Any(a => a.summon.name == "EnemyMinosSpore"), "his spots drop spores");
+            // His three new moves (owner request): spores from the start, thunder and the whirlpool from the hatch.
+            Assert.IsTrue(boss.phases[0].attacks.Any(a => a.summon != null && a.summon.name == "EnemyMinosSpore"));
+            foreach (BossAttackKind kind in new[] { BossAttackKind.Thunder, BossAttackKind.Whirl })
+                for (int phase = 1; phase < 3; phase++)
+                    Assert.Contains(kind, Kinds(phase), $"phase {phase + 1} has {kind}");
+            Assert.IsTrue(boss.phases[2].attacks.Any(a => a.kind == BossAttackKind.Thunder && a.volleys >= 3),
+                "enraged: thunder chases the ship");
+            // A whirl always comes with his mouth's pull, just before it.
+            for (int phase = 1; phase < 3; phase++)
+            {
+                BossConfig.Attack[] list = boss.phases[phase].attacks;
+                int whirl = System.Array.FindIndex(list, a => a.kind == BossAttackKind.Whirl);
+                Assert.AreEqual(BossAttackKind.Tractor, list[whirl - 1].kind, "the whirlpool: pull and spin together");
+            }
+            Assert.IsTrue(boss.phases.SelectMany(p => p.attacks)
+                .Where(a => a.kind == BossAttackKind.Thunder || a.kind == BossAttackKind.Whirl)
+                .All(a => a.telegraph >= 0.75f), "thunder and whirl are warned");
             Assert.IsTrue(boss.phases.SelectMany(p => p.attacks).Where(a => a.kind == BossAttackKind.Lash)
                 .All(a => a.telegraph >= 0.8f), "every lash is warned");
 
@@ -278,6 +300,42 @@ namespace Game.Tests.EditMode
             // His whole shell is what is shot at.
             var shell = boss.GetComponent<CircleCollider2D>();
             Assert.Greater(shell.radius, 3f);
+        }
+
+        [Test]
+        public void Minos_CallsThunder_DropsSpores_AndWhirls()
+        {
+            GameObject boss = Minos();
+            var thunder = boss.GetComponent<MinosThunder>();
+            Assert.IsNotNull(thunder);
+            DisplayConfig display = AssetDatabase.LoadAssetAtPath<DisplayConfig>("Assets/_Project/Data/Display.asset");
+            Assert.GreaterOrEqual(thunder.Config.halfHeight * 2f, display.WorldHeight, "a lane runs down the whole screen");
+            Assert.GreaterOrEqual(thunder.Config.laneSpacing - 2f * thunder.Config.laneHalfWidth, 1.5f,
+                "room for the ship between lanes");
+            for (int i = 1; i <= 5; i++)
+            {
+                Transform bolt = boss.transform.Find($"Thunder{i}/Bolt");
+                Assert.IsNotNull(bolt);
+                Assert.IsFalse(bolt.gameObject.activeSelf);
+                Assert.AreEqual(LayerMask.NameToLayer("EnemyShot"), bolt.gameObject.layer);
+                Assert.IsNotNull(bolt.GetComponent<Hazard>());
+                Assert.IsNotNull(bolt.GetComponent<Rigidbody2D>());
+                Assert.IsNotNull(boss.transform.Find($"Thunder{i}/Warning"));
+            }
+            Assert.IsNotNull(boss.transform.Find("Giant/Visual/AntennaGlow"));
+
+            var arms = boss.GetComponent<MinosTentacles>();
+            Assert.That(arms.Config.whirlReach, Is.InRange(6f, 11f));
+            Assert.AreEqual(1f, arms.Config.whirlTurns);
+            for (int i = 0; i < arms.Count; i++) Assert.IsNotNull(arms.Lash(i).Find("WhirlMark"), $"tentacle {i + 1}'s ring");
+
+            var spore = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/EnemyMinosSpore.prefab");
+            Assert.IsNotNull(spore);
+            var burst = spore.GetComponent<SporeBurst>();
+            Assert.IsNotNull(burst);
+            Assert.AreEqual("MinosShot", burst.BulletPrefab.name);
+            Assert.GreaterOrEqual(burst.Config.fuse, 2.5f, "time to shoot it first");
+            Assert.LessOrEqual(spore.GetComponent<Enemy>().Config.hitPoints, 4, "a few shots break it");
         }
     }
 }

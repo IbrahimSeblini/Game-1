@@ -173,5 +173,103 @@ namespace Game.EditorTools
             }
             return frames;
         }
+
+        /// <summary>
+        /// His spore pod: a round piece of his own shell (a dark spot on pink, cut from his picture at
+        /// (<paramref name="px"/>, <paramref name="py"/>), pixels from the top left) inside a dark rim.
+        /// </summary>
+        public static Sprite MinosSpore(string bodyPath, int px, int py, int radius)
+        {
+            var source = new Texture2D(2, 2);
+            source.LoadImage(System.IO.File.ReadAllBytes(bodyPath));
+            int sw = source.width, sh = source.height, size = radius * 2 + 1;
+            Color32[] src = source.GetPixels32();
+            Object.DestroyImmediate(source);
+            Color rim = Hex("#2A0414"), shine = Hex("#FFC6E2");
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    float dx = x - radius, dy = y - radius, r = Mathf.Sqrt(dx * dx + dy * dy);
+                    if (r > radius + 0.5f) continue;
+                    if (r > radius - 1.5f) { pixels[y * size + x] = rim; continue; }
+                    // Texture rows start at the bottom; picture rows at the top.
+                    int sx = Mathf.Clamp(px + (int)dx, 0, sw - 1), sy = Mathf.Clamp(sh - 1 - py + (int)dy, 0, sh - 1);
+                    Color c = src[sy * sw + sx];
+                    if (c.a < 0.5f) c = Hex("#E0408A");
+                    c.a = 1f;
+                    // A glint on its upper left, so it reads as round.
+                    if (Mathf.Abs(dx + radius * 0.45f) < 2f && Mathf.Abs(dy - radius * 0.45f) < 2f) c = shine;
+                    pixels[y * size + x] = c;
+                }
+            return Save("Sprites", "minos_spore", size, size, pixels);
+        }
+
+        /// <summary>
+        /// His thunder: a pink-white bolt straight down a lane, <paramref name="width"/> by <paramref name="height"/>
+        /// pixels, jagged differently in each looping frame, with a fainter branch.
+        /// </summary>
+        public static Sprite[] MinosBolt(int width, int height, int frameCount, int seed)
+        {
+            Color inner = Hex("#FFC6E2"), outer = Hex("#FF3F8E"), halo = Hex("#8A1A5A");
+            var random = new System.Random(seed);
+            var frames = new Sprite[frameCount];
+            for (int f = 0; f < frameCount; f++)
+            {
+                var pixels = new Color32[width * height];
+                for (int b = 0; b < 2; b++)
+                {
+                    // The main bolt, then a thinner branch that wanders further out.
+                    // Straight zigzag strokes from one kink to the next.
+                    float reach = b == 0 ? width * 0.25f : width * 0.4f;
+                    float from = width / 2f, to = from;
+                    int kink = height - 1, next = kink;
+                    for (int y = height - 1; y >= 0; y--)
+                    {
+                        if (y <= next)
+                        {
+                            from = to;
+                            kink = y;
+                            next = y - random.Next(18, 46);
+                            to = width / 2f + (float)(random.NextDouble() * 2.0 - 1.0) * reach;
+                        }
+                        float x = Mathf.Lerp(from, to, (kink - y) / (float)(kink - next));
+                        for (int dx = -5; dx <= 5; dx++)
+                        {
+                            int px = Mathf.RoundToInt(x) + dx;
+                            if (px < 0 || px >= width) continue;
+                            int ad = Mathf.Abs(dx), thick = b == 0 ? 2 : 0;
+                            if (ad > thick + 3) continue;
+                            Color c = ad <= thick - 1 ? Color.white : ad <= thick ? inner : ad <= thick + 2 ? outer : halo;
+                            c.a = b == 1 ? (ad <= thick + 2 ? 0.75f : 0.35f) : ad <= thick + 2 ? 1f : 0.5f;
+                            Color32 old = pixels[y * width + px];
+                            if (old.a > 0 && c.a < old.a / 255f) continue;
+                            pixels[y * width + px] = c;
+                        }
+                    }
+                }
+                frames[f] = Save("VFX", $"minos_bolt_{f:00}", width, height, pixels, true);
+            }
+            return frames;
+        }
+
+        /// <summary>
+        /// The circle a whirling tentacle will sweep: a dashed orange rim like every other warning, over a faint fill.
+        /// </summary>
+        public static Sprite WhirlRing(float radius)
+        {
+            int size = Mathf.RoundToInt(radius * 2f * PixelsPerUnit);
+            Color edge = Hex("#FF7A1E");
+            return Paint("warning_minos_whirl", size, size, (x, y) =>
+            {
+                float r = Mathf.Sqrt(x * x + y * y), outer = size / 2f;
+                if (r > outer) return Color.clear;
+                Color c = edge;
+                float turn = Mathf.Repeat(Mathf.Atan2(y, x) * Mathf.Rad2Deg, 360f);
+                if (r > outer - 4f) c.a = Mathf.Repeat(turn, 8f) < 5f ? 0.85f : 0.2f;
+                else c.a = Mathf.Repeat(turn - r * 0.15f, 30f) < 2f ? 0.12f : 0.05f;
+                return c;
+            }, "VFX");
+        }
     }
 }

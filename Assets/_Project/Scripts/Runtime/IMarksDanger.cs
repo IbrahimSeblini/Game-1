@@ -10,6 +10,11 @@ namespace Game
         public float Radius;
         /// <summary>Better avoided, but it does no harm by itself (a searchlight).</summary>
         public bool Soft;
+        /// <summary>
+        /// Part of a marked area that stays where it is (a lane about to be struck): what counts is how long a path
+        /// stays inside it, so the quickest way out is best even when the ship is already in it.
+        /// </summary>
+        public bool Area;
     }
 
     /// <summary>

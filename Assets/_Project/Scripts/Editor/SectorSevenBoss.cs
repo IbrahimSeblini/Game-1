@@ -11,7 +11,8 @@ namespace Game.EditorTools
     /// shell, pink with dark spots and a yellow cross, horned on top, a hatch in the middle, a tusked head underneath and
     /// eight green tentacles round it. His tentacles lash out long and sweep the side the ship is on; his spots and tusks
     /// fire fans, his mouth rings and spirals and pulls the ship in; lightning crackles between his horns before his eye
-    /// fires its beam; his hatch launches Hornlets. His pictures are cut from R1 (tools/staging/sector7/cut_minos.ps1).
+    /// fires its beam; his hatch launches Hornlets. His antennae call thunder down lanes round the ship, his spots drop
+    /// spore pods that burst into rings, and his two lowest tentacles whirl round while his mouth pulls. His pictures are cut from R1 (tools/staging/sector7/cut_minos.ps1).
     /// </summary>
     public static partial class SectorSeven
     {
@@ -70,10 +71,13 @@ namespace Game.EditorTools
                 c.swayAngle = 9f; c.swaySpeed = 1.6f; c.reach = 23f; c.width = 0.6f; c.outAngle = 95f; c.inAngle = -3f;
                 c.extendTime = 0.15f; c.retractTime = 0.35f; c.flickerPeriod = 0.16f;
                 c.warnTint = new Color(1f, 0.35f, 0.35f, 1f);
+                // The whirl: his lowest tentacles spin a full circle about this far out, starting level with his side.
+                c.whirlReach = 9f; c.whirlTurns = 1f; c.whirlStart = 90f;
             });
             Transform visual = go.transform.Find("Giant/Visual");
             Sprite tile = ProceduralArt.MinosTentacleTile(), tipArt = ProceduralArt.MinosTentacleTip();
             Sprite line = ProceduralArt.WarningColumn("warning_minos_lash", arms.width * 1.4f, arms.reach);
+            Sprite ring = ProceduralArt.WhirlRing(arms.whirlReach);
             float tileWidth = tile.rect.width / ProceduralArt.PixelsPerUnit, tileHeight = tile.rect.height / ProceduralArt.PixelsPerUnit;
 
             int n = Tentacles.Length;
@@ -83,6 +87,7 @@ namespace Game.EditorTools
             var bodies = new SpriteRenderer[n];
             var tips = new Transform[n];
             var warnings = new GameObject[n];
+            var whirlMarks = new GameObject[n];
             for (int i = 0; i < n; i++)
             {
                 var t = Tentacles[i];
@@ -123,10 +128,16 @@ namespace Game.EditorTools
                 AddSprite(mark, line, EnemyOrder - 3);
                 mark.SetActive(false);
                 warnings[i] = mark;
+                // The circle it sweeps when it whirls, round its root.
+                GameObject circle = Child(lash, "WhirlMark");
+                AddSprite(circle, ring, EnemyOrder - 3);
+                circle.SetActive(false);
+                whirlMarks[i] = circle;
                 lashes[i] = lash.transform;
             }
             Set(go.AddComponent<MinosTentacles>(), ("config", arms), ("roots", roots), ("pictures", pictures),
-                ("lashes", lashes), ("bodies", bodies), ("tips", tips), ("warnings", warnings));
+                ("lashes", lashes), ("bodies", bodies), ("tips", tips), ("warnings", warnings),
+                ("whirlMarks", whirlMarks));
 
             // His mouth breathes in: the tractor pulls the ship up towards it.
             TractorConfig pull = Data<TractorConfig>("MinosTractor", c =>
@@ -166,6 +177,98 @@ namespace Game.EditorTools
             Set(eye.AddComponent<Flicker>(), ("targets", new[] { eyeLight }));
             eye.SetActive(false);
             Set(go.AddComponent<MinosHorns>(), ("lightning", lightning), ("eyeGlow", eye));
+
+            MinosThunderKit(go, visual);
+        }
+
+        /// <summary>
+        /// His thunder: his antennae glow while lanes are marked round the ship, then pink lightning strikes down them.
+        /// Five lanes at most; each is placed on screen by code when marked.
+        /// </summary>
+        static void MinosThunderKit(GameObject go, Transform visual)
+        {
+            MinosThunderConfig thunder = Data<MinosThunderConfig>("MinosThunder", c =>
+            {
+                c.laneHalfWidth = 0.45f; c.laneSpacing = 2.8f; c.fieldHalfWidth = 7.5f; c.edgeMargin = 0.8f;
+                c.strikeTime = 0.35f; c.halfHeight = 14f;
+            });
+            const int lanes = 5;
+            float length = thunder.halfHeight * 2f;
+            Sprite line = ProceduralArt.WarningColumn("warning_minos_thunder", thunder.laneHalfWidth * 2f, length);
+            Sprite[] bolt = ProceduralArt.MinosBolt(56, Mathf.RoundToInt(length * ProceduralArt.PixelsPerUnit), 4, 77);
+            var roots = new Transform[lanes];
+            var warnings = new GameObject[lanes];
+            var bolts = new GameObject[lanes];
+            for (int i = 0; i < lanes; i++)
+            {
+                GameObject lane = Child(go, $"Thunder{i + 1}");
+                GameObject mark = Child(lane, "Warning");
+                AddSprite(mark, line, EnemyOrder - 3);
+                mark.SetActive(false);
+
+                GameObject strike = Child(lane, "Bolt");
+                strike.layer = EnemyShot;
+                AddSprite(strike, bolt[0], EnemyOrder - 2);
+                Set(strike.AddComponent<FrameLoop>(), ("frames", bolt));
+                var box = strike.AddComponent<BoxCollider2D>();
+                box.isTrigger = true;
+                box.size = new Vector2(thunder.laneHalfWidth * 2f, length);
+                AddKinematicBody(strike);
+                Set(strike.AddComponent<Hazard>(), ("damage", 1));
+                strike.SetActive(false);
+                roots[i] = lane.transform;
+                warnings[i] = mark;
+                bolts[i] = strike;
+            }
+
+            // A glow on each antenna, on his picture so it breathes with him.
+            Sprite glow = ProceduralArt.Glow("glow_minos_antenna", 32, MinosPink);
+            GameObject antennae = Child(visual.gameObject, "AntennaGlow");
+            var lights = new SpriteRenderer[2];
+            for (int i = 0; i < 2; i++)
+            {
+                GameObject tip = Child(antennae, $"Glow{i + 1}", OnMinosPicture(i == 0 ? 113f : 142f, 82f));
+                tip.transform.localScale = Vector3.one * 0.7f;
+                lights[i] = AddSprite(tip, glow, EnemyOrder + 2);
+            }
+            Set(antennae.AddComponent<Flicker>(), ("targets", lights));
+            antennae.SetActive(false);
+
+            Set(go.AddComponent<MinosThunder>(), ("config", thunder), ("lanes", roots), ("warnings", warnings),
+                ("bolts", bolts), ("antennaGlow", antennae));
+        }
+
+        /// <summary>
+        /// His spore pod: a piece of his shell that drifts down, swells and bursts into a ring of shots after its fuse,
+        /// or at once if the ship comes close. A few shots break it first.
+        /// </summary>
+        static Enemy MinosSporePrefab(Bullet shot)
+        {
+            var config = Data<EnemyConfig>("EnemyMinosSpore", c =>
+            {
+                c.hitPoints = 3; c.fallSpeed = 1.8f; c.contactDamage = 1; c.specialCharge = 0.02f; c.gold = 6;
+                c.bulletPrefab = null;
+            });
+            SporeBurstConfig burst = Data<SporeBurstConfig>("MinosSporeBurst", c =>
+            {
+                c.fuse = 3.2f; c.wakeRadius = 2.4f; c.swellTime = 0.5f; c.swell = 0.35f; c.ringBullets = 8;
+                c.bulletSpeed = 4f; c.bulletDamage = 1;
+            });
+            burst.bullet = shot;
+            EditorUtility.SetDirty(burst);
+            Sprite pod = ProceduralArt.MinosSpore($"{Art}/Sprites/boss_minos_body.png", 82, 70, 14);
+            // Drawn at his size: a piece of his shell.
+            return SectorTwo.Prefab("EnemyMinosSpore", pod, config, 0.6f, 0.8f, (go, body, _) =>
+            {
+                body.transform.localScale = new Vector3(MinosScale, MinosScale, 1f);
+                GameObject glow = Child(go, "Glow");
+                glow.transform.localScale = Vector3.one * 1.3f;
+                SpriteRenderer light = AddSprite(glow, ProceduralArt.Glow("glow_minos_spore", 32, MinosPink), EnemyOrder + 2);
+                Set(glow.AddComponent<Flicker>(), ("targets", new[] { light }));
+                glow.SetActive(false);
+                go.AddComponent<EnemyMovement>();
+                Set(go.AddComponent<SporeBurst>(), ("config", burst), ("body", body.transform), ("glow", glow));
+            });
         }
 
         static EnemyConfig MinosBody() => Data<EnemyConfig>("BossMinos", c =>
@@ -175,9 +278,11 @@ namespace Game.EditorTools
         });
 
         /// <summary>
-        /// Three phases. The Admiral: spot and tusk fans, mouth rings, one tentacle then two on the ship's side. The
-        /// hatch (two thirds): Hornlets from his hatch, his mouth pulls the ship in while it spirals, both sides lash at
-        /// once, the eye beam. Enraged (under a third): faster, two tentacles a side.
+        /// Three phases. The Admiral: spot and tusk fans, mouth rings, spore pods, one tentacle then two on the ship's
+        /// side. The hatch (two thirds): Hornlets from his hatch, his mouth pulls the ship in while it spirals, both sides
+        /// lash at once, thunder down three lanes, the eye beam, the whirlpool (his mouth pulls while his lowest
+        /// tentacles spin round). Enraged (under a third): faster, two tentacles a side, thunder that chases the ship
+        /// three times, spores from all four low spots.
         /// </summary>
         static BossConfig MinosAttacks(Cast c)
         {
@@ -215,6 +320,25 @@ namespace Game.EditorTools
             {
                 kind = BossAttackKind.Tractor, count = 1, volleys = 1, telegraph = warn, duration = pullTime, overlap = true
             };
+            // Lanes round the ship struck by lightning; each wave is aimed anew, so several chase it.
+            BossConfig.Attack Thunder(int lanes, int waves, float warn, float gap, float pause) => new()
+            {
+                kind = BossAttackKind.Thunder, count = lanes, volleys = waves, telegraph = warn, volleyGap = gap,
+                pauseAfter = pause
+            };
+            // His lowest tentacles spin a full circle each.
+            BossConfig.Attack Whirl(float warn, float spin, float pause) => new()
+            {
+                kind = BossAttackKind.Whirl, count = 1, volleys = 1, telegraph = warn, duration = spin, pauseAfter = pause
+            };
+            // Spore pods from his spots, one from each spot a volley.
+            Enemy spore = MinosSporePrefab(c.Bullet);
+            BossConfig.Attack Spores(Vector2[] from, int volleys, float gap, float pause) => new()
+            {
+                kind = BossAttackKind.Summon, count = 1, volleys = volleys, volleyGap = gap, muzzles = from,
+                telegraph = 0.5f, pauseAfter = pause, summon = spore
+            };
+            var lowest = new[] { OnMinos(71f, 163f), OnMinos(184f, 163f) };
 
             return Data<BossConfig>("BossMinosAttacks", b =>
             {
@@ -236,6 +360,7 @@ namespace Game.EditorTools
                         {
                             Fan(3, 20f, 4.8f, 3, 0.4f, 0.3f, LowSpots),
                             Lash(1, false, 1.25f, 1.2f, 0.4f),
+                            Spores(lowest, 2, 0.9f, 0.4f),
                             Ring(16, 11f, 3.8f, 2, 0.5f, 0.3f),
                             Fan(3, 18f, 5.2f, 2, 0.4f, 0.3f, MinosTusks),
                             Lash(2, false, 1.25f, 1.2f, 0.6f)
@@ -251,7 +376,11 @@ namespace Game.EditorTools
                             Ring(4, 19f, 4f, 8, 0.24f, 0.6f),
                             Lash(1, true, 1.25f, 1.2f, 0.5f),
                             Hatch(4, 0.4f, 0.3f),
+                            Thunder(3, 1, 1.1f, 0f, 0.4f),
                             Beam(1.1f, 1.4f, 0.5f),
+                            // The whirlpool: his mouth pulls while his lowest tentacles spin round.
+                            Tractor(0.9f, 3.6f),
+                            Whirl(1.2f, 3f, 0.6f),
                             Fan(3, 30f, 4.8f, 2, 0.45f, 0.5f, AllSpots)
                         }
                     },
@@ -260,9 +389,12 @@ namespace Game.EditorTools
                         fromHealth = 0.3f, moveScale = 1.3f, shout = "ADMIRAL MINOS\nIS ENRAGED!", attacks = new[]
                         {
                             Lash(2, true, 1.25f, 1.1f, 0.5f),
-                            Tractor(0.8f, 2.2f),
+                            Tractor(0.8f, 3.6f),
+                            Whirl(1.1f, 3f, 0.5f),
+                            Thunder(3, 3, 0.8f, 0.2f, 0.4f),
                             Ring(4, 19f, 4.2f, 10, 0.22f, 0.6f),
                             Beam(1f, 1.4f, 0.4f),
+                            Spores(LowSpots, 1, 0f, 0.4f),
                             Hatch(3, 0.4f, 0.3f),
                             Fan(5, 40f, 5f, 2, 0.4f, 0.4f, MinosTusks),
                             Fan(3, 30f, 4.8f, 2, 0.45f, 0.5f, AllSpots)

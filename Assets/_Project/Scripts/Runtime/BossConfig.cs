@@ -14,10 +14,15 @@ namespace Game
     /// <see cref="GodaClap"/>, <see cref="GodaHeads"/>); count: hands, or rushes; the telegraph is the warning time.
     /// Lash: Admiral Minos's tentacles (needs <see cref="MinosTentacles"/>): count per side, volleys 1 (the ship's side)
     /// or 2 (both sides), volley gap between one tentacle and the next, duration of the sweep.
+    /// Thunder: lightning lanes around the ship (needs <see cref="MinosThunder"/>): count lanes a wave, volleys waves
+    /// (each aimed anew), telegraph the warning, volley gap between waves.
+    /// Whirl: his lowest tentacle on each side spins a full circle round its root (needs <see cref="MinosTentacles"/>):
+    /// telegraph the warning, duration of the spin.
     /// </summary>
     public enum BossAttackKind
     {
-        AimedFan, Ring, Summon, Beam, Descend, Shuffle, Web, Tractor, Grab, Pierce, Clap, HeadRockets, Lash
+        AimedFan, Ring, Summon, Beam, Descend, Shuffle, Web, Tractor, Grab, Pierce, Clap, HeadRockets, Lash, Thunder,
+        Whirl
     }
 
     /// <summary>A boss: how it enters and moves, and the attacks of each phase. Hit points are in its EnemyConfig.</summary>

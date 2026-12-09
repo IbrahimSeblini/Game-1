@@ -27,5 +27,13 @@ namespace Game
         [Min(0.02f)] public float flickerPeriod = 0.16f;
         [Tooltip("Tint of a tentacle about to lash.")]
         public Color warnTint = new(1f, 0.35f, 0.35f, 1f);
+
+        [Header("The whirl")]
+        [Tooltip("How far a whirling tentacle reaches from its root (world units): the circle it sweeps.")]
+        [Min(0)] public float whirlReach = 9f;
+        [Tooltip("Full turns it makes round its root.")]
+        [Min(0)] public float whirlTurns = 1f;
+        [Tooltip("Where the spin starts, in degrees from straight down, outwards from his side; it turns downwards first.")]
+        public float whirlStart = 90f;
     }
 }

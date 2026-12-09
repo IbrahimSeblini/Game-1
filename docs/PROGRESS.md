@@ -643,4 +643,27 @@ Owner agreed; the concept files were deleted (2026-12-05).
   refreshes, no pool growth; vSync again did not engage (~1750 FPS "capped"). Phases 2-3 not measured.
 - Not checked: by hand, gamepad, his phases 2-3 in a build, the throne_close sky in the boss test.
 
+## Milestone 11e (three more Admiral Minos moves) — built, awaiting owner review
+- Owner: "I like the boss, if it's possible to add 3 more new attacks". Thunder (antennae), spore pods (shell spots),
+  whirlpool (mouth + lowest tentacles); details in GDD Sector 7. No new generations (137 left): the spore pod is cut
+  from his own picture, the rest drawn in code.
+- Runtime: MinosThunder (+ MinosThunderConfig), SporeBurst (+ SporeBurstConfig), MinosTentacles whirl
+  (MinosTentacleConfig whirlReach/Turns/Start); BossAttackKind Thunder and Whirl (appended, old assets unchanged).
+  Editor: SectorSevenBoss (MinosThunderKit, MinosSporePrefab, new phases). BossMinosAttacks.asset regenerated.
+- Bot: at first it died in both level 35 runs, nearly every boss hit thunder. A temporary hit log showed why: in a
+  marked lane every way out also "hits" on its first step, so it stayed. DangerSpot.Area (new, used only by
+  thunder lanes) makes the bot score time spent inside, like beams. Then L35 won 3 of 4 runs (5, 3, 5 health; no
+  thunder, whirl or spore hits).
+- Full BeatsSector7 FAILS: L33 seed 2 died (identical to 11d's run), L34 seed 1 died (unchanged level), L35 seed 2
+  died after 183 s with a weak ship (power avg 2.5); pressure L33 22.9 = L34 22.9, L35 22.8. L31-32 and the other
+  L34-35 runs won.
+- Tests: 51 EditMode (1 new), 23 Sector 7 PlayMode (6 new: thunder marks then strikes the ship's lane, chases it
+  and misses between lanes; whirl ring then a full spin that hits inside and misses outside; spore swells and bursts
+  into 8, or is shot first; spore bursts early near the ship), LevelPicker, BossTest pass.
+- Perf (build, 2560x1440, -level boss7 -perfarsenal, 240 s through all three phases): 144 FPS locked, worst 7.06
+  ms, 0 missed refreshes, no pool growth (vSync engaged this time).
+- Shared code changed: BossConfig enum, DangerSpot (Area), Autopilot (areas). Older sectors' tests not rerun (no
+  older enemy marks areas, so their bot scoring is unchanged).
+- Not checked: by hand, gamepad.
+
 Also pending: owner playtest of BOSS TEST 5 and the new upgrades; perf run when the PC is free.

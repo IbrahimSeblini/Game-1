@@ -65,6 +65,7 @@ namespace Game.Tests.PlayMode
         // little to stand in.
         readonly List<DangerSpot> _spots = new();
         readonly List<DangerSpot> _soft = new();
+        readonly List<DangerSpot> _areas = new();
         readonly List<IMarksDanger> _markers = new();
         readonly Dictionary<Bullet, float> _firstSeen = new();
         readonly Dictionary<Bullet, int> _seenFrame = new();
@@ -246,9 +247,11 @@ namespace Game.Tests.PlayMode
                 enemy.GetComponents(_markers);
                 foreach (IMarksDanger marker in _markers) marker.AddDanger(_spots);
             }
+            _areas.Clear();
             foreach (DangerSpot spot in _spots)
             {
                 if (spot.Soft) _soft.Add(spot);
+                else if (spot.Area) _areas.Add(spot);
                 else _threats.Add(new Threat { Position = spot.Position, Velocity = spot.Velocity, Radius = spot.Radius });
             }
         }
@@ -332,6 +335,24 @@ namespace Game.Tests.PlayMode
                 for (int k = 0; k < _path.Length; k++)
                 {
                     endsInside = Vector2.Distance(_path[k], circle.Centre) < reach;
+                    if (endsInside) inside++;
+                }
+                if (inside > 0) danger += HitCost * ((endsInside ? 1f : 0f) + 2f * inside / _path.Length);
+            }
+            // Marked areas, like the lines above: by how long the path stays in any of them.
+            if (_areas.Count > 0)
+            {
+                int inside = 0;
+                bool endsInside = false;
+                for (int k = 0; k < _path.Length; k++)
+                {
+                    endsInside = false;
+                    foreach (DangerSpot spot in _areas)
+                        if (Vector2.Distance(_path[k], spot.Position) < spot.Radius + own)
+                        {
+                            endsInside = true;
+                            break;
+                        }
                     if (endsInside) inside++;
                 }
                 if (inside > 0) danger += HitCost * ((endsInside ? 1f : 0f) + 2f * inside / _path.Length);
