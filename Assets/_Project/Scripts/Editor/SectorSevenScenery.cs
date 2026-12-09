@@ -90,7 +90,7 @@ namespace Game.EditorTools
             }
 
             /// <summary>
-            /// The close view filling the screen (levels 33 and 34): its top edge starts high enough above the screen
+            /// The close view filling the screen (levels 33 to 35): its top edge starts high enough above the screen
             /// that it never comes into sight as the picture creeps down; <paramref name="x"/> moves it sideways to
             /// show more of the world.
             /// </summary>
@@ -207,6 +207,21 @@ namespace Game.EditorTools
                 s.Near(s.Dock, -4.4f, 238f, 0.9f, 1.8f),
                 s.Near(s.Shipyard, 4.2f, 256f, 0.85f, 1.7f),
                 s.Near(s.RailB, -4.2f, 274f, 0.8f, 1.8f)
+            });
+
+        /// <summary>Admiral Minos's own sky: his throne world closest of all, filling the screen behind him.</summary>
+        static void Level35Scenery(LevelDefinition level, Skies s) =>
+            s.ApplyClose(level, -0.4f, 2.65f, 10, Sky("#070512", "#070512", "#070512"), new[]
+            {
+                s.Near(s.Dock, -4.4f, -10f, 0.9f, 1.8f),
+                s.Near(s.RailA, 4.2f, 8f, 0.8f, 1.9f),
+                s.Near(s.Shipyard, -4.2f, 26f, 0.85f, 1.8f),
+                s.Near(s.Warship, 3f, 44f, 0.6f, 2.1f),
+                s.Near(s.Gate, -3.6f, 62f, 0.75f, 2f),
+                s.Near(s.Dock, 4.4f, 80f, 0.9f, 1.8f),
+                s.Near(s.Carrier, -3f, 98f, 0.6f, 2.1f),
+                s.Near(s.RailB, 4.2f, 118f, 0.8f, 1.8f),
+                s.Near(s.Beacon, -5.4f, 136f, 0.9f, 1.1f)
             });
     }
 }

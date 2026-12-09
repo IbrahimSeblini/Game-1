@@ -103,5 +103,75 @@ namespace Game.EditorTools
             c.a = 0.8f;
             return c;
         }, "VFX");
+
+        // Admiral Minos's tentacle colours, taken from his picture (concept R1).
+        const string MinosLight = "#4CBB82", MinosMid = "#318F67", MinosDark = "#1C6851", MinosRim = "#243D3B";
+
+        /// <summary>
+        /// One length of Admiral Minos's lashing tentacle, along x, tiled as long as it reaches: his tentacles' greens in
+        /// bands, light on top, a ring every length so it reads as moving. Drawn at his size (his pixels).
+        /// </summary>
+        public static Sprite MinosTentacleTile() => Paint("minos_tentacle_tile", 16, 14, (x, y) =>
+        {
+            if (Mathf.Abs(y) > 6.5f) return Hex(MinosRim);
+            bool ring = x > 5.5f;
+            if (y > 3.5f) return ring ? Hex(MinosMid) : Hex(MinosLight);
+            if (y > 0f) return ring ? Hex(MinosDark) : Hex(MinosMid);
+            // Pale suckers along its underside.
+            if (y < -2f && y > -5f && Mathf.Abs(x + 2f) < 2f) return Hex("#9FE0B8");
+            return y < -4f ? Hex(MinosDark) : Hex(MinosMid);
+        }, fullRect: true);
+
+        /// <summary>The end of his lashing tentacle: the tile's bands narrowing to a curled point, pivot at its root.</summary>
+        public static Sprite MinosTentacleTip() => Paint("minos_tentacle_tip", 20, 14, (x, y) =>
+        {
+            float along = (x + 10f) / 20f;
+            float bend = along * along * 3f;
+            float half = 7f * (1f - along * along * 0.85f);
+            float d = y - bend;
+            if (Mathf.Abs(d) > half) return Color.clear;
+            if (Mathf.Abs(d) > half - 1f) return Hex(MinosRim);
+            return d > half * 0.35f ? Hex(MinosLight) : d > -half * 0.2f ? Hex(MinosMid) : Hex(MinosDark);
+        }, pivot: new Vector2(0f, 0.5f));
+
+        /// <summary>
+        /// Lightning between his horns while his eye beam charges: pink-white bolts across <paramref name="width"/>
+        /// pixels (his pixels), a few frames that loop.
+        /// </summary>
+        public static Sprite[] MinosLightning(int width, int height, int frameCount, int seed)
+        {
+            Color core = Color.white, inner = Hex("#FFC6E2"), outer = Hex("#FF3F8E"), halo = Hex("#8A1A5A");
+            var random = new System.Random(seed);
+            var frames = new Sprite[frameCount];
+            for (int f = 0; f < frameCount; f++)
+            {
+                var pixels = new Color32[width * height];
+                for (int b = 0; b < 2; b++)
+                {
+                    float y = height / 2f;
+                    for (int x = 0; x < width; x++)
+                    {
+                        if (x % 4 == 0) y += (float)(random.NextDouble() - 0.5) * 6f;
+                        // Pinned to the horn tips at both ends.
+                        float pin = Mathf.Min(x, width - 1 - x) / (width * 0.25f);
+                        float row = Mathf.Lerp(height / 2f, Mathf.Clamp(y, 3f, height - 4f), Mathf.Clamp01(pin));
+                        for (int dy = -3; dy <= 3; dy++)
+                        {
+                            int py = Mathf.RoundToInt(row) + dy;
+                            if (py < 0 || py >= height) continue;
+                            int ad = Mathf.Abs(dy);
+                            int thick = b == 0 ? 1 : 0;
+                            Color c = ad == 0 ? core :ad <= thick + 1 ? inner : ad <= thick + 2 ? outer : halo;
+                            c.a = ad <= thick + 2 ? 1f : 0.5f;
+                            Color32 old = pixels[py * width + x];
+                            if (old.a > 0 && c.a < old.a / 255f) continue;
+                            pixels[py * width + x] = c;
+                        }
+                    }
+                }
+                frames[f] = Save("VFX", $"minos_lightning_{f:00}", width, height, pixels);
+            }
+            return frames;
+        }
     }
 }

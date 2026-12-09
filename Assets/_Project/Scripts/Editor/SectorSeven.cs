@@ -7,8 +7,8 @@ namespace Game.EditorTools
 {
     /// <summary>
     /// Sector 7, Admiral Minos's docks (owner: 10 new enemies, Minos's own design, the throne world as big as possible
-    /// as we approach). Shots are hot pink. Levels 31 to 34 lead to the Admiral (level 35, not built yet). This file has
-    /// the six fleet ships (Hornlet, Lasher, Watcher, Reaper, Lodestone, Bellower); the dock machines (Welder, Crane,
+    /// as we approach). Shots are hot pink. Levels 31 to 34 lead to the Admiral (level 35, SectorSevenBoss). This file
+    /// has the six fleet ships (Hornlet, Lasher, Watcher, Reaper, Lodestone, Bellower); the dock machines (Welder, Crane,
     /// Tug, Mimic and its crates, the walls) are in SectorSevenDocks, the levels in SectorSevenLevels.
     /// </summary>
     public static partial class SectorSeven

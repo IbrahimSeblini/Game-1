@@ -204,12 +204,23 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
 - Milestones: 10a art samples (owner picks), 10b art + L26-27, 10c L28-29, 10d L30 + Goda Goda, 10e final boss art.
 
 ## Sector 7: Zharuun's Outer Rings (levels 31-35; owner 2026-12-09: boss from the owner's drawing, 10 new enemies)
-- Boss **Admiral Minos** (owner's drawing, top-down version R1; replaces the Morgaths): see WORLD_BIBLE. Fight
-  designed in 11d (Opus). Ideas to offer then: whiskers lash as sweeping whips, tusk cannons, trunk spiral, blue eye
-  beam, lightning between the horns, mouth that breathes in (pull) and spits a ring, pink petals open as gun ports.
+- Boss **Admiral Minos** (owner's drawing, top-down version R1; replaces the Morgaths): see WORLD_BIBLE. Built in
+  11d (Editor/SectorSevenBoss.cs, runtime MinosTentacles, MinosHorns). His whole shell is the target (2400 HP x
+  level health), no parts; each phase change drops a power item. Moves:
+  - Lash: a tentacle blinks red and an orange line travels its path for 1.25 s, then it shoots out 23 units level
+    with his side and sweeps down to just past straight down in 1.1-1.2 s, then pulls back. It sweeps the ship's
+    side: the way out is under him or to his other side. Both sides at once leave the gap under him.
+  - Spot fans (his six dark spots), tusk fans, mouth rings and spirals.
+  - Inhale: his mouth's tractor cone pulls the ship up while he spirals.
+  - Eye beam: pink lightning crackles between his horns and his eye glows while the beam is marked, then a wide pink
+    beam fires straight down.
+  - Hatch: Hornlets launch from the dome.
+  - Phases: 1 spot fans, lash, rings, tusk fans, two lashes on one side. 2/3 "THE HATCH OPENS!": pull + spiral, both
+    sides lash, Hornlets, eye beam, all-spot fans. 1/3 "ADMIRAL MINOS IS ENRAGED!": two tentacles a side, pull +
+    spiral, beam, Hornlets, fans. Attack rate 1.4.
 - Backgrounds (owner): the violet-gold throne world literally as big as possible by L35, because Sector 8 is fought
-  inside its atmosphere. L31 throne_world x1.6, L32 x2.0; L33-34 the close-up sky S3 (owner pick) fills the screen
-  (x2.06, x2.35, dimmed), with docks, rails and yards passing over it.
+  inside its atmosphere. L31 throne_world x1.6, L32 x2.0; L33-35 the close-up sky S3 (owner pick) fills the screen
+  (x2.06, x2.35, x2.65, dimmed), with docks, rails and yards passing over it.
 - Shots: hot pink with a white core (rosier than Sector 1's magenta; checked by a test).
 - Fleet (built 11b-c; maroon as sampled, owner: "keep the enemies like they are"):
   Hornlet (popcorn columns, 2 HP, weaves, aimed pairs every 3 s), Lasher (hovers low; flanks flicker red, then whips lash 4.5 units
@@ -224,8 +235,9 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
 - The labyrinth docks: girder walls drift down (3.6 u/s) with a 3.6-unit gap at the wave's x; they hurt (1) and
   stop everyone's shots; they cannot be destroyed. First in L33, a corridor of them in L34.
 - Levels: L31 The outer rings (Hornlet, Lasher, Watcher), L32 The shipyards (Reaper, Welder, Crane), L33 The cargo
-  lanes (Tug, crates and Mimic, Lodestone, first walls), L34 The labyrinth docks (Bellower, walls, everything).
-- Milestones: 11a art samples (done), 11b-c levels 31-34 (built), 11d L35 + Minos, 11e final boss art.
+  lanes (Tug, crates and Mimic, Lodestone, first walls), L34 The labyrinth docks (Bellower, walls, everything),
+  L35 Admiral Minos (his whole fleet, an extra Bellower a round from the third, until ~140 s; the Admiral at 152 s; BOSS TEST 7 starts at 148 s).
+- Milestones: 11a art samples (done), 11b-c levels 31-34 (done), 11d L35 + Minos (built; art is final R1).
 
 ## Audio
 - Free packs with clear licences only (CC0 preferred, e.g. Kenney, OpenGameArt CC0, Freesound CC0). Log source + licence in ASSET_LOG.

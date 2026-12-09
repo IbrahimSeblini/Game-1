@@ -22,10 +22,11 @@ namespace Game.Tests.EditMode
         public void Catalog_HasEveryLevelBuiltSoFar_EachSectorEndingWithItsBoss()
         {
             LevelCatalog catalog = Catalog();
-            // Six sectors of five, and Sector 7 up to its boss (level 35 is not built yet).
-            Assert.AreEqual(34, catalog.Count);
+            // Seven sectors of five.
+            Assert.AreEqual(35, catalog.Count);
             Assert.IsTrue(catalog.levels.All(l => l != null));
-            string[] bosses = { "CAPTAIN GRAX", "SKARVO", "RUVANE", "QUEEN MIRETH", "ADMIRAL BLAKI", "AL-SAHN GODA GODA" };
+            string[] bosses = { "CAPTAIN GRAX", "SKARVO", "RUVANE", "QUEEN MIRETH", "ADMIRAL BLAKI", "AL-SAHN GODA GODA",
+                "ADMIRAL MINOS" };
             for (int sector = 0; sector < bosses.Length; sector++)
             {
                 Enemy last = catalog.levels[sector * 5 + 4].waves.OrderBy(w => w.time).Last().enemy;
@@ -34,7 +35,7 @@ namespace Game.Tests.EditMode
                 Assert.AreEqual(bosses[sector], catalog.bossTests[sector].waves.Last().enemy.GetComponent<BossBrain>()
                     .Config.pilotName, "one boss test per boss, in order");
             }
-            Assert.AreEqual(6, catalog.levels.Sum(l => l.waves.Count(w => w.enemy.GetComponent<BossBrain>() != null)),
+            Assert.AreEqual(7, catalog.levels.Sum(l => l.waves.Count(w => w.enemy.GetComponent<BossBrain>() != null)),
                 "one boss per sector");
         }
 

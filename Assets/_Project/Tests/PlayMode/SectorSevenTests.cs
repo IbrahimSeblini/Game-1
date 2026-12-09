@@ -11,7 +11,7 @@ namespace Game.Tests.PlayMode
     /// The Sector 7 machines: Hornlets, the Lasher's whips, the Watcher's alarm, the Reaper's blades, the Welder's torch,
     /// the Crane's girder, the Tug's barge, the Mimic, the Lodestone's field, the Bellower's roar and the dock walls.
     /// </summary>
-    public class SectorSevenTests
+    public partial class SectorSevenTests
     {
         PlayerHealth _player;
         PlayerMovement _movement;

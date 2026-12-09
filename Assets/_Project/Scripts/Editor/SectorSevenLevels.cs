@@ -7,15 +7,16 @@ using Wave = Game.LevelDefinition.Wave;
 namespace Game.EditorTools
 {
     /// <summary>
-    /// Levels 31 to 34: through Admiral Minos's docks towards the throne world (owner: built up to the boss fight; the
-    /// Admiral and level 35 come next). Each level brings in new machines alone first, then mixes them with the rest.
+    /// Levels 31 to 34: through Admiral Minos's docks towards the throne world; level 35 and the Admiral himself are in
+    /// SectorSevenBoss. Each level brings in new machines alone first, then mixes them with the rest.
     /// </summary>
     public static partial class SectorSeven
     {
-        /// <summary>Adds levels 31 to 34 after Sector 6's in the catalog.</summary>
+        /// <summary>Adds levels 31 to 35 after Sector 6's in the catalog, and Admiral Minos's boss test.</summary>
         public static void Build(DisplayConfig display, LevelCatalog catalog, Cast cast, SectorOne.Cast items)
         {
             Pickup power = items.Power, wingmen = items.Wingmen;
+            Enemy minos = MinosPrefab(cast);
             var levels = new[]
             {
                 Level("Level31", "LEVEL 31", "The outer rings", Hard(4.4f, 1.79f, 3.1f), 2f,
@@ -25,15 +26,21 @@ namespace Game.EditorTools
                 Level("Level33", "LEVEL 33", "The cargo lanes", Hard(4.6f, 1.81f, 3.14f), 2f,
                     Level33Waves(cast, power, wingmen), Pay(4.9f, 12400), Built(5.55f, 2.7f)),
                 Level("Level34", "LEVEL 34", "The labyrinth docks", Hard(4.7f, 1.82f, 3.16f), 2f,
-                    Level34Waves(cast, power, wingmen), Pay(5f, 12700), Built(5.7f, 2.75f))
+                    Level34Waves(cast, power, wingmen), Pay(5f, 12700), Built(5.7f, 2.75f)),
+                Level35(cast, minos, power, wingmen)
             };
+            LevelDefinition bossTest = BossTest7(cast, minos, power, wingmen);
             var skies = new Skies(display);
             Level31Scenery(levels[0], skies);
             Level32Scenery(levels[1], skies);
             Level33Scenery(levels[2], skies);
             Level34Scenery(levels[3], skies);
+            Level35Scenery(levels[4], skies);
+            Level35Scenery(bossTest, skies);
             foreach (LevelDefinition level in levels) EditorUtility.SetDirty(level);
+            EditorUtility.SetDirty(bossTest);
             catalog.levels = catalog.levels.Concat(levels).ToArray();
+            catalog.bossTests = catalog.bossTests.Append(bossTest).ToArray();
             EditorUtility.SetDirty(catalog);
         }
 

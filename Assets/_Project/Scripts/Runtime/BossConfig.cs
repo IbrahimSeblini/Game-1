@@ -12,8 +12,13 @@ namespace Game
     /// the telegraph time, then drags the ship up towards it for the duration (needs <see cref="BossTractor"/>).
     /// Grab, Pierce, Clap, HeadRockets: Al-Sahn Goda Goda's own (need <see cref="GodaGrab"/>, <see cref="GodaPierce"/>,
     /// <see cref="GodaClap"/>, <see cref="GodaHeads"/>); count: hands, or rushes; the telegraph is the warning time.
+    /// Lash: Admiral Minos's tentacles (needs <see cref="MinosTentacles"/>): count per side, volleys 1 (the ship's side)
+    /// or 2 (both sides), volley gap between one tentacle and the next, duration of the sweep.
     /// </summary>
-    public enum BossAttackKind { AimedFan, Ring, Summon, Beam, Descend, Shuffle, Web, Tractor, Grab, Pierce, Clap, HeadRockets }
+    public enum BossAttackKind
+    {
+        AimedFan, Ring, Summon, Beam, Descend, Shuffle, Web, Tractor, Grab, Pierce, Clap, HeadRockets, Lash
+    }
 
     /// <summary>A boss: how it enters and moves, and the attacks of each phase. Hit points are in its EnemyConfig.</summary>
     [CreateAssetMenu(menuName = "Game/Boss Config")]

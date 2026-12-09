@@ -591,7 +591,7 @@ Owner agreed; the concept files were deleted (2026-12-05).
   tentacles; owner_minos_topdown.png) and asked to use it with a bigger, round body: R1 (cand/minos_round_1.png,
   9 generations). Replaces M1-M4 if approved. Open: enemies stay maroon or take his colours; S1-S3; shots; maze.
 
-## Milestone 11b-c (Sector 7 levels 31-34, up to the boss) — built, awaiting owner review
+## Milestone 11b-c (Sector 7 levels 31-34, up to the boss) — done, owner: "good" (2026-12-09)
 - Owner: "build the whole level, until the boss fight, don't ask me anything". GDD Sector 7 is written as built.
 - 10 enemies (art = owner-approved fleet sheet): Hornlet, Lasher, Watcher, Reaper, Welder, Crane, Tug (+ barge),
   Mimic (+ real crates), Lodestone, Bellower; dock walls. Hot-pink MinosShot. Dock pack (PixelLab, 10 generations):
@@ -614,5 +614,24 @@ Owner agreed; the concept files were deleted (2026-12-05).
   did not engage in the Sector 7 runs, and uncapped runs (L29 too) have 20-35 ms main-thread stalls with Discord,
   Chrome and the Editor open. Two early L33 runs had 141-148 ms stalls that did not come back: not explained.
 - Not checked: by hand, gamepad, a vSync-locked Sector 7 run. Boss (Admiral Minos) and level 35 come next.
+
+## Milestone 11d (level 35 + Admiral Minos) — built, awaiting owner review
+- Owner: "continue with admiral Minos and level 35". Art = owner-approved R1, cut into body + 8 tentacles by
+  tools/staging/sector7/cut_minos.ps1 (no new generations; 137 left). Editor/SectorSevenBoss.cs; runtime
+  MinosTentacles (+ MinosTentacleConfig), MinosHorns; BossAttackKind.Lash. Fight as in GDD Sector 7.
+- Size: picture x2.1 (shell ~7.5 units), hovers at 6.2 (7.5 put his horns under the boss bar). Whole shell is the
+  target, 2400 HP x level health: 92-116 s fights in the bot runs.
+- Tuned with the bot (level 35 alone, then the sector): every boss hit at first was a lash. The sweep now stops 3
+  degrees past straight down (was 8: the gap under him was ~2 units with two tentacles a side), warnings 1.25 s, the
+  hatch opens after the mouth's pull (its Hornlets fell on the dragged ship), attack rate 1.4 (was 1.5). The bot
+  could not see the far part of a sweep (marks 15 degrees apart left holes several units wide): the swept ground
+  is now marked evenly. Level 35's fleet gets a Bellower a round from round 3, so it has more bullets on screen
+  than level 34 (a Lodestone and Bellower every round from the start made the bot fail to power up and die).
+- Level 35 data assets were deleted and rebuilt after each change (Build Levels keeps existing Data assets; it
+  needs a second run when an asset was deleted outside Unity).
+- Shared code changed: BossConfig (Lash kind), SectorDataTests/SectorTests counts (35 levels, 7 boss tests).
+  Older sectors' tests not rerun.
+- Bot runs vary between runs with the same seed (levels 31-34 did not change, yet L33 seed 1 went from 20.6 to
+  25.2 bullets and 6 to 4 health), so the "each level harder" rule can flip between L33 and L34.
 
 Also pending: owner playtest of BOSS TEST 5 and the new upgrades; perf run when the PC is free.

@@ -5,12 +5,12 @@ using UnityEngine;
 
 namespace Game.Tests.EditMode
 {
-    /// <summary>Sector 7 (levels 31 to 34, Admiral Minos's docks): its enemies, shots, skies and difficulty.</summary>
+    /// <summary>Sector 7 (levels 31 to 35, Admiral Minos's docks): its enemies, shots, skies, difficulty and the Admiral.</summary>
     public class SectorSevenDataTests
     {
         static LevelCatalog Catalog() => AssetDatabase.LoadAssetAtPath<LevelCatalog>("Assets/_Project/Data/Levels.asset");
 
-        static LevelDefinition[] Sector() => Catalog().levels.Skip(30).Take(4).ToArray();
+        static LevelDefinition[] Sector() => Catalog().levels.Skip(30).Take(5).ToArray();
 
         static float HitPointsPerMinute(LevelDefinition level) =>
             level.waves.Where(w => w.enemy.GetComponent<DockWall>() == null)
@@ -48,7 +48,9 @@ namespace Game.Tests.EditMode
                 "EnemyMimic", "EnemyLodestone", "EnemyBellower"
             };
             foreach (string name in fleet) Assert.IsTrue(added.Any(e => e.name == name), name);
-            Assert.AreEqual(fleet.Length + 2, added.Count, "10 enemies (owner), plus real crates and the dock walls");
+            Assert.IsTrue(added.Any(e => e.name == "BossMinos"));
+            Assert.AreEqual(fleet.Length + 3, added.Count,
+                "10 enemies (owner), plus real crates, the dock walls and the Admiral");
 
             // Each one does something of its own.
             Assert.IsNotNull(Named("EnemyLasher").GetComponent<WhipLash>());
@@ -152,7 +154,7 @@ namespace Game.Tests.EditMode
             float Throne(LevelDefinition l) => l.layers.Single(x => x.sprite.name == "throne_world").scale;
             Assert.Greater(Throne(sector[0]), Throne(levels[29]), "bigger than over the Dark Moon");
             Assert.Greater(Throne(sector[1]), Throne(sector[0]));
-            // The close view (owner's pick): as wide as the screen at least, bigger in level 34.
+            // The close view (owner's pick): as wide as the screen at least, bigger each level to the Admiral's.
             DisplayConfig display = AssetDatabase.LoadAssetAtPath<DisplayConfig>("Assets/_Project/Data/Display.asset");
             float last = 0f;
             foreach (LevelDefinition level in sector.Skip(2))
@@ -190,9 +192,92 @@ namespace Game.Tests.EditMode
                 Assert.GreaterOrEqual(ShotsPerMinute(level), ShotsPerMinute(before) * 0.6f,
                     $"{level.title}: firepower");
             }
-            for (int i = 1; i < 4; i++)
+            for (int i = 1; i < Sector().Length; i++)
                 Assert.Greater(HitPointsPerMinute(Sector()[i]), HitPointsPerMinute(Sector()[i - 1]),
                     $"{Sector()[i].title}: more machines to break through");
+        }
+
+        static GameObject Minos() => AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/BossMinos.prefab");
+
+        [Test]
+        public void Minos_EndsLevel35_InThreePhases_WithEveryMoveOfHis()
+        {
+            LevelCatalog catalog = Catalog();
+            LevelDefinition level = catalog.levels[34];
+            LevelDefinition.Wave last = level.waves.OrderBy(w => w.time).Last();
+            Assert.AreEqual("BossMinos", last.enemy.name);
+            Assert.IsTrue(level.waves.Where(w => w.enemy != last.enemy).All(w => w.time <= last.time - 6f),
+                "a quiet moment before he comes");
+
+            BossConfig boss = Minos().GetComponent<BossBrain>().Config;
+            Assert.AreEqual("ADMIRAL MINOS", boss.pilotName);
+            Assert.AreEqual(3, boss.phases.Length);
+            Assert.AreEqual(1f, boss.phases[0].fromHealth);
+            Assert.IsTrue(boss.phases.Skip(1).All(p => !string.IsNullOrEmpty(p.shout)));
+            Assert.IsNotNull(boss.phaseReward, "a way back for a weak ship");
+            Assert.AreEqual("MinosShot", boss.bulletPrefab.name);
+
+            BossAttackKind[] Kinds(int phase) => boss.phases[phase].attacks.Select(a => a.kind).ToArray();
+            Assert.Contains(BossAttackKind.Lash, Kinds(0));
+            foreach (BossAttackKind kind in new[]
+                     { BossAttackKind.Lash, BossAttackKind.Summon, BossAttackKind.Tractor, BossAttackKind.Beam })
+                Assert.Contains(kind, Kinds(1), $"the hatch phase has {kind}");
+            Assert.IsTrue(boss.phases[2].attacks.Any(a => a.kind == BossAttackKind.Lash && a.volleys >= 2 && a.count >= 2),
+                "enraged: two tentacles a side");
+            Assert.IsTrue(boss.phases.SelectMany(p => p.attacks).Where(a => a.kind == BossAttackKind.Summon)
+                .All(a => a.summon != null && a.summon.name == "EnemyHornlet"), "his hatch launches Hornlets");
+            Assert.IsTrue(boss.phases.SelectMany(p => p.attacks).Where(a => a.kind == BossAttackKind.Lash)
+                .All(a => a.telegraph >= 0.8f), "every lash is warned");
+
+            LevelDefinition test = catalog.bossTests[6];
+            Assert.AreEqual("BossMinos", test.waves.Last().enemy.name);
+            Assert.AreEqual(last.time - 4f, test.startTime, 0.01f);
+        }
+
+        [Test]
+        public void Minos_HasEightTentacles_ThatReachTheBottom_AndAWayOut()
+        {
+            GameObject boss = Minos();
+            var arms = boss.GetComponent<MinosTentacles>();
+            Assert.AreEqual(8, arms.Count);
+            Assert.AreEqual(4, Enumerable.Range(0, 8).Count(i => arms.Side(i) < 0f), "four a side");
+            MinosTentacleConfig config = arms.Config;
+            DisplayConfig display = AssetDatabase.LoadAssetAtPath<DisplayConfig>("Assets/_Project/Data/Display.asset");
+            float hover = boss.GetComponent<BossBrain>().Config.hoverHeight;
+            for (int i = 0; i < arms.Count; i++)
+            {
+                Transform lash = arms.Lash(i);
+                float rootY = hover + lash.localPosition.y;
+                Assert.GreaterOrEqual(config.reach * Mathf.Cos(config.inAngle * Mathf.Deg2Rad), rootY + display.WorldHeight / 2f,
+                    $"tentacle {i + 1} reaches the bottom of the screen");
+                // Its body hurts the ship and has a body of its own, so the ship's shots never take it for him.
+                var body = lash.Find("Body");
+                Assert.AreEqual(LayerMask.NameToLayer("EnemyShot"), body.gameObject.layer);
+                Assert.IsNotNull(body.GetComponent<Hazard>());
+                Assert.IsNotNull(body.GetComponent<Rigidbody2D>());
+                Assert.AreEqual(SpriteDrawMode.Tiled, body.GetComponent<SpriteRenderer>().drawMode);
+            }
+            Assert.Greater(config.outAngle, 85f, "it starts out level with his side");
+            // It ends just past his middle at the bottom: the other side is the way out.
+            Assert.That(config.inAngle, Is.InRange(-12f, 0f));
+        }
+
+        [Test]
+        public void Minos_ChargesHisEyeBeam_WithLightningBetweenHisHorns_AndPullsWithHisMouth()
+        {
+            GameObject boss = Minos();
+            Assert.IsNotNull(boss.GetComponent<ColumnWarning>(), "his eye beam");
+            Assert.IsNotNull(boss.GetComponent<MinosHorns>());
+            Transform lightning = boss.transform.Find("Giant/Visual/Lightning");
+            Assert.IsNotNull(lightning);
+            Assert.IsFalse(lightning.gameObject.activeSelf, "only while the beam charges");
+            Assert.IsNotNull(lightning.GetComponent<FrameLoop>());
+            var tractor = boss.GetComponent<BossTractor>();
+            Assert.IsNotNull(tractor);
+            Assert.Greater(tractor.Config.length, 20f);
+            // His whole shell is what is shot at.
+            var shell = boss.GetComponent<CircleCollider2D>();
+            Assert.Greater(shell.radius, 3f);
         }
     }
 }
