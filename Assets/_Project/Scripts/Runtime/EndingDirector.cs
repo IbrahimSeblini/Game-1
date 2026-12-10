@@ -5,25 +5,26 @@ namespace Game
 {
     /// <summary>
     /// Plays the ending film (times and places in <see cref="EndingConfig"/>):
-    /// 1. King Vega's warship falls apart; his fleets lift off the throne world and flee.
-    /// 2. The world cracks, the hero escapes, and it blows up.
+    /// 1. Planet Vega seen from space: King Vega's fleets leave it in convoys and flee.
+    /// 2. Glowing cracks spread across it, the hero escapes, and it blows up.
     /// 3. The long flight home past the worlds of the earlier sectors, down to Earth.
-    /// 4. The hero leaves Earth again for his burned homeworld, Najmara, and green comes back to it. THE END.
+    /// 4. The hero leaves Earth again for his burned homeworld, Planet Fleed, and green comes back to it. THE END.
     /// </summary>
     public class EndingDirector : MonoBehaviour
     {
         [SerializeField] EndingConfig config;
 
-        [Header("The throne world")]
-        [Tooltip("Holds the world's pictures: it sinks away below.")]
+        [Header("Planet Vega")]
+        [Tooltip("Holds the planet's pictures: it sinks slowly away below.")]
         [SerializeField] Transform world;
-        [SerializeField] SpriteRenderer throne;
-        [Tooltip("The world breaking apart, shown over it as the cracks spread.")]
-        [SerializeField] SpriteRenderer throneCracked;
-        [Tooltip("The cracks alone, drawn as added light: they glow and pulse.")]
-        [SerializeField] SpriteRenderer cracksGlow;
-        [Tooltip("King Vega's warship as he fell: it breaks apart as the film opens.")]
-        [SerializeField] GameObject wreck;
+        [Tooltip("The planet itself: it breaks into pieces in the blast.")]
+        [SerializeField] SpriteRenderer planet;
+        [Tooltip("The glow of its air round the edge, drawn as added light.")]
+        [SerializeField] SpriteRenderer atmosphere;
+        [Tooltip("The glowing cracks, drawn as added light over the planet: they spread frame by frame and pulse.")]
+        [SerializeField] SpriteRenderer cracks;
+        [Tooltip("The cracks spreading, in order: each frame has more of them than the one before.")]
+        [SerializeField] Sprite[] crackFrames;
         [SerializeField] FleetExodus fleet;
         [SerializeField] SpriteRenderer ring;
 
@@ -33,15 +34,14 @@ namespace Game
         [Tooltip("Worlds of the earlier sectors flashing past, in this order.")]
         [SerializeField] Transform[] landmarks;
         [SerializeField] Transform earth;
-        [SerializeField] Transform najmara;
-        [Tooltip("Najmara with green coming back: fades in over the burned world.")]
-        [SerializeField] SpriteRenderer najmaraReborn;
+        [SerializeField] Transform fleed;
+        [Tooltip("Planet Fleed with green coming back: fades in over the burned world.")]
+        [SerializeField] SpriteRenderer fleedReborn;
         [SerializeField] SpriteRenderer rebirthGlow;
 
         [Header("Effects")]
         [SerializeField] CameraShake shake;
         [SerializeField] Shatter shatter;
-        [SerializeField] ShatterConfig wreckBreak;
         [SerializeField] ShatterConfig worldBreak;
         [SerializeField] Pools pools;
         [SerializeField] SpriteAnimation blast;
@@ -65,9 +65,8 @@ namespace Game
         void Start()
         {
             theEnd.alpha = 0f;
-            // Cut both pictures now, behind the white: cutting the world at the blast stalled that frame.
-            shatter.Prepare(wreck, wreckBreak);
-            shatter.Prepare(throneCracked.gameObject, worldBreak);
+            // Cut the planet now, behind the white: cutting it at the blast stalled that frame.
+            shatter.Prepare(planet.gameObject, worldBreak);
             captions.Prepare(config.captions);
             _film = StartCoroutine(Film());
             StartCoroutine(Captions());
@@ -109,21 +108,16 @@ namespace Game
 
         IEnumerator Film()
         {
-            // ---- 1. The fall: from the white of the last blast, his wreck breaks up and his fleets flee.
+            // ---- 1. From the white of the last blast: Planet Vega from space, his fleets leaving it in convoys.
             fade.Set(Color.white, 1f);
             StartCoroutine(fade.To(Color.white, 0f, config.fadeIn));
             stars.Speed = config.cruiseSpeed;
             StartCoroutine(Sink());
             hero.gameObject.SetActive(false);
             earth.gameObject.SetActive(false);
-            najmara.gameObject.SetActive(false);
+            fleed.gameObject.SetActive(false);
             ring.gameObject.SetActive(false);
-            cracksGlow.color = Clear(cracksGlow.color);
-            throneCracked.color = Clear(throneCracked.color);
-            yield return null; // the wreck's pictures in place for one frame, then they break
-            shatter.Break(wreck, wreck.transform.position, 0f, wreckBreak);
-            wreck.SetActive(false);
-            sound.PlayOneShot(blastSound, 0.6f);
+            cracks.color = Clear(cracks.color);
 
             yield return At(config.fleetFrom);
             fleet.Launch(config.fleetTime);
@@ -132,11 +126,10 @@ namespace Game
             hero.gameObject.SetActive(true);
             StartCoroutine(Tween.MoveFrom(hero, new Vector3(config.heroWatch.x, -16f), config.heroWatch, config.heroArriveTime));
 
-            // ---- 2. The world cracks and blows up.
+            // ---- 2. The planet cracks and blows up.
             yield return At(config.rumbleAt);
             _rumbling = true;
             StartCoroutine(Crack());
-            StartCoroutine(Glow());
 
             yield return At(config.heroEscapeAt);
             Vector3 from = hero.position;
@@ -146,9 +139,9 @@ namespace Game
             yield return At(config.blastAt);
             _rumbling = false;
             yield return fade.To(Color.white, 1f, config.flashIn);
-            Vector3 centre = throneCracked.bounds.center;
-            shatter.Break(throneCracked, centre, 0f, worldBreak);
-            throne.enabled = throneCracked.enabled = cracksGlow.enabled = false;
+            Vector3 centre = planet.bounds.center;
+            shatter.Break(planet, centre, 0f, worldBreak);
+            planet.enabled = atmosphere.enabled = cracks.enabled = false;
             Blast(centre);
             StartCoroutine(Ring(centre));
             shake.Shake(config.blastShake);
@@ -175,7 +168,7 @@ namespace Game
             yield return At(config.heroLandsAt);
             yield return Into(config.earthPlace + new Vector2(0.6f, -0.4f), config.heroLandTime);
 
-            // ---- 4. Najmara: he leaves Earth again, for the world Zharuun burned.
+            // ---- 4. Planet Fleed: he leaves Earth again, for the homeworld King Vega's empire burned.
             yield return At(config.heroLeavesAt);
             hero.gameObject.SetActive(true);
             StartCoroutine(OutOf(config.earthPlace + new Vector2(-0.8f, 0.5f), new Vector3(0f, -6.5f), config.heroLeaveTime));
@@ -184,19 +177,19 @@ namespace Game
             StartCoroutine(Tween.Run(config.heroLeaveTime * 1.6f,
                 k => earth.position = Vector3.Lerp(earthFrom, earthFrom + Vector3.down * 30f, Tween.In(k)), false));
 
-            yield return At(config.najmaraAt);
-            najmara.gameObject.SetActive(true);
-            najmaraReborn.color = Clear(najmaraReborn.color);
+            yield return At(config.fleedAt);
+            fleed.gameObject.SetActive(true);
+            fleedReborn.color = Clear(fleedReborn.color);
             rebirthGlow.color = Clear(rebirthGlow.color);
-            StartCoroutine(Tween.MoveFrom(najmara, new Vector3(config.najmaraPlace.x, 27f), config.najmaraPlace,
-                config.najmaraArriveTime));
-            StartCoroutine(Speed(stars.Speed, config.cruiseSpeed * 0.3f, config.najmaraArriveTime));
+            StartCoroutine(Tween.MoveFrom(fleed, new Vector3(config.fleedPlace.x, 27f), config.fleedPlace,
+                config.fleedArriveTime));
+            StartCoroutine(Speed(stars.Speed, config.cruiseSpeed * 0.3f, config.fleedArriveTime));
 
-            yield return At(config.heroToNajmaraAt);
-            StartCoroutine(Into(config.najmaraPlace + new Vector2(-1.1f, 1.2f), config.heroToNajmaraTime));
+            yield return At(config.heroToFleedAt);
+            StartCoroutine(Into(config.fleedPlace + new Vector2(-1.1f, 1.2f), config.heroToFleedTime));
 
             yield return At(config.rebirthAt);
-            StartCoroutine(Tween.Fade(najmaraReborn, 1f, config.rebirthTime));
+            StartCoroutine(Tween.Fade(fleedReborn, 1f, config.rebirthTime));
             StartCoroutine(Rebirth());
 
             // ---- THE END
@@ -213,35 +206,31 @@ namespace Game
             GameScenes.OpenTitle();
         }
 
-        /// <summary>The throne world sinks away below while the hero climbs away from it.</summary>
+        /// <summary>The planet sinks slowly away below while the hero climbs away from it.</summary>
         IEnumerator Sink()
         {
             while (world.gameObject.activeSelf)
             {
-                world.position += Vector3.down * (config.throneDrift * UnityEngine.Time.deltaTime);
+                world.position += Vector3.down * (config.planetDrift * UnityEngine.Time.deltaTime);
                 yield return null;
             }
         }
 
         /// <summary>
-        /// The cracked world shows over the whole one, then the whole one goes: its edge is not quite the cracked one's,
-        /// and both at once showed two rings.
+        /// Glowing cracks spread across the planet, frame by frame, pulsing brighter and faster, while it dims and
+        /// reddens as it burns from within, until the blast.
         /// </summary>
         IEnumerator Crack()
         {
-            yield return Tween.Fade(throneCracked, 1f, config.crackTime);
-            yield return Tween.Fade(throne, 0f, config.crackTime * 0.25f);
-        }
-
-        /// <summary>The cracks light up, brighter and faster until the blast.</summary>
-        IEnumerator Glow()
-        {
-            Color c = cracksGlow.color;
-            while (cracksGlow.enabled)
+            Color c = cracks.color, tint = planet.color;
+            while (cracks.enabled)
             {
                 float k = Mathf.Clamp01((_time - config.rumbleAt) / config.crackTime);
-                float beat = 0.6f + 0.4f * Mathf.Sin(_time * Mathf.Lerp(5f, 22f, k));
-                cracksGlow.color = new Color(c.r, c.g, c.b, k * beat);
+                if (crackFrames.Length > 0)
+                    cracks.sprite = crackFrames[Mathf.Min(crackFrames.Length - 1, (int)(k * crackFrames.Length))];
+                float beat = 0.7f + 0.3f * Mathf.Sin(_time * Mathf.Lerp(5f, 22f, k));
+                cracks.color = new Color(c.r, c.g, c.b, Mathf.Clamp01(k * 4f) * beat);
+                planet.color = Color.Lerp(tint, config.crackDarken, k);
                 yield return null;
             }
         }

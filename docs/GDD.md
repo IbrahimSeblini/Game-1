@@ -248,7 +248,7 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
 - Milestones: 11a art samples (done), 11b-c levels 31-34 (done), 11d L35 + Minos (done; art is final R1),
   11e three more Minos moves: thunder, spores, whirlpool (done).
 
-## Sector 8: Zharuun, the throne world (levels 36-40; owner 2026-12-09: 20 new enemies + 10 from Sectors 5-6)
+## Sector 8: Planet Vega, the Zharuun throne world (levels 36-40; owner 2026-12-09: 20 new enemies + 10 from Sectors 5-6)
 - Fought inside the throne world's atmosphere (owner overrides "never sky" here). Sky: cand/sky_b2 (owner pick,
   castles removed). Shots: electric lime #B6FF3A with a white core (reads on violet and gold; cyan is the ship's own shot colour).
 - The planet's surface scrolls past below (owner): one long strip of districts that loops (throne_surface).
@@ -305,10 +305,13 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
 - Every boss breaks into many pieces when felled (BossShatter): they hold together, cracking, glowing and shaking
   while the blasts go off (1.4 s), then burst apart, spinning, burning darker and fading, some blowing up again.
   Numbers: Data/BossShatter. A boss part with a picture of its own breaks at once when shot off mid-fight.
+- When King Vega falls, 14 Guard ships lift off the ground ports and flee off the top (FleetLiftOff, Data/FleetLiftOff);
+  Level 40 and BOSS TEST 8 wait 7.5 s before the film.
 - Winning Level 40 (or BOSS TEST 8) plays the ending film (Ending scene, ~46 s, captions in Data/Ending, any key
-  skips): King Vega's wreck breaks up and his fleets flee the throne world; the world cracks and explodes; the hero
-  warps home past the earlier sectors' worlds to Earth, then sets out to Najmara, which turns green again. THE END,
-  then the title. Dedication and credits: later (owner). No music yet.
+  skips): Planet Vega seen from space (the throne world, named by the owner) with its fleets leaving in 7 clean convoys
+  (Data/EndingFleet); glowing cracks spread across it and it explodes; the hero warps home past the earlier sectors'
+  worlds to Earth, then sets out to Planet Fleed (his homeworld, named by the owner; was Najmara), which turns green
+  again. THE END, then the title. Dedication and credits: later (owner). No music yet.
 
 ## Audio
 - Free packs with clear licences only (CC0 preferred, e.g. Kenney, OpenGameArt CC0, Freesound CC0). Log source + licence in ASSET_LOG.

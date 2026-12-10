@@ -596,15 +596,29 @@ namespace Game.EditorTools
             BossConfig emperor = boss.GetComponent<BossBrain>().Config;
             emperor.phaseReward = power;
             EditorUtility.SetDirty(emperor);
-            return Level("Level40", "LEVEL 40", "King Vega", Level40Difficulty, 5f,
-                Level40Waves(c, boss, power, wingmen), Pay(5.7f, 16000), Level40Strength);
+            return Finale(Level("Level40", "LEVEL 40", "King Vega", Level40Difficulty, FinaleDelay,
+                Level40Waves(c, boss, power, wingmen), Pay(5.7f, 16000), Level40Strength));
+        }
+
+        /// <summary>
+        /// Seconds from King Vega's fall to the ending film: long enough to watch his Guard lift off the planet and flee
+        /// (FleetLiftOff; owner, 12e follow-up).
+        /// </summary>
+        const float FinaleDelay = 7.5f;
+
+        /// <summary>Set on every build, so that levels made before the lift-off get the longer wait too.</summary>
+        static LevelDefinition Finale(LevelDefinition level)
+        {
+            level.completeDelay = FinaleDelay;
+            EditorUtility.SetDirty(level);
+            return level;
         }
 
         /// <summary>Developer level (owner request): level 40 from just before the Emperor, powered up. Pays nothing.</summary>
         static LevelDefinition BossTest8(Cast c, Enemy boss, Pickup power, Pickup wingmen)
         {
-            LevelDefinition bossTest = Level("LevelBossTest8", "BOSS TEST 8", "Developer level - King Vega",
-                Level40Difficulty, 5f, Level40Waves(c, boss, power, wingmen), Pay(0f, 0), Level40Strength);
+            LevelDefinition bossTest = Finale(Level("LevelBossTest8", "BOSS TEST 8", "Developer level - King Vega",
+                Level40Difficulty, FinaleDelay, Level40Waves(c, boss, power, wingmen), Pay(0f, 0), Level40Strength));
             bossTest.startTime = EmperorTime - 4f;
             bossTest.startPower = 5;
             bossTest.startWingmen = true;

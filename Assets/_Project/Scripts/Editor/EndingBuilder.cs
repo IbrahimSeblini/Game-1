@@ -11,19 +11,23 @@ using UnityEngine.UI;
 namespace Game.EditorTools
 {
     /// <summary>
-    /// Builds the ending film's scene (owner, 12e): King Vega's wreck and his fleeing fleets, the throne world blowing
-    /// up, the flight home to Earth, and the hero setting out to rebuild Najmara. See <see cref="EndingDirector"/>.
-    /// Drawn like a level: the game camera into the portrait play area, with bloom.
+    /// Builds the ending film's scene (owner, 12e): King Vega's fleets leaving Planet Vega, seen from space, the planet
+    /// blowing up, the flight home to Earth, and the hero setting out to rebuild Planet Fleed. See
+    /// <see cref="EndingDirector"/>. Drawn like a level: the game camera into the portrait play area, with bloom.
     /// </summary>
     internal static class EndingBuilder
     {
         public const string ScenePath = LevelBuilder.Root + "/Scenes/Ending.unity";
         const string Art = LevelBuilder.Root + "/Art";
-        static readonly Vector2 Middle = new(0.5f, 0.5f);
 
-        // Drawing order, back to front.
+        // Drawing order, back to front. The fleeing ships draw between the planet and the hero (FleetExodus).
         const int StarsOrder = -200, StreakOrder = -180, LandmarkOrder = -150, PlanetOrder = -120, WorldOrder = -100,
-            WreckOrder = 20, HeroOrder = 120, RingOrder = 170;
+            FleetNearestOrder = 96, HeroOrder = 120, RingOrder = 170;
+
+        // Planet Vega (planet_vega.png, 512 px): its globe is 211 px in radius round the picture's centre.
+        const float VegaRadiusPixels = 211f, VegaScale = 1.45f;
+        static readonly Vector2 VegaPlace = new(0f, -6.6f);
+        const int CrackFrames = 12;
 
         public static void Build(SpriteAnimation pop)
         {
@@ -64,34 +68,28 @@ namespace Game.EditorTools
             // ---- Space
             StarStream stars = Stars(display, additive);
 
-            // The throne world, low on the screen, with its cracked self and the glow of its cracks over it.
-            var world = new GameObject("ThroneWorld");
-            world.transform.position = new Vector3(0f, -7.2f);
-            const float worldScale = 1.55f;
-            SpriteRenderer throne = Sprite(world, "Throne", Load("Backgrounds/throne_world.png"), WorldOrder, worldScale);
-            Sprite cracked = Load("Backgrounds/throne_cracked.png");
-            SpriteRenderer throneCracked = Sprite(world, "Cracked", cracked, WorldOrder + 1, worldScale);
-            SpriteRenderer cracksGlow = Sprite(world, "CracksGlow",
-                ProceduralArt.CracksGlow($"{Art}/Backgrounds/throne_cracked.png"), WorldOrder + 2, worldScale);
-            cracksGlow.sharedMaterial = additive;
-            cracksGlow.color = new Color(1f, 0.85f, 0.6f, 0f);
+            // Planet Vega seen from space, low on the screen, with the glow of its air round it and its cracks over it.
+            var world = new GameObject("PlanetVega");
+            world.transform.position = VegaPlace;
+            string vegaPath = $"{Art}/Backgrounds/planet_vega.png";
+            // Alone on its object: the blast cuts every picture under it.
+            SpriteRenderer planet = Sprite(world, "Globe", ProceduralArt.Load(vegaPath), WorldOrder, VegaScale);
+            float radius = VegaRadiusPixels / planet.sprite.pixelsPerUnit * VegaScale;
+            Sprite air = ProceduralArt.PlanetAtmosphere();
+            SpriteRenderer atmosphere = Sprite(world, "Atmosphere", air, WorldOrder + 1,
+                radius / (ProceduralArt.AtmosphereRadius / air.pixelsPerUnit));
+            atmosphere.sharedMaterial = additive;
+            Sprite[] crackFrames = ProceduralArt.PlanetCracks(vegaPath, "planet_vega_cracks", CrackFrames, VegaRadiusPixels);
+            SpriteRenderer cracks = Sprite(world, "Cracks", crackFrames[0], WorldOrder + 2, VegaScale);
+            cracks.sharedMaterial = additive;
+            cracks.color = new Color(1f, 1f, 1f, 0f);
 
-            // King Vega's warship as it fell, high over the world: it breaks up as the film opens.
-            var wreck = new GameObject("KingVegaWreck");
-            wreck.transform.SetPositionAndRotation(new Vector3(0.8f, 5.5f), Quaternion.Euler(0f, 0f, 14f));
-            wreck.transform.localScale = Vector3.one * 0.8f;
-            SpriteRenderer hull = LevelBuilder.AddSprite(LevelBuilder.Child(wreck, "Visual"),
-                Load("Sprites/boss_emperor_body.png"), WreckOrder);
-            SpriteRenderer edge = LevelBuilder.AddSprite(LevelBuilder.Child(hull.gameObject, "Outline"),
-                Load("Sprites/boss_emperor_body_outline.png"), WreckOrder - 1);
-            edge.color = LevelBuilder.EnemyOutline;
-
-            FleetExodus fleet = Fleet(additive);
+            FleetExodus fleet = Fleet(additive, planet.transform, radius);
 
             // ---- The hero
             GameObject hero = Hero(additive);
 
-            // ---- The way home: the worlds of the earlier sectors, then Earth and Najmara.
+            // ---- The way home: the worlds of the earlier sectors, then Earth and Planet Fleed.
             Transform[] landmarks =
             {
                 Landmark("DarkMoon", "Backgrounds/dark_moon.png", -3.6f, 2.2f),
@@ -102,15 +100,16 @@ namespace Game.EditorTools
             };
             var earthObject = new GameObject("Earth");
             Sprite(earthObject, "Globe", Load("Backgrounds/earth_globe.png"), PlanetOrder, 1.25f);
-            var najmaraObject = new GameObject("Najmara");
+            // Planet Fleed (its pictures keep their first name, najmara_*).
+            var fleedObject = new GameObject("PlanetFleed");
             // Big: the film's last picture, where the green comes back.
-            const float najmaraScale = 1.6f;
-            Sprite(najmaraObject, "Burned", Load("Backgrounds/najmara_burned.png"), PlanetOrder, najmaraScale);
-            SpriteRenderer reborn = Sprite(najmaraObject, "Reborn", Load("Backgrounds/najmara_reborn.png"), PlanetOrder + 1,
-                najmaraScale);
+            const float fleedScale = 1.6f;
+            Sprite(fleedObject, "Burned", Load("Backgrounds/najmara_burned.png"), PlanetOrder, fleedScale);
+            SpriteRenderer reborn = Sprite(fleedObject, "Reborn", Load("Backgrounds/najmara_reborn.png"), PlanetOrder + 1,
+                fleedScale);
             // On the golden point of light in the green (picture pixel 185, 183 of 512, the planet's centre at 256).
-            var lightAt = new Vector2(-71f, 73f) / reborn.sprite.pixelsPerUnit * najmaraScale;
-            SpriteRenderer rebirth = Sprite(najmaraObject, "RebirthGlow",
+            var lightAt = new Vector2(-71f, 73f) / reborn.sprite.pixelsPerUnit * fleedScale;
+            SpriteRenderer rebirth = Sprite(fleedObject, "RebirthGlow",
                 ProceduralArt.SoftGlow("glow_rebirth", LevelBuilder.Hex("#FFD27A")), PlanetOrder + 2, 2f);
             rebirth.transform.localPosition = lightAt;
             rebirth.sharedMaterial = additive;
@@ -135,11 +134,11 @@ namespace Game.EditorTools
             (CinematicCaptions captions, ScreenFade fade, CanvasGroup theEnd) = Screen(ui, display, camera);
 
             var director = new GameObject("EndingDirector").AddComponent<EndingDirector>();
-            LevelBuilder.Set(director, ("config", config), ("world", world.transform), ("throne", throne),
-                ("throneCracked", throneCracked), ("cracksGlow", cracksGlow), ("wreck", wreck), ("fleet", fleet),
+            LevelBuilder.Set(director, ("config", config), ("world", world.transform), ("planet", planet),
+                ("atmosphere", atmosphere), ("cracks", cracks), ("crackFrames", crackFrames), ("fleet", fleet),
                 ("ring", ring), ("hero", hero.transform), ("stars", stars), ("landmarks", landmarks),
-                ("earth", earthObject.transform), ("najmara", najmaraObject.transform), ("najmaraReborn", reborn),
-                ("rebirthGlow", rebirth), ("shake", shake), ("shatter", shatter), ("wreckBreak", WreckBreak()),
+                ("earth", earthObject.transform), ("fleed", fleedObject.transform), ("fleedReborn", reborn),
+                ("rebirthGlow", rebirth), ("shake", shake), ("shatter", shatter),
                 ("worldBreak", WorldBreak()), ("pools", pools), ("blast", blast), ("sound", sound),
                 ("blastSound", blastSound), ("captions", captions), ("fade", fade), ("theEnd", theEnd));
             LevelBuilder.Set(director.gameObject.AddComponent<EndingSkip>(), ("director", director));
@@ -154,12 +153,12 @@ namespace Game.EditorTools
             c.captions = new[]
             {
                 Caption(2.2f, 3.8f, "KING VEGA HAS FALLEN", true),
-                Caption(5.4f, 4.2f, "His fleets flee the throne world of Zharuun."),
-                Caption(10.4f, 3.4f, "The throne world is tearing itself apart..."),
-                Caption(15.6f, 2.4f, "ZHARUUN IS NO MORE", true),
+                Caption(5.4f, 4.2f, "His fleets flee Planet Vega."),
+                Caption(10.4f, 3.4f, "Planet Vega is tearing itself apart..."),
+                Caption(15.6f, 2.4f, "PLANET VEGA IS NO MORE", true),
                 Caption(19.8f, 3.4f, "The long road home..."),
                 Caption(24.2f, 4.4f, "Siblini President returns to Earth."),
-                Caption(29.4f, 4.6f, "But Najmara, his own world, still lies in ashes."),
+                Caption(29.4f, 4.6f, "But Planet Fleed, his own world, still lies in ashes."),
                 Caption(34.6f, 4f, "So he sets out once more,"),
                 Caption(40.2f, 5.2f, "to bring his homeworld back to life.")
             };
@@ -168,16 +167,7 @@ namespace Game.EditorTools
         static EndingConfig.Caption Caption(float time, float duration, string text, bool heading = false) =>
             new() { time = time, duration = duration, text = text, heading = heading };
 
-        /// <summary>King Vega's wreck: big slow pieces tumbling away, burning, for most of the first scene.</summary>
-        static ShatterConfig WreckBreak() => LevelBuilder.Data<ShatterConfig>("WreckShatter", c =>
-        {
-            c.piecesPerArea = 0.45f; c.minPieces = 3; c.maxPieces = 36; c.minPixels = 20;
-            c.holdTime = 0f; c.crackOpen = 0f; c.shake = 0f;
-            c.minSpeed = 0.5f; c.maxSpeed = 2.2f; c.drag = 0.05f; c.maxSpin = 50f; c.flyTime = 11f; c.fadeFrom = 0.7f;
-            c.heatSize = 1.1f; c.heatTime = 3f; c.popShare = 0.35f; c.popScale = 1.2f; c.prewarm = 0;
-        });
-
-        /// <summary>The throne world: huge chunks flung out fast in every direction.</summary>
+        /// <summary>Planet Vega: huge chunks flung out fast in every direction.</summary>
         static ShatterConfig WorldBreak() => LevelBuilder.Data<ShatterConfig>("WorldShatter", c =>
         {
             c.piecesPerArea = 0.35f; c.minPieces = 20; c.maxPieces = 80; c.minPixels = 20;
@@ -226,8 +216,11 @@ namespace Game.EditorTools
             return layer.transform;
         }
 
-        /// <summary>The Guard ships of Sector 8 (first frames of their animations), Swarmers most of all.</summary>
-        static FleetExodus Fleet(Material additive)
+        /// <summary>
+        /// The Guard ships of Sector 8 (first frames of their animations), Swarmers most of all: the ships that flee
+        /// Planet Vega, in the ending and at the end of level 40.
+        /// </summary>
+        internal static Sprite[] GuardShips()
         {
             string[] names =
             {
@@ -241,25 +234,39 @@ namespace Game.EditorTools
                 string animated = $"{Art}/Sprites/enemy_{names[i]}_0.png", still = $"{Art}/Sprites/enemy_{names[i]}.png";
                 ships[i] = AssetDatabase.LoadAssetAtPath<Sprite>(File.Exists(animated) ? animated : still);
             }
+            return ships;
+        }
+
+        /// <summary>The fleets leaving <paramref name="planet"/> in convoys, engines lit, trails behind them.</summary>
+        static FleetExodus Fleet(Material additive, Transform planet, float planetRadius)
+        {
+            Sprite[] ships = GuardShips();
             var config = LevelBuilder.Data<FleetConfig>("EndingFleet", c =>
             {
-                c.count = 56; c.halfWidth = 6.5f; c.launchY = -3.2f; c.launchSpread = 2.5f; c.minSpeed = 2.5f;
-                c.maxSpeed = 6f; c.acceleration = 3.5f; c.startScale = 0.25f; c.endScale = 0.75f; c.growTime = 2.2f;
-                c.maxLean = 14f; c.exitY = 15f;
+                c.sites = 7; c.convoySize = 8; c.abreast = 2; c.rowGap = 0.55f; c.spacing = 1.3f;
+                c.maxSiteAngle = 68f; c.siteDepth = new Vector2(0.35f, 0.85f); c.upBias = 0.9f;
+                c.startSpeed = 0.35f; c.acceleration = 2.4f; c.startScale = 0.06f; c.endScale = 0.7f; c.growTime = 3.4f;
+                c.farTint = new Color(0.55f, 0.58f, 0.85f, 1f);
+                c.engineScale = new Vector2(5f, 1.4f); c.ignitionFlash = 1.6f; c.ignitionTime = 0.4f;
+                c.trailScale = new Vector2(0.9f, 1.6f); c.trailAlpha = 0.75f; c.trailFullSpeed = 6f;
+                c.exit = new Vector2(9.5f, 15f);
             });
             config.ships = ships;
             EditorUtility.SetDirty(config);
 
             var prefab = new GameObject("FleeingShip");
-            LevelBuilder.AddSprite(prefab, ships[0], 10);
+            LevelBuilder.AddSprite(prefab, ships[0], FleetNearestOrder);
             GameObject engine = LevelBuilder.Child(prefab, "Engine");
-            engine.transform.localScale = Vector3.one * 1.4f;
-            SpriteRenderer glow = LevelBuilder.AddSprite(engine, Load("VFX/glow_throne_engine.png"), 9);
+            SpriteRenderer glow = LevelBuilder.AddSprite(engine, Load("VFX/glow_throne_engine.png"), FleetNearestOrder - 1);
             glow.sharedMaterial = additive;
+            GameObject trail = LevelBuilder.Child(prefab, "Trail");
+            SpriteRenderer streak = LevelBuilder.AddSprite(trail, ProceduralArt.EngineTrail(), FleetNearestOrder - 2);
+            streak.sharedMaterial = additive;
             SpriteRenderer saved = LevelBuilder.SavePrefab(prefab, "FleeingShip").GetComponent<SpriteRenderer>();
 
             var fleet = new GameObject("Fleet").AddComponent<FleetExodus>();
-            LevelBuilder.Set(fleet, ("config", config), ("shipPrefab", saved));
+            LevelBuilder.Set(fleet, ("config", config), ("shipPrefab", saved), ("planet", planet),
+                ("planetRadius", planetRadius), ("nearestOrder", FleetNearestOrder));
             return fleet;
         }
 

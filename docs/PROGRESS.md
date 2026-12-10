@@ -709,6 +709,25 @@ Also pending: owner playtest of BOSS TEST 5 and the new upgrades; perf run when 
 - Not checked: by hand, gamepad, a Ruvane/Blaki part breaking mid-fight (screenshot), 144 Hz pacing with vSync.
 - PixelLab: 143 generations in 12e; 1557 left until 2027-01-04.
 
+### 12e follow-up (owner: Planet Vega, Planet Fleed, a cleaner fleet exodus) - done, waiting for playtest
+- Names (owner): the throne world is **Planet Vega**, the hero's homeworld **Planet Fleed** (was Najmara). The empire
+  keeps the name Zharuun (earlier level titles, the "THRONE OF ZHARUUN" warship). Captions and docs updated.
+- Level 40 / BOSS TEST 8: when King Vega falls, 14 Guard ships rise out of the ground ports (they flare open), tiny
+  and growing, then turn and speed off the top (FleetLiftOff, Data/FleetLiftOff). The film now starts 7.5 s after
+  the kill (was 5).
+- Ending opening redone: no wreck; Planet Vega from orbit (new PixelLab art) with an atmosphere glow; 7 convoys of 8
+  (one ship type each, in pairs, single file) lift off sites on its face, specks with bright engines growing as they
+  climb, with engine trails (Data/EndingFleet); then glowing cracks spread over it in 12 frames while it dims and
+  reddens, and it is cut into chunks in the blast.
+- Tests: 63 EditMode, 34 Sector 8 PlayMode (new: the fleets leave in convoys, climbing; the last-fight test also
+  checks the lift-off), 2 LevelPicker pass. Older sectors' tests not rerun (LevelBuilder adds FleetLiftOff to every
+  level; it only acts after the final boss).
+- Perf (build, 2560x1440): ending 6.94 ms average (locked to 144 Hz), worst 7.5 ms, 0 missed in 2 runs (a first run
+  had one 18.8 ms frame at film 29.7 s, not repeated); King Vega felled: worst 7.11 ms, 0 missed.
+- Not checked: by hand, gamepad. Unused now (ask before deleting): throne_cracked.png, throne_cracks_glow.png,
+  Data/WreckShatter.asset.
+- PixelLab: 75 generations for Planet Vega; 1462 left (owner's own website generations count too).
+
 ## Milestone 12d (Level 40 + Emperor Zharuun) - done, waiting for playtest
 - L40 The throne: the swarm with every Guard type, six heavy rounds (Dreadnought / Carrier / Spire + Serpent), a quiet
   moment, the Emperor at 152 s. BOSS TEST 8 starts 4 s before him (power 5, wingmen).

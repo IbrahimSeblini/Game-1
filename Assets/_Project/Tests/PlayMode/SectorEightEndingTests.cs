@@ -115,6 +115,14 @@ namespace Game.Tests.PlayMode
                 boss.TakeDamage(boss.MaxHitPoints, boss.transform.position);
                 yield return null;
             }
+
+            // His Guard lifts off the planet's ports and flees, before the film.
+            var liftOff = Object.FindAnyObjectByType<FleetLiftOff>();
+            Assert.IsTrue(liftOff.Started, "the lift-off begins as he falls");
+            yield return WaitUntil(() => liftOff.InFlight >= 3, liftOff.Config.delay + liftOff.Config.launchTime);
+            Assert.GreaterOrEqual(liftOff.InFlight, 3, "ships rising off the planet");
+            Assert.AreEqual(GameScenes.Level, SceneManager.GetActiveScene().name, "with time to watch them");
+
             yield return WaitUntil(() => SceneManager.GetActiveScene().name == GameScenes.Ending,
                 _director.Level.completeDelay + 4f);
             Assert.AreEqual(GameScenes.Ending, SceneManager.GetActiveScene().name, "the ending film follows");
@@ -125,6 +133,32 @@ namespace Game.Tests.PlayMode
             Assert.IsTrue(film.AtEnd, "it plays through to THE END");
             Assert.Greater(film.Time, 40f, "the whole film, not skipped");
         }
+
+        [UnityTest]
+        public IEnumerator EndingFilm_TheFleetsLeavePlanetVega_InConvoys_ClimbingAway()
+        {
+            yield return SceneManager.LoadSceneAsync(GameScenes.Ending);
+            var film = Object.FindAnyObjectByType<EndingDirector>();
+            var fleet = Object.FindAnyObjectByType<FleetExodus>();
+            Time.timeScale = 2f;
+            yield return WaitUntil(() => film.Time > 7f, 12f);
+            Assert.GreaterOrEqual(fleet.InFlight, 6, "several convoys in the air");
+
+            Transform[] ships = Ships(fleet);
+            Vector3[] before = ships.Select(s => s.position).ToArray();
+            yield return null;
+            yield return null;
+            for (int i = 0; i < ships.Length; i++)
+                if (ships[i].gameObject.activeSelf)
+                    Assert.Greater(ships[i].position.y, before[i].y, "every ship climbs away from the planet");
+            // A convoy flies one straight line: ships in flight share a few headings, one per convoy, not one each.
+            int headings = Ships(fleet).Select(s => Mathf.RoundToInt(s.eulerAngles.z)).Distinct().Count();
+            Assert.LessOrEqual(headings, fleet.Config.sites);
+            Assert.Less(headings, fleet.InFlight);
+        }
+
+        static Transform[] Ships(FleetExodus fleet) => fleet.GetComponentsInChildren<SpriteRenderer>()
+            .Select(r => r.transform).Where(t => t.parent == fleet.transform).ToArray();
 
         [UnityTest]
         public IEnumerator EndingFilm_AKeyPress_SkipsToTheEnd_ThenBackToTheTitle()

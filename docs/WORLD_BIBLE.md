@@ -7,7 +7,8 @@ Genre feel only: no character, machine or logo is copied from any existing show.
 
 ## The story
 The empire of **Zharuun**, a cold blue-violet star system, conquers worlds to feed its war machine. Years ago it burned
-the peaceful garden world **Najmara**. Its prince survived, escaped with Najmara's last guardian machine, and crashed
+the peaceful garden world **Planet Fleed** (owner 2026-12-10; was Najmara). Its prince survived, escaped with Fleed's
+last guardian machine, and crashed
 on **Earth**, where he hid under a new name: **Siblini President**, test pilot at a mountain research base.
 Now Zharuun has found Earth. Siblini President takes the guardian machine back to the stars and flies a counter-strike
 all the way to the emperor's throne. **Every boss must be defeated to finish the game.**
@@ -17,15 +18,15 @@ all the way to the emperor's throne. **Every boss must be defeated to finish the
 |---|---|---|---|
 | 1 | **Earth** — from Earth orbit to the Moon | Earth below, orbital station, nebulae, asteroid belt, satellite graveyard, a Zharuun cruiser wreck, enemy outposts, the Moon and Grax's crater base on its far side | Captain Grax |
 | 2 | **Pallas** — the asteroid belt | Grey-brown rocks, mining wrecks | Skarvo the Twin-Horn |
-| 3 | **Ruby** — a crimson crystal world, ally of Najmara | Red crystals, pink light | Commander Ruvane |
+| 3 | **Ruby** — a crimson crystal world, ally of Planet Fleed | Red crystals, pink light | Commander Ruvane |
 | 4 | **Red Ghost** — a dead red planet wrapped in mist | Dark red fog, ghost-lights | Queen Mireth |
 | 5 | **Zharuun's frontier** — the edge of the empire (owner 2026-12-07) | Saucer docks, warning beacons, nebula; the violet-gold throne world far away, bigger each sector from here on | Admiral Blaki |
 | 6 | **The Dark Moon** — Zharuun's forward fortress | Black rock, skull-shaped domes, launch tubes; the throne world much closer behind | Al-Sahn Goda Goda |
 | 7 | **Zharuun's Outer Rings** — shipyards and war-docks | Steel-blue rings, violet energy; the violet-gold throne world grows until it fills the sky (owner 2026-12-09) | Admiral Minos |
-| 8 | **Zharuun** — the throne world | Inside the throne world's atmosphere (owner 2026-12-09): violet-gold palace planet, dying blue star | Emperor Zharuun Al-Kabeer |
+| 8 | **Planet Vega** — the throne world of the Zharuun Empire (named by the owner 2026-12-10) | Inside its atmosphere (owner 2026-12-09): violet-gold palace planet, dying blue star | King Vega |
 
 ## The hero machine: SAQRION ("falcon" in Arabic)
-The last guardian machine of Najmara: a horned super-robot built as a flying war-machine.
+The last guardian machine of Planet Fleed: a horned super-robot built as a flying war-machine.
 - **Look:** white armour, royal-blue panels, red chest plate, gold trim; two tall swept **gold horns**; a stern
   robot face with yellow eyes on the nose; a glowing **gold star emblem** on the chest; wide falcon-wing shoulders.
 - **Weapons (shouted on screen):** *Falcon Beam* (main shot), *Crescent Cutter* (twin blades that fly out and return),
@@ -36,7 +37,7 @@ The last guardian machine of Najmara: a horned super-robot built as a flying war
 Three lines, three tiers each. Each ally machine shares Saqrion's colours so the team looks like one family.
 | Line | Tier I | Tier II | Tier III |
 |---|---|---|---|
-| **Interceptor** (speed) | **Tarek** — hot-headed young pilot, sleek red jet | **Layla** — ace pilot, slim white-blue arrow fighter | **Nour** — Najmaran survivor, silver star-glider |
+| **Interceptor** (speed) | **Tarek** — hot-headed young pilot, sleek red jet | **Layla** — ace pilot, slim white-blue arrow fighter | **Nour** — survivor of Planet Fleed, silver star-glider |
 | **Gunship** (firepower) | **Bader** — loud, big-hearted brawler, chunky yellow gunboat | **Fares** — old rancher with a shotgun spirit, armoured tractor-tank craft | **Sami** — engineer, heavy blue cannon-carrier |
 | **Support** (drones) | **Karim** — the base kid, small round drone-carrier | **Dr. Hamdan** — base director and mentor, science ship with shield drones | **Princess Selena of Ruby** — crimson crystal ship with orbiting crystal drones |
 
@@ -59,7 +60,7 @@ Three lines, three tiers each. Each ally machine shares Saqrion's colours so the
 | (Marshal Morgath & Lady Morgath) | Were the Sector 7 two-boss fight; replaced by Admiral Minos (owner 2026-12-09). | |
 | **King Vega** (renamed by the owner 2026-12-10; was Emperor Zharuun Al-Kabeer) | *Throne of Zharuun*, his warship (owner's drawing, art boss_b, 2026-12-09): a long pale-blue cylinder flying nose-down, two purple riveted bands, two khaki blade fins, hangar pods along the sides, a round porthole, a khaki spike on a round grey-and-cream nose (the electro lance). A small mast in the middle carries a tiny copy of Blaki's saucer that launches the saucer fleet. 3 phases, 15 attacks, a shield every 20 s. | Ancient tyrant of a dying star. (The old "colossal horned king" final phase is dropped unless the owner wants it back.) |
 
-**Ending (owner, 12e):** King Vega's warship breaks apart, his fleets flee the throne world, and Zharuun tears itself
-apart and explodes. Siblini President flies home to Earth, then leaves it again to rebuild his burned homeworld,
-Najmara, which turns green once more.
+**Ending (owner, 12e):** King Vega falls and the last of his Guard lift off Planet Vega and flee; seen from space, his
+fleets leave the planet in convoys, then it cracks, glowing, and explodes. Siblini President flies home to Earth, then
+leaves it again to rebuild his burned homeworld, Planet Fleed, which turns green once more.
 (Opening/ending dedication to be written at the end of the project.)

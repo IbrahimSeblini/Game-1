@@ -343,8 +343,9 @@ namespace Game.EditorTools
             var adaptive = director.gameObject.AddComponent<AdaptiveDifficulty>();
             Set(adaptive, ("balance", UpgradeData.Balance()), ("upgrades", upgrades), ("player", playerConfig),
                 ("weapon", weapon));
+            PortOpenings ports = PortOpeningsPad(display);
             Set(director, ("level", catalog.levels[0]), ("catalog", catalog), ("spawner", spawner), ("player", health),
-                ("adaptive", adaptive), ("moon", MoonLaunchPad()), ("ports", PortOpeningsPad(display)));
+                ("adaptive", adaptive), ("moon", MoonLaunchPad()), ("ports", ports));
             Set(director.gameObject.AddComponent<LevelUnlocker>(), ("director", director));
             Set(director.gameObject.AddComponent<FinalVictory>(), ("director", director));
             Set(new GameObject("BossDefeat").AddComponent<BossDefeat>(), ("spawner", spawner));
@@ -403,6 +404,9 @@ namespace Game.EditorTools
             Shatter shatter = ShatterKit.Make(ShatterKit.BossConfig(), pools, smallBlast);
             Set(new GameObject("BossShatter").AddComponent<BossShatter>(), ("spawner", spawner), ("director", director),
                 ("shatter", shatter));
+            // When King Vega falls, the last of his Guard lift off Planet Vega and flee (owner, 12e follow-up).
+            Set(new GameObject("FleetLiftOff").AddComponent<FleetLiftOff>(), ("config", LiftOffData()),
+                ("spawner", spawner), ("director", director), ("ports", ports), ("material", _unlit));
 
             var audioObject = new GameObject("LevelAudio");
             var effectSource = audioObject.AddComponent<AudioSource>();
@@ -479,6 +483,24 @@ namespace Game.EditorTools
             var pad = new GameObject("MoonLaunches").AddComponent<MoonLaunches>();
             Set(pad, ("config", config));
             return pad;
+        }
+
+        /// <summary>King Vega's Guard fleeing the planet after the last fight (see FleetLiftOff).</summary>
+        static FleetLiftOffConfig LiftOffData()
+        {
+            var config = Data<FleetLiftOffConfig>("FleetLiftOff", c =>
+            {
+                c.count = 14; c.delay = 1f; c.launchTime = 3.2f; c.halfWidth = 5.5f; c.fallbackY = -2f; c.riseTime = 1.7f;
+                c.startScale = 0.15f; c.flyScale = 1f; c.growth = 1.3f; c.acceleration = 9f; c.leaveFrom = 0.55f;
+                c.maxLean = 12f; c.glowScale = new Vector2(5f, 1.6f); c.farTint = new Color(0.8f, 0.85f, 1f, 1f);
+                c.exitY = 15f; c.sortingOrder = -40;
+            });
+            // Tied to the art, not balance: rewritten on every build.
+            config.ships = EndingBuilder.GuardShips();
+            // The Guard's engine light (drawn with Sector 8's art).
+            config.glow = AssetDatabase.LoadAssetAtPath<Sprite>($"{Root}/Art/VFX/glow_throne_engine.png");
+            EditorUtility.SetDirty(config);
+            return config;
         }
 
         /// <summary>The planet's ports opening for launches (levels with ground ports only; see SurfacePortsConfig).</summary>
