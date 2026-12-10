@@ -14,6 +14,9 @@ namespace Game.EditorTools
     {
         internal const string Folder = "Assets/_Project/Art/Sprites/Hero";
         const string OutlineFolder = "Sprites/Hero";
+        // The frames are 160 px with the tail wing below the hull: the pivot is the hull's centre (80, 90 from the
+        // bottom left), so the hitbox, guns and glows stay where they were before the tail was added.
+        static readonly Vector2 Pivot = new(0.5f, 0.5625f);
 
         internal sealed class Frames
         {
@@ -68,7 +71,7 @@ namespace Game.EditorTools
             string[] paths = Directory.GetFiles(Folder, name + "_??.png").Select(p => p.Replace('\\', '/'))
                 .OrderBy(p => p).ToArray();
             if (paths.Length == 0) throw new FileNotFoundException("Missing hero frames: " + name);
-            return paths.Select(p => ProceduralArt.Load(p)).ToArray();
+            return paths.Select(p => ProceduralArt.Load(p, pivot: Pivot)).ToArray();
         }
 
         /// <summary>Writes each frame of <paramref name="from"/> flipped left to right as <paramref name="to"/>.</summary>
@@ -90,7 +93,7 @@ namespace Game.EditorTools
                 string path = $"{Folder}/{to}_{i:00}.png";
                 File.WriteAllBytes(path, texture.EncodeToPNG());
                 Object.DestroyImmediate(texture);
-                result[i] = ProceduralArt.Load(path);
+                result[i] = ProceduralArt.Load(path, pivot: Pivot);
             }
             return result;
         }

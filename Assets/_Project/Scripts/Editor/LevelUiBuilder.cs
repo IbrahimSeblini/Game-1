@@ -17,7 +17,7 @@ namespace Game.EditorTools
 
         public static GameScreen Build(UiFactory ui, DisplayConfig display, Camera gameCamera, LevelDirector director,
             PlayerHealth player, LevelRestart restart, PowerLevel power, SpecialMeter meter, StarLance lance,
-            PickupCollector collector, EnemySpawner spawner, LevelGold gold, HullRepair repair, Wingmen wingmen,
+            DiscLaser laser, PickupCollector collector, EnemySpawner spawner, LevelGold gold, HullRepair repair, Wingmen wingmen,
             WingmanRecall recall)
         {
             UiArt.Kit kit = ui.Kit;
@@ -97,6 +97,26 @@ namespace Game.EditorTools
             LevelBuilder.Set(canvasObject.AddComponent<SpecialHud>(), ("meter", meter), ("lance", lance),
                 ("button", lanceButton), ("fill", charge), ("glow", glow));
 
+            // ---- Disc Laser button, above the Star Lance: the same socket in cyan; it refills as the cooldown ends.
+            Vector2 laserCorner = corner + new Vector2(0, 150);
+            Image laserGlow = UiFactory.Art(area, "DiscLaserGlow", kit.LanceGlow, BottomRight, laserCorner);
+            laserGlow.color = new Color(0.4f, 0.95f, 1f, 0f);
+            Image laserSocket = UiFactory.Art(area, "DiscLaserButton", kit.LanceFrame, BottomRight, laserCorner);
+            laserSocket.raycastTarget = true;
+            var laserButton = laserSocket.gameObject.AddComponent<Button>();
+            laserButton.targetGraphic = laserSocket;
+            laserButton.colors = lanceColors;
+            Image cooldown = UiFactory.Art(laserSocket.transform, "Charge", kit.LanceCharge, Middle, Vector2.zero);
+            cooldown.color = new Color(0.1f, 0.45f, 0.75f, 0.92f); // deep blue, so the cyan beams stand out
+            cooldown.type = Image.Type.Filled;
+            cooldown.fillMethod = Image.FillMethod.Radial360;
+            cooldown.fillOrigin = (int)Image.Origin360.Top;
+            cooldown.fillAmount = 1f;
+            UiFactory.Art(laserSocket.transform, "Icon", kit.IconLaser, Middle, new Vector2(0, 14), new Vector2(64, 64));
+            ui.Body(laserSocket.transform, "Name", new Vector2(0, -34), 20, UiFactory.Ink).text = "LASER";
+            LevelBuilder.Set(canvasObject.AddComponent<LaserHud>(), ("laser", laser), ("button", laserButton),
+                ("fill", cooldown), ("glow", laserGlow));
+
             // ---- Shouted messages (items, Star Lance, the boss).
             var calloutObject = new GameObject("Callout", typeof(RectTransform), typeof(CanvasGroup));
             calloutObject.transform.SetParent(area, false);
@@ -109,6 +129,7 @@ namespace Game.EditorTools
             var callouts = calloutObject.AddComponent<Callouts>();
             LevelBuilder.Set(callouts, ("collector", collector), ("lance", lance), ("health", player), ("repair", repair),
                 ("wingmen", wingmen), ("recall", recall), ("power", power), ("label", callout), ("group", calloutGroup),
+                ("laser", laser),
                 ("weapon", power.GetComponent<PlayerWeapon>()));
             LevelBuilder.Set(canvasObject.AddComponent<BossCallouts>(), ("director", director), ("spawner", spawner),
                 ("callouts", callouts));
@@ -135,18 +156,20 @@ namespace Game.EditorTools
             GameObject pausePanel = Menu(ui, area, "PausePanel", new Vector2(0, 10), new Vector2(640, 960),
                 "PAUSED", new Vector2(0, 418));
             Transform pause = pausePanel.transform;
-            Button resume = ui.Button(pause, "Resume", Middle, new Vector2(0, 300));
-            Button again = ui.Button(pause, "Restart level", Middle, new Vector2(0, 204));
-            Button toTitle = ui.Button(pause, "Main menu", Middle, new Vector2(0, 108));
-            Button quit = ui.Button(pause, "Quit game", Middle, new Vector2(0, 12));
+            Button resume = ui.Button(pause, "Resume", Middle, new Vector2(0, 316));
+            Button again = ui.Button(pause, "Restart level", Middle, new Vector2(0, 232));
+            Button toTitle = ui.Button(pause, "Main menu", Middle, new Vector2(0, 148));
+            Button quit = ui.Button(pause, "Quit game", Middle, new Vector2(0, 64));
 
-            ui.Body(pause, "LevelsHeading", new Vector2(0, -68), 28, UiFactory.Gold).text = "LEVELS";
-            LevelPicker(ui, pause, new Vector2(0, -222), null, director);
+            // Six rows of levels (330 tall) between the heading and the controls help.
+            ui.Body(pause, "LevelsHeading", new Vector2(0, 4), 28, UiFactory.Gold).text = "LEVELS";
+            LevelPicker(ui, pause, new Vector2(0, -189), null, director);
 
-            TMP_Text help = ui.Body(pause, "Help", new Vector2(0, -405), 18, UiFactory.Dim);
-            help.text = "Fly: drag, WASD or arrows\nStar Lance: Space or right click\nPause: Esc or P";
+            TMP_Text help = ui.Body(pause, "Help", new Vector2(0, -400), 18, UiFactory.Dim);
+            help.text = "Fly: drag, WASD or arrows   |   Pause: Esc or P\n" +
+                        "Star Lance: Space or right click   |   Disc Laser: E or Shift";
             help.lineSpacing = 15f;
-            ((RectTransform)help.transform).sizeDelta = new Vector2(600, 100);
+            ((RectTransform)help.transform).sizeDelta = new Vector2(600, 64);
 
             var pauseMenu = canvasObject.AddComponent<PauseMenu>();
             LevelBuilder.Set(pauseMenu, ("panel", pausePanel), ("pauseButton", pauseButton), ("resumeButton", resume),

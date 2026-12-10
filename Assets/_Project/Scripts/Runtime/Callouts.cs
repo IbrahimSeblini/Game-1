@@ -12,6 +12,7 @@ namespace Game
     {
         [SerializeField] PickupCollector collector;
         [SerializeField] StarLance lance;
+        [SerializeField] DiscLaser laser;
         [SerializeField] PlayerHealth health;
         [SerializeField] HullRepair repair;
         [SerializeField] Wingmen wingmen;
@@ -37,6 +38,7 @@ namespace Game
         {
             collector.Collected += OnCollected;
             lance.Activated += OnLance;
+            if (laser != null) laser.Activated += OnLaser;
             health.Rescued += OnRescued;
             repair.Repaired += OnRepaired;
             wingmen.HeldOn += OnWingmenHeld;
@@ -53,6 +55,7 @@ namespace Game
         {
             collector.Collected -= OnCollected;
             lance.Activated -= OnLance;
+            if (laser != null) laser.Activated -= OnLaser;
             health.Rescued -= OnRescued;
             repair.Repaired -= OnRepaired;
             wingmen.HeldOn -= OnWingmenHeld;
@@ -81,6 +84,7 @@ namespace Game
         }
 
         void OnLance() => Show("STAR LANCE!", lanceColor);
+        void OnLaser() => Show("DISC LASER!", wingmenColor);
 
         public void Show(string text, Color color)
         {

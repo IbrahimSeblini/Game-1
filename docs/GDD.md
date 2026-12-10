@@ -29,6 +29,11 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
   Every hit costs 1 power level; power resets each level.
 - **Star Lance**: kills fill a meter; when full, Space / right mouse / gamepad A or RT / on-screen button fires a
   lightning column (hurts enemies in it, clears enemy bullets, ship can't be hurt for 1.6 s).
+- **Hero extras (owner, 2026-12-10), always on:** Crescent Cutters (a crescent from each side disc, 0.8 s), tail
+  seeker missiles (one from each tail pod, 1.2 s, home on the nearest enemy ahead), and the **Disc Laser** special:
+  E / Shift / middle mouse / gamepad X or LT / on-screen button; twin beams from the discs for 3 s, then a 12 s
+  cooldown. Numbers in Data/HeroCrescent, HeroTailGuns, HeroDiscLaser; they scale with the main gun's
+  damage and fire-rate upgrades (the laser with damage only); jammed guns also stop crescents and missiles.
 - **Wingmen**: rare item; two small craft fly beside the ship and fire; they leave when the ship is hit.
 - An item that can't be used (top power, wingmen already there) gives Star Lance charge instead.
 - **Balance rule (owner):** chaos is the fun. Power-ups may be overpowered; never weaken them. If the player is too
@@ -341,7 +346,7 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
   Wide strike (wider column).
 - Wingmen: Guns, Armour (survive hits), Escort (start each level with them), Recall beacon (they come back),
   Rapid wingmen (fire rate).
-- Later (owner): ally ships, new weapons (spread, missiles from the side drums, crescent blades), damage types,
+- Later (owner): ally ships, more weapons (crescents, laser and tail missiles are in, see Arsenal), damage types,
   upgraded ship looks.
 
 ## Required screens

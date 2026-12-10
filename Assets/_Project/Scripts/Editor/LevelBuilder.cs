@@ -356,6 +356,8 @@ namespace Game.EditorTools
             var meter = player.AddComponent<SpecialMeter>();
             Set(meter, ("spawner", spawner));
             StarLance lance = StarLanceColumn(player, special, meter, health, shake);
+            // The owner's extra power: crescents and a laser from the side discs, missiles from the tail pods.
+            HeroWeapons.Kit heroWeapons = HeroWeapons.Add(player, pools, gun, health, spawner, shake);
 
             Sprite wingmanArt = ProceduralArt.Load($"{Root}/Art/Sprites/wingman.png");
             var craft = new Wingman[wingmanConfig.offsets.Length];
@@ -428,7 +430,7 @@ namespace Game.EditorTools
                 ("spawner", spawner));
 
             GameScreen screen = LevelUiBuilder.Build(new UiFactory(kit), display, camera, director, health,
-                restart, power, meter, lance, collector, spawner, gold, repair, wingmen, recall);
+                restart, power, meter, lance, heroWeapons.laser, collector, spawner, gold, repair, wingmen, recall);
             Set(movement, ("config", playerConfig), ("screen", screen));
 
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -623,9 +625,13 @@ namespace Game.EditorTools
             return shadow;
         }
 
-        internal static Bullet BulletPrefab(string name, Sprite sprite, bool hostile, float radius = 0.15f, Sprite critical = null)
+        /// <param name="box">A player shot's hit box (before <paramref name="scale"/>); default the main gun's.</param>
+        /// <param name="extra">Adds more components before the prefab is saved.</param>
+        internal static Bullet BulletPrefab(string name, Sprite sprite, bool hostile, float radius = 0.15f, Sprite critical = null,
+            Vector2? box = null, float scale = 1f, Action<GameObject> extra = null)
         {
             var go = new GameObject(name) { layer = hostile ? EnemyShot : PlayerShot };
+            go.transform.localScale = new Vector3(scale, scale, 1f);
             AddSprite(go, sprite, hostile ? EnemyShotOrder : PlayerShotOrder);
             if (hostile)
             {
@@ -635,12 +641,13 @@ namespace Game.EditorTools
             }
             else
             {
-                var box = go.AddComponent<BoxCollider2D>();
-                box.isTrigger = true;
-                box.size = new Vector2(0.38f, 0.5f);
+                var hitBox = go.AddComponent<BoxCollider2D>();
+                hitBox.isTrigger = true;
+                hitBox.size = box ?? new Vector2(0.38f, 0.5f);
             }
             AddKinematicBody(go);
             var bullet = go.AddComponent<Bullet>();
+            extra?.Invoke(go);
             var serialized = new SerializedObject(bullet);
             serialized.FindProperty("despawnHalfWidth").floatValue = 8.5f;
             serialized.FindProperty("despawnHalfHeight").floatValue = 14.2f;

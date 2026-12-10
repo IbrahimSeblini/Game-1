@@ -676,6 +676,28 @@ Also pending: owner playtest of BOSS TEST 5 and the new upgrades; perf run when 
   2523 left until 2027-01-04, 512 px images, animation tools. Owner: "add animations and details as much as
   possible, this should be polished a lot".
 
+## The hero's tail wing and new powers (2026-12-10) - done, waiting for playtest
+- Owner: add the airplane-like tail wing with two propellers (their picture); a semi-circle attack and a laser
+  special with a cooldown from the two side discs; the tail's two pods fire too. Old hero picture deleted (owner OK).
+- Art: every hero frame redrawn with the tail at 160 px (was 128); pivot (0.5, 0.5625) keeps hitbox, guns and engine
+  glows on the hull. PixelLab 82 generations, 1318 left until 2027-01-04.
+- Crescent Cutters (CrescentCutters, Data/HeroCrescent): a crescent from each disc every 0.8 s, 3 damage, slight
+  outward angle. Tail seekers (TailGuns + SeekerMissile, Data/HeroTailGuns): a missile from each pod every 1.2 s,
+  2 damage, turns 240 deg/s toward the nearest enemy ahead. Both follow the main gun's damage / rate upgrades and stop
+  while jammed. Disc Laser (DiscLaser, Data/HeroDiscLaser): E / Shift / middle mouse / gamepad X or LT / the LASER
+  button above LANCE; twin beams for 3 s (1.5 damage every 0.1 s, hits everything in them), then 12 s cooldown shown
+  on the button; "DISC LASER!" callout. Editor: HeroWeapons. Pause help now on two lines (it overlapped the levels).
+- The main gun is the extras' switch: turned off (as tests do) or jammed, no crescents or missiles. Without this,
+  4 Sector 8 tests failed (the extras killed or hurt their test enemies).
+- Tests: 63 EditMode; PlayMode 6 Hero (4 new: crescents leave both discs; main gun off silences the extras; laser
+  hurts what its beams touch, then cools down; tail missiles chase the nearest enemy), 34 Sector 8, 2 LevelPicker,
+  7 Title, 8 Hangar pass.
+- Perf (build, 2560x1440, vSync not engaged): Boss Test 8 with the arsenal + King Vega kill, 2 runs: 1.51 / 1.54 ms
+  average, p99 3.7 ms, worst 12-14 ms at 1.6 s (3 missed each), no pool growth. The unchanged ending film measured
+  1.49 ms the same evening (0.62 ms last time), so the PC itself was slower; the new weapons did not double the cost.
+- Not checked: by hand, gamepad, 144 Hz pacing with vSync, balance (the extras add a lot of damage: the owner's rule says buff enemies if needed),
+  older sectors' tests (the player is in every level; owner: no need).
+
 ## The owner's hero (2026-12-10) - done, waiting for playtest
 - Owner: replace the hero with their own PixelLab generation (gallery 1796920536055), "add proper animation", same
   abilities; "we'll add some power" (open: what kind). Owner's decision: their design is used although it resembles a

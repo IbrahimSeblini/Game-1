@@ -25,7 +25,8 @@ namespace Game.EditorTools
             public Sprite Panel, Plate, Card, HeadingPlate, Track, Fill;
             public Sprite Button, ButtonHover, ButtonPressed, ButtonDisabled, ButtonCurrent;
             public Sprite PipHealth, PipPower, LanceFrame, LanceCharge, LanceGlow, PauseIcon;
-            public Sprite Emblem, IconHealth, IconPower, IconLance, IconBoss, IconHero, IconMedal, IconWing, IconGold;
+            public Sprite Emblem, IconHealth, IconPower, IconLance, IconBoss, IconHero, IconMedal, IconWing, IconGold,
+                IconLaser;
             public TMP_FontAsset Heading, Body;
         }
 
@@ -58,6 +59,7 @@ namespace Game.EditorTools
                 IconHero = Imported("ui_icon_hero"),
                 IconMedal = Imported("ui_icon_medal"),
                 IconWing = Imported("ui_icon_wing"),
+                IconLaser = Imported("ui_icon_laser"),
                 IconGold = Coin(),
                 Heading = UiFonts.Load("Rajdhani-Bold"),
                 Body = UiFonts.Load("Rajdhani-SemiBold")

@@ -749,8 +749,9 @@ namespace Game.EditorTools
                     if (nearest <= solid) pixels[y * w + x] = new Color32(255, 255, 255, 255);
                     else if (nearest <= pad) pixels[y * w + x] = new Color32(255, 255, 255, 90);
                 }
-            // Same density as the picture, so the edge sits exactly round it.
-            return Save(folder, source.name + "_outline", w, h, pixels, pixelsPerUnit: source.pixelsPerUnit);
+            // Same density and pivot as the picture, so the edge sits exactly round it.
+            var pivot = new Vector2((source.pivot.x + pad) / w, (source.pivot.y + pad) / h);
+            return Save(folder, source.name + "_outline", w, h, pixels, pivot: pivot, pixelsPerUnit: source.pixelsPerUnit);
         }
 
         /// <summary>
