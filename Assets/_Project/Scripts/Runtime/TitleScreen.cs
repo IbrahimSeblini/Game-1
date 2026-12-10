@@ -9,7 +9,7 @@ namespace Game
 {
     /// <summary>
     /// The first screen: Play carries on at the latest level opened, the hangar sells upgrades, the level row picks a
-    /// level, or quit. Test launches ("-level", "-perftest") go straight into the game.
+    /// level, or quit. Test launches ("-level", "-perftest") go straight into the game, "-ending" to the ending film.
     /// </summary>
     public class TitleScreen : MonoBehaviour
     {
@@ -30,7 +30,13 @@ namespace Game
             bool first = !_launched;
             _launched = true;
             // Only at start-up: "Main menu" must still work in a game launched for testing.
-            if (first && StartsInLevel(Environment.GetCommandLineArgs()))
+            string[] args = Environment.GetCommandLineArgs();
+            if (first && Array.IndexOf(args, "-ending") >= 0)
+            {
+                SceneManager.LoadScene(GameScenes.Ending);
+                return;
+            }
+            if (first && StartsInLevel(args))
             {
                 SceneManager.LoadScene(GameScenes.Level);
                 return;

@@ -676,6 +676,39 @@ Also pending: owner playtest of BOSS TEST 5 and the new upgrades; perf run when 
   2523 left until 2027-01-04, 512 px images, animation tools. Owner: "add animations and details as much as
   possible, this should be polished a lot".
 
+## Milestone 12e (boss break-up deaths + the ending film) - done, waiting for playtest
+- Owner: every boss "breaks into a lot of components"; a film of his fleet fleeing, the planet exploding, the hero
+  flying home to Earth and leaving to rebuild his homeworld; the final boss renamed **King Vega**. Dedication and
+  credits after polishing.
+- Break-up (all bosses): SpriteCuts cuts each boss picture (hull, outline, overlays, animation frames) into Voronoi
+  pieces when the level loads (re-cut if a scene change unloaded them); Shatter holds them together, cracking and
+  glowing for the 1.4 s of blasts, then flies them out spinning, burning and fading, some popping. King Vega: ~95
+  pieces. Numbers: Data/BossShatter (soft heat glow, glow_heat). Parts with no picture of their own (Skarvo's heads
+  are painted on his body) go down with the body.
+- Ending film (Scenes/Ending, EndingDirector, timings and captions in Data/Ending, ~46 s, any key skips, then THE
+  END and the title): wreck breaks up, 56 Guard ships flee, the throne world cracks (glowing cracks) and explodes
+  (flash, huge blasts, shock ring, its chunks flung out), warp home past the earlier sectors' worlds, Earth, then Najmara
+  burned -> reborn. Winning L40 or BOSS TEST 8 opens it (FinalVictory, LevelDirector.IsFinale; no level-complete
+  screen then). Launch it directly: Game.exe -ending. Captions are my wording. No music yet.
+- Runtime (new): ShatterConfig, SpriteCuts, ShatterPiece, Shatter, BossShatter, EndingConfig, EndingDirector,
+  EndingSkip, FinalVictory, Tween, StarStream, FleetConfig, FleetExodus, CinematicCaptions, ScreenFade; shader
+  Game/Sprite-Additive. Editor: ShatterKit, EndingBuilder, ProceduralArtEnding.
+- Shared code changed: LevelBuilder (Shatter + BossShatter + FinalVictory in every level; builds the Ending scene),
+  LevelDirector (IsFinale), LevelCompleteScreen (not after the finale), TitleScreen and GameScenes (-ending),
+  PerfProbe (-perfkillboss, works in the ending), BeatabilityTests (FinalVictory off), SectorDataTests (KING VEGA).
+  The break-up runs for every boss: older sectors' PlayMode tests not rerun (owner rule).
+- Tests: 63 EditMode, 33 Sector 8 PlayMode (5 new: break-up holds then bursts; cut pieces tile the picture; re-cut
+  after a scene change; winning the last fight plays the film to THE END; a key skips it, then the title), 2
+  LevelPicker pass. Bot BeatsSector8 not rerun: the break-up only plays after a win and has no colliders.
+- Checked by screenshots: King Vega's and Skarvo's break-up, the film at ~20 moments. Found and fixed on the way:
+  blocky heat discs, the throne world's two edges during the crack, the hero over the palace, an empty pause after
+  the blast, a rebirth glow off its spot that hid the green, a blocky shock ring, a 33 ms stall when a caption first
+  showed (letters now added before the film), the world cut at the blast (now at the start).
+- Perf (build, 2560x1440, vSync not engaged, -perfwarmup 6): ending film 0.62 ms average, worst 2.87 ms, 0 missed;
+  King Vega felled (-level boss8 -perfarsenal -perfkillboss 12) 0.63 ms average, p99 1.35 ms, no pool growth.
+- Not checked: by hand, gamepad, a Ruvane/Blaki part breaking mid-fight (screenshot), 144 Hz pacing with vSync.
+- PixelLab: 143 generations in 12e; 1557 left until 2027-01-04.
+
 ## Milestone 12d (Level 40 + Emperor Zharuun) - done, waiting for playtest
 - L40 The throne: the swarm with every Guard type, six heavy rounds (Dreadnought / Carrier / Spire + Serpent), a quiet
   moment, the Emperor at 152 s. BOSS TEST 8 starts 4 s before him (power 5, wingmen).

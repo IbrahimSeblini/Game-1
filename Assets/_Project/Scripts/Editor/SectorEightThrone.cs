@@ -8,7 +8,7 @@ using Wave = Game.LevelDefinition.Wave;
 namespace Game.EditorTools
 {
     /// <summary>
-    /// Emperor Zharuun Al-Kabeer in the Throne of Zharuun (owner's drawing, boss_b), the last boss, and level 40 that
+    /// King Vega (the owner renamed Emperor Zharuun Al-Kabeer, 12e) in the Throne of Zharuun (owner's drawing, boss_b), the last boss, and level 40 that
     /// leads to him. A towering warship, nose down: pale blue hull, purple bands, khaki blade fins, a saucer on his mast,
     /// a porthole in his middle and an electro spike on his nose. His whole hull is the target, but every 20 s a shield
     /// makes him invulnerable for 5 s (owner). Fifteen attacks over three phases (GDD). His pictures are cut from
@@ -360,7 +360,7 @@ namespace Game.EditorTools
 
         /// <summary>
         /// Three phases (GDD). The Emperor: lance, hangars, saucers, needles, broadsides, spiral, mines. Two thirds,
-        /// "THE EMPEROR RISES!": adds fin glaives, the ram, the pendulum, the stasis net, rockets and the grid. Enraged
+        /// "KING VEGA RISES!": adds fin glaives, the ram, the pendulum, the stasis net, rockets and the grid. Enraged
         /// (under a third): adds the halo and the embers; the lance sweeps across; everything faster.
         /// </summary>
         static BossConfig EmperorAttacks(Cast c)
@@ -443,7 +443,7 @@ namespace Game.EditorTools
 
             return Data<BossConfig>("BossEmperorAttacks", b =>
             {
-                b.pilotName = "EMPEROR ZHARUUN";
+                b.pilotName = "KING VEGA"; // the owner named him (12e)
                 b.machineName = "THRONE OF ZHARUUN";
                 b.entryHeight = 22f; b.hoverHeight = EmperorHover; b.entrySpeed = 2.2f;
                 b.swayAmplitude = 1.2f; b.swayFrequency = 0.35f;
@@ -471,7 +471,7 @@ namespace Game.EditorTools
                     },
                     new BossConfig.Phase
                     {
-                        fromHealth = 0.66f, moveScale = 1.15f, shout = "THE EMPEROR RISES!", attacks = new[]
+                        fromHealth = 0.66f, moveScale = 1.15f, shout = "KING VEGA RISES!", attacks = new[]
                         {
                             Glaives(0.9f, 0.4f),
                             Lance(1.8f, 2.5f, false, 0.5f),
@@ -489,7 +489,7 @@ namespace Game.EditorTools
                     },
                     new BossConfig.Phase
                     {
-                        fromHealth = 0.33f, moveScale = 1.3f, shout = "EMPEROR ZHARUUN\nIS ENRAGED!", attacks = new[]
+                        fromHealth = 0.33f, moveScale = 1.3f, shout = "KING VEGA\nIS ENRAGED!", attacks = new[]
                         {
                             Halo(2, 1.2f, 0.5f),
                             Lance(1.6f, 2.6f, true, 0.5f),
@@ -596,14 +596,14 @@ namespace Game.EditorTools
             BossConfig emperor = boss.GetComponent<BossBrain>().Config;
             emperor.phaseReward = power;
             EditorUtility.SetDirty(emperor);
-            return Level("Level40", "LEVEL 40", "Emperor Zharuun", Level40Difficulty, 5f,
+            return Level("Level40", "LEVEL 40", "King Vega", Level40Difficulty, 5f,
                 Level40Waves(c, boss, power, wingmen), Pay(5.7f, 16000), Level40Strength);
         }
 
         /// <summary>Developer level (owner request): level 40 from just before the Emperor, powered up. Pays nothing.</summary>
         static LevelDefinition BossTest8(Cast c, Enemy boss, Pickup power, Pickup wingmen)
         {
-            LevelDefinition bossTest = Level("LevelBossTest8", "BOSS TEST 8", "Developer level - Emperor Zharuun",
+            LevelDefinition bossTest = Level("LevelBossTest8", "BOSS TEST 8", "Developer level - King Vega",
                 Level40Difficulty, 5f, Level40Waves(c, boss, power, wingmen), Pay(0f, 0), Level40Strength);
             bossTest.startTime = EmperorTime - 4f;
             bossTest.startPower = 5;

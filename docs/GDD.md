@@ -255,7 +255,7 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
 - Half the Guard comes up from the planet (owner): a golden circle on the ground flares open and the ship rises out
   of it, tiny and growing, joining the fight at the top. L36 Glaive, Stasis, Herald; L37 Aegis, Comet; L38-39 the
   same share. Ports: SurfacePortsConfig ThronePorts (pixel positions on the strip; one is always in sight).
-- Boss **Emperor Zharuun Al-Kabeer** in the *Throne of Zharuun* (owner's drawing, art boss_b; boss on Opus). Whole hull
+- Boss **King Vega** (owner 2026-12-10; was "Emperor Zharuun Al-Kabeer") in the *Throne of Zharuun* (owner's drawing, art boss_b; boss on Opus). Whole hull
   is the target. **Shield (owner): every 20 s a 5 s shield makes him invulnerable** (bubble, shots fizzle).
   15 attacks (1-3 from the owner):
   1. Electro lance (nose spike): crackles 2 s while a wide column is marked, then a huge electric laser fires down
@@ -300,6 +300,15 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
   drones (1 hit, ram for 1, break on contact) pour in from alternating sides, from the Carrier's decks too, about
   25-30 on screen from 30 s, with a few ranged ships among them.
 - Milestones: 12a design + art samples, 12b L36-37, 12c L38-39, 12d L40 + Emperor, 12e ending.
+
+## Boss deaths and the ending (12e, owner)
+- Every boss breaks into many pieces when felled (BossShatter): they hold together, cracking, glowing and shaking
+  while the blasts go off (1.4 s), then burst apart, spinning, burning darker and fading, some blowing up again.
+  Numbers: Data/BossShatter. A boss part with a picture of its own breaks at once when shot off mid-fight.
+- Winning Level 40 (or BOSS TEST 8) plays the ending film (Ending scene, ~46 s, captions in Data/Ending, any key
+  skips): King Vega's wreck breaks up and his fleets flee the throne world; the world cracks and explodes; the hero
+  warps home past the earlier sectors' worlds to Earth, then sets out to Najmara, which turns green again. THE END,
+  then the title. Dedication and credits: later (owner). No music yet.
 
 ## Audio
 - Free packs with clear licences only (CC0 preferred, e.g. Kenney, OpenGameArt CC0, Freesound CC0). Log source + licence in ASSET_LOG.

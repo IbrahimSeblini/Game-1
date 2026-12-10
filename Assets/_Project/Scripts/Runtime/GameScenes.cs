@@ -9,6 +9,7 @@ namespace Game
         public const string Title = "Title";
         public const string Level = "Level";
         public const string Hangar = "Hangar";
+        public const string Ending = "Ending";
 
         /// <summary>Starts level <paramref name="index"/> (from 0) of the catalog.</summary>
         public static void PlayLevel(int index)
@@ -20,6 +21,9 @@ namespace Game
         public static void OpenTitle() => Load(Title);
 
         public static void OpenHangar() => Load(Hangar);
+
+        /// <summary>The ending film, after the final boss.</summary>
+        public static void OpenEnding() => Load(Ending);
 
         static void Load(string scene)
         {

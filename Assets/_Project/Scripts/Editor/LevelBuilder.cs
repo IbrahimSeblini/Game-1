@@ -216,11 +216,13 @@ namespace Game.EditorTools
                 pickupConfig, special, wingmanConfig, kit, economy, upgrades);
             TitleBuilder.Build();
             HangarBuilder.Build();
+            EndingBuilder.Build(smallBlast);
             // The title screen is first: it is where the game starts.
             EditorBuildSettings.scenes = new[]
             {
                 new EditorBuildSettingsScene(TitleBuilder.ScenePath, true), new EditorBuildSettingsScene(ScenePath, true),
-                new EditorBuildSettingsScene(HangarBuilder.ScenePath, true)
+                new EditorBuildSettingsScene(HangarBuilder.ScenePath, true),
+                new EditorBuildSettingsScene(EndingBuilder.ScenePath, true)
             };
             AssetDatabase.SaveAssets();
             EditorSceneManager.OpenScene(ScenePath);
@@ -344,6 +346,7 @@ namespace Game.EditorTools
             Set(director, ("level", catalog.levels[0]), ("catalog", catalog), ("spawner", spawner), ("player", health),
                 ("adaptive", adaptive), ("moon", MoonLaunchPad()), ("ports", PortOpeningsPad(display)));
             Set(director.gameObject.AddComponent<LevelUnlocker>(), ("director", director));
+            Set(director.gameObject.AddComponent<FinalVictory>(), ("director", director));
             Set(new GameObject("BossDefeat").AddComponent<BossDefeat>(), ("spawner", spawner));
 
             // ---- Arsenal: Star Lance, wingmen, items
@@ -396,6 +399,10 @@ namespace Game.EditorTools
             Set(effects, ("pools", pools), ("spawner", spawner), ("player", health), ("shake", shake),
                 ("enemyExplosion", smallBlast), ("playerExplosion", bigBlast), ("hitSpark", spark),
                 ("collector", collector), ("wingmen", wingmen));
+            // Felled bosses break into pieces (owner, 12e).
+            Shatter shatter = ShatterKit.Make(ShatterKit.BossConfig(), pools, smallBlast);
+            Set(new GameObject("BossShatter").AddComponent<BossShatter>(), ("spawner", spawner), ("director", director),
+                ("shatter", shatter));
 
             var audioObject = new GameObject("LevelAudio");
             var effectSource = audioObject.AddComponent<AudioSource>();
@@ -422,7 +429,7 @@ namespace Game.EditorTools
         }
 
         /// <summary>Soft bloom so bullets, engines and explosions glow, plus a light vignette to frame the action.</summary>
-        static VolumeProfile PostEffects()
+        internal static VolumeProfile PostEffects()
         {
             string path = $"{Root}/Settings/LevelPostEffects.asset";
             var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(path);
@@ -619,7 +626,7 @@ namespace Game.EditorTools
             return SavePrefab(go, name).GetComponent<Bullet>();
         }
 
-        static SpriteAnimation EffectPrefab(string name, Sprite[] frames, float framesPerSecond)
+        internal static SpriteAnimation EffectPrefab(string name, Sprite[] frames, float framesPerSecond)
         {
             var go = new GameObject(name);
             AddSprite(go, frames[0], EffectOrder);

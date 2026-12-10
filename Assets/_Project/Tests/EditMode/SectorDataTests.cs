@@ -26,7 +26,7 @@ namespace Game.Tests.EditMode
             Assert.AreEqual(40, catalog.Count);
             Assert.IsTrue(catalog.levels.All(l => l != null));
             string[] bosses = { "CAPTAIN GRAX", "SKARVO", "RUVANE", "QUEEN MIRETH", "ADMIRAL BLAKI", "AL-SAHN GODA GODA",
-                "ADMIRAL MINOS", "EMPEROR ZHARUUN" };
+                "ADMIRAL MINOS", "KING VEGA" };
             for (int sector = 0; sector < bosses.Length; sector++)
             {
                 Enemy last = catalog.levels[sector * 5 + 4].waves.OrderBy(w => w.time).Last().enemy;

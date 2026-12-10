@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b7f9810bfe2eb0d44b874563ccd96c4f, type: 3}
+  m_Name: WorldShatter
+  m_EditorClassIdentifier: Game.Runtime::Game.ShatterConfig
+  piecesPerArea: 0.35
+  minPieces: 20
+  maxPieces: 80
+  minPixels: 20
+  skipPrefixes:
+  - glow_
+  - warning_
+  - beam_
+  - mark_
+  - scorch_
+  - lightning_
+  - shield_
+  holdTime: 0
+  crackOpen: 0
+  shake: 0
+  minSpeed: 3
+  maxSpeed: 11
+  drag: 0.35
+  maxSpin: 120
+  flyTime: 4.5
+  fadeFrom: 0.6
+  heatColor: {r: 1, g: 0.55, b: 0.18, a: 0.75}
+  heatSize: 1.1
+  heatTime: 2.5
+  burntColor: {r: 0.38, g: 0.22, b: 0.2, a: 1}
+  popShare: 0.45
+  popScale: 1.5
+  prewarm: 0

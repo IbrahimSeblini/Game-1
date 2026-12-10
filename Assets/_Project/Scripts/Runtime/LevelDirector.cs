@@ -39,6 +39,10 @@ namespace Game
         /// <summary>Position of the level in the catalog, from 0 (-1 for a level loaded by a test).</summary>
         public int Index => catalog != null ? catalog.IndexOf(level) : -1;
         public bool HasNextLevel => catalog != null && Index >= 0 && Index + 1 < catalog.Count;
+        /// <summary>The last level (or the final boss's test): winning it plays the ending film.</summary>
+        public bool IsFinale => catalog != null && catalog.Count > 0 &&
+                                (Index == catalog.Count - 1 ||
+                                 catalog.bossTests.Length > 0 && level == catalog.bossTests[^1]);
         public float Elapsed { get; private set; }
         /// <summary>Seconds played since the level started (it may start part-way into its timeline).</summary>
         public float Played => Elapsed - level.startTime;

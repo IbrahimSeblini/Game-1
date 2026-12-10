@@ -188,6 +188,8 @@ namespace Game.Tests.PlayMode
 
             var director = Object.FindAnyObjectByType<LevelDirector>();
             _levelCount = director.Catalog.Count;
+            // Winning the last level would leave for the ending film; the bot goes on to its next run instead.
+            Object.FindAnyObjectByType<FinalVictory>().enabled = false;
             // Seeded and restarted from 0 once loaded: loading takes a varying number of frames.
             Random.InitState(1000 * seed + level);
             director.Load(director.Level);

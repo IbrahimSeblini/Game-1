@@ -37,6 +37,8 @@ namespace Game
 
         void Show()
         {
+            // After the final boss the ending film plays instead (FinalVictory).
+            if (director.IsFinale) return;
             bool more = director.HasNextLevel;
             heading.text = more ? $"{director.Level.title} COMPLETE" : lastLevelHeading;
             nextButton.gameObject.SetActive(more);
