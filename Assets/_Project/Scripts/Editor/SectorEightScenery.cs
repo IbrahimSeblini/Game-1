@@ -157,5 +157,18 @@ namespace Game.EditorTools
                 s.Fleet(s.Carrier, -3.2f, 235f, 2.3f, 1.6f),
                 s.Fleet(s.Warship, 3.4f, 280f, 2.35f, 1.7f)
             });
+
+        /// <summary>
+        /// The throne: over the palace itself, the home fleet streaming past until the Emperor comes; then only the
+        /// storm and the city below.
+        /// </summary>
+        static void Level40Scenery(LevelDefinition level, Skies s) =>
+            s.Apply(level, -0.4f, 2.4f, 2f, 5, 4, new[]
+            {
+                s.Fleet(s.Warship, -3.2f, 8f, 2.45f, 1.6f),
+                s.Fleet(s.Carrier, 3.2f, 40f, 2.4f, 1.7f),
+                s.Fleet(s.Warship, -3.4f, 80f, 2.45f, 1.5f),
+                s.Fleet(s.Carrier, 3f, 115f, 2.4f, 1.6f)
+            });
     }
 }

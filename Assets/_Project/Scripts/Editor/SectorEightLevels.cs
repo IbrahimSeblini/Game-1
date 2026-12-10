@@ -12,10 +12,11 @@ namespace Game.EditorTools
     /// </summary>
     public static partial class SectorEight
     {
-        /// <summary>Adds Sector 8's levels after Sector 7's in the catalog.</summary>
+        /// <summary>Adds Sector 8's levels after Sector 7's in the catalog, and the Emperor's boss test.</summary>
         public static void Build(DisplayConfig display, LevelCatalog catalog, Cast cast, SectorOne.Cast items)
         {
             Pickup power = items.Power, wingmen = items.Wingmen;
+            Enemy emperor = EmperorPrefab(cast);
             var levels = new[]
             {
                 Level("Level36", "LEVEL 36", "The storm gate", Hard(4.9f, 1.85f, 3.2f), 2f,
@@ -25,20 +26,27 @@ namespace Game.EditorTools
                 Level("Level38", "LEVEL 38", "The golden avenues", Hard(5.1f, 1.87f, 3.24f), 2f,
                     Level38Waves(cast, power, wingmen), Pay(5.5f, 14400), Built(6.3f, 2.95f)),
                 Level("Level39", "LEVEL 39", "The throne approach", Hard(5.2f, 1.88f, 3.26f), 2f,
-                    Level39Waves(cast, power, wingmen), Pay(5.6f, 14700), Built(6.45f, 3f))
+                    Level39Waves(cast, power, wingmen), Pay(5.6f, 14700), Built(6.45f, 3f)),
+                Level40(cast, emperor, power, wingmen)
             };
+            LevelDefinition bossTest = BossTest8(cast, emperor, power, wingmen);
             // Owner: half of Sector 8's own ships come up from the planet, out of its golden circles. A type that
             // rises always rises, in every later level too.
             Enemy[] risers = { cast.Glaive, cast.Stasis, cast.Herald, cast.Aegis, cast.Comet, cast.Lancelet,
                 cast.Crossfire, cast.Spire, cast.Carrier, cast.Serpent };
             foreach (LevelDefinition level in levels) FromThePlanet(level, risers);
+            FromThePlanet(bossTest, risers);
             var skies = new Skies(display);
             Level36Scenery(levels[0], skies);
             Level37Scenery(levels[1], skies);
             Level38Scenery(levels[2], skies);
             Level39Scenery(levels[3], skies);
+            Level40Scenery(levels[4], skies);
+            Level40Scenery(bossTest, skies);
             foreach (LevelDefinition level in levels) EditorUtility.SetDirty(level);
+            EditorUtility.SetDirty(bossTest);
             catalog.levels = catalog.levels.Concat(levels).ToArray();
+            catalog.bossTests = catalog.bossTests.Append(bossTest).ToArray();
             EditorUtility.SetDirty(catalog);
         }
 
@@ -211,7 +219,8 @@ namespace Game.EditorTools
             w.Add(61, c.Hurler, 1, 0f, -0.2f, 0f, power);
             w.Add(69, five.Orbiter, 1, 0f, 0.4f, 0f, power);
             float[] side = { -0.5f, 0.5f };
-            for (int i = 0; i < 12; i++)
+            const int rounds = 12;
+            for (int i = 0; i < rounds; i++)
             {
                 float t = 76f + i * 18f, x = side[i % 2];
                 int size = Mathf.Min(7 + i / 2, 10);
@@ -244,8 +253,10 @@ namespace Game.EditorTools
                 // The beams, rams and rings above barely put shots on screen: Hurlers keep the air full of shells.
                 w.Add(t + 11f, c.Hurler, 2, 0.8f, -x * 0.7f, x * 1.4f);
                 Chain(w, t + 12f, c.Spark, size - 2, -x * 0.4f, i % 3 == 1 ? power : null);
-                if (i >= 5) w.Add(t + 14f, i % 2 == 0 ? c.Halo : c.Hurler, 1, 0f, x * 0.6f);
-                if (i >= 3 && i % 2 == 1) w.Add(t + 15f, c.Halo, 1, 0f, -x * 0.3f);
+                // The last round (274 s) ends the level without these: the bot died there once in 12d's runs.
+                bool last = i == rounds - 1;
+                if (i >= 5 && !last) w.Add(t + 14f, i % 2 == 0 ? c.Halo : c.Hurler, 1, 0f, x * 0.6f);
+                if (i >= 3 && i % 2 == 1 && !last) w.Add(t + 15f, c.Halo, 1, 0f, -x * 0.3f);
                 if (i >= 3) w.Add(t + 16f, c.Echo, 2, 0.7f, -x * 0.7f, x * 1.4f);
             }
             return w.ToArray();

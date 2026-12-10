@@ -46,7 +46,7 @@ namespace Game.Tests.EditMode
             // The fleets that come back (owner): from Sectors 5 and 6 only.
             var sectorFive = levels.Skip(20).Take(5).SelectMany(l => l.waves).Select(w => w.enemy).ToHashSet();
             var sectorSix = levels.Skip(25).Take(5).SelectMany(l => l.waves).Select(w => w.enemy).ToHashSet();
-            var back = used.Where(e => !Guard.Contains(e.name)).ToList();
+            var back = used.Where(e => !Guard.Contains(e.name) && e.name != "BossEmperor").ToList();
             Assert.IsTrue(back.All(e => sectorFive.Contains(e) || sectorSix.Contains(e)),
                 string.Join(", ", back.Select(e => e.name)));
             Assert.IsTrue(back.Any(sectorFive.Contains) && back.Any(sectorSix.Contains), "from both sectors");
@@ -178,6 +178,112 @@ namespace Game.Tests.EditMode
             }
             Assert.GreaterOrEqual(swarmer.GetComponent<SwarmDive>().Config.prewarm, 30, "made up front, not mid-level");
         }
+        [Test]
+        public void SectorEight_LevelForty_TheSwarmUntilJustBeforeTheEmperor_ThenHimLast()
+        {
+            LevelDefinition level = Sector().Single(l => l.name == "Level40");
+            Enemy emperor = Named("BossEmperor"), swarmer = Named("EnemySwarmer");
+            LevelDefinition.Wave last = level.waves.OrderBy(w => w.time).Last();
+            Assert.AreEqual(emperor, last.enemy, "level 40 ends with him");
+            var swarm = level.waves.Where(w => w.enemy == swarmer).ToList();
+            float stop = swarm.Max(w => w.EndTime);
+            Assert.That(last.time - stop, Is.InRange(5f, 20f), "a quiet moment before he comes, not a long wait");
+            float onScreen = 26.7f / swarmer.GetComponent<SwarmDive>().Config.speed;
+            for (float t = 30f; t < stop - 10f; t += 10f)
+            {
+                float start = t;
+                int drones = swarm.Sum(w => Enumerable.Range(0, w.count).Count(i =>
+                    w.time + i * w.interval >= start && w.time + i * w.interval < start + 10f));
+                Assert.GreaterOrEqual(drones / 10f * onScreen, 25f, $"the swarm, {start:F0}-{start + 10f:F0} s");
+            }
+            Assert.IsTrue(level.waves.Any(w => w.enemy.name == "EnemyDreadnought") &&
+                          level.waves.Any(w => w.enemy.name == "EnemyAegis") &&
+                          level.waves.Any(w => w.enemy.name == "EnemyEcho"), "every part of his Guard on the way");
+            LevelDefinition bossTest = Catalog().bossTests.Last();
+            Assert.AreEqual(emperor, bossTest.waves.Last().enemy);
+            Assert.That(last.time - bossTest.startTime, Is.InRange(1f, 8f), "the boss test starts just before him");
+        }
+
+        [Test]
+        public void SectorEight_Emperor_FifteenAttacksInThreePhases_EachDoneByAPartOfHis()
+        {
+            Enemy emperor = Named("BossEmperor");
+            BossConfig boss = emperor.GetComponent<BossBrain>().Config;
+            Assert.AreEqual("EMPEROR ZHARUUN", boss.pilotName);
+            Assert.AreEqual(3, boss.phases.Length);
+            Assert.IsNotNull(boss.phaseReward, "each phase drops a power item");
+            BossConfig.Attack[] all = boss.phases.SelectMany(p => p.attacks).ToArray();
+            string Name(BossConfig.Attack a) => a.kind == BossAttackKind.Summon ? $"Summon {a.summon.name}" : a.kind.ToString();
+            string[] Phase(int p) => boss.phases[p].attacks.Select(Name).Distinct().ToArray();
+            Assert.AreEqual(15, all.Select(Name).Distinct().Count(), string.Join(", ", all.Select(Name).Distinct()));
+
+            // GDD: phase 1, then what each later phase adds.
+            CollectionAssert.IsSubsetOf(new[]
+            {
+                "Lance", "AimedFan", "Broadside", "Ring", "Summon EnemySwarmer", "Summon EnemyDisklet",
+                "Summon EnemyEmperorMine"
+            }, Phase(0));
+            string[] rises = { "FinGlaives", "Descend", "Pendulum", "StasisNet", "Grid", "Summon EnemyRocket" };
+            string[] enraged = { "StormHalo", "Embers" };
+            CollectionAssert.IsSubsetOf(rises, Phase(1));
+            CollectionAssert.IsSubsetOf(enraged, Phase(2));
+            Assert.IsFalse(Phase(0).Intersect(rises.Concat(enraged)).Any(), "phase 1 holds the later attacks back");
+            Assert.IsFalse(Phase(1).Intersect(enraged).Any());
+            Assert.IsTrue(boss.phases[2].attacks.Any(a => a.kind == BossAttackKind.Lance && a.sweepTo != 0f),
+                "enraged, the lance sweeps");
+            Assert.IsTrue(boss.phases.Take(2).SelectMany(p => p.attacks)
+                .All(a => a.kind != BossAttackKind.Lance || a.sweepTo == 0f));
+            Assert.Greater(boss.phases[2].moveScale, boss.phases[0].moveScale);
+            Assert.IsTrue(all.Where(a => a.kind == BossAttackKind.AimedFan)
+                .All(a => a.bullet != null && a.bullet.GetComponent<FacesFlight>() != null), "long needles");
+
+            // His own moves are done by his parts; every one warns first, the lance longest.
+            IBossAttack[] moves = emperor.GetComponents<IBossAttack>();
+            foreach (BossAttackKind kind in all.Select(a => a.kind).Distinct().Where(k =>
+                         k != BossAttackKind.AimedFan && k != BossAttackKind.Ring && k != BossAttackKind.Summon &&
+                         k != BossAttackKind.Descend))
+                Assert.IsTrue(moves.Any(m => m.Performs(kind)), $"{kind} has a part that does it");
+            Assert.IsTrue(all.All(a => a.telegraph >= 0.5f), "every attack warns first");
+            Assert.GreaterOrEqual(all.Where(a => a.kind == BossAttackKind.Lance).Min(a => a.telegraph), 1.5f);
+            Assert.IsNotNull(emperor.GetComponent<BossDescent>());
+            Assert.IsNotNull(emperor.GetComponent<ColumnWarning>(), "the ram's column is on him, where the bot reads it");
+        }
+
+        [Test]
+        public void SectorEight_Emperor_HisHullIsTheTarget_AShieldEveryTwentySeconds_AndHisPartsHurtOnTheirOwn()
+        {
+            Enemy emperor = Named("BossEmperor");
+            var hull = emperor.GetComponent<CapsuleCollider2D>();
+            Assert.IsNotNull(hull, "his whole hull is the target (GDD)");
+            Assert.Greater(hull.size.y, 8f);
+            Assert.Greater(hull.size.x, 2.5f);
+
+            // Owner: every 20 s a 5 s shield.
+            PulseShieldConfig shield = emperor.GetComponent<PulseShield>().Config;
+            Assert.AreEqual(5f, shield.onTime, 0.01f);
+            Assert.AreEqual(20f, shield.offTime + shield.warnTime + shield.onTime, 0.01f);
+            Assert.GreaterOrEqual(shield.warnTime, 0.5f, "it flickers before it closes");
+
+            foreach (Transform part in new[]
+                     {
+                         emperor.transform.Find("FinLeft"), emperor.transform.Find("FinRight"),
+                         emperor.transform.Find("Lance/Beam/Ray"), emperor.transform.Find("Bolt/Beam/Ray"),
+                         emperor.transform.Find("Grid/Bar1/Left"), emperor.transform.Find("Grid/Bar5/Right"),
+                         Named("EnemyEmperorMine").transform.Find("Link")
+                     })
+            {
+                Assert.IsNotNull(part);
+                Assert.AreEqual(LayerMask.NameToLayer("EnemyShot"), part.gameObject.layer, part.name);
+                Assert.IsNotNull(part.GetComponent<Hazard>(), part.name);
+                Assert.IsNotNull(part.GetComponent<Rigidbody2D>(), part.name);
+            }
+            Assert.IsNotNull(Named("EnemyEmperorMine").GetComponent<MineDrift>());
+
+            // PixelLab loops on his picture: the saucer on his mast, his porthole, the lightning over his nose.
+            foreach (string loop in new[] { "Giant/Visual/Saucer", "Giant/Visual/Porthole", "Giant/Visual/LanceCharge/Arcs" })
+                Assert.AreEqual(8, emperor.transform.Find(loop).GetComponent<FrameLoop>().Frames.Length, loop);
+        }
+
         [Test]
         public void SectorEight_TheGuardIsAnimated_AndItsEdgeFollowsTheFrame()
         {

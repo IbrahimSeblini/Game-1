@@ -80,7 +80,12 @@ namespace Game
             foreach (BossConfig.Part part in boss.Config.parts) Prewarm(part.enemy, 1);
             foreach (BossConfig.Phase phase in boss.Config.phases)
                 foreach (BossConfig.Attack attack in phase.attacks)
-                    if (attack.summon != null) Prewarm(attack.summon, count);
+                {
+                    // Enough of what it launches for one whole attack (one from each muzzle a volley).
+                    int muzzles = attack.muzzles != null ? Mathf.Max(1, attack.muzzles.Length) : 1;
+                    if (attack.summon != null) Prewarm(attack.summon, Mathf.Max(count, attack.volleys * muzzles));
+                    if (attack.bullet != null) pools.For(attack.bullet).Prewarm(boss.Config.bulletPrewarm);
+                }
         }
 
         public Enemy Spawn(Enemy prefab, Vector2 position)

@@ -295,13 +295,13 @@ namespace Game.EditorTools
 
         /// <summary>
         /// The Aegis's shield: a bubble of pale gold hexagons, brightest at its rim. Drawn
-        /// <paramref name="radius"/> units around its middle.
+        /// <paramref name="radius"/> units around its middle. The Emperor's own is saved under its own name.
         /// </summary>
-        public static Sprite AegisBubble(float radius)
+        public static Sprite AegisBubble(float radius, string name = "aegis_bubble")
         {
             int size = Mathf.RoundToInt(radius * 2f * PixelsPerUnit);
             const float cell = 7f;
-            return Paint("aegis_bubble", size, size, (x, y) =>
+            return Paint(name, size, size, (x, y) =>
             {
                 float r = Mathf.Sqrt(x * x + y * y), edge = size / 2f;
                 if (r > edge) return Color.clear;
@@ -359,6 +359,63 @@ namespace Game.EditorTools
             if (y < -9f) return Hex("#B6FF3A");
             bool band = y > -3.5f && y < -1.5f;
             return band ? Hex("#6A4A1E") : x < -1.5f ? Hex("#E8C77A") : Hex("#B8904A");
+        });
+
+        // ---------------------------------------------------------------- Emperor Zharuun
+
+        /// <summary>
+        /// The Emperor's needle: a long thin lime dart with a white core and a dark rim, sharp at the front (+y; it is
+        /// turned to its flight), so a fan of them reads as different from his round shots.
+        /// </summary>
+        public static Sprite EmperorNeedle() => Paint("bullet_emperor_needle", 10, 36, (x, y) =>
+        {
+            // Widest a third of the way back from the tip; a sharp point in front, a thin tail behind.
+            float t = (y + 18f) / 36f;
+            float half = t > 0.66f ? Mathf.Lerp(3.6f, 0.2f, (t - 0.66f) / 0.34f) : Mathf.Lerp(1f, 3.6f, t / 0.66f);
+            float ax = Mathf.Abs(x);
+            if (ax > half) return Color.clear;
+            if (ax > half - 1.1f) return Hex("#102600");
+            if (ax > half - 2.2f) return Hex("#B6FF3A");
+            return t > 0.35f ? Color.white : Hex("#E8FFB8");
+        });
+
+        /// <summary>
+        /// The bolts of his band broadsides: short lime darts pointing along their flight (+y; turned as they bend
+        /// down), with a pale tail.
+        /// </summary>
+        public static Sprite EmperorBolt() => Paint("bullet_emperor_bolt", 14, 22, (x, y) =>
+        {
+            float nx = x / 6f, ny = y / 10.5f;
+            float d = nx * nx + (ny > 0f ? ny * ny * ny * ny : ny * ny);
+            if (d > 1f) return Color.clear;
+            if (d > 0.68f) return Hex("#102600");
+            if (y > 2f) return d < 0.3f ? Color.white : Hex("#E8FFB8");
+            Color c = Hex("#B6FF3A");
+            c.a = Mathf.Lerp(0.55f, 1f, (y + 10.5f) / 12.5f);
+            return c;
+        });
+
+        /// <summary>
+        /// An ember from his exhaust: a falling lime-and-white flame, its hot head at the bottom (it falls straight
+        /// down, unturned) and its flickering tail streaming up. The head is the picture's middle, where its hitbox is.
+        /// </summary>
+        public static Sprite EmperorEmber() => Paint("bullet_emperor_ember", 18, 40, (x, y) =>
+        {
+            // Head: a disc in the middle; tail: a cone narrowing upwards with a little waver.
+            float head = Mathf.Sqrt(x * x + y * y);
+            float tailHalf = Mathf.Lerp(6.5f, 0.5f, Mathf.InverseLerp(0f, 19f, y));
+            float waver = Mathf.Sin(y * 0.9f) * 0.8f;
+            bool inTail = y > 0f && y < 19f && Mathf.Abs(x - waver) < tailHalf;
+            if (head > 7.2f && !inTail) return Color.clear;
+            if (head <= 7.2f)
+            {
+                if (head > 6f) return Hex("#102600");
+                if (head > 3.8f) return Hex("#B6FF3A");
+                return head > 2f ? Hex("#E8FFB8") : Color.white;
+            }
+            Color c = Mathf.Abs(x - waver) < tailHalf * 0.45f ? Hex("#E8FFB8") : Hex("#B6FF3A");
+            c.a = Mathf.Lerp(0.95f, 0.15f, Mathf.InverseLerp(0f, 19f, y));
+            return c;
         });
     }
 }

@@ -18,11 +18,20 @@ namespace Game
     /// (each aimed anew), telegraph the warning, volley gap between waves.
     /// Whirl: his lowest tentacle on each side spins a full circle round its root (needs <see cref="MinosTentacles"/>):
     /// telegraph the warning, duration of the spin.
+    /// The Emperor's own (each needs its component): Lance (<see cref="EmperorLance"/>): telegraph the marked column,
+    /// duration of the fire; sweepTo not 0: it sweeps across instead of tracking the ship. FinGlaives
+    /// (<see cref="EmperorFins"/>): telegraph the glow. Broadside (<see cref="EmperorBroadside"/>): muzzles on each
+    /// side fire outwards, angle degrees below level, volleys and gap. Pendulum (<see cref="EmperorPendulum"/>): angle
+    /// each way, telegraph the tilt with the bolt marked, duration of one swing, volleys swings. StormHalo
+    /// (<see cref="EmperorHalo"/>): volleys rings, gap between them. Embers (<see cref="EmperorEmbers"/>): count shots a
+    /// row, volleys rows, gap, speed. StasisNet (<see cref="EmperorStasis"/>): count shots a ring from each muzzle,
+    /// volleys rings, then they hang and all turn on the ship. Grid (<see cref="EmperorGrid"/>): volleys bars, gap
+    /// between them, speed down the screen.
     /// </summary>
     public enum BossAttackKind
     {
         AimedFan, Ring, Summon, Beam, Descend, Shuffle, Web, Tractor, Grab, Pierce, Clap, HeadRockets, Lash, Thunder,
-        Whirl
+        Whirl, Lance, FinGlaives, Broadside, Pendulum, StormHalo, Embers, StasisNet, Grid
     }
 
     /// <summary>A boss: how it enters and moves, and the attacks of each phase. Hit points are in its EnemyConfig.</summary>
@@ -72,6 +81,8 @@ namespace Game
             public float height;
             [Tooltip("Its ghost copies (BossDecoys) fire this attack too, from where they hang.")]
             public bool echo;
+            [Tooltip("Optional: the shot this attack fires instead of the boss's own (long needles).")]
+            public Bullet bullet;
         }
 
         [Serializable]

@@ -17,5 +17,11 @@ namespace Game
         [Min(0)] public float amplitude = 0.8f;
         [Tooltip("Swings a second.")]
         [Min(0)] public float frequency = 1.2f;
+
+        [Header("Bending down (BendingShot)")]
+        [Tooltip("How fast it falls ever faster, units a second each second: fired out sideways, it bends down.")]
+        [Min(0)] public float gravity = 3f;
+        [Tooltip("It falls no faster than this, units a second.")]
+        [Min(0)] public float maxFall = 7f;
     }
 }

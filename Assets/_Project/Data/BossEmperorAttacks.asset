@@ -1,0 +1,715 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2608b0d2ef16ff84b9f6ff67f898080a, type: 3}
+  m_Name: BossEmperorAttacks
+  m_EditorClassIdentifier: Game.Runtime::Game.BossConfig
+  pilotName: EMPEROR ZHARUUN
+  machineName: THRONE OF ZHARUUN
+  entryHeight: 22
+  hoverHeight: 8.2
+  entrySpeed: 2.2
+  swayAmplitude: 1.2
+  swayFrequency: 0.35
+  parts: []
+  partsArmourCore: 0
+  partReward: {fileID: 0}
+  phaseReward: {fileID: 2705663095581434461, guid: 3122c2b7028d29144b4d166be8d531b7, type: 3}
+  bulletPrefab: {fileID: 125762716753660828, guid: 0913a357021ede94f99eb51fdce87966, type: 3}
+  bulletDamage: 1
+  bulletPrewarm: 500
+  attackRate: 1.25
+  phaseChangePause: 1.6
+  phases:
+  - fromHealth: 1
+    maxPartsLeft: 0
+    moveScale: 1
+    shout: 
+    attacks:
+    - kind: 15
+      part: 0
+      count: 1
+      angle: 0
+      bulletSpeed: 0
+      volleys: 1
+      volleyGap: 0
+      muzzles: []
+      telegraph: 2
+      pauseAfter: 0.6
+      summon: {fileID: 0}
+      duration: 2.5
+      overlap: 0
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0
+      echo: 0
+      bullet: {fileID: 0}
+    - kind: 0
+      part: 0
+      count: 5
+      angle: 36
+      bulletSpeed: 5.2
+      volleys: 3
+      volleyGap: 0.45
+      muzzles:
+      - {x: -0.41666666, y: -4.8125}
+      - {x: 0.625, y: -4.8125}
+      telegraph: 0.5
+      pauseAfter: 0.4
+      summon: {fileID: 0}
+      duration: 0
+      overlap: 0
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0
+      echo: 0
+      bullet: {fileID: 6688963275166059337, guid: 224fd038ea4e6ca4e8975bf360b33f48, type: 3}
+    - kind: 2
+      part: 0
+      count: 1
+      angle: 0
+      bulletSpeed: 0
+      volleys: 2
+      volleyGap: 0.6
+      muzzles:
+      - {x: -1.8125, y: 3.5625}
+      - {x: 1.8333334, y: 3.5625}
+      - {x: -2.125, y: -1.6458334}
+      - {x: 2.0833333, y: -1.6875}
+      telegraph: 0.5
+      pauseAfter: 0.4
+      summon: {fileID: 8312105249469858932, guid: fac531ce9edd7764292c23856b8259f8, type: 3}
+      duration: 0
+      overlap: 0
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0
+      echo: 0
+      bullet: {fileID: 0}
+    - kind: 17
+      part: 0
+      count: 1
+      angle: 14
+      bulletSpeed: 3.2
+      volleys: 4
+      volleyGap: 1.4
+      muzzles:
+      - {x: -1.5, y: 2.875}
+      - {x: 1.5, y: 2.875}
+      - {x: -1.5, y: -2.2708333}
+      - {x: 1.5, y: -2.2708333}
+      telegraph: 0.6
+      pauseAfter: 0.4
+      summon: {fileID: 0}
+      duration: 0
+      overlap: 0
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0
+      echo: 0
+      bullet: {fileID: 0}
+    - kind: 1
+      part: 0
+      count: 2
+      angle: 14
+      bulletSpeed: 3.8
+      volleys: 18
+      volleyGap: 0.14
+      muzzles:
+      - {x: 0, y: 2.875}
+      - {x: 0, y: -2.2708333}
+      telegraph: 0.5
+      pauseAfter: 0.5
+      summon: {fileID: 0}
+      duration: 0
+      overlap: 0
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0
+      echo: 0
+      bullet: {fileID: 0}
+    - kind: 2
+      part: 0
+      count: 1
+      angle: 0
+      bulletSpeed: 0
+      volleys: 7
+      volleyGap: 0.2
+      muzzles:
+      - {x: 0.0625, y: -0.1875}
+      telegraph: 0.6
+      pauseAfter: 0.6
+      summon: {fileID: 1912893098999374844, guid: 2448a3c5f8fc89048973d0a7a36acbc9, type: 3}
+      duration: 0
+      overlap: 0
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0
+      echo: 0
+      bullet: {fileID: 0}
+    - kind: 2
+      part: 0
+      count: 1
+      angle: 0
+      bulletSpeed: 0
+      volleys: 3
+      volleyGap: 0.5
+      muzzles:
+      - {x: 0.0625, y: 2.1041667}
+      telegraph: 0.5
+      pauseAfter: 0.4
+      summon: {fileID: 4897219797094807423, guid: 623cc30feb26e3545b7d7e9bf6851457, type: 3}
+      duration: 0
+      overlap: 0
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0
+      echo: 0
+      bullet: {fileID: 0}
+    - kind: 0
+      part: 0
+      count: 3
+      angle: 20
+      bulletSpeed: 5.6
+      volleys: 3
+      volleyGap: 0.4
+      muzzles:
+      - {x: -0.41666666, y: -4.8125}
+      - {x: 0.625, y: -4.8125}
+      telegraph: 0.5
+      pauseAfter: 0.4
+      summon: {fileID: 0}
+      duration: 0
+      overlap: 0
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0
+      echo: 0
+      bullet: {fileID: 6688963275166059337, guid: 224fd038ea4e6ca4e8975bf360b33f48, type: 3}
+  - fromHealth: 0.66
+    maxPartsLeft: 0
+    moveScale: 1.15
+    shout: THE EMPEROR RISES!
+    attacks:
+    - kind: 16
+      part: 0
+      count: 1
+      angle: 0
+      bulletSpeed: 0
+      volleys: 1
+      volleyGap: 0
+      muzzles: []
+      telegraph: 0.9
+      pauseAfter: 0.4
+      summon: {fileID: 0}
+      duration: 0
+      overlap: 0
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0
+      echo: 0
+      bullet: {fileID: 0}
+    - kind: 15
+      part: 0
+      count: 1
+      angle: 0
+      bulletSpeed: 0
+      volleys: 1
+      volleyGap: 0
+      muzzles: []
+      telegraph: 1.8
+      pauseAfter: 0.5
+      summon: {fileID: 0}
+      duration: 2.5
+      overlap: 0
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0
+      echo: 0
+      bullet: {fileID: 0}
+    - kind: 4
+      part: 0
+      count: 14
+      angle: 12
+      bulletSpeed: 3.6
+      volleys: 3
+      volleyGap: 0.5
+      muzzles:
+      - {x: 0.104166664, y: -4.8125}
+      telegraph: 1.1
+      pauseAfter: 0.5
+      summon: {fileID: 0}
+      duration: 0
+      overlap: 0
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0.5
+      echo: 0
+      bullet: {fileID: 0}
+    - kind: 0
+      part: 0
+      count: 5
+      angle: 36
+      bulletSpeed: 5.4
+      volleys: 3
+      volleyGap: 0.45
+      muzzles:
+      - {x: -0.41666666, y: -4.8125}
+      - {x: 0.625, y: -4.8125}
+      telegraph: 0.5
+      pauseAfter: 0.4
+      summon: {fileID: 0}
+      duration: 0
+      overlap: 0
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0
+      echo: 0
+      bullet: {fileID: 6688963275166059337, guid: 224fd038ea4e6ca4e8975bf360b33f48, type: 3}
+    - kind: 18
+      part: 0
+      count: 1
+      angle: 32
+      bulletSpeed: 0
+      volleys: 2
+      volleyGap: 0
+      muzzles: []
+      telegraph: 1.4
+      pauseAfter: 0.6
+      summon: {fileID: 0}
+      duration: 1.7
+      overlap: 0
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0
+      echo: 0
+      bullet: {fileID: 0}
+    - kind: 21
+      part: 0
+      count: 10
+      angle: 18
+      bulletSpeed: 0
+      volleys: 3
+      volleyGap: 0.3
+      muzzles:
+      - {x: 0, y: 2.875}
+      - {x: 0, y: -2.2708333}
+      telegraph: 0.7
+      pauseAfter: 0.5
+      summon: {fileID: 0}
+      duration: 0
+      overlap: 0
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0
+      echo: 0
+      bullet: {fileID: 0}
+    - kind: 2
+      part: 0
+      count: 1
+      angle: 0
+      bulletSpeed: 0
+      volleys: 2
+      volleyGap: 0.8
+      muzzles:
+      - {x: -2.125, y: -1.6458334}
+      - {x: 2.0833333, y: -1.6875}
+      telegraph: 0.5
+      pauseAfter: 0.4
+      summon: {fileID: 3540210787815789957, guid: e7ef993c63836e84fa75bdd274695dc5, type: 3}
+      duration: 0
+      overlap: 0
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0
+      echo: 0
+      bullet: {fileID: 0}
+    - kind: 22
+      part: 0
+      count: 1
+      angle: 0
+      bulletSpeed: 4
+      volleys: 4
+      volleyGap: 1.5
+      muzzles: []
+      telegraph: 1
+      pauseAfter: 0.5
+      summon: {fileID: 0}
+      duration: 0
+      overlap: 0
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0
+      echo: 0
+      bullet: {fileID: 0}
+    - kind: 2
+      part: 0
+      count: 1
+      angle: 0
+      bulletSpeed: 0
+      volleys: 2
+      volleyGap: 0.6
+      muzzles:
+      - {x: -1.8125, y: 3.5625}
+      - {x: 1.8333334, y: 3.5625}
+      - {x: -2.125, y: -1.6458334}
+      - {x: 2.0833333, y: -1.6875}
+      telegraph: 0.5
+      pauseAfter: 0.4
+      summon: {fileID: 8312105249469858932, guid: fac531ce9edd7764292c23856b8259f8, type: 3}
+      duration: 0
+      overlap: 0
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0
+      echo: 0
+      bullet: {fileID: 0}
+    - kind: 17
+      part: 0
+      count: 1
+      angle: 14
+      bulletSpeed: 3.4
+      volleys: 5
+      volleyGap: 1.3
+      muzzles:
+      - {x: -1.5, y: 2.875}
+      - {x: 1.5, y: 2.875}
+      - {x: -1.5, y: -2.2708333}
+      - {x: 1.5, y: -2.2708333}
+      telegraph: 0.6
+      pauseAfter: 0.4
+      summon: {fileID: 0}
+      duration: 0
+      overlap: 0
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0
+      echo: 0
+      bullet: {fileID: 0}
+    - kind: 2
+      part: 0
+      count: 1
+      angle: 0
+      bulletSpeed: 0
+      volleys: 7
+      volleyGap: 0.2
+      muzzles:
+      - {x: 0.0625, y: -0.1875}
+      telegraph: 0.6
+      pauseAfter: 0.5
+      summon: {fileID: 1912893098999374844, guid: 2448a3c5f8fc89048973d0a7a36acbc9, type: 3}
+      duration: 0
+      overlap: 0
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0
+      echo: 0
+      bullet: {fileID: 0}
+    - kind: 1
+      part: 0
+      count: 2
+      angle: 14
+      bulletSpeed: 4
+      volleys: 20
+      volleyGap: 0.13
+      muzzles:
+      - {x: 0, y: 2.875}
+      - {x: 0, y: -2.2708333}
+      telegraph: 0.5
+      pauseAfter: 0.5
+      summon: {fileID: 0}
+      duration: 0
+      overlap: 0
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0
+      echo: 0
+      bullet: {fileID: 0}
+  - fromHealth: 0.33
+    maxPartsLeft: 0
+    moveScale: 1.3
+    shout: 'EMPEROR ZHARUUN
+
+      IS ENRAGED!'
+    attacks:
+    - kind: 19
+      part: 0
+      count: 1
+      angle: 0
+      bulletSpeed: 0
+      volleys: 2
+      volleyGap: 1.2
+      muzzles: []
+      telegraph: 0.8
+      pauseAfter: 0.5
+      summon: {fileID: 0}
+      duration: 0
+      overlap: 0
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0
+      echo: 0
+      bullet: {fileID: 0}
+    - kind: 15
+      part: 0
+      count: 1
+      angle: 0
+      bulletSpeed: 0
+      volleys: 1
+      volleyGap: 0
+      muzzles: []
+      telegraph: 1.6
+      pauseAfter: 0.5
+      summon: {fileID: 0}
+      duration: 2.6
+      overlap: 0
+      sweepFrom: 0
+      sweepTo: 1
+      height: 0
+      echo: 0
+      bullet: {fileID: 0}
+    - kind: 20
+      part: 0
+      count: 17
+      angle: 0
+      bulletSpeed: 2.6
+      volleys: 6
+      volleyGap: 0.7
+      muzzles: []
+      telegraph: 1
+      pauseAfter: 0.5
+      summon: {fileID: 0}
+      duration: 0
+      overlap: 0
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0
+      echo: 0
+      bullet: {fileID: 0}
+    - kind: 16
+      part: 0
+      count: 1
+      angle: 0
+      bulletSpeed: 0
+      volleys: 1
+      volleyGap: 0
+      muzzles: []
+      telegraph: 0.8
+      pauseAfter: 0.4
+      summon: {fileID: 0}
+      duration: 0
+      overlap: 0
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0
+      echo: 0
+      bullet: {fileID: 0}
+    - kind: 0
+      part: 0
+      count: 7
+      angle: 48
+      bulletSpeed: 5.6
+      volleys: 3
+      volleyGap: 0.4
+      muzzles:
+      - {x: -0.41666666, y: -4.8125}
+      - {x: 0.625, y: -4.8125}
+      telegraph: 0.5
+      pauseAfter: 0.4
+      summon: {fileID: 0}
+      duration: 0
+      overlap: 0
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0
+      echo: 0
+      bullet: {fileID: 6688963275166059337, guid: 224fd038ea4e6ca4e8975bf360b33f48, type: 3}
+    - kind: 18
+      part: 0
+      count: 1
+      angle: 32
+      bulletSpeed: 0
+      volleys: 3
+      volleyGap: 0
+      muzzles: []
+      telegraph: 1.2
+      pauseAfter: 0.5
+      summon: {fileID: 0}
+      duration: 1.5
+      overlap: 0
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0
+      echo: 0
+      bullet: {fileID: 0}
+    - kind: 22
+      part: 0
+      count: 1
+      angle: 0
+      bulletSpeed: 4.4
+      volleys: 5
+      volleyGap: 1.3
+      muzzles: []
+      telegraph: 0.9
+      pauseAfter: 0.5
+      summon: {fileID: 0}
+      duration: 0
+      overlap: 0
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0
+      echo: 0
+      bullet: {fileID: 0}
+    - kind: 21
+      part: 0
+      count: 12
+      angle: 15
+      bulletSpeed: 0
+      volleys: 3
+      volleyGap: 0.28
+      muzzles:
+      - {x: 0, y: 2.875}
+      - {x: 0, y: -2.2708333}
+      telegraph: 0.7
+      pauseAfter: 0.5
+      summon: {fileID: 0}
+      duration: 0
+      overlap: 0
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0
+      echo: 0
+      bullet: {fileID: 0}
+    - kind: 4
+      part: 0
+      count: 16
+      angle: 12
+      bulletSpeed: 3.6
+      volleys: 3
+      volleyGap: 0.5
+      muzzles:
+      - {x: 0.104166664, y: -4.8125}
+      telegraph: 1
+      pauseAfter: 0.5
+      summon: {fileID: 0}
+      duration: 0
+      overlap: 0
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0.5
+      echo: 0
+      bullet: {fileID: 0}
+    - kind: 2
+      part: 0
+      count: 1
+      angle: 0
+      bulletSpeed: 0
+      volleys: 3
+      volleyGap: 0.7
+      muzzles:
+      - {x: -2.125, y: -1.6458334}
+      - {x: 2.0833333, y: -1.6875}
+      telegraph: 0.5
+      pauseAfter: 0.4
+      summon: {fileID: 3540210787815789957, guid: e7ef993c63836e84fa75bdd274695dc5, type: 3}
+      duration: 0
+      overlap: 0
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0
+      echo: 0
+      bullet: {fileID: 0}
+    - kind: 17
+      part: 0
+      count: 1
+      angle: 14
+      bulletSpeed: 3.6
+      volleys: 5
+      volleyGap: 1.2
+      muzzles:
+      - {x: -1.5, y: 2.875}
+      - {x: 1.5, y: 2.875}
+      - {x: -1.5, y: -2.2708333}
+      - {x: 1.5, y: -2.2708333}
+      telegraph: 0.6
+      pauseAfter: 0.4
+      summon: {fileID: 0}
+      duration: 0
+      overlap: 0
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0
+      echo: 0
+      bullet: {fileID: 0}
+    - kind: 2
+      part: 0
+      count: 1
+      angle: 0
+      bulletSpeed: 0
+      volleys: 7
+      volleyGap: 0.2
+      muzzles:
+      - {x: 0.0625, y: -0.1875}
+      telegraph: 0.6
+      pauseAfter: 0.5
+      summon: {fileID: 1912893098999374844, guid: 2448a3c5f8fc89048973d0a7a36acbc9, type: 3}
+      duration: 0
+      overlap: 0
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0
+      echo: 0
+      bullet: {fileID: 0}
+    - kind: 1
+      part: 0
+      count: 2
+      angle: 15
+      bulletSpeed: 4.2
+      volleys: 22
+      volleyGap: 0.12
+      muzzles:
+      - {x: 0, y: 2.875}
+      - {x: 0, y: -2.2708333}
+      telegraph: 0.5
+      pauseAfter: 0.5
+      summon: {fileID: 0}
+      duration: 0
+      overlap: 0
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0
+      echo: 0
+      bullet: {fileID: 0}
+    - kind: 2
+      part: 0
+      count: 1
+      angle: 0
+      bulletSpeed: 0
+      volleys: 2
+      volleyGap: 0.5
+      muzzles:
+      - {x: -1.8125, y: 3.5625}
+      - {x: 1.8333334, y: 3.5625}
+      - {x: -2.125, y: -1.6458334}
+      - {x: 2.0833333, y: -1.6875}
+      telegraph: 0.5
+      pauseAfter: 0.4
+      summon: {fileID: 8312105249469858932, guid: fac531ce9edd7764292c23856b8259f8, type: 3}
+      duration: 0
+      overlap: 0
+      sweepFrom: 0
+      sweepTo: 0
+      height: 0
+      echo: 0
+      bullet: {fileID: 0}
+  blasts: 40
+  blastArea: {x: 3.4, y: 6}
+  finalBlastScale: 8

@@ -276,6 +276,11 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
   15. Electro grid: lightning bars sweep down the screen, each with one gap.
   Phases: 1 (lance, hangars, saucers, needles, broadsides, spiral, mines); 2/3 "THE EMPEROR RISES!" (+ glaives,
   ram, pendulum, stasis, rockets, grid); 1/3 enraged (+ halo, embers; the lance sweeps; everything faster).
+  Built (12d): 1400 hp (x5.3), hull capsule + porthole glow; hangars launch Swarmers, the mast Disklets, the pods
+  Sector 6 rockets; the pendulum is a short bolt sweeping a band below him (safe low on the screen); a shot mine
+  leaves its gap open.
+  The horned-king last phase (World Bible v2) is not built: optional, owner to decide.
+- L40 The throne: the swarm from 3 s to 140 s with every Guard type in it, a quiet moment, the Emperor at 152 s.
 - 20 new enemies, the Imperial Guard (boss colours: pale blue hulls, purple bands, khaki fins, cyan lights):
   Spark (fodder, zigzag chains), Glaive (throws a boomerang blade), Herald (horn: nearby enemies fire faster while
   it lives), Gale (fan: a marked gust lane pushes the ship sideways), Stasis (fan of shots that stop, then re-aim),

@@ -11,7 +11,7 @@ namespace Game.Tests.PlayMode
     /// The Imperial Guard of Sector 8: the Herald's horn, the Gale's gust, the Stasis's frozen volley, the Glaive's
     /// blade, the Aegis's shield, the Relay's links, the Comet's trail, the Ricochet's shots and the Beacon's sweep.
     /// </summary>
-    public class SectorEightTests
+    public partial class SectorEightTests
     {
         PlayerHealth _player;
         EnemySpawner _spawner;

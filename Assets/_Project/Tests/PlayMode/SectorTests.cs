@@ -140,11 +140,11 @@ namespace Game.Tests.PlayMode
             yield return null;
             // Every level built so far, then the developer boss tests, one per boss.
             int levels = _director.Catalog.levels.Length;
-            Assert.AreEqual(39, levels, "seven sectors and the first four levels of Sector 8");
-            Assert.AreEqual(Enumerable.Repeat(true, levels + 7).ToArray(), PickerButtons(levels + 7));
+            Assert.AreEqual(40, levels, "eight sectors of five levels");
+            Assert.AreEqual(Enumerable.Repeat(true, levels + 8).ToArray(), PickerButtons(levels + 8));
             Button[] buttons = GameObject.Find("Levels").GetComponentsInChildren<Button>();
             CollectionAssert.AreEqual(new[] { "BossTest1", "BossTest2", "BossTest3", "BossTest4", "BossTest5", "BossTest6",
-                    "BossTest7" },
+                    "BossTest7", "BossTest8" },
                 buttons.Skip(levels).Select(b => b.name).ToArray());
             Sprite plain = buttons.Last().image.sprite;
             Assert.AreEqual(new[] { "Level1" }, buttons.Where(b => b.image.sprite != plain).Select(b => b.name).ToArray(),

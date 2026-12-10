@@ -363,6 +363,7 @@ namespace Game
         {
             Vector2[] muzzles = attack.muzzles != null && attack.muzzles.Length > 0 ? attack.muzzles : Centre;
             float speed = attack.bulletSpeed * _difficulty.bulletSpeed;
+            Pool<Bullet> shots = attack.bullet != null ? _pools.For(attack.bullet) : _bullets;
             foreach (Vector2 muzzle in muzzles)
             {
                 Vector2 from = origin + muzzle;
@@ -375,21 +376,21 @@ namespace Game
                     case BossAttackKind.Ring:
                     case BossAttackKind.Descend:
                         for (int i = 0; i < attack.count; i++)
-                            Shoot(from, BulletPatterns.Ring(i, attack.count, turn) * speed);
+                            Shoot(shots, from, BulletPatterns.Ring(i, attack.count, turn) * speed);
                         break;
                     case BossAttackKind.Web:
                         if (_webs != null) _webs.Spin(from, aim, attack.count, attack.angle);
                         break;
                     default:
                         for (int i = 0; i < attack.count; i++)
-                            Shoot(from, BulletPatterns.Fan(aim, i, attack.count, attack.angle) * speed);
+                            Shoot(shots, from, BulletPatterns.Fan(aim, i, attack.count, attack.angle) * speed);
                         break;
                 }
             }
         }
 
-        void Shoot(Vector2 from, Vector2 velocity) =>
-            _bullets.Get(from).Launch(velocity, config.bulletDamage, _bullets.ReleaseAction);
+        void Shoot(Pool<Bullet> shots, Vector2 from, Vector2 velocity) =>
+            shots.Get(from).Launch(velocity, config.bulletDamage, shots.ReleaseAction);
 
         static IEnumerator Wait(float seconds)
         {
