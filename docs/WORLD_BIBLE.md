@@ -3,7 +3,9 @@
 All names and designs below are invented for this game. Style: the 1970s Japanese **super-robot** anime the owner's
 father grew up with — horned heroic machines, bold red/blue/white/gold, glowing chest emblems, shouted attack names,
 monstrous robot-beasts sent by an alien empire, a moon fortress, and a lonely hero from a fallen world defending Earth.
-Genre feel only: no character, machine or logo is copied from any existing show.
+Genre feel only: no character, machine or logo is copied from any existing show. Owner's exception (2026-12-10): the
+hero ship is the owner's own PixelLab design, a tribute to the show their father loves, used because this game is a
+private gift for the two of them.
 
 ## The story
 The empire of **Zharuun**, a cold blue-violet star system, conquers worlds to feed its war machine. Years ago it burned
@@ -26,9 +28,10 @@ all the way to the emperor's throne. **Every boss must be defeated to finish the
 | 8 | **Planet Vega** — the throne world of the Zharuun Empire (named by the owner 2026-12-10) | Inside its atmosphere (owner 2026-12-09): violet-gold palace planet, dying blue star | King Vega |
 
 ## The hero machine: SAQRION ("falcon" in Arabic)
-The last guardian machine of Planet Fleed: a horned super-robot built as a flying war-machine.
-- **Look:** white armour, royal-blue panels, red chest plate, gold trim; two tall swept **gold horns**; a stern
-  robot face with yellow eyes on the nose; a glowing **gold star emblem** on the chest; wide falcon-wing shoulders.
+The last guardian machine of Planet Fleed: a horned super-robot riding a round flying saucer.
+- **Look (owner's design, 2026-12-10):** a round red-and-white saucer, a dark armoured head with curved **gold horns**
+  and yellow eyes at the front, a red-tipped fin down the middle, two red disc pods at the sides, twin blue engines.
+  Seen from above in play; banks into its turns. (Until 2026-12-10: the blue-white falcon ship "hero_3".)
 - **Weapons (shouted on screen):** *Falcon Beam* (main shot), *Crescent Cutter* (twin blades that fly out and return),
   *Star Lance* (charged special: a column of lightning from the horns).
 - The player's starting ship. Upgraded with modules; its look grows more ornate at each module level.

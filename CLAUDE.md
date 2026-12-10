@@ -13,7 +13,8 @@ Read `docs/PROGRESS.md` first: it says where we are and what is next. Design: `d
 - One responsibility per script. Pool bullets, enemies and VFX. One frame per screen refresh: 144 FPS on the owner's
   144 Hz 2560x1440 screen (owner requirement). Measure it each milestone (PerfProbe, see PROGRESS).
 - Final art must be fully detailed (owner requirement); simple shapes are placeholders only.
-- Art/audio: original designs only. Never put a franchise, character, studio or artist name in any generation prompt.
+- Art/audio: original designs only (owner's exception: the hero is the owner's own PixelLab design, see WORLD_BIBLE).
+  Never put a franchise, character, studio or artist name in any generation prompt.
   Log every asset in `docs/ASSET_LOG.md`. Placeholders until the owner approves a sample.
 - Secrets only in `.env` (git-ignored) or environment variables. Never print or commit them.
 - Models: Opus for architecture/boss design/stubborn bugs; Sonnet for routine work. Tell the owner when to `/model`.

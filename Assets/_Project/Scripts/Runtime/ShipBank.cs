@@ -19,6 +19,9 @@ namespace Game
         float _lean;
         float _phase;
 
+        /// <summary>How far the ship leans into its turn: -1 full left, 0 level, 1 full right.</summary>
+        public float Lean => _lean;
+
         void OnEnable()
         {
             _last = transform.position;

@@ -270,21 +270,19 @@ namespace Game.EditorTools
             return fleet;
         }
 
-        /// <summary>Saqrion with its outline and flickering cyan engines, as in the levels.</summary>
+        /// <summary>Saqrion with its outline, engine loop and flickering cyan engines, as in the levels.</summary>
         static GameObject Hero(Material additive)
         {
             var hero = new GameObject("Hero");
-            SpriteRenderer body = LevelBuilder.AddSprite(LevelBuilder.Child(hero, "Visual"), Load("Sprites/hero_saqrion.png"),
-                HeroOrder);
-            SpriteRenderer outline = LevelBuilder.AddSprite(LevelBuilder.Child(body.gameObject, "Outline"),
-                Load("Sprites/hero_saqrion_outline.png"), HeroOrder - 2);
-            outline.color = new Color(0.62f, 0.95f, 1f, 0.9f);
+            HeroArt.Frames frames = HeroArt.Load();
+            SpriteRenderer body = LevelBuilder.AddSprite(LevelBuilder.Child(hero, "Visual"), frames.Still, HeroOrder);
+            HeroArt.Animate(hero, body, frames, null, HeroOrder - 2, new Color(0.62f, 0.95f, 1f, 0.9f));
             Sprite engineGlow = Load("VFX/glow_cyan.png");
             var glows = new SpriteRenderer[2];
             for (int i = 0; i < 2; i++)
             {
-                GameObject g = LevelBuilder.Child(body.gameObject, "EngineGlow", new Vector2(i == 0 ? -0.42f : 0.42f, -1.02f));
-                g.transform.localScale = new Vector3(1.3f, 2.2f, 1f);
+                GameObject g = LevelBuilder.Child(body.gameObject, "EngineGlow", new Vector2(i == 0 ? -0.37f : 0.37f, -0.92f));
+                g.transform.localScale = new Vector3(1.1f, 1.6f, 1f);
                 glows[i] = LevelBuilder.AddSprite(g, engineGlow, HeroOrder - 1);
                 glows[i].sharedMaterial = additive;
             }

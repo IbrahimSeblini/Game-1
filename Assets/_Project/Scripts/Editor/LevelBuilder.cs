@@ -66,7 +66,7 @@ namespace Game.EditorTools
                 c.maxSupersample = 3;
             });
 
-            Sprite hero = ProceduralArt.Load($"{Root}/Art/Sprites/hero_saqrion.png");
+            HeroArt.Frames hero = HeroArt.Load();
             Sprite scoutArt = ProceduralArt.Load($"{Root}/Art/Sprites/enemy_scout.png");
             Sprite diverArt = ProceduralArt.Load($"{Root}/Art/Sprites/enemy_diver.png");
             Sprite gunshipArt = ProceduralArt.Load($"{Root}/Art/Sprites/enemy_gunship.png");
@@ -259,7 +259,7 @@ namespace Game.EditorTools
             bank.bossMusic = Sound("Music/boss_loop", 0.35f);
         }
 
-        static void BuildScene(UnityEngine.SceneManagement.Scene scene, DisplayConfig display, Sprite hero,
+        static void BuildScene(UnityEngine.SceneManagement.Scene scene, DisplayConfig display, HeroArt.Frames hero,
             PlayerConfig playerConfig, WeaponConfig weapon, SpawnConfig area, LevelConfig config, LevelCatalog catalog,
             SoundBank sounds, SpriteAnimation smallBlast, SpriteAnimation bigBlast, SpriteAnimation spark,
             PickupConfig pickupConfig, SpecialConfig special, WingmanConfig wingmanConfig, UiArt.Kit kit,
@@ -292,22 +292,25 @@ namespace Game.EditorTools
             // ---- Player
             var player = new GameObject("Player") { layer = PlayerShip };
             player.transform.position = new Vector3(0, -9f, 0);
-            SpriteRenderer body = AddSprite(Child(player, "Visual"), hero, PlayerOrder);
+            SpriteRenderer body = AddSprite(Child(player, "Visual"), hero.Still, PlayerOrder);
             SpriteRenderer shadow = Shadow(player, body);
-            SpriteRenderer heroOutline = Outline(body, PlayerOrder - 2, HeroOutline);
+            // The art shows the bank itself, so the picture is only squeezed a little on top of it.
+            var bank = player.AddComponent<ShipBank>();
+            Set(bank, ("visual", body.transform), ("squash", 0.05f), ("tiltDegrees", 3f));
+            SpriteRenderer heroOutline = HeroArt.Animate(player, body, hero, bank, PlayerOrder - 2, HeroOutline);
 
-            // Engine glows sit on the baked-in flames; they lean and flicker with the ship.
+            // A soft glow over the two engine nozzles; the flames themselves are drawn in the frames.
             Sprite engineGlow = ProceduralArt.Glow("glow_cyan", 24, Hex("#5FE6FF"));
             var glows = new List<SpriteRenderer>();
-            foreach (float x in new[] { -0.42f, 0.42f })
+            foreach (float x in new[] { -0.37f, 0.37f })
             {
-                GameObject g = Child(body.gameObject, "EngineGlow", new Vector2(x, -1.02f));
-                g.transform.localScale = new Vector3(1f, 1.5f, 1f);
+                GameObject g = Child(body.gameObject, "EngineGlow", new Vector2(x, -0.92f));
+                g.transform.localScale = new Vector3(0.8f, 1f, 1f);
                 glows.Add(AddSprite(g, engineGlow, PlayerOrder - 1));
             }
             Set(player.AddComponent<Flicker>(), ("targets", glows.ToArray()));
 
-            GameObject flash = Child(body.gameObject, "MuzzleFlash", new Vector2(0f, 1.25f));
+            GameObject flash = Child(body.gameObject, "MuzzleFlash", new Vector2(0f, 1.15f));
             AddSprite(flash, ProceduralArt.MuzzleFlash(), PlayerOrder + 1);
 
             // Centred on the star emblem.
@@ -331,7 +334,6 @@ namespace Game.EditorTools
             var blinking = new List<SpriteRenderer>(glows) { body, shadow, heroOutline };
             Set(player.AddComponent<DamageBlink>(), ("health", health), ("config", playerConfig),
                 ("renderers", blinking.ToArray()));
-            Set(player.AddComponent<ShipBank>(), ("visual", body.transform));
             ShieldDome(player, health);
             Set(player.AddComponent<DropShadow>(), ("source", body), ("shadow", shadow));
 

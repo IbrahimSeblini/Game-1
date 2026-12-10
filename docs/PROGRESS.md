@@ -676,6 +676,21 @@ Also pending: owner playtest of BOSS TEST 5 and the new upgrades; perf run when 
   2523 left until 2027-01-04, 512 px images, animation tools. Owner: "add animations and details as much as
   possible, this should be polished a lot".
 
+## The owner's hero (2026-12-10) - done, waiting for playtest
+- Owner: replace the hero with their own PixelLab generation (gallery 1796920536055), "add proper animation", same
+  abilities; "we'll add some power" (open: what kind). Owner's decision: their design is used although it resembles a
+  show's machine (private gift; exception noted in CLAUDE.md and WORLD_BIBLE).
+- Their 4 views are side / three-quarter; the game needs top-down, so the same design was redrawn from above (PixelLab,
+  62 generations; 1400 left). Animation: a 9-frame engine loop (flames pulse, eyes flash), and half / full banked
+  loops when turning (left drawn, right mirrored in code). HeroFrames picks the loop from ShipBank's lean (thresholds
+  in Data/HeroAnimation); OutlineFrames keeps the outline on the frame shown. Same in the ending film; the title and
+  hangar pictures play the engine loop (UiFrameLoop). Saqrion's name, hitbox, guns and stats are unchanged.
+- Tests: 63 EditMode, 34 Sector 8, 2 LevelPicker, 5 Title, 5 Hangar, 2 Hero (new) PlayMode pass.
+- Perf (build, 2560x1440): vSync did not engage this time (also in the unchanged ending film, ~1590 FPS), so the 144 Hz
+  lock was not checked. Boss Test 8 + King Vega kill, 3 runs: 0.63-0.68 ms average, p99 1.3-1.7 ms; worst 10.6 and
+  10.9 ms (1 missed each) in two runs, one run with 3 main-thread stalls of 21-58 ms (no GC, no pool growth).
+- Not checked: by hand, gamepad, the older sectors' tests (the player is in every level).
+
 ## Milestone 12e (boss break-up deaths + the ending film) - done, waiting for playtest
 - Owner: every boss "breaks into a lot of components"; a film of his fleet fleeing, the planet exploding, the hero
   flying home to Earth and leaving to rebuild his homeworld; the final boss renamed **King Vega**. Dedication and

@@ -64,9 +64,9 @@ namespace Game.EditorTools
             LevelUiBuilder.GoldLine(ui, purse.transform, null, 40, 30);
             DeveloperGold(ui, area, economy);
 
-            Image ship = TitleBuilder.Picture(area, "Hero", TitleBuilder.Sprites + "hero_saqrion.png",
-                new Vector2(0, 350), 1.2f, Color.white);
+            Image ship = TitleBuilder.Picture(area, "Hero", HeroArt.StillPath, new Vector2(0, 350), 1.2f, Color.white);
             ship.gameObject.AddComponent<UiBob>();
+            HeroArt.AnimateUi(ship);
 
             // ---- Tabs: one per kind of upgrade, the current one in gold.
             var tabs = new Button[upgrades.categories.Length];

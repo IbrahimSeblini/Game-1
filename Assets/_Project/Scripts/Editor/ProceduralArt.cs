@@ -722,7 +722,7 @@ namespace Game.EditorTools
         /// A white edge <paramref name="width"/> pixels wide around a sprite's shape (solid inner half, faint outer
         /// half), on a canvas that much larger on every side so the centre stays put. Tinted by the renderer.
         /// </summary>
-        public static Sprite Outline(Sprite source, int width = 2)
+        public static Sprite Outline(Sprite source, int width = 2, string folder = "Sprites")
         {
             int pad = Mathf.Max(2, width), solid = pad / 2;
             var texture = new Texture2D(2, 2);
@@ -750,7 +750,7 @@ namespace Game.EditorTools
                     else if (nearest <= pad) pixels[y * w + x] = new Color32(255, 255, 255, 90);
                 }
             // Same density as the picture, so the edge sits exactly round it.
-            return Save("Sprites", source.name + "_outline", w, h, pixels, pixelsPerUnit: source.pixelsPerUnit);
+            return Save(folder, source.name + "_outline", w, h, pixels, pixelsPerUnit: source.pixelsPerUnit);
         }
 
         /// <summary>

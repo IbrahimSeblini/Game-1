@@ -58,8 +58,9 @@ namespace Game.EditorTools
             UiFactory.Art(area, "Crest", ui.Kit.Emblem, Middle, new Vector2(0, 470), new Vector2(256, 256));
             ui.Heading(area, "GameName", new Vector2(0, 276), 72, UiFactory.Gold).text = GameName;
 
-            Image ship = Picture(area, "Hero", Sprites + "hero_saqrion.png", new Vector2(0, 92), 2f, Color.white);
+            Image ship = Picture(area, "Hero", HeroArt.StillPath, new Vector2(0, 92), 2f, Color.white);
             ship.gameObject.AddComponent<UiBob>();
+            HeroArt.AnimateUi(ship);
 
             (Button play, TMP_Text hint) = PlayButton(ui, area, new Vector2(0, -98), new Vector2(420, 96));
             Button hangar = ui.Button(area, "Hangar", Middle, new Vector2(0, -192));
