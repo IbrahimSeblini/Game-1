@@ -21,8 +21,14 @@ namespace Game.Tests.EditMode
         static readonly string[] Guard =
         {
             "EnemySpark", "EnemyGlaive", "EnemyHerald", "EnemyGale", "EnemyStasis",
-            "EnemyAegis", "EnemyRelay", "EnemyComet", "EnemyRicochet", "EnemyBeacon"
+            "EnemyAegis", "EnemyRelay", "EnemyComet", "EnemyRicochet", "EnemyBeacon",
+            "EnemyEcho", "EnemyLancelet", "EnemyCrossfire", "EnemyHalo", "EnemyHurler",
+            "EnemyDreadnought", "EnemyCarrier", "EnemySerpent", "EnemyZealot", "EnemySpire",
+            "EnemySwarmer"
         };
+
+        /// <summary>The Guard's fodder: met in numbers from the start, never alone.</summary>
+        static readonly string[] Fodder = { "EnemySpark", "EnemySwarmer" };
 
         static float HitPointsPerMinute(LevelDefinition level) =>
             level.waves.Sum(w => w.count * w.enemy.Config.hitPoints * level.difficulty.health) / (level.Duration / 60f);
@@ -31,7 +37,7 @@ namespace Game.Tests.EditMode
         public void SectorEight_BringsTheGuard_EachAloneFirst_AndFleetsFromSectorsFiveAndSix()
         {
             LevelDefinition[] levels = Catalog().levels, sector = Sector();
-            Assert.GreaterOrEqual(sector.Length, 2, "levels 36 and 37 are built");
+            Assert.GreaterOrEqual(sector.Length, 4, "levels 36 to 39 are built");
             var old = levels.Take(35).SelectMany(l => l.waves).Select(w => w.enemy).ToHashSet();
             var used = sector.SelectMany(l => l.waves).Select(w => w.enemy).Distinct().ToList();
             foreach (string name in Guard) Assert.IsTrue(used.Any(e => e.name == name), name);
@@ -46,14 +52,14 @@ namespace Game.Tests.EditMode
             Assert.IsTrue(back.Any(sectorFive.Contains) && back.Any(sectorSix.Contains), "from both sectors");
             Assert.IsTrue(back.All(e => e.GetComponent<BossBrain>() == null), "no old boss");
 
-            // Each new one is met alone first: nothing else of the Guard but Sparks on screen with it.
+            // Each new one is met alone first: nothing else of the Guard but its fodder on screen with it.
             foreach (LevelDefinition level in sector)
             {
                 var earlier = levels.TakeWhile(l => l != level).SelectMany(l => l.waves).Select(w => w.enemy).ToHashSet();
-                foreach (var first in level.waves.Where(w => !earlier.Contains(w.enemy) && w.enemy.name != "EnemySpark")
+                foreach (var first in level.waves.Where(w => !earlier.Contains(w.enemy) && !Fodder.Contains(w.enemy.name))
                              .GroupBy(w => w.enemy).Select(g => g.OrderBy(w => w.time).First()))
                 {
-                    bool crowded = level.waves.Any(w => w.enemy != first.enemy && w.enemy.name != "EnemySpark" &&
+                    bool crowded = level.waves.Any(w => w.enemy != first.enemy && !Fodder.Contains(w.enemy.name) &&
                                                         Guard.Contains(w.enemy.name) &&
                                                         Mathf.Abs(w.time - first.time) < 4f &&
                                                         // The Relay is met with ships to link.
@@ -109,6 +115,70 @@ namespace Game.Tests.EditMode
         }
 
         [Test]
+        public void SectorEight_LevelsThirtyEightAndNine_EachNewShipHasItsOwnTrick_AndWarnsFirst()
+        {
+            Assert.IsNotNull(Named("EnemyEcho").GetComponent<EchoFollow>());
+            Assert.GreaterOrEqual(Named("EnemyEcho").GetComponent<EchoFollow>().Config.delay, 1f, "a moment behind");
+            Assert.IsNotNull(Named("EnemyLancelet").GetComponent<FriendlyFire>(), "its lance burns its own side");
+            Assert.GreaterOrEqual(Named("EnemyCrossfire").GetComponent<CrossfireBeams>().Config.warnTime, 0.8f);
+            HaloConfig halo = Named("EnemyHalo").GetComponent<HaloRing>().Config;
+            Assert.GreaterOrEqual(halo.holdTime + halo.warnTime, 1.2f, "time to find the gap");
+            Assert.GreaterOrEqual(halo.gap, 2, "a gap wide enough to fly through");
+            Assert.IsNotNull(Named("EnemyHurler").Config.bulletPrefab.GetComponent<AcceleratingShot>());
+            Assert.IsNotNull(Named("EnemySerpent").Config.bulletPrefab.GetComponent<WavyShot>());
+            Assert.Greater(Named("EnemySerpent").Config.burstCount, 3, "a stream");
+            TurretMounts pods = Named("EnemyDreadnought").GetComponent<TurretMounts>();
+            Assert.AreEqual(3, pods.Config.mounts.Length, "three turret pods");
+            Assert.IsNotNull(pods.Config.pod.GetComponent<EnemyShooter>(), "the pods fire");
+            Assert.AreEqual(2, Named("EnemyCarrier").GetComponents<Launcher>().Length, "a deck on each side");
+            Assert.IsTrue(Named("EnemyCarrier").GetComponents<Launcher>().All(l => l.Config.launched.name == "EnemySwarmer"));
+            Assert.IsNotNull(Named("EnemyZealot").GetComponent<DiverMovement>());
+            Assert.Greater(Named("EnemyZealot").GetComponent<ShardBurst>().Config.onlyWithin, 0f, "bursts only when shot close");
+            Assert.AreEqual(ShotPattern.Ring, Named("EnemySpire").Config.pattern);
+            Assert.AreNotEqual(0f, Named("EnemySpire").Config.ringTwist, "its rings turn");
+
+            // What hurts has a body of its own, so that the ship's shots never take it for the enemy.
+            foreach (Transform part in new[]
+                     {
+                         Named("EnemyCrossfire").transform.Find("Cross/Arm0/Ray"),
+                         Named("EnemyLancelet").transform.Find("Beam/Ray")
+                     })
+            {
+                Assert.IsNotNull(part);
+                Assert.AreEqual(LayerMask.NameToLayer("EnemyShot"), part.gameObject.layer, part.name);
+                Assert.IsNotNull(part.GetComponent<Hazard>(), part.name);
+            }
+        }
+
+        [Test]
+        public void SectorEight_LevelThirtyNine_IsFullOfAMeleeSwarm_ThatDiesEasily()
+        {
+            // Owner: "like 25 enemies on screen perma, but they're all melee so it's easy to kill".
+            LevelDefinition level = Sector().Single(l => l.name == "Level39");
+            Enemy swarmer = Named("EnemySwarmer");
+            Assert.IsNull(swarmer.Config.bulletPrefab, "melee: no guns");
+            Assert.IsNotNull(swarmer.GetComponent<RamBurst>(), "it breaks when it rams");
+            Assert.LessOrEqual(swarmer.Config.contactDamage, 1, "a ram costs little");
+            Assert.LessOrEqual(swarmer.Config.hitPoints * level.difficulty.health, 6f, "one or two hits");
+            foreach (string melee in new[] { "EnemyEcho", "EnemyZealot" })
+                Assert.IsNotNull(Named(melee).GetComponent<RamBurst>(), melee);
+
+            // Fed steadily from early on to the end: drones a second over every 10-second stretch.
+            var swarm = level.waves.Where(w => w.enemy == swarmer).ToList();
+            float end = level.waves.Max(w => w.EndTime);
+            SwarmConfig dive = swarmer.GetComponent<SwarmDive>().Config;
+            float onScreen = 26.7f / dive.speed;
+            for (float t = 30f; t < end - 10f; t += 10f)
+            {
+                float start = t;
+                int drones = swarm.Sum(w => Enumerable.Range(0, w.count).Count(i =>
+                    w.time + i * w.interval >= start && w.time + i * w.interval < start + 10f));
+                // Left alone, a drone stays on screen about onScreen seconds: 25 alive needs 25 / onScreen a second.
+                Assert.GreaterOrEqual(drones / 10f * onScreen, 25f, $"{start:F0}-{start + 10f:F0} s");
+            }
+            Assert.GreaterOrEqual(swarmer.GetComponent<SwarmDive>().Config.prewarm, 30, "made up front, not mid-level");
+        }
+        [Test]
         public void SectorEight_TheGuardIsAnimated_AndItsEdgeFollowsTheFrame()
         {
             foreach (string name in Guard.Where(n => n != "EnemyGlaive"))
@@ -119,8 +189,9 @@ namespace Game.Tests.EditMode
                 Assert.IsNotNull(loop, $"{name} is animated");
                 Assert.GreaterOrEqual(loop.Frames.Length, 7, name);
                 Assert.IsNotNull(visual.Find("Outline").GetComponent<OutlineFrames>(), $"{name}'s red edge follows the frame");
-                // Drawn at 128 pixels (PixelLab Tier 2): finer than the 48-a-unit art of earlier sectors.
-                Assert.Greater(loop.Frames[0].pixelsPerUnit, 48f, name);
+                // Drawn at 128 pixels (the cruisers at 256; PixelLab Tier 2): about as fine as the 48-a-unit art of
+                // earlier sectors, or finer.
+                Assert.GreaterOrEqual(loop.Frames[0].pixelsPerUnit, 40f, name);
             }
         }
 
@@ -146,10 +217,10 @@ namespace Game.Tests.EditMode
                          .Where(e => Guard.Contains(e.name)))
             {
                 if (enemy.Config.bulletPrefab != null)
-                    Assert.That(enemy.Config.bulletPrefab.name, Is.EqualTo("ThroneShot").Or.EqualTo("RicochetShot"),
+                    Assert.That(new[] { "ThroneShot", "RicochetShot", "HurlerShell", "SerpentShot" }, Does.Contain(enemy.Config.bulletPrefab.name),
                         enemy.name);
                 foreach (IFiresBullets part in enemy.GetComponents<IFiresBullets>())
-                    Assert.AreEqual("ThroneShot", part.BulletPrefab.name, enemy.name);
+                    Assert.That(new[] { "ThroneShot", "HaloOrb" }, Does.Contain(part.BulletPrefab.name), enemy.name);
             }
         }
 

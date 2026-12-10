@@ -289,7 +289,11 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
   Flail (Sector 6). Zharuun's last fleets gather.
 - Levels: L36 The storm gate (Spark, Glaive, Herald, Gale, Stasis), L37 The palace skies (Aegis, Relay, Comet,
   Ricochet, Beacon), L38 The golden avenues (Echo, Lancelet, Crossfire, Halo, Hurler), L39 The throne approach
-  (Dreadnought, Carrier, Serpent, Zealot, Spire), L40 everything + the Emperor. Returning enemies mixed in from L36.
+  (Dreadnought, Carrier, Serpent, Zealot, Spire), L40 everything + the Emperor. Returning enemies split 5 + 5:
+  L36 Disklet, Raptor, Bolt, Rocketeer; L37 Beamer, Blinker, Grabber, Sawblade; L38-39 Orbiter, Flail.
+- The swarm (owner, L39-40): "like 25 enemies on screen perma but they're all melee so it's easy to kill". Swarmer
+  drones (1 hit, ram for 1, break on contact) pour in from alternating sides, from the Carrier's decks too, about
+  25-30 on screen from 30 s, with a few ranged ships among them.
 - Milestones: 12a design + art samples, 12b L36-37, 12c L38-39, 12d L40 + Emperor, 12e ending.
 
 ## Audio

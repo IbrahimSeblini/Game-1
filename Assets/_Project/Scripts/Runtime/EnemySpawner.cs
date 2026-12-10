@@ -53,6 +53,7 @@ namespace Game
         /// <summary>Creates instances up front so that none are created mid-fight.</summary>
         public void Prewarm(Enemy prefab, int count)
         {
+            if (prefab.TryGetComponent(out SwarmDive swarm)) count = Mathf.Max(count, swarm.Config.prewarm);
             pools.For(prefab).Prewarm(count);
             if (prefab.Config.bulletPrefab != null)
                 pools.For(prefab.Config.bulletPrefab).Prewarm(config.bulletPrewarm);

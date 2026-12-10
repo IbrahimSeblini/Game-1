@@ -25,6 +25,8 @@ namespace Game
         void Burst()
         {
             if (_shards == null) return;
+            if (config.onlyWithin > 0f && (_context.Target == null || !_context.Target.gameObject.activeSelf ||
+                Vector2.Distance(_context.Target.position, transform.position) > config.onlyWithin)) return;
             float speed = config.shardSpeed * _context.Difficulty.bulletSpeed, turn = Random.Range(0f, 360f);
             for (int i = 0; i < config.shards; i++)
                 _shards.Get(transform.position).Launch(BulletPatterns.Ring(i, config.shards, turn) * speed,

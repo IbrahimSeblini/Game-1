@@ -22,11 +22,32 @@ namespace Game.EditorTools
         {
             public Enemy Spark, Glaive, Herald, Gale, Stasis;
             public Enemy Aegis, Relay, Comet, Ricochet, Beacon;
+            public Enemy Echo, Lancelet, Crossfire, Halo, Hurler;
+            public Enemy Dreadnought, Carrier, Serpent, Zealot, Spire;
+            /// <summary>The melee swarm drone of levels 39 and 40 (owner: a swarm that overwhelms, but dies easily).</summary>
+            public Enemy Swarmer;
             public Bullet Bullet;
             public SectorFive.Cast Five;
             public SectorSix.Cast Six;
 
-            public static Cast Build(Bullet shot, SectorFive.Cast five, SectorSix.Cast six) => new()
+            public static Cast Build(Bullet shot, SectorFive.Cast five, SectorSix.Cast six)
+            {
+                Cast cast = Earlier(shot, five, six);
+                cast.Echo = EchoPrefab();
+                cast.Lancelet = LanceletPrefab();
+                cast.Crossfire = CrossfirePrefab();
+                cast.Halo = HaloPrefab();
+                cast.Hurler = HurlerPrefab();
+                cast.Swarmer = SwarmerPrefab();
+                cast.Dreadnought = DreadnoughtPrefab(shot);
+                cast.Carrier = CarrierPrefab(cast.Swarmer);
+                cast.Serpent = SerpentPrefab();
+                cast.Zealot = ZealotPrefab(shot);
+                cast.Spire = SpirePrefab(shot);
+                return cast;
+            }
+
+            static Cast Earlier(Bullet shot, SectorFive.Cast five, SectorSix.Cast six) => new()
             {
                 Bullet = shot,
                 Five = five,

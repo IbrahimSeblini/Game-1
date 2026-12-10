@@ -123,7 +123,7 @@ namespace Game.EditorTools
         /// The Beacon's beam: a lime ray along x from its pivot (the lamp, at the left end), white in the middle,
         /// widening a little and fading towards its far end; the frames shimmer.
         /// </summary>
-        public static Sprite[] BeaconRay(float length, float halfWidth, int frameCount)
+        public static Sprite[] BeaconRay(float length, float halfWidth, int frameCount, string name = "beacon_ray")
         {
             int w = Mathf.RoundToInt(length * PixelsPerUnit), h = Mathf.Max(8, Mathf.RoundToInt(halfWidth * 2.6f * PixelsPerUnit));
             var frames = new Sprite[frameCount];
@@ -141,17 +141,17 @@ namespace Game.EditorTools
                         c.a = (d < 0.65f ? 1f : 0.6f) * shimmer * Mathf.Lerp(1f, 0.55f, along);
                         pixels[y * w + x] = c;
                     }
-                frames[f] = Save("VFX", $"beacon_ray_{f:00}", w, h, pixels, true, new Vector2(0f, 0.5f));
+                frames[f] = Save("VFX", $"{name}_{f:00}", w, h, pixels, true, new Vector2(0f, 0.5f));
             }
             return frames;
         }
 
         /// <summary>The circle a Beacon's beam will sweep: a dashed orange rim like every other warning, a faint fill.</summary>
-        public static Sprite BeaconReach(float radius)
+        public static Sprite BeaconReach(float radius, string name = "warning_beacon_reach")
         {
             int size = Mathf.RoundToInt(radius * 2f * PixelsPerUnit);
             Color edge = Hex("#FF7A1E");
-            return Paint("warning_beacon_reach", size, size, (x, y) =>
+            return Paint(name, size, size, (x, y) =>
             {
                 float r = Mathf.Sqrt(x * x + y * y), outer = size / 2f;
                 if (r > outer) return Color.clear;
@@ -323,5 +323,42 @@ namespace Game.EditorTools
                 return c;
             }, "VFX");
         }
+
+        /// <summary>
+        /// A Halo's orb: bigger than a shot, a white-hot core in a lime ball with a dark rim and a soft lime corona, so a
+        /// hanging ring of them reads at a glance.
+        /// </summary>
+        public static Sprite HaloOrb() => Paint("bullet_halo_orb", 26, 26, (x, y) =>
+        {
+            float r = Mathf.Sqrt(x * x + y * y);
+            if (r > 12.6f) return Color.clear;
+            if (r > 9.6f)
+            {
+                Color corona = Hex("#B6FF3A");
+                corona.a = Mathf.Lerp(0.45f, 0.05f, (r - 9.6f) / 3f);
+                return corona;
+            }
+            if (r > 8.4f) return Hex("#102600");
+            if (r > 6f) return Hex("#B6FF3A");
+            if (r > 3.6f) return Hex("#E8FFB8");
+            return Color.white;
+        });
+
+        /// <summary>
+        /// A Hurler's shell: a heavy bronze slug with a lime-hot nose and a dark outline, pointing down its flight
+        /// (pictures point up: Bullet.Steer turns them).
+        /// </summary>
+        public static Sprite HurlerShell() => Paint("bullet_hurler_shell", 14, 24, (x, y) =>
+        {
+            // x, y from the middle; the nose is at +y.
+            float nx = x / 6.4f, ny = (y + 2f) / 9.6f;
+            float body = nx * nx + (ny > 0f ? ny * ny * ny * ny : ny * ny);
+            if (y > 9f || body > 1f) return Color.clear;
+            if (body > 0.7f) return Hex("#1A1206");
+            if (y > 3f) return y > 6f ? Color.white : Hex("#D8FF6A");
+            if (y < -9f) return Hex("#B6FF3A");
+            bool band = y > -3.5f && y < -1.5f;
+            return band ? Hex("#6A4A1E") : x < -1.5f ? Hex("#E8C77A") : Hex("#B8904A");
+        });
     }
 }

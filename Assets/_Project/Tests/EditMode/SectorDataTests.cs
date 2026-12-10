@@ -22,8 +22,8 @@ namespace Game.Tests.EditMode
         public void Catalog_HasEveryLevelBuiltSoFar_EachSectorEndingWithItsBoss()
         {
             LevelCatalog catalog = Catalog();
-            // Seven sectors of five.
-            Assert.AreEqual(35, catalog.Count);
+            // Seven sectors of five, and Sector 8 as far as it is built.
+            Assert.AreEqual(39, catalog.Count);
             Assert.IsTrue(catalog.levels.All(l => l != null));
             string[] bosses = { "CAPTAIN GRAX", "SKARVO", "RUVANE", "QUEEN MIRETH", "ADMIRAL BLAKI", "AL-SAHN GODA GODA",
                 "ADMIRAL MINOS" };

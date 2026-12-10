@@ -132,5 +132,30 @@ namespace Game.EditorTools
                 s.Fleet(s.Warship, -3f, 230f, 1.9f, 1.6f),
                 s.Fleet(s.Carrier, 3.2f, 280f, 1.85f, 1.6f)
             });
+
+        /// <summary>The golden avenues: lower still, the ground rushing by, the fleet in close formation.</summary>
+        static void Level38Scenery(LevelDefinition level, Skies s) =>
+            s.Apply(level, 0.7f, 2.3f, 1.7f, 5, 3, new[]
+            {
+                s.Fleet(s.Warship, -3.4f, 15f, 2.1f, 1.6f),
+                s.Fleet(s.Warship, 3.2f, 50f, 2.1f, 1.5f),
+                s.Fleet(s.Carrier, -3f, 105f, 2.05f, 1.7f),
+                s.Fleet(s.Warship, 3.4f, 160f, 2.1f, 1.6f),
+                s.Fleet(s.Carrier, 3f, 215f, 2.05f, 1.6f),
+                s.Fleet(s.Warship, -3.2f, 265f, 2.1f, 1.7f)
+            });
+
+        /// <summary>The throne approach: skimming the city, the whole home fleet gathered under the storm.</summary>
+        static void Level39Scenery(LevelDefinition level, Skies s) =>
+            s.Apply(level, -0.4f, 2.4f, 1.9f, 5, 4, new[]
+            {
+                s.Fleet(s.Carrier, 3.2f, 10f, 2.3f, 1.7f),
+                s.Fleet(s.Warship, -3.4f, 45f, 2.35f, 1.6f),
+                s.Fleet(s.Warship, 3.4f, 90f, 2.35f, 1.5f),
+                s.Fleet(s.Carrier, -3f, 140f, 2.3f, 1.7f),
+                s.Fleet(s.Warship, 3f, 185f, 2.35f, 1.6f),
+                s.Fleet(s.Carrier, -3.2f, 235f, 2.3f, 1.6f),
+                s.Fleet(s.Warship, 3.4f, 280f, 2.35f, 1.7f)
+            });
     }
 }

@@ -676,6 +676,33 @@ Also pending: owner playtest of BOSS TEST 5 and the new upgrades; perf run when 
   2523 left until 2027-01-04, 512 px images, animation tools. Owner: "add animations and details as much as
   possible, this should be polished a lot".
 
+## Milestone 12c (Sector 8 levels 38-39, the swarm) - done, waiting for playtest
+- Owner: "give level 39 and 40 an insane amount of melee enemies ... like 25 enemies on screen perma but they're all
+  melee so it's easy to kill with some ranged enemies". New fodder drone Swarmer (1 hit, rams for 1 and breaks;
+  dives with a limited turn, never climbs back): a stream from alternating sides every 1.2 s from 16 s, 5 -> 12 a
+  sweep over a minute, plus Carrier deck launches. Measured on screen from 30 s: ~30 average (27 Swarmers), peak 42.
+  Owner: the old sky copy (throne_sky) deleted; returning enemies split 5 + 5 (L36-37 four each, L38-39 two).
+- L38 The golden avenues: Echo, Lancelet, Crossfire, Halo, Hurler (alone first); Orbiters, Flails back. L39 The
+  throne approach: the swarm, Zealot, Dreadnought, Serpent, Carrier, Spire. Risers: Lancelet, Crossfire (from L38),
+  Spire, Carrier, Serpent (from L39); a riser type now rises in every later level too.
+- Dreadnought and Carrier redrawn at 256 px (160 looked chunky), 40 px per unit; pods and sockets cut from the hull.
+- Sector 8 pay raised (L36 x5.3 / 13800 .. L39 x5.6 / 14700): L36-37 paid less than L35 (12b's run missed it).
+- Runtime (new): SwarmDive, RamBurst, EchoFollow, CrossfireBeams, HaloRing, AcceleratingShot, WavyShot,
+  TurretMounts, FriendlyFire, AimTurret (+ configs). Editor: SectorEightAvenues, SectorEightApproach.
+- Shared code changed: ShardBurst/Config (onlyWithin, 0 = as before), EnemySpawner (Swarmer prewarm),
+  ProceduralArtSectorEight (optional names), SectorDataTests and SectorTests level count 39. Older sectors' PlayMode
+  tests not rerun (owner rule); all 60 EditMode tests pass (they cover every sector's data).
+- Tests: 60 EditMode, 20 Sector 8 PlayMode (10 new), 2 LevelPicker pass. Bot BeatsSector8: all 8 runs won, health
+  3-8/8, power 5.8-6.4; pressure L36 9.8, L37 10.8, L38 16.4, L39 24.7 (L38 first ran too easy, 8.6 and 8/8 health:
+  Hurler pairs and Halos added each round; then once too hard, a death: trimmed).
+- Perf (build, 2560x1440, -perfarsenal, vSync not engaged): L39 from the start 150 s 0.77 ms average, p99 1.58 ms,
+  peak 62 alive, 2 pool objects made; L38 from 200 s 0.87 ms. Random 20-70 ms main-thread stalls in later runs also
+  hit the L37 control (4-7 enemies alive) with Unity, a game and Chrome running: machine load, not the levels. 144 Hz
+  pacing to re-measure on a quiet PC.
+- Not checked: by hand, gamepad, Sector 6 moon test (owner: not now).
+- PixelLab: 50 generations in 12c; 1726 left until 2027-01-04.
+- Open question: keep or drop the Emperor's horned-king final phase (12d).
+
 ## Milestone 12b (Sector 8 levels 36-37, the Guard at 128 px, animated) - done, waiting for playtest
 - Owner picks: alternates "pick whatever" -> Herald 3b, Aegis 6b, Echo 11b, Dreadnought 16b, Carrier 17b.
 - Art: all 20 Guard ships redrawn at 128 px (160 for Dreadnought, Carrier) and given 8-frame idle loops; the
