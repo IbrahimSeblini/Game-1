@@ -1,4 +1,4 @@
-﻿# Progress
+# Progress
 
 ## Status: Milestone 0 (setup) Ã¢â‚¬â€ DONE
 Done (2026-12-04):
@@ -682,7 +682,7 @@ Also pending: owner playtest of BOSS TEST 5 and the new upgrades; perf run when 
 - Art: every hero frame redrawn with the tail at 160 px (was 128); pivot (0.5, 0.5625) keeps hitbox, guns and engine
   glows on the hull. PixelLab 82 generations, 1318 left until 2027-01-04.
 - Crescent Cutters (CrescentCutters, Data/HeroCrescent): a crescent from each disc every 0.8 s, 3 damage, slight
-  outward angle. Tail seekers (TailGuns + SeekerMissile, Data/HeroTailGuns): a missile from each pod every 1.2 s,
+  outward angle. Tail seekers (TailGuns + SeekerMissile, Data/HeroTailGuns): a missile from each wing tip every 1.2 s,
   2 damage, turns 240 deg/s toward the nearest enemy ahead. Both follow the main gun's damage / rate upgrades and stop
   while jammed. Disc Laser (DiscLaser, Data/HeroDiscLaser): E / Shift / middle mouse / gamepad X or LT / the LASER
   button above LANCE; twin beams for 3 s (1.5 damage every 0.1 s, hits everything in them), then 12 s cooldown shown
@@ -697,6 +697,11 @@ Also pending: owner playtest of BOSS TEST 5 and the new upgrades; perf run when 
   1.49 ms the same evening (0.62 ms last time), so the PC itself was slower; the new weapons did not double the cost.
 - Not checked: by hand, gamepad, 144 Hz pacing with vSync, balance (the extras add a lot of damage: the owner's rule says buff enemies if needed),
   older sectors' tests (the player is in every level; owner: no need).
+- Follow-up (owner: "remove the two propellers ... I don't like them"): the silver pods at the tail wing's ends
+  inpainted away in every frame (one inpaint for frame 0 and one for frames 1+ of each pose, the same patch pasted
+  into the loop frames; 60 generations, 1258 left); the wing now ends in pointed tips. The missiles leave from the tips
+  (TailGunConfig.tipOffset, was podOffset). 63 EditMode + 6 Hero tests pass; close-ups checked in all 5 poses.
+  Not rerun: build, perf (art-only change).
 
 ## The owner's hero (2026-12-10) - done, waiting for playtest
 - Owner: replace the hero with their own PixelLab generation (gallery 1796920536055), "add proper animation", same

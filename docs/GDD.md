@@ -30,7 +30,7 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
 - **Star Lance**: kills fill a meter; when full, Space / right mouse / gamepad A or RT / on-screen button fires a
   lightning column (hurts enemies in it, clears enemy bullets, ship can't be hurt for 1.6 s).
 - **Hero extras (owner, 2026-12-10), always on:** Crescent Cutters (a crescent from each side disc, 0.8 s), tail
-  seeker missiles (one from each tail pod, 1.2 s, home on the nearest enemy ahead), and the **Disc Laser** special:
+  seeker missiles (one from each tail wing tip, 1.2 s, home on the nearest enemy ahead), and the **Disc Laser** special:
   E / Shift / middle mouse / gamepad X or LT / on-screen button; twin beams from the discs for 3 s, then a 12 s
   cooldown. Numbers in Data/HeroCrescent, HeroTailGuns, HeroDiscLaser; they scale with the main gun's
   damage and fire-rate upgrades (the laser with damage only); jammed guns also stop crescents and missiles.

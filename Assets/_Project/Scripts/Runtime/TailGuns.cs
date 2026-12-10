@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Game
 {
     /// <summary>
-    /// The tail pods: a seeker missile from each pod's black opening, aimed at the nearest enemy on screen. The main
+    /// The tail wing: a seeker missile from each wing tip, aimed at the nearest enemy on screen. The main
     /// gun's damage and fire-rate upgrades apply, and a Jammer's field stops them too.
     /// </summary>
     public class TailGuns : MonoBehaviour
@@ -42,7 +42,7 @@ namespace Game
 
         void Fire(float side)
         {
-            Vector3 from = transform.position + new Vector3(config.podOffset.x * side, config.podOffset.y, 0f);
+            Vector3 from = transform.position + new Vector3(config.tipOffset.x * side, config.tipOffset.y, 0f);
             Vector2 velocity = WeaponConfig.Direction(config.launchAngle * side) * config.speed;
             Bullet missile = _pool.Get(from);
             missile.Launch(velocity, config.damage * weapon.DamageScale, _pool.ReleaseAction);

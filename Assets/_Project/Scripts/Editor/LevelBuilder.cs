@@ -356,7 +356,7 @@ namespace Game.EditorTools
             var meter = player.AddComponent<SpecialMeter>();
             Set(meter, ("spawner", spawner));
             StarLance lance = StarLanceColumn(player, special, meter, health, shake);
-            // The owner's extra power: crescents and a laser from the side discs, missiles from the tail pods.
+            // The owner's extra power: crescents and a laser from the side discs, missiles from the tail wing tips.
             HeroWeapons.Kit heroWeapons = HeroWeapons.Add(player, pools, gun, health, spawner, shake);
 
             Sprite wingmanArt = ProceduralArt.Load($"{Root}/Art/Sprites/wingman.png");

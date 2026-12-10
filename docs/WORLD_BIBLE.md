@@ -31,11 +31,11 @@ all the way to the emperor's throne. **Every boss must be defeated to finish the
 The last guardian machine of Planet Fleed: a horned super-robot riding a round flying saucer.
 - **Look (owner's design, 2026-12-10):** a round red-and-white saucer, a dark armoured head with curved **gold horns**
   and yellow eyes at the front, a red-tipped fin down the middle, two red disc pods at the sides, twin blue engines,
-  and an airplane-like tail wing with two propeller pods (owner 2026-12-10).
+  and an airplane-like swept tail wing with pointed tips (owner 2026-12-10; its propeller pods removed at their request).
   Seen from above in play; banks into its turns. (Until 2026-12-10: the blue-white falcon ship "hero_3".)
 - **Weapons (shouted on screen):** *Falcon Beam* (main shot), *Crescent Cutter* (energy crescents from the two
   discs), *Disc Laser* (special with a cooldown: twin beams from the discs), tail seeker missiles (from the two tail
-  pods), *Star Lance* (charged special: a column of lightning from the horns).
+  wing tips), *Star Lance* (charged special: a column of lightning from the horns).
 - The player's starting ship. Upgraded with modules; its look grows more ornate at each module level.
 
 ## The allies and their machines (unlockable ships, named after their pilots)

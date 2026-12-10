@@ -4,7 +4,7 @@ namespace Game.EditorTools
 {
     /// <summary>
     /// The hero's extra weapons (owner, 2026-12-10): Crescent Cutters from the side discs, the Disc Laser special
-    /// (beams from the discs, with a cooldown) and seeker missiles from the tail pods' black openings.
+    /// (beams from the discs, with a cooldown) and seeker missiles from the tail wing's tips.
     /// Balance values are written only when their Data asset is first made.
     /// </summary>
     internal static class HeroWeapons
@@ -80,7 +80,7 @@ namespace Game.EditorTools
         static TailGunConfig Tail() => LevelBuilder.Data<TailGunConfig>("HeroTailGuns", c =>
         {
             c.prewarm = 16; c.interval = 1.2f; c.damage = 2f; c.speed = 11f; c.turnRate = 240f;
-            c.podOffset = new Vector2(0.81f, -1.31f); c.launchAngle = 35f; c.minAhead = -1f;
+            c.tipOffset = new Vector2(0.88f, -1.2f); c.launchAngle = 35f; c.minAhead = -1f;
             c.chaseArea = new Vector2(7.5f, 13.3f);
         });
 
