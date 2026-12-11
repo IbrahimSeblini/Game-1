@@ -88,7 +88,7 @@ namespace Game
         void OnCollected(PickupKind kind, bool used)
         {
             if (!used) Show("STAR CHARGE +", lanceColor);
-            else if (kind == PickupKind.Wingmen) Show("WINGMEN!", wingmenColor);
+            else if (kind == PickupKind.Wingmen) Show(wingmen.Callout, wingmenColor);
             else Show("POWER UP!", powerColor);
         }
 

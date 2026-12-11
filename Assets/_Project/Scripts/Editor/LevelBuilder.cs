@@ -31,7 +31,7 @@ namespace Game.EditorTools
             EnemyOrder = 10, PlayerOrder = 20, EffectOrder = 30, EnemyShotOrder = 40;
 
         // Ship outlines: friend and foe read at a glance on any background.
-        static readonly Color HeroOutline = new(0.62f, 0.95f, 1f, 0.9f);
+        internal static readonly Color HeroOutline = new(0.62f, 0.95f, 1f, 0.9f);
         internal static readonly Color EnemyOutline = new(1f, 0.36f, 0.22f, 0.85f);
 
         // Scenery is kept darker than the ships.
@@ -371,21 +371,12 @@ namespace Game.EditorTools
                 upgrades = upgrades
             }, fleet);
 
-            Sprite wingmanArt = ProceduralArt.Load($"{Root}/Art/Sprites/wingman.png");
-            var craft = new Wingman[wingmanConfig.offsets.Length];
-            for (int i = 0; i < craft.Length; i++)
+            // The wingman squads (owner, 2026-12-11): every one built in; the hangar's choice flies.
+            Wingmen wingmen = SquadKits.Add(SquadKits.Build(), new SquadKits.Level
             {
-                var w = new GameObject($"Wingman{i + 1}");
-                SpriteRenderer wingBody = AddSprite(Child(w, "Visual"), wingmanArt, PlayerOrder - 3);
-                Outline(wingBody, PlayerOrder - 4, HeroOutline);
-                SpriteRenderer wingShadow = Shadow(w, wingBody);
-                Set(w.AddComponent<DropShadow>(), ("source", wingBody), ("shadow", wingShadow));
-                craft[i] = w.AddComponent<Wingman>();
-                Set(craft[i], ("config", wingmanConfig), ("pools", pools));
-                w.SetActive(false);
-            }
-            var wingmen = player.AddComponent<Wingmen>();
-            Set(wingmen, ("config", wingmanConfig), ("health", health), ("craft", craft));
+                player = player, pools = pools, health = health, spawner = spawner, explosion = smallBlast,
+                escortConfig = wingmanConfig
+            });
 
             var collector = player.AddComponent<PickupCollector>();
             Set(player.AddComponent<StartingLoadout>(), ("director", director), ("power", power), ("wingmen", wingmen));
@@ -631,7 +622,7 @@ namespace Game.EditorTools
             return outline;
         }
 
-        static SpriteRenderer Shadow(GameObject owner, SpriteRenderer source)
+        internal static SpriteRenderer Shadow(GameObject owner, SpriteRenderer source)
         {
             SpriteRenderer shadow = AddSprite(Child(owner, "Shadow"), source.sprite, ShadowOrder);
             shadow.color = ShadowColor;

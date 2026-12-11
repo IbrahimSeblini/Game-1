@@ -19,6 +19,10 @@ namespace Game
         public List<string> planes = new();
         /// <summary>Id of the plane flown; empty = the hero's.</summary>
         public string plane = "";
+        /// <summary>Ids of the wingman squads bought (the escort is always owned).</summary>
+        public List<string> squads = new();
+        /// <summary>Id of the squad the Wingmen item calls in; empty = the escort.</summary>
+        public string squad = "";
     }
 
     [Serializable]

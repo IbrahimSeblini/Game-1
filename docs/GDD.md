@@ -38,11 +38,14 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
   cooldown (owner, 2026-12-11; ready at the start of each level). Numbers in Data/HeroCrescent, HeroTailGuns, HeroDiscLaser; they scale with the main gun's
   damage and fire-rate upgrades (the laser with damage only); jammed guns also stop crescents and missiles.
 - **Wingmen**: rare item; two small craft fly beside the ship and fire; they leave when the ship is hit.
-  Squads (owner 2026-12-11, to build): bought with gold in the hangar's Wingmen tab, one chosen; the item calls in
-  the chosen squad and the Wingmen upgrades work for all. Escorts (the standard pair, free); Gunships (pick 21:
-  slow heavy shells that burst on impact); Shield drones (pick 5: no guns, each guards its side with an arc that
-  blocks shots, breaks after a few hits, recharges); Bombers (pick 11: dive into the toughest enemy near and
-  explode; a new one flies back in after a few seconds).
+  Squads (owner 2026-12-11): bought with gold in the hangar's Wingmen tab (a panel with < > in place of the tab's
+  title), one chosen; the item calls in the chosen squad, each with its own callout, and the Wingmen upgrades work
+  for all (Wingman guns: harder hits / more shots held; Rapid wingmen: faster fire / shields and bombers back
+  sooner). Escort pair (free: 5 shots/s each, damage 1). Gunships (8000 gold; pick 21: a shell every 1.7 s, 6 to
+  the enemy struck + 4 to all within 1.5, about the escort's damage on one enemy, more in a crowd). Shield drones
+  (10000; pick 5: no guns, close beside the ship; each arc catches 6 enemy shots, fading as it weakens, then breaks
+  for 8 s). Bombers (12000; pick 11: dive at the enemy with the most health within 12, 24 to all within 1.8; a new
+  one flies in 6 s later, ready 1 s after; the pair 1.5 s apart). Numbers in Data/Wingmen.
 - An item that can't be used (top power, wingmen already there) gives Star Lance charge instead.
 - **Balance rule (owner):** chaos is the fun. Power-ups may be overpowered; never weaken them. If the player is too
   strong, buff the enemies instead: more of them, more HP.

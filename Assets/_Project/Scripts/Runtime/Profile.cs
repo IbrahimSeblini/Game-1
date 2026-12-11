@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Game
@@ -98,6 +99,30 @@ namespace Game
         {
             if (!OwnsPlane(plane)) return false;
             Data.plane = plane.id;
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>Id of the wingman squad chosen; empty for the escort.</summary>
+        public static string SelectedSquad => Data.squad ?? "";
+
+        public static bool OwnsSquad(SquadDefinition squad) =>
+            squad.IsFree || (Data.squads ??= new List<string>()).Contains(squad.id);
+
+        /// <summary>Pays for a wingman squad. False when it is owned already or the gold is short.</summary>
+        public static bool BuySquad(SquadDefinition squad)
+        {
+            if (OwnsSquad(squad) || !Spend(squad.price)) return false;
+            Data.squads.Add(squad.id);
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>The Wingmen item calls in this squad from now on. False when it is not owned.</summary>
+        public static bool SelectSquad(SquadDefinition squad)
+        {
+            if (!OwnsSquad(squad)) return false;
+            Data.squad = squad.id;
             Changed?.Invoke();
             return true;
         }

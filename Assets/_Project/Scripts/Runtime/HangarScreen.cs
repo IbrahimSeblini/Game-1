@@ -23,6 +23,8 @@ namespace Game
         [SerializeField] TMP_Text categoryTitle;
         [SerializeField] TMP_Text categoryTagline;
         [SerializeField] UpgradeCard[] cards;
+        [Tooltip("Shown on the Wingmen tab in place of its title and tagline.")]
+        [SerializeField] SquadPanel squadPanel;
         [SerializeField] Button playButton;
         [SerializeField] TMP_Text playHint;
         [SerializeField] Button menuButton;
@@ -40,6 +42,7 @@ namespace Game
         public IReadOnlyList<UpgradeCatalog.Category> Tabs => _tabs;
         public Button NextShipButton => nextShip;
         public UpgradeCatalog Catalog => catalog;
+        public SquadPanel Squads => squadPanel;
 
         /// <summary>The level Play starts, from 0.</summary>
         public int ContinueIndex => LevelProgress.ContinueIndex(levels);
@@ -114,6 +117,10 @@ namespace Game
             for (int i = 0; i < tabs.Length; i++) tabs[i].image.sprite = i == Tab ? currentTabSprite : tabSprite;
             categoryTitle.text = category.title.ToUpperInvariant();
             categoryTagline.text = category.tagline;
+            bool squads = category.category == UpgradeCategory.Wingmen && squadPanel != null;
+            categoryTitle.gameObject.SetActive(!squads);
+            categoryTagline.gameObject.SetActive(!squads);
+            if (squadPanel != null) squadPanel.gameObject.SetActive(squads);
 
             string ship = Profile.FlownShip;
             int shown = 0;

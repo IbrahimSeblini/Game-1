@@ -668,6 +668,22 @@ Owner agreed; the concept files were deleted (2026-12-05).
 
 Also pending: owner playtest of BOSS TEST 5 and the new upgrades; perf run when the PC is free.
 
+## Wingman squads (2026-12-11) - done, waiting for playtest
+- Owner: 3 more wingman pairs with their own attacks (picks gunship 21, shield drone 5, bomber 11). Bought with gold
+  and chosen in the hangar's Wingmen tab (SquadPanel, in place of the tab's title); the item, Escort and Recall
+  beacon call in the chosen squad. Numbers in Data/Wingmen; GDD "Arsenal" Wingmen.
+- New: WingmanCraft (base of every craft; Wingman is now the escort), GunshipWingman + HeavyShell + AreaBlast,
+  ShieldWingman (arc split from the picture: SquadKits.ShieldArt), BomberWingman (EnemyPicks.Toughest),
+  SquadDefinition/SquadCatalog, Profile squads (old saves fly the escort). Editor: SquadKits builds data and craft.
+- Bot (larva2000, one seed, all won; health left, boss s for L5/L20/L30/L40): escort 5/5 7/7 8/8 6/8 (40/54/72/65);
+  gunships 5/5 7/7 6/8 6/8 (35/51/80/75); shields 5/5 7/7 7/8 8/8 (49/63/84/77); bombers 5/5 7/7 7/8 5/8
+  (45/55/87/68). No squad makes a level easy; shields trade boss speed for health.
+- Tests: EditMode 76 (4 new squad data), Squad 6 new (item calls the chosen squad; gunship burst; shield catches,
+  breaks, comes back; bomber dives at the toughest, explodes, returns; upgrades apply; hangar buys and chooses),
+  Arsenal 13, Upgrade 15, Hangar 6, Fleet 17, FleetBeatability squad runs 3 new + larva2000 pass.
+- Not checked: by hand, gamepad on the squad panel, perf with squads, older sectors' tests (shared code: Wingmen,
+  LevelBuilder; the escort behaves as before).
+
 ## Shared upgrades tuned per ship (2026-12-11) - done, waiting for playtest; wingman squads next
 - Owner: shared upgrades must fit each ship (the Comet little hull, more speed / damage...), levels stay challenging.
   UpgradeCatalog.Upgrade.variants: a ship's own values and prices for a shared upgrade (UpgradeData.ShipTuning;

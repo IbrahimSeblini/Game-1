@@ -90,6 +90,8 @@ namespace Game.EditorTools
             TMP_Text categoryTitle = ui.Heading(area, "Category", new Vector2(0, 138), 30, UiFactory.Gold);
             TMP_Text categoryTagline = ui.Body(area, "Tagline", new Vector2(0, 102), 18, UiFactory.Dim);
 
+            SquadPanel squads = Squads(ui, area, SquadKits.Build().catalog);
+
             var cards = new UpgradeCard[CardCount];
             for (int i = 0; i < CardCount; i++) cards[i] = Card(ui, area, i, new Vector2(0, FirstCardY - i * CardStep));
 
@@ -102,7 +104,7 @@ namespace Game.EditorTools
                 ("categoryTitle", categoryTitle), ("categoryTagline", categoryTagline), ("cards", cards),
                 ("playButton", play), ("playHint", hint), ("menuButton", menu), ("planes", planes),
                 ("shipPicture", ship.GetComponent<UiFrameLoop>()), ("shipName", shipName), ("previousShip", previousShip),
-                ("nextShip", nextShip));
+                ("nextShip", nextShip), ("squadPanel", squads));
 
             EditorSceneManager.SaveScene(scene, ScenePath);
         }
@@ -136,6 +138,43 @@ namespace Game.EditorTools
                 ("nextColor", UiFactory.Gold), ("complete", UiFactory.Gold), ("affordable", UiFactory.Ink),
                 ("tooDear", UiFactory.Dim), ("effectFit", 40));
             return upgradeCard;
+        }
+
+        /// <summary>
+        /// The Wingmen tab's header, in place of its title: one squad (picture, name, what it does) with arrows to the
+        /// others, and the button that buys it or chooses it.
+        /// </summary>
+        static SquadPanel Squads(UiFactory ui, RectTransform parent, SquadCatalog catalog)
+        {
+            Image plate = UiFactory.Sliced(parent, "Squads", ui.Kit.Card, Middle, new Vector2(0, 122),
+                new Vector2(CardSize.x, 92));
+            var panel = (RectTransform)plate.transform;
+            Button previous = ui.Button(panel, "<", Middle, new Vector2(-296, 0), new Vector2(52, 72), 32);
+            Button next = ui.Button(panel, ">", Middle, new Vector2(296, 0), new Vector2(52, 72), 32);
+            Image picture = UiFactory.Art(panel, "Picture", catalog.Default.picture, Middle, new Vector2(-228, 0),
+                new Vector2(64, 64));
+            picture.preserveAspect = true;
+            TMP_Text title = Left(ui.Heading(panel, "Title", Vector2.zero, 24, UiFactory.Gold), new Vector2(-188, 24), 300);
+            TMP_Text description = Left(ui.Body(panel, "Description", Vector2.zero, 16, UiFactory.Dim),
+                new Vector2(-188, -14), 310);
+            description.textWrappingMode = TextWrappingModes.Normal;
+            description.rectTransform.sizeDelta = new Vector2(310, 48);
+            TMP_Text status = ui.Body(panel, "Status", new Vector2(200, 30), 16, UiFactory.Gold);
+            status.rectTransform.sizeDelta = new Vector2(140, 24);
+
+            Button action = ui.Button(panel, "Act", Middle, new Vector2(200, -10), new Vector2(140, 56), 22);
+            var caption = action.transform.Find("Caption").GetComponent<TMP_Text>();
+            caption.rectTransform.anchoredPosition = new Vector2(12, 0);
+            Image coin = UiFactory.Art(action.transform, "Coin", ui.Kit.IconGold, Middle, new Vector2(-46, 0),
+                new Vector2(24, 24));
+
+            var squads = plate.gameObject.AddComponent<SquadPanel>();
+            LevelBuilder.Set(squads, ("catalog", catalog), ("picture", picture), ("title", title),
+                ("description", description), ("status", status), ("actionButton", action), ("actionCaption", caption),
+                ("actionCoin", coin.gameObject), ("previous", previous), ("next", next), ("affordable", UiFactory.Ink),
+                ("tooDear", UiFactory.Dim), ("chosen", UiFactory.Gold));
+            plate.gameObject.SetActive(false);
+            return squads;
         }
 
         /// <summary>Developer button beside the purse (owner request): each press adds gold, to try the upgrades.</summary>

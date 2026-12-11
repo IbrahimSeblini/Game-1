@@ -2,39 +2,31 @@ using UnityEngine;
 
 namespace Game
 {
-    /// <summary>A small ally craft that trails beside the ship and fires straight ahead. It can't be hit.</summary>
-    public class Wingman : MonoBehaviour
+    /// <summary>The escort squad's craft: trails beside the ship and fires straight ahead. It can't be hit.</summary>
+    public class Wingman : WingmanCraft
     {
         [SerializeField] WingmanConfig config;
         [SerializeField] Pools pools;
 
-        Transform _leader;
         PlayerWeapon _leaderGuns;
-        Vector2 _offset;
         Pool<Bullet> _pool;
         float _cooldown;
 
-        public float DamageScale { get; set; } = 1f;
-        public float FireRateScale { get; set; } = 1f;
-
         float Interval => 1f / (config.shotsPerSecond * Mathf.Max(0.1f, FireRateScale));
 
-        public void Join(Transform leader, Vector2 offset)
+        protected override float FollowSharpness => config.followSharpness;
+
+        public override void Join(Transform leader, Vector2 offset)
         {
-            _leader = leader;
             _leaderGuns = leader.GetComponent<PlayerWeapon>();
-            _offset = offset;
-            transform.position = leader.position;
             _cooldown = Interval;
-            gameObject.SetActive(true);
+            base.Join(leader, offset);
         }
 
         void Update()
         {
-            if (Time.deltaTime <= 0f || _leader == null) return;
-            Vector3 target = _leader.position + (Vector3)_offset;
-            float follow = 1f - Mathf.Exp(-config.followSharpness * Time.deltaTime);
-            transform.position = Vector3.Lerp(transform.position, target, follow);
+            if (Time.deltaTime <= 0f || Leader == null) return;
+            FollowLeader(Time.deltaTime);
 
             if (_leaderGuns != null && _leaderGuns.Jammed) return;
             _cooldown -= Time.deltaTime;

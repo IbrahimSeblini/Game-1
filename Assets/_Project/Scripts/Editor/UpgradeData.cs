@@ -186,7 +186,7 @@ namespace Game.EditorTools
                     new[] { 0.25f, 0.5f, 0.8f }, new[] { 600, 1800, 4500 }),
 
                 // Wingmen
-                U(UpgradeStat.WingmanGuns, wing, "Wingman guns", "Wingmen hit harder.", "+{0:0%} damage",
+                U(UpgradeStat.WingmanGuns, wing, "Wingman guns", "Harder hits; shield drones hold more shots.", "+{0:0%} damage",
                     new[] { 0.3f, 0.6f, 1f }, new[] { 500, 1500, 4000 }),
                 U(UpgradeStat.WingmanArmour, wing, "Wingman armour", "Wingmen stay through hits on your ship.",
                     "armour {0:0}", new[] { 1f, 2f }, new[] { 1500, 5000 }),
@@ -194,7 +194,7 @@ namespace Game.EditorTools
                     new[] { 1f }, new[] { 3000 }),
                 U(UpgradeStat.RecallBeacon, wing, "Recall beacon", "Lost wingmen fly back in after a while.",
                     "back in {0:0} s", new[] { 40f, 25f }, new[] { 2000, 6000 }),
-                U(UpgradeStat.WingmanFireRate, wing, "Rapid wingmen", "Wingmen fire faster.", "+{0:0%} fire rate",
+                U(UpgradeStat.WingmanFireRate, wing, "Rapid wingmen", "Faster fire; shields and bombers back sooner.", "+{0:0%} fire rate",
                     new[] { 0.25f, 0.5f, 0.8f }, new[] { 500, 1500, 4000 }),
 
                 // ---- larva2000's own (owner: the laser's 120 s cooldown, three upgrades of 10 s each)

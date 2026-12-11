@@ -37,6 +37,7 @@ namespace Game.Tests.PlayMode
 
         PlaneCatalog _planes;
         UpgradeCatalog _upgrades;
+        SquadCatalog _squads;
         int _savedVSync, _savedFrameRate;
         float _savedVolume;
         SimulationMode2D _savedPhysics;
@@ -53,6 +54,7 @@ namespace Game.Tests.PlayMode
             _planes = Object.FindAnyObjectByType<FleetScreen>().Catalog;
             yield return SceneManager.LoadSceneAsync(GameScenes.Hangar);
             _upgrades = Object.FindAnyObjectByType<HangarScreen>().Catalog;
+            _squads = Object.FindAnyObjectByType<HangarScreen>().Squads.Catalog;
         }
 
         [TearDown]
@@ -75,13 +77,18 @@ namespace Game.Tests.PlayMode
         [UnityTest, Timeout(3600000)] public IEnumerator Bot_FliesHive() => Campaign("hive");
         [UnityTest, Timeout(3600000)] public IEnumerator Bot_FliesPrism() => Campaign("prism");
 
-        IEnumerator Campaign(string ship)
+        // The wingman squads (owner, 2026-12-11), each against the escort on larva2000: none may make a level easy.
+        [UnityTest, Timeout(3600000)] public IEnumerator Bot_FliesLarvaWithGunships() => Campaign("larva2000", "gunships");
+        [UnityTest, Timeout(3600000)] public IEnumerator Bot_FliesLarvaWithShields() => Campaign("larva2000", "shields");
+        [UnityTest, Timeout(3600000)] public IEnumerator Bot_FliesLarvaWithBombers() => Campaign("larva2000", "bombers");
+
+        IEnumerator Campaign(string ship, string squad = "escort")
         {
             var problems = new List<string>();
             foreach (int level in Levels)
             {
                 RunReport report = null;
-                yield return Play(ship, level, r => report = r);
+                yield return Play(ship, squad, level, r => report = r);
                 if (!report.Won) problems.Add($"Not won. {report}");
                 else if (report.HealthLeft < MinHealthLeft) problems.Add($"Won with too little health. {report}");
                 if (report.AveragePower < MinAveragePower) problems.Add($"Could not power up. {report}");
@@ -89,13 +96,18 @@ namespace Game.Tests.PlayMode
             Assert.IsEmpty(problems, string.Join("\n", problems));
         }
 
-        void Equip(string ship, int level)
+        void Equip(string ship, string squad, int level)
         {
             Profile.Clear();
             PlaneDefinition plane = _planes.planes.First(p => p.id == ship);
             Profile.AddGold(plane.price);
             if (!plane.IsFree) Assert.IsTrue(Profile.BuyPlane(plane));
             Assert.IsTrue(Profile.SelectPlane(plane));
+            SquadDefinition wing = _squads.Find(squad);
+            Assert.AreEqual(squad, wing.id);
+            Profile.AddGold(wing.price);
+            if (!wing.IsFree) Assert.IsTrue(Profile.BuySquad(wing));
+            Assert.IsTrue(Profile.SelectSquad(wing));
             // The same shopping list for every ship, each upgrade only as far as that ship's tuning goes.
             foreach ((UpgradeStat stat, int bought) in BeatabilityTests.UpgradesBefore(level))
                 Profile.SetLevel(ship, stat, Mathf.Min(bought, _upgrades.Find(stat).MaxLevelFor(ship)));
@@ -125,12 +137,12 @@ namespace Game.Tests.PlayMode
             }
         }
 
-        IEnumerator Play(string ship, int level, System.Action<RunReport> done)
+        IEnumerator Play(string ship, string squad, int level, System.Action<RunReport> done)
         {
             Time.captureDeltaTime = 1f / StepsPerSecond;
             Physics2D.simulationMode = SimulationMode2D.Update;
             LevelProgress.Current = level - 1;
-            Equip(ship, level);
+            Equip(ship, squad, level);
             yield return SceneManager.LoadSceneAsync(GameScenes.Level);
             yield return null;
 
@@ -160,7 +172,7 @@ namespace Game.Tests.PlayMode
                 yield return null;
             }
             report.Finish(bot.LancesFired);
-            string line = $"{ship,-9} specials {specials,3} | {report}";
+            string line = $"{ship,-9} {squad,-8} specials {specials,3} | {report}";
             Debug.Log(line);
             File.AppendAllText(ReportFile, line + "\n");
             done(report);
