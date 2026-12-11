@@ -668,6 +668,15 @@ Owner agreed; the concept files were deleted (2026-12-05).
 
 Also pending: owner playtest of BOSS TEST 5 and the new upgrades; perf run when the PC is free.
 
+## Fleet: five more planes (2026-12-11) - design + art samples, waiting for the owner's picks
+- Owner: a new main-menu section with 5 more planes to unlock, each fighting its own way. Design: GDD "Fleet".
+  Pilots and ships from WORLD_BIBLE's ally list (Tarek, Bader, Selena, Sami, Karim).
+- Samples: PixelLab create_image_pro 160 px, hero_level_00 as style image (outline, detail, shading), 4 candidates each:
+  Tarek d633a499, Bader 13b0479e, Sami 62f82539, Karim c72bdba8, Selena ed7010dd (75 generations, 1183 left).
+  Sheet: tools/staging/planes/planes_samples.png (1A-5D); files in tools/staging/planes/cand.
+- Next after picks: banking frames + engine loop per plane (like the hero), shots/effects, the Fleet screen, unlocks,
+  the five gun and special scripts with tests.
+
 ## Lance tuned per level + clean-up (2026-12-11) - done, waiting for playtest
 - Owner: the Lance 1-2 times max in mid to late levels. Wave enemies per level: 104-171 (S1), 140-303 (S2),
   160-397 (S3), 213-516 (S4-S8), level 39 2791, level 40 1164. A flat 200 would give 13 Lances in level 39.

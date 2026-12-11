@@ -324,6 +324,22 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
 ## Audio
 - Free packs with clear licences only (CC0 preferred, e.g. Kenney, OpenGameArt CC0, Freesound CC0). Log source + licence in ASSET_LOG.
 
+## Fleet: five more planes (owner 2026-12-11) - design, waiting for the owner's art picks
+- New title button **FLEET**: six cards (larva2000 + 5), each with its ship (animated), pilot, how it fights, speed /
+  armour / firepower bars and its special; locked ones show how to unlock them; Select flies that ship in every level.
+- Shared by every plane: the Star Lance, hangar upgrades (the Weapon tab boosts every main gun). larva2000 keeps its
+  crescents, tail missiles and Disc Laser (and the Disc Laser tab). Each new plane has its own gun and special
+  (E / Shift / the special button, with a cooldown).
+- Unlock (proposal): the pilot joins after a sector boss: Tarek S1, Bader S2, Selena S3 (her home, Ruby), Sami S4,
+  Karim S5. Developer mode opens all.
+| Plane (pilot) | Moves | Main gun | Special |
+|---|---|---|---|
+| Red Comet (Tarek) | fastest, small hitbox, less armour | rapid twin needles that pierce one enemy | Afterburner Dash: a short dash, untouchable, burns what it crosses |
+| Thunder Hog (Bader) | slow, +2 armour | scatter cannon: wide pellet blasts, strong up close, short reach | Shockwave Slam: a ring that wipes nearby bullets and hurts nearby enemies |
+| Ruby Prism (Selena) | normal | fan of crystal shards | three orbiting crystals soak up enemy bullets; Prism Burst fires the stored ones back as homing shards |
+| Iron Anvil (Sami) | slow, +1 armour | a big slug that charges itself (faster when still) and pierces a whole line; a small pilot gun between | Overcharge: instant slugs for a few seconds |
+| Hive (Karim) | normal | weak twin gun; 2-4 drones dart at enemies and come back | Swarm: a dozen mini-drones hunt every enemy on screen |
+
 ## Economy (built in M5; numbers in Data/Economy, Data/Level0x, Data/Enemy*)
 - Gold is counted automatically (no coins to collect): each kill pays the enemy's gold x the level's goldScale
   (L1 x1 .. L5 x1.6), kept even when the ship is lost.
