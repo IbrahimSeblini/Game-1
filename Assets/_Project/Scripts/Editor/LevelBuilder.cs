@@ -348,7 +348,7 @@ namespace Game.EditorTools
             var director = new GameObject("LevelDirector").AddComponent<LevelDirector>();
             var adaptive = director.gameObject.AddComponent<AdaptiveDifficulty>();
             Set(adaptive, ("balance", UpgradeData.Balance()), ("upgrades", upgrades), ("player", playerConfig),
-                ("weapon", weapon));
+                ("weapon", weapon), ("planes", fleet.catalog));
             PortOpenings ports = PortOpeningsPad(display);
             Set(director, ("level", catalog.levels[0]), ("catalog", catalog), ("spawner", spawner), ("player", health),
                 ("adaptive", adaptive), ("moon", MoonLaunchPad()), ("ports", ports));

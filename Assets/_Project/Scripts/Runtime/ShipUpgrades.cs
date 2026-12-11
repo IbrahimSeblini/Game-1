@@ -27,7 +27,7 @@ namespace Game
 
         public UpgradeCatalog Catalog => catalog;
 
-        float Value(UpgradeStat stat) => catalog.Value(stat, Profile.LevelOf(stat));
+        float Value(UpgradeStat stat) => catalog.Value(stat, Profile.LevelOf(stat), Profile.FlownShip);
 
         int Count(UpgradeStat stat) => Mathf.RoundToInt(Value(stat));
 

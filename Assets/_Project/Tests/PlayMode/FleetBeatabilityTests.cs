@@ -96,7 +96,9 @@ namespace Game.Tests.PlayMode
             Profile.AddGold(plane.price);
             if (!plane.IsFree) Assert.IsTrue(Profile.BuyPlane(plane));
             Assert.IsTrue(Profile.SelectPlane(plane));
-            foreach ((UpgradeStat stat, int bought) in BeatabilityTests.UpgradesBefore(level)) Profile.SetLevel(ship, stat, bought);
+            // The same shopping list for every ship, each upgrade only as far as that ship's tuning goes.
+            foreach ((UpgradeStat stat, int bought) in BeatabilityTests.UpgradesBefore(level))
+                Profile.SetLevel(ship, stat, Mathf.Min(bought, _upgrades.Find(stat).MaxLevelFor(ship)));
             int own = OwnLevelBefore(level);
             foreach (UpgradeCatalog.Upgrade u in _upgrades.upgrades)
                 if (u.ship == ship || (ship == Profile.HeroShip && u.category == UpgradeCategory.DiscLaser))

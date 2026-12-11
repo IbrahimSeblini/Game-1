@@ -38,6 +38,11 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
   cooldown (owner, 2026-12-11; ready at the start of each level). Numbers in Data/HeroCrescent, HeroTailGuns, HeroDiscLaser; they scale with the main gun's
   damage and fire-rate upgrades (the laser with damage only); jammed guns also stop crescents and missiles.
 - **Wingmen**: rare item; two small craft fly beside the ship and fire; they leave when the ship is hit.
+  Squads (owner 2026-12-11, to build): bought with gold in the hangar's Wingmen tab, one chosen; the item calls in
+  the chosen squad and the Wingmen upgrades work for all. Escorts (the standard pair, free); Gunships (pick 21:
+  slow heavy shells that burst on impact); Shield drones (pick 5: no guns, each guards its side with an arc that
+  blocks shots, breaks after a few hits, recharges); Bombers (pick 11: dive into the toughest enemy near and
+  explode; a new one flies back in after a few seconds).
 - An item that can't be used (top power, wingmen already there) gives Star Lance charge instead.
 - **Balance rule (owner):** chaos is the fun. Power-ups may be overpowered; never weaken them. If the player is too
   strong, buff the enemies instead: more of them, more HP.
@@ -368,6 +373,13 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
   Wide strike (wider column).
 - Wingmen: Guns, Armour (survive hits), Escort (start each level with them), Recall beacon (they come back),
   Rapid wingmen (fire rate).
+- Shared upgrades fit each ship's design (owner, 2026-12-11; Data/Upgrades "variants"). larva2000 keeps the
+  standard values below. Red Comet: armour, shield and last stand 1 level only, slower self-repair; beam power up to
+  +130%, criticals up to 32%, thrusters up to +30%. Thunder Hog: armour +5, 4 shields, 3 last stands, self-repair
+  every 20 s; thrusters only +12%. Iron Anvil: armour +4, shock absorbers +1.2 s; thrusters +12%,
+  beam power +80%. Hive: wingman guns +130%, wingman armour 3, rapid wingmen +100%, recall in 18 s; armour +2.
+  Ruby Prism: 4 shields, shock absorbers +1.2 s; armour +2. Levels still adapt to the ship's strength
+  (AdaptiveDifficulty, now with the plane's own health).
 - Each ship's own tab (values per level):
 
 | Ship | Own upgrades |
@@ -375,7 +387,7 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
 | larva2000 (Disc Laser) | Quick cooling -10/20/30 s, Long burn +0.5/1/1.5 s, Hot beams +30/60/100%, Sharp crescents +25/50/100%, Missile rack (tail rate) +25/50/80% |
 | Red Comet (Afterburner) | Quick burner -0.5/1/1.5 s, Hot trail +50/100/200%, Long dash +1/2/3, Needle pierce +1/2, Slipstream (fire rate after a dash) +30/60/100% |
 | Thunder Hog (Slam) | Wide slam +0.75/1.5/2.5, Heavy slam +50/100/150%, Quick slam -2/4/6 s, Long barrels +1/2/3, Iron hide (untouchable after a slam) 0.5/1/1.5 s |
-| Iron Anvil (Overcharge) | Fast capacitors -10/20/30% charge, Heavy slugs +25/50/100%, Long overcharge +1/2/3 s, Quick overcharge -3/6/9 s, Twin barrel (two slugs) |
+| Iron Anvil (Overcharge) | Fast capacitors -10/20/30% charge, Heavy slugs +20/40/60%, Long overcharge +0.5/1/1.5 s, Quick overcharge -2/4/6 s, Twin barrel (two slugs) |
 | Hive (Swarm) | Bigger hive +1/2 drones, Stingers +30/60/100%, Quick wings +20/40/60%, Bigger swarm +4/8/12, Quick swarm -3/6/9 s |
 | Ruby Prism (Burst) | More crystals +1/2, Wide facets +25/50/80% reach, Sharp shards +50/100/150%, Quick focus -2/4 crystals needed, Quick burst -2/4 s |
 - Later (owner): ally ships, more weapons (crescents, laser and tail missiles are in, see Arsenal), damage types,

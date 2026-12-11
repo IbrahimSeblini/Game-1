@@ -44,7 +44,7 @@ namespace Game
             _upgrade = upgrade;
             title.text = upgrade.title.ToUpperInvariant();
             description.text = upgrade.description;
-            levels.Build(upgrade.MaxLevel);
+            levels.Build(upgrade.MaxLevelFor(Profile.FlownShip));
             Refresh();
         }
 
@@ -52,11 +52,12 @@ namespace Game
         {
             if (_upgrade == null) return;
             int level = UpgradeShop.LevelOf(_upgrade);
-            bool done = level >= _upgrade.MaxLevel;
+            string ship = Profile.FlownShip;
+            bool done = level >= _upgrade.MaxLevelFor(ship);
             bool canBuy = UpgradeShop.CanBuy(_upgrade);
             levels.Show(level);
-            string now = level > 0 ? _upgrade.Describe(level) : notBought;
-            string next = done ? "" : $"      Next {_upgrade.Describe(level + 1)}";
+            string now = level > 0 ? _upgrade.Describe(ship, level) : notBought;
+            string next = done ? "" : $"      Next {_upgrade.Describe(ship, level + 1)}";
             effect.text = done
                 ? $"Now {now}"
                 : $"Now {now}<color=#{ColorUtility.ToHtmlStringRGB(nextColor)}>{next}</color>";

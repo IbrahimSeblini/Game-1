@@ -668,6 +668,24 @@ Owner agreed; the concept files were deleted (2026-12-05).
 
 Also pending: owner playtest of BOSS TEST 5 and the new upgrades; perf run when the PC is free.
 
+## Shared upgrades tuned per ship (2026-12-11) - done, waiting for playtest; wingman squads next
+- Owner: shared upgrades must fit each ship (the Comet little hull, more speed / damage...), levels stay challenging.
+  UpgradeCatalog.Upgrade.variants: a ship's own values and prices for a shared upgrade (UpgradeData.ShipTuning;
+  table in GDD "Upgrades"). Shop, hangar cards, the ship's parts and AdaptiveDifficulty (now with the plane's own
+  health) all use the flown ship's values.
+- Also from the bot: Iron Anvil slug damage 16 -> 12; its own tab weaker (Heavy slugs +20/40/60%, Long overcharge
+  +0.5/1/1.5 s, Quick overcharge -2/4/6 s): it had killed the Emperor in 19 s. A Hog fire-rate cut was tried and
+  taken back (its L20 boss took 450 s).
+- Bot (one seed; health left, boss s for L5/L20/L30/L40), all won: larva2000 5/5 6/7 8/8 7/8 (40/54/70/77);
+  Comet 4/4 4/5 4/5 4/5 (22/66/51/48); Hog 7/7 8/9 8/10 6/10 (86/173/44/59); Anvil 6/6 8/8 9/9 7/9
+  (31/22/41/37); Hive 5/5 7/7 6/7 5/7 (62/60/110/121); Prism 5/5 7/7 7/7 5/7 (61/51/117/138).
+  The same run can differ a lot (Anvil L20 boss 40 s, then 22 s): one seed is a rough guide only.
+- Tests: EditMode 72 (ship variants checked level by level; each ship's design), Fleet 17 (tuning reaches the
+  level), Hangar 6, Upgrade 15, Title 7, Hero 6, Arsenal 13, FleetBeatability 6 pass.
+- Wingman squads: owner picks gunship 21, shield drone 5, bomber 11; design agreed (GDD "Arsenal" Wingmen).
+- Not checked: by hand, second bot seed, older sectors' tests (AdaptiveDifficulty changed for every level, but
+  larva2000's numbers are unchanged).
+
 ## Per-ship upgrades + fleet balance (2026-12-11) - done, waiting for playtest
 - Owner: each ship's upgrades its own, shared ones plus unique ones, every playstyle playable. Every ship buys its
   own levels of the 25 shared upgrades, plus its own tab of 5 (GDD "Upgrades"; 55 in all). Old purchases belong to

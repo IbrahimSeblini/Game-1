@@ -8,10 +8,12 @@ namespace Game
     {
         public static int LevelOf(UpgradeCatalog.Upgrade upgrade) => Profile.LevelOf(upgrade.stat);
 
-        public static bool IsMaxed(UpgradeCatalog.Upgrade upgrade) => LevelOf(upgrade) >= upgrade.MaxLevel;
+        public static bool IsMaxed(UpgradeCatalog.Upgrade upgrade) =>
+            LevelOf(upgrade) >= upgrade.MaxLevelFor(Profile.FlownShip);
 
         /// <summary>Gold for the next level; 0 when the upgrade is complete.</summary>
-        public static int PriceOf(UpgradeCatalog.Upgrade upgrade) => upgrade.CostAfter(LevelOf(upgrade));
+        public static int PriceOf(UpgradeCatalog.Upgrade upgrade) =>
+            upgrade.CostAfter(Profile.FlownShip, LevelOf(upgrade));
 
         public static bool CanBuy(UpgradeCatalog.Upgrade upgrade) =>
             upgrade.IsFor(Profile.FlownShip) && !IsMaxed(upgrade) && Profile.Gold >= PriceOf(upgrade);

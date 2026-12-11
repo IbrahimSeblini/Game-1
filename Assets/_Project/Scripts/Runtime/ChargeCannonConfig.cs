@@ -15,7 +15,7 @@ namespace Game
         [Tooltip("Slower than this (units a second) counts as holding still.")]
         [Min(0f)] public float stillSpeed = 0.5f;
         [Tooltip("Damage of a slug at power 1 (the gun's damage upgrades apply).")]
-        [Min(0f)] public float damage = 16f;
+        [Min(0f)] public float damage = 12f;
         [Tooltip("Extra damage for each power level above 1, as a share of the base (0.15 = +15%).")]
         [Min(0f)] public float damagePerPower = 0.1f;
         [Tooltip("Enemies a slug goes through.")]

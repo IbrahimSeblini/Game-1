@@ -29,7 +29,7 @@ namespace Game
         [SerializeField] CrystalOrbit orbit;
         [SerializeField] PrismBurst burst;
 
-        float Value(UpgradeStat stat) => catalog.Value(stat, Profile.LevelOf(stat));
+        float Value(UpgradeStat stat) => catalog.Value(stat, Profile.LevelOf(stat), Profile.FlownShip);
 
         int Count(UpgradeStat stat) => Mathf.RoundToInt(Value(stat));
 

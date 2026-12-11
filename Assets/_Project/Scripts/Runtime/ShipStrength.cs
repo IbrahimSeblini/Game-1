@@ -6,9 +6,9 @@ namespace Game
     public static class ShipStrength
     {
         public static float Offence(UpgradeCatalog catalog, Func<UpgradeStat, int> levelOf, BalanceConfig balance,
-            float criticalMultiplier)
+            float criticalMultiplier, string ship = "")
         {
-            float Value(UpgradeStat stat) => catalog.Value(stat, levelOf(stat));
+            float Value(UpgradeStat stat) => catalog.Value(stat, levelOf(stat), ship);
 
             float guns = (1f + Value(UpgradeStat.BeamDamage)) * (1f + Value(UpgradeStat.FireRate)) *
                          (1f + Value(UpgradeStat.CriticalShots) * (criticalMultiplier - 1f));
@@ -22,9 +22,9 @@ namespace Game
         }
 
         public static float Defence(UpgradeCatalog catalog, Func<UpgradeStat, int> levelOf, BalanceConfig balance,
-            int baseHealth)
+            int baseHealth, string ship = "")
         {
-            float Value(UpgradeStat stat) => catalog.Value(stat, levelOf(stat));
+            float Value(UpgradeStat stat) => catalog.Value(stat, levelOf(stat), ship);
 
             float points = baseHealth + Value(UpgradeStat.Armour) + Value(UpgradeStat.LastStand) +
                            Value(UpgradeStat.Shield) * balance.shieldPoints +

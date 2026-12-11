@@ -129,7 +129,7 @@ namespace Game.EditorTools
             });
             set.cannon = Data<ChargeCannonConfig>("SpecialChargeCannon", c =>
             {
-                c.prewarm = 8; c.chargeTime = 1.4f; c.stillChargeScale = 2f; c.stillSpeed = 0.5f; c.damage = 16f;
+                c.prewarm = 8; c.chargeTime = 1.4f; c.stillChargeScale = 2f; c.stillSpeed = 0.5f; c.damage = 12f;
                 c.damagePerPower = 0.1f; c.pierce = 99; c.speed = 15f; c.muzzleOffset = 1.3f; c.glowScale = 1.4f;
                 c.surgeDuration = 4f; c.surgeInterval = 0.3f; c.surgeCooldown = 20f;
             });

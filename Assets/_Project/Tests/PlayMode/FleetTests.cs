@@ -152,6 +152,18 @@ namespace Game.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator SharedUpgrades_FollowEachShipsTuning_InTheLevel()
+        {
+            // Bought past the Comet's single armour level (an old save could say so): it still gets only +1.
+            Profile.SetLevel("comet", UpgradeStat.Armour, 3);
+            Profile.SetLevel("hog", UpgradeStat.Armour, 5);
+            yield return Fly("comet");
+            Assert.AreEqual(5 - 1 + 1, Part<PlayerHealth>().Max, "the Comet's armour stops at +1");
+            yield return Fly("hog");
+            Assert.AreEqual(5 + 2 + 5, Part<PlayerHealth>().Max, "the Hog's goes to +5");
+        }
+
+        [UnityTest]
         public IEnumerator EachShipsOwnUpgrades_ReachItsParts_AndNoOtherShip()
         {
             yield return SceneManager.LoadSceneAsync(GameScenes.Hangar);

@@ -11,6 +11,7 @@ namespace Game.EditorTools
     /// that every ship has, then one tab of five that only that ship has (larva2000's Disc Laser and discs, the Comet's
     /// dash...). Balancing data: existing assets keep hand-tuned values unless the "reset balance data" build is used;
     /// names, tabs and which ship an upgrade is for are refreshed on every build.
+    /// Shared upgrades are tuned per ship (<see cref="ShipTuning"/>).
     /// Prices: a first clear of Sector 1 pays about 13,000 gold, enough for most first levels; one ship's shared tabs
     /// cost about 160,000 and its own tab about 40,000, meant to last the whole game (later sectors pay more per kill).
     /// </summary>
@@ -37,6 +38,8 @@ namespace Game.EditorTools
                 Upgrade made = all.First(u => u.stat == have.stat);
                 have.category = made.category; have.ship = made.ship; have.title = made.title;
                 have.description = made.description; have.effect = made.effect;
+                // Ship tunings join like new upgrades; once there, they are the asset's own like the values.
+                if (have.variants == null || have.variants.Length == 0) have.variants = made.variants;
             }
             // The tab icons are interface art, rebuilt every time, so the tabs are always reassigned.
             catalog.categories = new[]
@@ -79,7 +82,56 @@ namespace Game.EditorTools
         // Each ship's own upgrades: a cheap first level (a taste of the tab), then dearer ones.
         static readonly int[] Three = { 300, 2000, 6000 }, ThreeCheap = { 200, 1500, 4500 }, Two = { 1500, 7000 };
 
+        /// <summary>
+        /// Shared upgrades tuned to each ship's design (owner, 2026-12-11). larva2000 is the all-rounder and keeps the
+        /// standard values. The Red Comet (fragile, fast) gets little hull but more damage, crits and speed; the
+        /// Thunder Hog (slow tank) a much bigger hull and weaker thrusters; the
+        /// Iron Anvil (slow boss killer) more armour and recovery, weaker thrusters and less damage; the Hive (carrier)
+        /// stronger wingmen and less armour; the Ruby Prism (catches shots) more shields and recovery, less armour.
+        /// AdaptiveDifficulty still raises a level for a ship stronger than it was built for.
+        /// </summary>
+        static readonly (UpgradeStat stat, string ship, float[] values, int[] costs)[] ShipTuning =
+        {
+            (UpgradeStat.BeamDamage, Comet, new[] { 0.2f, 0.4f, 0.65f, 0.95f, 1.3f }, new[] { 300, 800, 1800, 4000, 8000 }),
+            (UpgradeStat.CriticalShots, Comet, new[] { 0.08f, 0.16f, 0.24f, 0.32f }, new[] { 500, 1500, 3500, 7000 }),
+            (UpgradeStat.Thrusters, Comet, new[] { 0.1f, 0.2f, 0.3f }, new[] { 300, 900, 2500 }),
+            (UpgradeStat.Armour, Comet, new[] { 1f }, new[] { 600 }),
+            (UpgradeStat.Shield, Comet, new[] { 1f }, new[] { 1200 }),
+            (UpgradeStat.LastStand, Comet, new[] { 1f }, new[] { 2500 }),
+            (UpgradeStat.SelfRepair, Comet, new[] { 60f, 45f }, new[] { 1000, 3000 }),
+
+            (UpgradeStat.Armour, Hog, new[] { 1f, 2f, 3f, 4f, 5f }, new[] { 600, 2000, 6000, 9000, 14000 }),
+            (UpgradeStat.Shield, Hog, new[] { 1f, 2f, 3f, 4f }, new[] { 1200, 4000, 9000, 14000 }),
+            (UpgradeStat.LastStand, Hog, new[] { 1f, 2f, 3f }, new[] { 2500, 8000, 15000 }),
+            (UpgradeStat.SelfRepair, Hog, new[] { 40f, 30f, 20f }, new[] { 1000, 3000, 7000 }),
+            (UpgradeStat.Thrusters, Hog, new[] { 0.04f, 0.08f, 0.12f }, new[] { 300, 900, 2500 }),
+
+            (UpgradeStat.Armour, Anvil, new[] { 1f, 2f, 3f, 4f }, new[] { 600, 2000, 6000, 10000 }),
+            (UpgradeStat.ShockAbsorbers, Anvil, new[] { 0.4f, 0.8f, 1.2f }, new[] { 400, 1200, 3000 }),
+            (UpgradeStat.Thrusters, Anvil, new[] { 0.04f, 0.08f, 0.12f }, new[] { 300, 900, 2500 }),
+            (UpgradeStat.BeamDamage, Anvil, new[] { 0.12f, 0.24f, 0.4f, 0.6f, 0.8f }, new[] { 300, 800, 1800, 4000, 8000 }),
+
+            (UpgradeStat.WingmanGuns, Hive, new[] { 0.4f, 0.8f, 1.3f }, new[] { 500, 1500, 4000 }),
+            (UpgradeStat.WingmanArmour, Hive, new[] { 1f, 2f, 3f }, new[] { 1500, 5000, 10000 }),
+            (UpgradeStat.WingmanFireRate, Hive, new[] { 0.3f, 0.6f, 1f }, new[] { 500, 1500, 4000 }),
+            (UpgradeStat.RecallBeacon, Hive, new[] { 30f, 18f }, new[] { 2000, 6000 }),
+            (UpgradeStat.Armour, Hive, new[] { 1f, 2f }, new[] { 600, 2000 }),
+
+            (UpgradeStat.Shield, Prism, new[] { 1f, 2f, 3f, 4f }, new[] { 1200, 4000, 9000, 14000 }),
+            (UpgradeStat.ShockAbsorbers, Prism, new[] { 0.4f, 0.8f, 1.2f }, new[] { 400, 1200, 3000 }),
+            (UpgradeStat.Armour, Prism, new[] { 1f, 2f }, new[] { 600, 2000 }),
+        };
+
         static Upgrade[] Upgrades()
+        {
+            Upgrade[] all = Listed();
+            foreach (Upgrade u in all)
+                u.variants = ShipTuning.Where(t => t.stat == u.stat)
+                    .Select(t => new UpgradeCatalog.Variant { ship = t.ship, values = t.values, costs = t.costs }).ToArray();
+            return all;
+        }
+
+        static Upgrade[] Listed()
         {
             const UpgradeCategory weapon = UpgradeCategory.Weapon, hull = UpgradeCategory.Hull,
                 systems = UpgradeCategory.Systems, lance = UpgradeCategory.StarLance, wing = UpgradeCategory.Wingmen;
@@ -191,11 +243,11 @@ namespace Game.EditorTools
                 U(UpgradeStat.CannonCharge, UpgradeCategory.IronAnvil, "Fast capacitors", "The cannon charges faster.",
                     "-{0:0%} charge time", new[] { 0.1f, 0.2f, 0.3f }, Three, Anvil),
                 U(UpgradeStat.SlugPower, UpgradeCategory.IronAnvil, "Heavy slugs", "The slugs hit harder.",
-                    "+{0:0%} damage", new[] { 0.25f, 0.5f, 1f }, ThreeCheap, Anvil),
+                    "+{0:0%} damage", new[] { 0.2f, 0.4f, 0.6f }, ThreeCheap, Anvil),
                 U(UpgradeStat.OverchargeTime, UpgradeCategory.IronAnvil, "Long overcharge",
-                    "Overcharge lasts longer.", "+{0:0} s", new[] { 1f, 2f, 3f }, Three, Anvil),
+                    "Overcharge lasts longer.", "+{0:0.0} s", new[] { 0.5f, 1f, 1.5f }, Three, Anvil),
                 U(UpgradeStat.OverchargeCooldown, UpgradeCategory.IronAnvil, "Quick overcharge",
-                    "Overcharge is ready again sooner.", "-{0:0} s cooldown", new[] { 3f, 6f, 9f }, Three, Anvil),
+                    "Overcharge is ready again sooner.", "-{0:0} s cooldown", new[] { 2f, 4f, 6f }, Three, Anvil),
                 U(UpgradeStat.TwinBarrel, UpgradeCategory.IronAnvil, "Twin barrel",
                     "Two slugs side by side, each a little lighter.", "on", new[] { 1f }, new[] { 8000 }, Anvil),
 

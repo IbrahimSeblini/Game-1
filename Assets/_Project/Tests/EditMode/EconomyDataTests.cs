@@ -68,22 +68,49 @@ namespace Game.Tests.EditMode
         {
             foreach (UpgradeCatalog.Upgrade upgrade in Catalog.upgrades)
             {
-                string name = upgrade.title;
-                Assert.Greater(upgrade.MaxLevel, 0, name);
-                Assert.AreEqual(upgrade.values.Length, upgrade.costs.Length, name);
-                Assert.IsNotEmpty(upgrade.description, name);
+                Assert.IsNotEmpty(upgrade.description, upgrade.title);
                 bool lowerIsBetter = Waits.Contains(upgrade.stat);
-                for (int level = 1; level <= upgrade.MaxLevel; level++)
+                // The standard values, then each ship's own (ShipTuning).
+                foreach (string ship in new[] { "" }.Concat(upgrade.variants.Select(v => v.ship)))
                 {
-                    Assert.Greater(upgrade.ValueAt(level), 0f, name);
-                    string text = upgrade.Describe(level);
-                    Assert.IsFalse(text.Contains("{"), $"{name}: {text}");
-                    if (level == 1) continue;
-                    Assert.Greater(upgrade.costs[level - 1], upgrade.costs[level - 2], name);
-                    if (lowerIsBetter) Assert.Less(upgrade.ValueAt(level), upgrade.ValueAt(level - 1), name);
-                    else Assert.Greater(upgrade.ValueAt(level), upgrade.ValueAt(level - 1), name);
+                    string name = $"{upgrade.title} ({ship})";
+                    Assert.Greater(upgrade.MaxLevelFor(ship), 0, name);
+                    Assert.AreEqual(upgrade.ValuesFor(ship).Length, upgrade.CostsFor(ship).Length, name);
+                    int[] costs = upgrade.CostsFor(ship);
+                    for (int level = 1; level <= upgrade.MaxLevelFor(ship); level++)
+                    {
+                        Assert.Greater(upgrade.ValueAt(ship, level), 0f, name);
+                        string text = upgrade.Describe(ship, level);
+                        Assert.IsFalse(text.Contains("{"), $"{name}: {text}");
+                        if (level == 1) continue;
+                        Assert.Greater(costs[level - 1], costs[level - 2], name);
+                        if (lowerIsBetter) Assert.Less(upgrade.ValueAt(ship, level), upgrade.ValueAt(ship, level - 1), name);
+                        else Assert.Greater(upgrade.ValueAt(ship, level), upgrade.ValueAt(ship, level - 1), name);
+                    }
                 }
             }
+        }
+
+        [Test]
+        public void SharedUpgrades_FitEachShipsDesign()
+        {
+            // Owner, 2026-12-11: the fragile Comet gets little hull but more damage and speed; the tank more hull.
+            float Top(UpgradeStat stat, string ship)
+            {
+                UpgradeCatalog.Upgrade u = Catalog.Find(stat);
+                return u.ValueAt(ship, u.MaxLevelFor(ship));
+            }
+            const string hero = Profile.HeroShip;
+            Assert.Less(Top(UpgradeStat.Armour, "comet"), Top(UpgradeStat.Armour, hero));
+            Assert.Less(Top(UpgradeStat.Shield, "comet"), Top(UpgradeStat.Shield, hero));
+            Assert.Greater(Top(UpgradeStat.BeamDamage, "comet"), Top(UpgradeStat.BeamDamage, hero));
+            Assert.Greater(Top(UpgradeStat.Thrusters, "comet"), Top(UpgradeStat.Thrusters, hero));
+            Assert.Greater(Top(UpgradeStat.Armour, "hog"), Top(UpgradeStat.Armour, hero));
+            Assert.Less(Top(UpgradeStat.Thrusters, "hog"), Top(UpgradeStat.Thrusters, hero));
+            Assert.Less(Top(UpgradeStat.BeamDamage, "anvil"), Top(UpgradeStat.BeamDamage, hero));
+            Assert.Greater(Top(UpgradeStat.WingmanGuns, "hive"), Top(UpgradeStat.WingmanGuns, hero));
+            Assert.Greater(Top(UpgradeStat.Shield, "prism"), Top(UpgradeStat.Shield, hero));
+            Assert.IsTrue(Catalog.upgrades.All(u => u.variants.All(v => v.ship != hero)), "larva2000 is the standard");
         }
 
         [Test]

@@ -61,6 +61,23 @@ namespace Game.Tests.EditMode
         }
 
         [Test]
+        public void ASharedUpgrade_FollowsTheFlownShipsTuning()
+        {
+            // The fragile Red Comet gets a single armour level, the standard ship three.
+            UpgradeCatalog.Upgrade armour = Catalog.Find(UpgradeStat.Armour);
+            var comet = ScriptableObject.CreateInstance<PlaneDefinition>();
+            comet.id = "comet";
+            comet.price = 0;
+            Assert.IsTrue(Profile.SelectPlane(comet));
+            Profile.AddGold(1000000);
+            Assert.AreEqual(armour.CostsFor("comet")[0], UpgradeShop.PriceOf(armour));
+            for (int i = 0; i < armour.MaxLevelFor("comet"); i++) Assert.IsTrue(UpgradeShop.Buy(armour));
+            Assert.IsTrue(UpgradeShop.IsMaxed(armour));
+            Assert.Less(armour.MaxLevelFor("comet"), armour.MaxLevel);
+            Object.DestroyImmediate(comet);
+        }
+
+        [Test]
         public void Buy_SpendsGoldAndRaisesTheLevel()
         {
             UpgradeCatalog.Upgrade damage = Catalog.Find(UpgradeStat.BeamDamage);
