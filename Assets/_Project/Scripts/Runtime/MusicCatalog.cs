@@ -99,6 +99,8 @@ namespace Game
         [Min(0.01f)] public float menuFadeOut = 1f;
         [Tooltip("The ending film's music. It fades away while THE END is shown.")]
         public FilmTrack ending;
+        [Tooltip("The story films between sectors. It fades away as the film leaves for the next level.")]
+        public FilmTrack interlude;
 
         /// <summary>The sector <paramref name="level"/> belongs to, from 0 (boss tests: the sector of their boss).</summary>
         public int SectorOf(LevelCatalog catalog, LevelDefinition level)

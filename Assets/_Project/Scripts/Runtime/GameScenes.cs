@@ -11,9 +11,20 @@ namespace Game
         public const string Hangar = "Hangar";
         public const string Ending = "Ending";
         public const string Fleet = "Fleet";
+        public const string Interlude = "Interlude";
 
-        /// <summary>Starts level <paramref name="index"/> (from 0) of the catalog.</summary>
+        /// <summary>
+        /// Starts level <paramref name="index"/> (from 0) of the catalog; the first time a new sector starts, its story
+        /// film plays first (<see cref="StoryProgress"/>).
+        /// </summary>
         public static void PlayLevel(int index)
+        {
+            LevelProgress.Current = index;
+            Load(StoryProgress.Pending(index) ? Interlude : Level);
+        }
+
+        /// <summary>Starts level <paramref name="index"/> straight away, with no film: the way out of a film.</summary>
+        public static void EnterLevel(int index)
         {
             LevelProgress.Current = index;
             Load(Level);

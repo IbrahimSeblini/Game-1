@@ -3,17 +3,17 @@ using UnityEngine.InputSystem;
 
 namespace Game
 {
-    /// <summary>Any key, click, tap or gamepad button skips the ending film to THE END, and from there to the title.</summary>
-    public class EndingSkip : MonoBehaviour
+    /// <summary>Any key, click, tap or gamepad button moves a <see cref="Film"/> on (skips it, or leaves its last card).</summary>
+    public class FilmSkip : MonoBehaviour
     {
-        [SerializeField] EndingDirector director;
-        [Tooltip("Presses this early are ignored: a key still held from the boss fight must not skip the film.")]
+        [SerializeField] Film film;
+        [Tooltip("Presses this early are ignored: a key still held from the fight before must not skip the film.")]
         [Min(0)] [SerializeField] float ignoreFor = 1f;
 
         void Update()
         {
-            if (director.Time < ignoreFor || !Pressed()) return;
-            director.Skip();
+            if (film.Time < ignoreFor || !Pressed()) return;
+            film.Skip();
         }
 
         static bool Pressed()

@@ -24,6 +24,7 @@ namespace Game.EditorTools
         const string Music = Root + "/Audio/Music/";
         const string MenuFile = Music + "Menu/menu_theme.mp3";
         const string EndingFile = Music + "Ending/ending_theme.mp3";
+        const string InterludeFile = Music + "Interlude/interlude_theme.mp3";
 
         /// <summary>How loud the music sits (average level, dB below full scale), under the sound effects.</summary>
         const float MusicLoudness = -23f;
@@ -31,7 +32,7 @@ namespace Game.EditorTools
         const float BossLift = 2f;
         /// <summary>The menus have no sound effects to make room for (dB).</summary>
         const float MenuLift = 3f;
-        /// <summary>The ending film: the music carries it (dB).</summary>
+        /// <summary>The films (ending, interludes): the music carries them (dB).</summary>
         const float EndingLift = 5f;
         /// <summary>Average level (dB) assumed for a track not yet measured.</summary>
         const float UnmeasuredLoudness = -14f;
@@ -149,6 +150,8 @@ namespace Game.EditorTools
         // The ending film's track: when it starts in the film, where in the track, and its fade in (seconds). Started
         // 5.1 s in, the swell it builds to (19.3 s into the track) lands on the planet's blast (14.2 s into the film).
         const float EndingDelay = 0f, EndingStartAt = 5.1f, EndingFadeIn = 2f;
+        // The interludes' track opens on its fanfare: from its start, at once, as the film fades in from black.
+        const float InterludeDelay = 0f, InterludeStartAt = 0f, InterludeFadeIn = 0.5f;
 
         // Each track's measured average level (RMS dB, read through Unity's decoder), so all play equally loud.
         static readonly Dictionary<string, float> Loudness = new()
@@ -163,7 +166,7 @@ namespace Game.EditorTools
             { "s8_A", -17.1f }, { "s8_B", -16.1f }, { "s8_C", -17.5f },
             { "boss_grax", -16.2f }, { "boss_skarvo", -16.2f }, { "boss_ruvane", -16.7f }, { "boss_mireth", -16.8f },
             { "boss_blaki", -16.2f }, { "boss_goda", -14.5f }, { "boss_minos", -16.0f }, { "boss_vega", -17.3f },
-            { "menu_theme", -16.1f }, { "ending_theme", -18.2f }, { "level40_final_approach", -16.0f }
+            { "menu_theme", -16.1f }, { "ending_theme", -18.2f }, { "interlude_theme", -18.8f }, { "level40_final_approach", -16.0f }
         };
 
         /// <summary>The game's sound effects. Shots have no sound (owner).</summary>
@@ -308,6 +311,11 @@ namespace Game.EditorTools
                 track = Track(EndingFile, AudioClipLoadType.Streaming, EndingLift),
                 delay = EndingDelay, startAt = EndingStartAt, fadeIn = EndingFadeIn
             };
+            var interlude = new MusicCatalog.FilmTrack
+            {
+                track = Track(InterludeFile, AudioClipLoadType.Streaming, EndingLift),
+                delay = InterludeDelay, startAt = InterludeStartAt, fadeIn = InterludeFadeIn
+            };
             // Filled after the imports above, and written at once, so a later reimport can't bring back an old copy.
             MusicCatalog catalog = Data<MusicCatalog>("Music", _ => { });
             catalog.sectors = sectors;
@@ -315,6 +323,7 @@ namespace Game.EditorTools
             catalog.levels = levels.ToArray();
             catalog.menu = menu;
             catalog.ending = ending;
+            catalog.interlude = interlude;
             EditorUtility.SetDirty(catalog);
             AssetDatabase.SaveAssetIfDirty(catalog);
             return catalog;
@@ -335,14 +344,14 @@ namespace Game.EditorTools
             Set(host.AddComponent<MenuMusic>(), ("catalog", MusicCatalog()), ("voices", LevelBuilder.Voices(host, 2)));
         }
 
-        /// <summary>The ending film's music.</summary>
-        internal static void AddEndingMusic(EndingDirector director, EndingConfig config)
+        /// <summary>A film's music (the ending's or the interludes').</summary>
+        internal static void AddFilmMusic(Film film, FilmMusic.Score score)
         {
-            var host = new GameObject("EndingMusic");
+            var host = new GameObject("FilmMusic");
             var source = host.AddComponent<AudioSource>();
             source.playOnAwake = false;
-            Set(host.AddComponent<EndingMusic>(), ("catalog", MusicCatalog()), ("director", director),
-                ("config", config), ("source", source));
+            Set(host.AddComponent<FilmMusic>(), ("catalog", MusicCatalog()), ("score", (int)score), ("film", film),
+                ("source", source));
         }
 
         /// <summary>

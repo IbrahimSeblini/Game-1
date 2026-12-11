@@ -10,7 +10,7 @@ namespace Game
     /// 3. The long flight home past the worlds of the earlier sectors, down to Earth.
     /// 4. The hero leaves Earth again for his burned homeworld, Planet Fleed, and green comes back to it. THE END.
     /// </summary>
-    public class EndingDirector : MonoBehaviour
+    public class EndingDirector : Film
     {
         [SerializeField] EndingConfig config;
 
@@ -54,13 +54,13 @@ namespace Game
         [SerializeField] CanvasGroup theEnd;
 
         float _time;
-        bool _rumbling;
+        bool _rumbling, _atEnd;
         Coroutine _film;
 
-        /// <summary>Seconds since the film started.</summary>
-        public float Time => _time;
+        public override float Time => _time;
         /// <summary>THE END is showing: a key press goes back to the title.</summary>
-        public bool AtEnd { get; private set; }
+        public override bool AtEnd => _atEnd;
+        public override float MusicFadeOut => config.endHold;
 
         void Start()
         {
@@ -79,7 +79,7 @@ namespace Game
         }
 
         /// <summary>A key was pressed: jump to THE END, or from there back to the title.</summary>
-        public void Skip()
+        public override void Skip()
         {
             if (AtEnd)
             {
@@ -201,7 +201,7 @@ namespace Game
         {
             yield return fade.To(Color.black, 1f, fadeTime);
             yield return Tween.Run(1.2f, k => theEnd.alpha = k);
-            AtEnd = true;
+            _atEnd = true;
             yield return new WaitForSeconds(config.endHold);
             GameScenes.OpenTitle();
         }

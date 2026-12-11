@@ -668,6 +668,26 @@ Owner agreed; the concept files were deleted (2026-12-05).
 
 Also pending: owner playtest of BOSS TEST 5 and the new upgrades; perf run when the PC is free.
 
+## Story films between sectors (2026-12-12) - done, waiting for playtest
+- Owner: cinematics between the sectors, with storytelling, like the ending film.
+- Interlude scene (InterludeBuilder, InterludeDirector, Data/Interlude): 7 chapters, ~26 s each, played once the
+  first time a new sector starts (GameScenes.PlayLevel checks StoryProgress; any key skips into the level). The fallen
+  boss burns and blows up over its world, the hero warps away, the next world arrives, he flies down into it.
+  Captions written from WORLD_BIBLE (owner to read and change any line: InterludeBuilder.Config). Music: interlude_A
+  (already made last milestone; no new generations).
+- Shared film parts: Film base (EndingDirector, InterludeDirector), FilmSkip (was EndingSkip), FilmMusic (was
+  EndingMusic); EndingBuilder's stage, stars, hero and caption screen reused; story lines now have a soft dark shade
+  under them (the ending's too); long headings shrink to fit.
+- Checked: compile, Build Levels, console 0 errors. In play: chapters 1, 4, 5, 7 captured at their beats, 2, 3, 6 mid-film (boss
+  burning, blast, hero, warp, new world, captions readable, longest heading fits); PlayLevel(10) with Sector 3 new ->
+  film (chapter 10, music on), skip -> Level 11 in 1.2 s, PlayLevel(10) again -> straight to Level 11; the ending
+  still plays its music and skips to THE END. Test state (story_seen) removed and editor save restored after.
+- Tests written but NOT run (owner): EditMode InterludeDataTests (4), PlayMode InterludeTests (2). Shared code
+  changed (GameScenes.PlayLevel, EndingDirector/EndingBuilder, FilmMusic): older tests not rerun; menu tests only
+  start levels 1-3, so they don't meet a film.
+- Not checked: chapters 2, 3, 6 at the blast and arrival; how the music sits under the words (owner's ears); the built exe.
+  Possible later: a prologue before Level 1; the owner's dedication.
+
 ## Boss attack sounds, arcade blasts, Level 40 and King Vega music (2026-12-11) - done, waiting for playtest; sector interludes next
 - Owner: boss attack sounds (charge, fire, clean end); machines/UFOs/ships die with a plain classic arcade explosion,
   creatures keep theirs; an orchestral build-up for Level 40; a more epic King Vega track. Then story cinematics

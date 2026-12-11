@@ -330,6 +330,14 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
   worlds to Earth, then sets out to Planet Fleed (his homeworld, named by the owner; was Najmara), which turns green
   again. THE END, then the title. Dedication and credits: later (owner). Its own music (see Audio).
 
+## Story films between sectors (owner, 2026-12-11; built)
+- The first time a new sector starts (from Next, the Hangar, the title or level select), a ~26 s story film plays
+  first (Interlude scene; chapters, words and timing in Data/Interlude; once only, saved as story_seen; any key
+  skips). 7 chapters, Sectors 2 to 8: the boss just beaten burns over its world and blows up; the hero rises and
+  warps away; the next sector's world comes up and he flies down into it, then its first level starts.
+- Six captions each: "<BOSS> HAS FALLEN", two story lines (lore: WORLD_BIBLE), a journey line, "SECTOR N: NAME" and
+  a line about the next boss. Its own orchestral music (fanfare, travel, rising drums).
+
 ## Audio (owner, 2026-12-11; built)
 - Music (PixelLab, Data/Music, volumes in Editor/AudioKits): 3 tracks per sector (deep void, synthwave, orchestral,
   each in the sector's mood), played in turn with 4 s crossfades; a level starts on track (level in sector) mod 3.

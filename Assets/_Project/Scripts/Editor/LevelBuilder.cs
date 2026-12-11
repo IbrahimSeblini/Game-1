@@ -218,13 +218,15 @@ namespace Game.EditorTools
             HangarBuilder.Build();
             FleetBuilder.Build();
             EndingBuilder.Build(smallBlast);
+            InterludeBuilder.Build(smallBlast);
             // The title screen is first: it is where the game starts.
             EditorBuildSettings.scenes = new[]
             {
                 new EditorBuildSettingsScene(TitleBuilder.ScenePath, true), new EditorBuildSettingsScene(ScenePath, true),
                 new EditorBuildSettingsScene(HangarBuilder.ScenePath, true),
                 new EditorBuildSettingsScene(EndingBuilder.ScenePath, true),
-                new EditorBuildSettingsScene(FleetBuilder.ScenePath, true)
+                new EditorBuildSettingsScene(FleetBuilder.ScenePath, true),
+                new EditorBuildSettingsScene(InterludeBuilder.ScenePath, true)
             };
             AssetDatabase.SaveAssets();
             EditorSceneManager.OpenScene(ScenePath);

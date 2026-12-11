@@ -38,32 +38,7 @@ namespace Game.EditorTools
             Material additive = ShatterKit.Additive();
             EndingConfig config = Config();
 
-            var setup = new GameObject("Setup");
-            setup.AddComponent<NativeResolution>();
-            LevelBuilder.Set(setup.AddComponent<FramePacing>(), ("config", TitleBuilder.Data<LevelConfig>("Level")));
-
-            // ---- Cameras, as in the levels
-            var cameraObject = new GameObject("GameCamera") { tag = "MainCamera" };
-            cameraObject.transform.position = new Vector3(0, 0, -10);
-            var camera = cameraObject.AddComponent<Camera>();
-            camera.orthographic = true;
-            camera.orthographicSize = display.WorldHeight / 2f;
-            camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = Color.black;
-            cameraObject.AddComponent<AudioListener>();
-            cameraObject.AddComponent<UniversalAdditionalCameraData>().renderPostProcessing = true;
-            var shake = cameraObject.AddComponent<CameraShake>();
-            // The world blowing up shakes far harder than anything in a level.
-            LevelBuilder.Set(shake, ("maxStrength", 1.2f), ("decay", 3.5f));
-            var screenCamera = new GameObject("ScreenCamera").AddComponent<Camera>();
-            screenCamera.cullingMask = 0;
-            screenCamera.clearFlags = CameraClearFlags.SolidColor;
-            screenCamera.backgroundColor = Color.black;
-            screenCamera.depth = -10;
-            var volume = new GameObject("PostEffects").AddComponent<Volume>();
-            volume.isGlobal = true;
-            volume.sharedProfile = LevelBuilder.PostEffects();
-            var pools = new GameObject("Pools").AddComponent<Pools>();
+            (Camera camera, CameraShake shake, Pools pools) = Stage(display);
 
             // ---- Space
             StarStream stars = Stars(display, additive);
@@ -117,9 +92,7 @@ namespace Game.EditorTools
 
             // ---- Effects
             Shatter shatter = ShatterKit.Make(ShatterKit.BossConfig(), pools, pop);
-            var blastFrames = new Sprite[15];
-            for (int i = 0; i < blastFrames.Length; i++) blastFrames[i] = ProceduralArt.Load($"{Art}/VFX/blast_huge_{i:D2}.png");
-            SpriteAnimation blast = LevelBuilder.EffectPrefab("HugeExplosion", blastFrames, 13f);
+            SpriteAnimation blast = HugeBlast();
             var ringObject = new GameObject("ShockRing");
             SpriteRenderer ring = LevelBuilder.AddSprite(ringObject, ProceduralArt.ShockRing(), RingOrder);
             ring.sharedMaterial = additive;
@@ -131,7 +104,11 @@ namespace Game.EditorTools
             var blastSound = AssetDatabase.LoadAssetAtPath<AudioClip>($"{LevelBuilder.Root}/Audio/SFX/player_explosion.wav");
 
             // ---- Screen: the game picture, the words, the fades and THE END
-            (CinematicCaptions captions, ScreenFade fade, CanvasGroup theEnd) = Screen(ui, display, camera);
+            (CinematicCaptions captions, ScreenFade fade, RectTransform area) = Screen(ui, display, camera);
+            CanvasGroup theEnd = Group(area, "TheEnd", Vector2.zero);
+            ui.Heading(theEnd.transform, "Title", new Vector2(0, 40), 72, UiFactory.Gold).text = "THE END";
+            ui.Body(theEnd.transform, "Hint", new Vector2(0, -60), 24, new Color(1f, 1f, 1f, 0.7f)).text =
+                "Press any key";
 
             var director = new GameObject("EndingDirector").AddComponent<EndingDirector>();
             LevelBuilder.Set(director, ("config", config), ("world", world.transform), ("planet", planet),
@@ -141,8 +118,8 @@ namespace Game.EditorTools
                 ("rebirthGlow", rebirth), ("shake", shake), ("shatter", shatter),
                 ("worldBreak", WorldBreak()), ("pools", pools), ("blast", blast), ("sound", sound),
                 ("blastSound", blastSound), ("captions", captions), ("fade", fade), ("theEnd", theEnd));
-            LevelBuilder.Set(director.gameObject.AddComponent<EndingSkip>(), ("director", director));
-            AudioKits.AddEndingMusic(director, config);
+            LevelBuilder.Set(director.gameObject.AddComponent<FilmSkip>(), ("film", director));
+            AudioKits.AddFilmMusic(director, FilmMusic.Score.Ending);
             // Frame times of the film in a build ("Game.exe -ending -perftest ..."); idle otherwise.
             new GameObject("PerfProbe").AddComponent<PerfProbe>();
 
@@ -165,7 +142,7 @@ namespace Game.EditorTools
             };
         });
 
-        static EndingConfig.Caption Caption(float time, float duration, string text, bool heading = false) =>
+        internal static EndingConfig.Caption Caption(float time, float duration, string text, bool heading = false) =>
             new() { time = time, duration = duration, text = text, heading = heading };
 
         /// <summary>Planet Vega: huge chunks flung out fast in every direction.</summary>
@@ -177,8 +154,49 @@ namespace Game.EditorTools
             c.heatSize = 1.1f; c.heatTime = 2.5f; c.popShare = 0.45f; c.popScale = 1.5f; c.prewarm = 0;
         });
 
+        /// <summary>
+        /// What every film scene starts with, as in the levels: frame pacing, the game camera (shaking harder than in
+        /// a level: worlds blow up here) into the portrait play area, the black screen camera behind, bloom, pools.
+        /// </summary>
+        internal static (Camera, CameraShake, Pools) Stage(DisplayConfig display)
+        {
+            var setup = new GameObject("Setup");
+            setup.AddComponent<NativeResolution>();
+            LevelBuilder.Set(setup.AddComponent<FramePacing>(), ("config", TitleBuilder.Data<LevelConfig>("Level")));
+
+            var cameraObject = new GameObject("GameCamera") { tag = "MainCamera" };
+            cameraObject.transform.position = new Vector3(0, 0, -10);
+            var camera = cameraObject.AddComponent<Camera>();
+            camera.orthographic = true;
+            camera.orthographicSize = display.WorldHeight / 2f;
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = Color.black;
+            cameraObject.AddComponent<AudioListener>();
+            cameraObject.AddComponent<UniversalAdditionalCameraData>().renderPostProcessing = true;
+            var shake = cameraObject.AddComponent<CameraShake>();
+            LevelBuilder.Set(shake, ("maxStrength", 1.2f), ("decay", 3.5f));
+            var screenCamera = new GameObject("ScreenCamera").AddComponent<Camera>();
+            screenCamera.cullingMask = 0;
+            screenCamera.clearFlags = CameraClearFlags.SolidColor;
+            screenCamera.backgroundColor = Color.black;
+            screenCamera.depth = -10;
+            var volume = new GameObject("PostEffects").AddComponent<Volume>();
+            volume.isGlobal = true;
+            volume.sharedProfile = LevelBuilder.PostEffects();
+            var pools = new GameObject("Pools").AddComponent<Pools>();
+            return (camera, shake, pools);
+        }
+
+        /// <summary>The huge explosion, as an effect played from a pool.</summary>
+        internal static SpriteAnimation HugeBlast()
+        {
+            var frames = new Sprite[15];
+            for (int i = 0; i < frames.Length; i++) frames[i] = ProceduralArt.Load($"{Art}/VFX/blast_huge_{i:D2}.png");
+            return LevelBuilder.EffectPrefab("HugeExplosion", frames, 13f);
+        }
+
         /// <summary>Far and near stars, and the warp streaks over them, each a screen-high picture twice over.</summary>
-        static StarStream Stars(DisplayConfig display, Material additive)
+        internal static StarStream Stars(DisplayConfig display, Material additive)
         {
             var root = new GameObject("Stars");
             float height = display.WorldHeight, width = display.WorldWidth;
@@ -272,7 +290,7 @@ namespace Game.EditorTools
         }
 
         /// <summary>larva2000 with its outline, engine loop and flickering cyan engines, as in the levels.</summary>
-        static GameObject Hero(Material additive)
+        internal static GameObject Hero(Material additive)
         {
             var hero = new GameObject("Hero");
             HeroArt.Frames frames = HeroArt.Load();
@@ -301,7 +319,9 @@ namespace Game.EditorTools
             return go.transform;
         }
 
-        static (CinematicCaptions, ScreenFade, CanvasGroup) Screen(UiFactory ui, DisplayConfig display, Camera camera)
+        /// <summary>The game picture in the play area, the words over it and the fade cover.</summary>
+        internal static (CinematicCaptions, ScreenFade, RectTransform) Screen(UiFactory ui, DisplayConfig display,
+            Camera camera)
         {
             Canvas canvas = UiFactory.Canvas("Interface");
             var scaler = canvas.GetComponent<CanvasScaler>();
@@ -321,7 +341,15 @@ namespace Game.EditorTools
             // Words: a gold heading high up, plain lines low down, clear of the action in the middle.
             CanvasGroup headingGroup = Group(area, "HeadingCaption", new Vector2(0, 420));
             TMP_Text heading = ui.Heading(headingGroup.transform, "Text", Vector2.zero, 52, UiFactory.Gold);
+            // Long headings ("SECTOR 5: ZHARUUN'S FRONTIER") shrink to stay inside the play area.
+            heading.rectTransform.sizeDelta = new Vector2(660, 90);
+            heading.textWrappingMode = TextWrappingModes.NoWrap;
+            heading.enableAutoSizing = true;
+            heading.fontSizeMin = 26;
+            heading.fontSizeMax = 52;
             CanvasGroup lineGroup = Group(area, "LineCaption", new Vector2(0, -470));
+            // A soft dark oval under the line, so it reads over a world as well as over space.
+            TitleBuilder.Shade(lineGroup.transform, "Shade", Vector2.zero, new Vector2(760, 230), 0.75f);
             TMP_Text line = ui.Body(lineGroup.transform, "Text", Vector2.zero, 32, Color.white);
             line.textWrappingMode = TextWrappingModes.Normal;
             line.rectTransform.sizeDelta = new Vector2(620, 120);
@@ -332,12 +360,7 @@ namespace Game.EditorTools
             RectTransform cover = UiFactory.Box(area, "Fade", Vector2.zero, Vector2.zero, Vector2.zero, Color.clear);
             UiFactory.Stretch(cover);
             var fade = cover.gameObject.AddComponent<ScreenFade>();
-
-            CanvasGroup theEnd = Group(area, "TheEnd", Vector2.zero);
-            ui.Heading(theEnd.transform, "Title", new Vector2(0, 40), 72, UiFactory.Gold).text = "THE END";
-            ui.Body(theEnd.transform, "Hint", new Vector2(0, -60), 24, new Color(1f, 1f, 1f, 0.7f)).text =
-                "Press any key";
-            return (captions, fade, theEnd);
+            return (captions, fade, area);
         }
 
         static CanvasGroup Group(Transform parent, string name, Vector2 position)
@@ -352,14 +375,14 @@ namespace Game.EditorTools
             return group;
         }
 
-        static SpriteRenderer Sprite(GameObject parent, string name, Sprite sprite, int order, float scale)
+        internal static SpriteRenderer Sprite(GameObject parent, string name, Sprite sprite, int order, float scale)
         {
             GameObject go = LevelBuilder.Child(parent, name);
             go.transform.localScale = Vector3.one * scale;
             return LevelBuilder.AddSprite(go, sprite, order);
         }
 
-        static Sprite Load(string path)
+        internal static Sprite Load(string path)
         {
             string full = $"{Art}/{path}";
             if (!File.Exists(full)) return null;
