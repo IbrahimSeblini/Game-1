@@ -57,6 +57,10 @@ namespace Game
             }
         }
 
+        // Calls out the attack's moments, for its sounds.
+        BossBrain _brain;
+        BossBrain Brain => _brain ??= GetComponent<BossBrain>();
+
         public bool Performs(BossAttackKind kind) => kind == BossAttackKind.HeadRockets;
 
         public IEnumerator Perform(BossConfig.Attack attack)
@@ -64,12 +68,14 @@ namespace Game
             // Still growing new ones.
             if (HeadsOn < heads.Length) yield break;
             foreach (GameObject flame in flames) flame.SetActive(true);
+            Brain.Cue(BossAttackKind.HeadRockets, BossCue.Charge, attack.telegraph);
             for (float t = 0f; t < attack.telegraph; t += Time.deltaTime)
             {
                 for (int i = 0; i < heads.Length; i++)
                     heads[i].localPosition = _place[i] + (Vector3)(Random.insideUnitCircle * config.shake);
                 yield return null;
             }
+            Brain.Cue(BossAttackKind.HeadRockets, BossCue.Fire);
             for (int i = 0; i < heads.Length; i++)
             {
                 heads[i].localPosition = _place[i];

@@ -338,9 +338,13 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
   level. The ending film has its own track, lined up so its swell lands on the planet's blast.
 - Effects (owner picks): enemy hit, boss explosion, boss warning, player hit, power-up, Lance, gold chime (win bonus;
   Hangar and Fleet purchases), a click on every menu and pause button. **No sound for any shot**, the player's or
-  the enemies' (owner). **Every enemy type has its own explosion** (explosion only), as loud as it is drawn big.
+  the enemies' (owner). **Machines, ships and saucers die with a classic arcade blast** by drawn size (5 sizes,
+  random takes); creatures, rocks, crystals, ghosts and bones keep an explosion of their own (owner).
   Frequent sounds vary in pitch and are rate-limited; boss warning, boss explosion and Lance dip the music. Player
   explosion, level complete, power down and shield block are still the early placeholders.
+- Boss attacks (owner): each attack charges (timed to end as it fires), fires, and ends cleanly; beams hold a
+  seamless loop and fade out. One sound family per boss (Data/BossSounds, played by BossVoice).
+- Level 40 has its own orchestral build-up march toward King Vega; King Vega has a new, more epic track.
 
 ## Fleet: five more planes (owner 2026-12-11) - built
 - Title button **FLEET** opens the Fleet screen: one plane at a time (animated), arrows and a row of small ships,

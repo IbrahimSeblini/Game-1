@@ -86,11 +86,16 @@ namespace Game
             }
         }
 
+        // Calls out the attack's moments, for its sounds.
+        BossBrain _brain;
+        BossBrain Brain => _brain ??= GetComponent<BossBrain>();
+
         public bool Performs(BossAttackKind kind) => kind == BossAttackKind.Grid;
 
         public IEnumerator Perform(BossConfig.Attack attack)
         {
             float speed = Mathf.Max(0.5f, attack.bulletSpeed);
+            Brain.Cue(BossAttackKind.Grid, BossCue.Charge, attack.telegraph);
             for (int v = 0; v < attack.volleys; v++)
             {
                 int slot = Free();
@@ -132,6 +137,7 @@ namespace Game
                 yield return null;
             }
             _state[i].Moving = true;
+            Brain.Cue(BossAttackKind.Grid, BossCue.Fire);
             Show(i, true);
             while (_state[i].Y > config.bottomY)
             {

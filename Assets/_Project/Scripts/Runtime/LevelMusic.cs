@@ -3,9 +3,9 @@ using UnityEngine;
 namespace Game
 {
     /// <summary>
-    /// Plays the level's music: the sector's tracks one after another, each fading into the next; when a boss arrives,
-    /// its own track (the intro once, then the loop for as long as the fight lasts); after the boss falls, the sector's
-    /// tracks again. Big sounds can dip it for a moment (<see cref="Duck"/>). Runs on real time, so it carries on
+    /// Plays the level's music: its own track first if it has one (level 40), then the sector's tracks one after
+    /// another, each fading into the next; when a boss arrives, its own track (the intro once, then the loop for as long
+    /// as the fight lasts); after the boss falls, the sector's tracks again. Big sounds can dip it for a moment (<see cref="Duck"/>). Runs on real time, so it carries on
     /// through the pause menu.
     /// </summary>
     public class LevelMusic : MonoBehaviour
@@ -49,7 +49,17 @@ namespace Game
             LevelDefinition level = director.Level;
             int sector = catalog.SectorOf(director.Catalog, level);
             _playlist = catalog.TracksFor(sector);
-            if (_playlist.Length > 0)
+            if (catalog.TryLevel(director.Catalog, level, out MusicCatalog.Track own))
+            {
+                // The level's own track first, then the sector's.
+                var playlist = new MusicCatalog.Track[_playlist.Length + 1];
+                playlist[0] = own;
+                _playlist.CopyTo(playlist, 1);
+                _playlist = playlist;
+                _track = 0;
+                StartSectorTrack(catalog.startFade);
+            }
+            else if (_playlist.Length > 0)
             {
                 _track = catalog.FirstTrack(director.Catalog, level, _playlist.Length);
                 StartSectorTrack(catalog.startFade);

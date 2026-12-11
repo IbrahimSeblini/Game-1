@@ -36,17 +36,23 @@ namespace Game
             if (glow != null) glow.SetActive(false);
         }
 
+        // Calls out the attack's moments, for its sounds.
+        BossBrain _brain;
+        BossBrain Brain => _brain ??= GetComponent<BossBrain>();
+
         public bool Performs(BossAttackKind kind) => kind == BossAttackKind.Broadside;
 
         public IEnumerator Perform(BossConfig.Attack attack)
         {
             glow.SetActive(true);
+            Brain.Cue(BossAttackKind.Broadside, BossCue.Charge, attack.telegraph);
             for (float t = 0f; t < attack.telegraph; t += Time.deltaTime) yield return null;
             glow.SetActive(false);
             float speed = attack.bulletSpeed * _difficulty.bulletSpeed, down = attack.angle * Mathf.Deg2Rad;
             float gap = attack.volleyGap / Mathf.Max(0.1f, _difficulty.fireRate);
             for (int v = 0; v < attack.volleys; v++)
             {
+                if (v == 0) Brain.Cue(BossAttackKind.Broadside, BossCue.Fire);
                 foreach (Vector2 muzzle in attack.muzzles)
                 {
                     float side = muzzle.x < 0f ? -1f : 1f;

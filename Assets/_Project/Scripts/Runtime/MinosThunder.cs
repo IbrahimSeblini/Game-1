@@ -64,6 +64,10 @@ namespace Game
             for (int i = 0; i < _used; i++) lanes[i].position = new Vector3(_x[i], 0f, 0f);
         }
 
+        // Calls out the attack's moments, for its sounds.
+        BossBrain _brain;
+        BossBrain Brain => _brain ??= GetComponent<BossBrain>();
+
         public bool Performs(BossAttackKind kind) => kind == BossAttackKind.Thunder;
 
         public IEnumerator Perform(BossConfig.Attack attack)
@@ -76,10 +80,12 @@ namespace Game
                 antennaGlow.SetActive(true);
                 for (int i = 0; i < _used; i++) warnings[i].SetActive(true);
                 LateUpdate();
+                Brain.Cue(BossAttackKind.Thunder, BossCue.Charge, attack.telegraph);
                 for (float t = 0f; t < attack.telegraph; t += Time.deltaTime) yield return null;
 
                 _marked = false;
                 _striking = true;
+                Brain.Cue(BossAttackKind.Thunder, BossCue.Fire);
                 antennaGlow.SetActive(false);
                 for (int i = 0; i < _used; i++)
                 {

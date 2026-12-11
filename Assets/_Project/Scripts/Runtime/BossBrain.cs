@@ -99,6 +99,15 @@ namespace Game
         /// <summary>A new phase started (its index).</summary>
         public event Action<int> PhaseChanged;
 
+        /// <summary>A moment of an attack, for its sounds; for a charge, the seconds until it fires.</summary>
+        public event Action<BossAttackKind, BossCue, float> Cued;
+
+        /// <summary>Called out by the brain, and by attacks of the boss's own components at their moments.</summary>
+        public void Cue(BossAttackKind kind, BossCue cue, float lead = 0f) => Cued?.Invoke(kind, cue, lead);
+
+        // Gone (destroyed, or a test ending): whatever its attacks were doing is cut short.
+        void OnDisable() => Cue(default, BossCue.Halt);
+
         void Awake()
         {
             _enemy = GetComponent<Enemy>();
@@ -240,18 +249,30 @@ namespace Game
                     yield return Descend(attack);
                     yield break;
                 case BossAttackKind.Tractor:
-                    if (_tractor != null && TargetAlive) yield return _tractor.Pull(_target, attack.telegraph, attack.duration);
+                    if (_tractor != null && TargetAlive)
+                    {
+                        Cue(attack.kind, BossCue.Charge, attack.telegraph);
+                        yield return _tractor.Pull(_target, attack.telegraph, attack.duration);
+                        Cue(attack.kind, BossCue.End);
+                    }
                     yield return Wait(attack.pauseAfter / AttackRate);
                     yield break;
                 case BossAttackKind.Shuffle:
-                    if (_decoys != null) yield return _decoys.Shuffle(attack.telegraph);
+                    if (_decoys != null)
+                    {
+                        Cue(attack.kind, BossCue.Fire);
+                        yield return _decoys.Shuffle(attack.telegraph);
+                        Cue(attack.kind, BossCue.End);
+                    }
                     yield return Wait(attack.pauseAfter / AttackRate);
                     yield break;
             }
             foreach (IBossAttack move in _moves)
             {
                 if (!move.Performs(attack.kind)) continue;
+                // Its own moments (charge, fire) it calls out itself.
                 if (TargetAlive) yield return move.Perform(attack);
+                Cue(attack.kind, BossCue.End);
                 yield return Wait(attack.pauseAfter / AttackRate);
                 yield break;
             }
@@ -260,16 +281,22 @@ namespace Game
                 // A part's attack glows on that part.
                 GameObject glow = part != null ? part.GetComponent<BossPart>().Warning : warning;
                 glow.SetActive(true);
+                Cue(attack.kind, BossCue.Charge, attack.telegraph);
                 yield return Wait(attack.telegraph);
                 glow.SetActive(false);
             }
             float turn = 0f;
             for (int v = 0; v < attack.volleys && !PhaseDue && Performer(attack, out _); v++)
             {
-                if (TargetAlive) Volley(attack, turn);
+                if (TargetAlive)
+                {
+                    if (v == 0) Cue(attack.kind, BossCue.Fire);
+                    Volley(attack, turn);
+                }
                 turn += attack.angle;
                 if (v + 1 < attack.volleys) yield return Wait(attack.volleyGap / AttackRate);
             }
+            Cue(attack.kind, BossCue.End);
             yield return Wait(attack.pauseAfter / AttackRate);
         }
 
@@ -281,14 +308,20 @@ namespace Game
         {
             if (_descent == null) yield break;
             if (_decoys != null) _decoys.Dismiss();
+            Cue(attack.kind, BossCue.Charge, attack.telegraph);
             yield return _descent.Drop(attack, _target);
             float turn = 0f;
             for (int v = 0; v < attack.volleys && !PhaseDue; v++)
             {
-                if (TargetAlive) Volley(attack, turn);
+                if (TargetAlive)
+                {
+                    if (v == 0) Cue(attack.kind, BossCue.Fire);
+                    Volley(attack, turn);
+                }
                 turn += attack.angle;
                 yield return Wait(attack.volleyGap / AttackRate);
             }
+            Cue(attack.kind, BossCue.End);
             yield return _descent.Climb();
             yield return Wait(attack.pauseAfter / AttackRate);
         }
@@ -316,6 +349,7 @@ namespace Game
             if (turn != null) column.PlanSweep(attack.sweepFrom, attack.sweepTo);
             Aim(turn, attack.sweepFrom);
             column.Show(true);
+            Cue(attack.kind, BossCue.Charge, attack.telegraph);
             for (float t = 0f; t < attack.telegraph && column.isActiveAndEnabled && !PhaseDue; t += Time.deltaTime)
             {
                 float shown = t / attack.telegraph;
@@ -327,6 +361,7 @@ namespace Game
             {
                 Aim(turn, attack.sweepFrom);
                 column.Fire(true);
+                Cue(attack.kind, BossCue.Fire);
                 _fired?.Invoke();
                 for (float t = 0f; t < attack.duration && column.isActiveAndEnabled; t += Time.deltaTime)
                 {
@@ -335,6 +370,7 @@ namespace Game
                 }
                 column.Fire(false);
             }
+            Cue(attack.kind, BossCue.End);
             Aim(turn, 0f);
             column.PlanSweep(0f, 0f);
             yield return Wait(attack.pauseAfter / AttackRate);

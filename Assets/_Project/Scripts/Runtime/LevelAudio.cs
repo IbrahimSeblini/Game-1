@@ -65,19 +65,19 @@ namespace Game
             if (enemy.TryGetComponent(out BossBrain _)) Play(bank.bossExplosion);
             else if (enemy.Config != null && _deaths.TryGetValue(enemy.Config, out SoundBank.Sound death))
                 PlayDeath(enemy, death);
+            else if (bank.TryBlast(enemy.ExplosionScale, out SoundBank.Sound blast)) PlayDeath(enemy, blast);
             else if (enemy.ExplosionScale > bank.bigExplosionScale) Play(bank.bigExplosion, ref _nextBigExplosion);
             else Play(bank.enemyExplosion, ref _nextExplosion);
         }
 
-        // The enemy type's own explosion, as loud as it is drawn big; each type is spaced on its own, all of them a
-        // little apart.
+        // The enemy's explosion, as loud as it is drawn big; each type is spaced on its own, all of them a little apart.
         void PlayDeath(Enemy enemy, SoundBank.Sound death)
         {
             float now = Time.time;
             if (now < _nextDeath) return;
-            if (_nextOfType.TryGetValue(enemy.Config, out float next) && now < next) return;
+            if (enemy.Config != null && _nextOfType.TryGetValue(enemy.Config, out float next) && now < next) return;
             _nextDeath = now + bank.deathGap;
-            _nextOfType[enemy.Config] = now + death.minInterval;
+            if (enemy.Config != null) _nextOfType[enemy.Config] = now + death.minInterval;
             death.volume *= bank.DeathVolume(enemy.ExplosionScale);
             Play(death);
         }

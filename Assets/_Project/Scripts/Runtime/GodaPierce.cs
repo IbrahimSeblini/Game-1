@@ -21,6 +21,10 @@ namespace Game
 
         public void Arm(in EnemyContext context) => _target = context.Target;
 
+        // Calls out the attack's moments, for its sounds.
+        BossBrain _brain;
+        BossBrain Brain => _brain ??= GetComponent<BossBrain>();
+
         public bool Performs(BossAttackKind kind) => kind == BossAttackKind.Pierce;
 
         public IEnumerator Perform(BossConfig.Attack attack)
@@ -37,8 +41,10 @@ namespace Game
                 }
                 if (_target == null || !_target.gameObject.activeSelf) yield break;
                 drill.Send();
+                Brain.Cue(BossAttackKind.Pierce, BossCue.Charge, attack.telegraph);
                 yield return drill.TakeAim(_target, attack.telegraph, config.lockTime, config.pullBack);
                 Vector2 from = drill.Position, way = drill.Aim;
+                Brain.Cue(BossAttackKind.Pierce, BossCue.Fire);
                 for (float gone = 0f; gone < config.reach && drill.IsOut;)
                 {
                     gone += config.rushSpeed * drill.Launch(flown) * Time.deltaTime;

@@ -63,10 +63,12 @@ namespace Game
             _brain.Steered = true;
             charge.SetActive(true);
             column.Show(true);
+            _brain.Cue(BossAttackKind.Lance, BossCue.Charge, attack.telegraph);
             for (float t = 0f; t < attack.telegraph; t += Time.deltaTime) yield return null;
             column.Show(false);
 
             column.Fire(true);
+            _brain.Cue(BossAttackKind.Lance, BossCue.Fire);
             bool sweep = !Mathf.Approximately(attack.sweepTo, 0f);
             float side = transform.position.x > 0f ? -1f : 1f;
             for (float t = 0f; t < attack.duration; t += Time.deltaTime)
@@ -79,6 +81,7 @@ namespace Game
                 yield return null;
             }
             column.Fire(false);
+            _brain.Cue(BossAttackKind.Lance, BossCue.End);
             charge.SetActive(false);
 
             Vector3 rest = _brain.RestPosition;

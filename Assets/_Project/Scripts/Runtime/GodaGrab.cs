@@ -37,11 +37,16 @@ namespace Game
 
         void OnDisable() => Release();
 
+        // Calls out the attack's moments, for its sounds.
+        BossBrain _brain;
+        BossBrain Brain => _brain ??= GetComponent<BossBrain>();
+
         public bool Performs(BossAttackKind kind) => kind == BossAttackKind.Grab;
 
         /// <summary>As many hands as the attack's count, one after another.</summary>
         public IEnumerator Perform(BossConfig.Attack attack)
         {
+            Brain.Cue(BossAttackKind.Grab, BossCue.Charge, attack.telegraph);
             for (int i = 0; i < attack.count && ShipAlive; i++)
             {
                 GodaLimb hand = _arms.ReadyHand(_target.position);
@@ -58,6 +63,7 @@ namespace Game
             _running++;
             hand.Send();
             yield return hand.TakeAim(_target, warn, config.lockTime, config.pullBack);
+            Brain.Cue(BossAttackKind.Grab, BossCue.Fire);
             Vector2 from = hand.Position, way = hand.Aim;
             bool caught = false;
             float flown = 0f;

@@ -51,6 +51,10 @@ namespace Game
             if (glow != null) glow.SetActive(false);
         }
 
+        // Calls out the attack's moments, for its sounds.
+        BossBrain _brain;
+        BossBrain Brain => _brain ??= GetComponent<BossBrain>();
+
         public bool Performs(BossAttackKind kind) => kind == BossAttackKind.StormHalo;
 
         public IEnumerator Perform(BossConfig.Attack attack)
@@ -58,10 +62,12 @@ namespace Game
             for (int ring = 0; ring < attack.volleys; ring++)
             {
                 glow.SetActive(true);
+                Brain.Cue(BossAttackKind.StormHalo, BossCue.Charge, attack.telegraph);
                 for (float t = 0f; t < attack.telegraph; t += Time.deltaTime) yield return null;
                 glow.SetActive(false);
                 if (_target == null || !_target.gameObject.activeSelf) yield break;
                 Place(_target.position);
+                Brain.Cue(BossAttackKind.StormHalo, BossCue.Fire);
                 Holding = true;
                 for (float t = 0f; t < config.holdTime; t += Time.deltaTime) yield return null;
                 Close();

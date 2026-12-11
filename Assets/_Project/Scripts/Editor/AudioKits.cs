@@ -16,8 +16,11 @@ namespace Game.EditorTools
     internal static class AudioKits
     {
         const string Sfx = Root + "/Audio/SFX/";
-        // One explosion per enemy type, named after its EnemyConfig (made with tools/prep_sfx.py).
+        // The explosions of creatures, rocks, crystals, ghosts and bones, named after their EnemyConfig (made with
+        // tools/prep_sfx.py). Every other enemy has a plain arcade explosion its size (Blasts).
         const string Deaths = Sfx + "Deaths/";
+        const string Blasts = Sfx + "Blasts/";
+        const string BossSfx = Sfx + "Bosses/";
         const string Music = Root + "/Audio/Music/";
         const string MenuFile = Music + "Menu/menu_theme.mp3";
         const string EndingFile = Music + "Ending/ending_theme.mp3";
@@ -48,7 +51,97 @@ namespace Game.EditorTools
             ("BossBlakiAttacks", "boss_blaki", 74.420f, 225.272f),
             ("BossGodaAttacks", "boss_goda", 75.743f, 221.915f),
             ("BossMinosAttacks", "boss_minos", 77.903f, 218.291f),
-            ("BossEmperorAttacks", "boss_vega", 86.796f, 237.855f)
+            ("BossEmperorAttacks", "boss_vega", 86.959f, 266.940f)
+        };
+
+        // The plain explosions, small to big: blast_{size}_{take}.wav, for enemies drawn up to that size.
+        static readonly (string size, float upToScale)[] BlastSizes =
+            { ("tiny", 0.9f), ("small", 1.2f), ("medium", 1.5f), ("large", 2f), ("huge", float.MaxValue) };
+        // Arcade explosions vary a little in pitch; one type's come no closer together than this (seconds).
+        const float BlastGap = 0.06f, BlastPitchJitter = 0.06f;
+
+        // A level's own track (owner: level 40 builds up to the final boss), played from its start.
+        static readonly (int level, string file)[] LevelTracks = { (40, "level40_final_approach") };
+
+        // Boss attack sounds: a charge rises to the moment the attack fires, then the fire, then (for some) an end.
+        // Volumes, and the shortest gap between two fire sounds of one attack (hands and bars come in quick turns).
+        const float ChargeVolume = 0.55f, FireVolume = 0.75f, SustainVolume = 0.6f, EndVolume = 0.6f, FireGap = 0.2f;
+        const float BossPitchJitter = 0.03f;
+
+        /// <summary>One attack's sounds: file names in Audio/SFX/Bosses ("" for none).</summary>
+        readonly struct Move
+        {
+            public readonly BossAttackKind Kind;
+            public readonly string Charge, Fire, End;
+            public readonly bool Sustain, Ducks;
+
+            public Move(BossAttackKind kind, string charge, string fire, string end = "", bool sustain = false,
+                bool ducks = false)
+            {
+                Kind = kind;
+                Charge = charge;
+                Fire = fire;
+                End = end;
+                Sustain = sustain;
+                Ducks = ducks;
+            }
+        }
+
+        // Every boss shares its signature charge on its plain attacks (fans, rings, summons): its own family of sounds.
+        static Move[] Plain(string boss) =>
+            new[]
+            {
+                new Move(BossAttackKind.AimedFan, boss + "_charge", boss + "_fan"),
+                new Move(BossAttackKind.Ring, boss + "_charge", boss + "_ring"),
+                new Move(BossAttackKind.Summon, boss + "_charge", boss + "_summon")
+            };
+
+        // A beam's three parts: it charges, roars while it fires, and switches off cleanly (owner).
+        static Move Beam(BossAttackKind kind, string name, bool ducks = false) =>
+            new(kind, name + "_charge", name, name + "_end", sustain: true, ducks: ducks);
+
+        static readonly (string boss, Move[] moves)[] BossMoves =
+        {
+            ("BossGraxHornAttacks", Plain("grax")),
+            ("BossSkarvoAttacks", Plain("skarvo").Append(Beam(BossAttackKind.Beam, "skarvo_beam")).ToArray()),
+            ("BossRuvaneAttacks", Plain("ruvane").Append(Beam(BossAttackKind.Beam, "ruvane_beam")).ToArray()),
+            ("BossMirethAttacks", Plain("mireth").Concat(new[]
+            {
+                new Move(BossAttackKind.Web, "mireth_charge", "mireth_web"),
+                new Move(BossAttackKind.Descend, "mireth_drop", "mireth_ring"),
+                new Move(BossAttackKind.Shuffle, "", "mireth_shuffle")
+            }).ToArray()),
+            ("BossBlakiAttacks", Plain("blaki").Concat(new[]
+            {
+                Beam(BossAttackKind.Beam, "blaki_beam"), Beam(BossAttackKind.Tractor, "blaki_tractor")
+            }).ToArray()),
+            ("BossGodaAttacks", Plain("goda").Concat(new[]
+            {
+                new Move(BossAttackKind.Grab, "goda_charge", "goda_grab"),
+                new Move(BossAttackKind.Pierce, "goda_drill_charge", "goda_drill"),
+                new Move(BossAttackKind.HeadRockets, "goda_rocket_charge", "goda_rocket"),
+                new Move(BossAttackKind.Clap, "goda_clap_charge", "goda_clap")
+            }).ToArray()),
+            ("BossMinosAttacks", Plain("minos").Concat(new[]
+            {
+                new Move(BossAttackKind.Lash, "minos_lash_charge", "minos_lash"),
+                Beam(BossAttackKind.Tractor, "minos_tractor"),
+                new Move(BossAttackKind.Thunder, "minos_thunder_charge", "minos_thunder"),
+                Beam(BossAttackKind.Beam, "minos_beam"),
+                Beam(BossAttackKind.Whirl, "minos_whirl")
+            }).ToArray()),
+            ("BossEmperorAttacks", Plain("vega").Concat(new[]
+            {
+                new Move(BossAttackKind.Descend, "vega_charge", "vega_ring"),
+                Beam(BossAttackKind.Lance, "vega_lance", ducks: true),
+                new Move(BossAttackKind.FinGlaives, "vega_fins_charge", "vega_fins"),
+                new Move(BossAttackKind.Broadside, "vega_broadside_charge", "vega_broadside"),
+                Beam(BossAttackKind.Pendulum, "vega_pendulum"),
+                new Move(BossAttackKind.StasisNet, "vega_stasis_charge", "vega_stasis", "vega_stasis_end"),
+                new Move(BossAttackKind.Grid, "vega_grid_charge", "vega_grid"),
+                new Move(BossAttackKind.StormHalo, "vega_halo_charge", "vega_halo"),
+                Beam(BossAttackKind.Embers, "vega_embers")
+            }).ToArray())
         };
 
         // The menu track's loop (seconds, from its looping take).
@@ -69,8 +162,8 @@ namespace Game.EditorTools
             { "s7_A", -15.7f }, { "s7_B", -15.4f }, { "s7_C", -16.5f },
             { "s8_A", -17.1f }, { "s8_B", -16.1f }, { "s8_C", -17.5f },
             { "boss_grax", -16.2f }, { "boss_skarvo", -16.2f }, { "boss_ruvane", -16.7f }, { "boss_mireth", -16.8f },
-            { "boss_blaki", -16.2f }, { "boss_goda", -14.5f }, { "boss_minos", -16.0f }, { "boss_vega", -17.9f },
-            { "menu_theme", -16.1f }, { "ending_theme", -18.2f }
+            { "boss_blaki", -16.2f }, { "boss_goda", -14.5f }, { "boss_minos", -16.0f }, { "boss_vega", -17.3f },
+            { "menu_theme", -16.1f }, { "ending_theme", -18.2f }, { "level40_final_approach", -16.0f }
         };
 
         /// <summary>The game's sound effects. Shots have no sound (owner).</summary>
@@ -79,6 +172,7 @@ namespace Game.EditorTools
             SoundBank bank = Data<SoundBank>("Sounds", _ => { });
             bank.enemyHit = Effect("enemy_hit", 0.35f, 0.06f, 0.08f);
             bank.deaths = DeathSounds();
+            bank.blasts = BlastSounds();
             bank.enemyExplosion = Effect("small_kill", 0.35f, 0.07f, 0.07f);
             bank.bigExplosion = Effect("big_kill", 0.55f, 0.15f, 0.05f);
             bank.bigExplosionScale = 1.5f;
@@ -114,6 +208,61 @@ namespace Game.EditorTools
             return deaths.OrderBy(d => d.enemy.name).ToArray();
         }
 
+        // Each size's takes; full trim, so the enemy's size alone sets how loud it is.
+        static SoundBank.Blast[] BlastSounds()
+        {
+            var blasts = new List<SoundBank.Blast>();
+            foreach (var (size, upToScale) in BlastSizes)
+            {
+                AudioClip[] takes = Directory.GetFiles(Blasts, $"blast_{size}_*.wav").OrderBy(f => f)
+                    .Select(f => Clip(f.Replace('\\', '/'), 1f, 0f, 0f, false).clip).ToArray();
+                if (takes.Length == 0) continue;
+                blasts.Add(new SoundBank.Blast
+                {
+                    upToScale = upToScale, takes = takes,
+                    sound = new SoundBank.Sound
+                        { clip = takes[0], volume = 1f, minInterval = BlastGap, pitchJitter = BlastPitchJitter }
+                });
+            }
+            return blasts.ToArray();
+        }
+
+        /// <summary>Each boss's attack sounds (Data/BossSounds), written on every build.</summary>
+        internal static BossSounds[] BossSounds()
+        {
+            if (!AssetDatabase.IsValidFolder(Root + "/Data/BossSounds"))
+                AssetDatabase.CreateFolder(Root + "/Data", "BossSounds");
+            var sets = new List<BossSounds>();
+            foreach (var (boss, moves) in BossMoves)
+            {
+                var config = AssetDatabase.LoadAssetAtPath<BossConfig>($"{Root}/Data/{boss}.asset");
+                if (config == null) continue;
+                BossSounds.Move[] made = moves.Select(m => new BossSounds.Move
+                {
+                    kind = m.Kind, sustain = m.Sustain,
+                    charge = BossSound(m.Charge, ChargeVolume, 0f, false),
+                    fire = BossSound(m.Fire, m.Sustain ? SustainVolume : FireVolume, FireGap, m.Ducks),
+                    end = BossSound(m.End, EndVolume, 0f, false)
+                }).ToArray();
+                BossSounds set = Data<BossSounds>("BossSounds/" + boss.Replace("Attacks", "Sounds"), _ => { });
+                set.boss = config;
+                set.moves = made;
+                EditorUtility.SetDirty(set);
+                AssetDatabase.SaveAssetIfDirty(set);
+                sets.Add(set);
+            }
+            return sets.ToArray();
+        }
+
+        // A charge or sustained sound plays at its own pitch (BossVoice); the others vary a little each time.
+        static SoundBank.Sound BossSound(string name, float volume, float minInterval, bool ducks)
+        {
+            if (string.IsNullOrEmpty(name)) return default;
+            string path = $"{BossSfx}{name}.wav";
+            if (!File.Exists(path)) return default;
+            return Clip(path, volume, minInterval, BossPitchJitter, ducks);
+        }
+
         /// <summary>Three tracks per sector, one per boss, the menus' track and the ending film's.</summary>
         internal static MusicCatalog MusicCatalog()
         {
@@ -141,6 +290,14 @@ namespace Game.EditorTools
                     loopStart = loopStart, loopEnd = loopEnd
                 });
             }
+            var levels = new List<MusicCatalog.LevelTrack>();
+            foreach (var (level, file) in LevelTracks)
+            {
+                string path = $"{Music}Levels/{file}.mp3";
+                if (File.Exists(path))
+                    levels.Add(new MusicCatalog.LevelTrack
+                        { level = level, track = Track(path, AudioClipLoadType.Streaming, 0f) });
+            }
             var menu = new MusicCatalog.MenuTrack
             {
                 track = Track(MenuFile, AudioClipLoadType.DecompressOnLoad, MenuLift),
@@ -155,6 +312,7 @@ namespace Game.EditorTools
             MusicCatalog catalog = Data<MusicCatalog>("Music", _ => { });
             catalog.sectors = sectors;
             catalog.bosses = bosses.ToArray();
+            catalog.levels = levels.ToArray();
             catalog.menu = menu;
             catalog.ending = ending;
             EditorUtility.SetDirty(catalog);

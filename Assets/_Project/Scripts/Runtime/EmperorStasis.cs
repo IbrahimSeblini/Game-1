@@ -64,15 +64,21 @@ namespace Game
             if (glow != null) glow.SetActive(false);
         }
 
+        // Calls out the attack's moments, for its sounds.
+        BossBrain _brain;
+        BossBrain Brain => _brain ??= GetComponent<BossBrain>();
+
         public bool Performs(BossAttackKind kind) => kind == BossAttackKind.StasisNet;
 
         public IEnumerator Perform(BossConfig.Attack attack)
         {
             _shots.Clear();
             glow.SetActive(true);
+            Brain.Cue(BossAttackKind.StasisNet, BossCue.Charge, attack.telegraph);
             for (float t = 0f; t < attack.telegraph; t += Time.deltaTime) yield return null;
             glow.SetActive(false);
 
+            Brain.Cue(BossAttackKind.StasisNet, BossCue.Fire);
             float speed = config.speed * _difficulty.bulletSpeed, turn = 0f, nextRing = 0f, clock = 0f;
             int rings = 0;
             while (rings < attack.volleys || !AllStopped())

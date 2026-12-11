@@ -38,6 +38,14 @@ namespace Game
         }
 
         [Serializable]
+        public struct LevelTrack
+        {
+            [Tooltip("The level's number, from 1.")]
+            [Min(1)] public int level;
+            public Track track;
+        }
+
+        [Serializable]
         public struct MenuTrack
         {
             public Track track;
@@ -63,6 +71,9 @@ namespace Game
         [Tooltip("In sector order.")]
         public Sector[] sectors = Array.Empty<Sector>();
         public BossTrack[] bosses = Array.Empty<BossTrack>();
+        [Tooltip("A level's own track, played from its start; the sector's tracks follow if it ends first (owner: " +
+                 "level 40 builds up to the final boss).")]
+        public LevelTrack[] levels = Array.Empty<LevelTrack>();
 
         [Min(1)] public int levelsPerSector = 5;
         [Tooltip("Seconds one sector track takes to fade into the next as it ends.")]
@@ -112,6 +123,20 @@ namespace Game
             sector >= 0 && sector < sectors.Length && sectors[sector].tracks != null
                 ? sectors[sector].tracks
                 : Array.Empty<Track>();
+
+        /// <summary>The level's own track, if it has one (boss tests have none).</summary>
+        public bool TryLevel(LevelCatalog catalog, LevelDefinition level, out Track track)
+        {
+            int number = catalog != null && level != null ? catalog.IndexOf(level) + 1 : 0;
+            foreach (LevelTrack candidate in levels)
+                if (number > 0 && candidate.level == number && candidate.track.clip != null)
+                {
+                    track = candidate.track;
+                    return true;
+                }
+            track = default;
+            return false;
+        }
 
         public bool TryBoss(BossConfig boss, out BossTrack track)
         {

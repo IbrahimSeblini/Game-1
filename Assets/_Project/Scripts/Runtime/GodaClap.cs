@@ -37,6 +37,10 @@ namespace Game
             _speedScale = context.Difficulty.bulletSpeed;
         }
 
+        // Calls out the attack's moments, for its sounds.
+        BossBrain _brain;
+        BossBrain Brain => _brain ??= GetComponent<BossBrain>();
+
         public bool Performs(BossAttackKind kind) => kind == BossAttackKind.Clap;
 
         bool ShipAlive => _target != null && _target.gameObject.activeSelf;
@@ -72,6 +76,7 @@ namespace Game
             // The lane warns; the hands follow the ship's height, then hold still.
             Show(left, true);
             Show(right, true);
+            Brain.Cue(BossAttackKind.Clap, BossCue.Charge, attack.telegraph);
             for (float t = 0f; t < attack.telegraph && (left.IsOut || right.IsOut); t += Time.deltaTime)
             {
                 if (t < attack.telegraph - config.lockTime)
@@ -84,6 +89,7 @@ namespace Game
             Show(right, false);
 
             // The slam.
+            Brain.Cue(BossAttackKind.Clap, BossCue.Fire);
             bool hit = false;
             for (float x = config.sideX; x > 0f && (left.IsOut || right.IsOut);)
             {

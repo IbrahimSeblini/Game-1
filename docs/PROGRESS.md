@@ -668,6 +668,26 @@ Owner agreed; the concept files were deleted (2026-12-05).
 
 Also pending: owner playtest of BOSS TEST 5 and the new upgrades; perf run when the PC is free.
 
+## Boss attack sounds, arcade blasts, Level 40 and King Vega music (2026-12-11) - done, waiting for playtest; sector interludes next
+- Owner: boss attack sounds (charge, fire, clean end); machines/UFOs/ships die with a plain classic arcade explosion,
+  creatures keep theirs; an orchestral build-up for Level 40; a more epic King Vega track. Then story cinematics
+  between sectors (next milestone).
+- BossBrain.Cued (Charge/Fire/End/Halt) from every attack, incl. the custom moves; BossVoice plays BossSounds per
+  boss (Data/BossSounds): charge timed to end at fire, beams loop until the end, end sound only if it fired.
+- SoundBank.blasts: 5 sizes by ExplosionScale, random take. Deaths keep 27 creature types; 93 machine clips moved
+  to tools/staging/deaths_replaced. MusicCatalog.levels: Level 40 plays level40_final_approach from its start
+  (the boss arrives at 152 s of 199 s). boss_vega replaced (old in tools/staging/music_replaced).
+- PixelLab: about 160 generations this milestone, 286 left. Interlude music takes already made (for next milestone).
+- Checked: compile, Build Levels, console 0 errors; every BossSounds move has its clips (editor check). In play:
+  Level 40 plays level40_final_approach; Sector 6 machines (Bolt) and Level 40 swarmers play blast_tiny; Sector 4
+  wisps keep their own sound; King Vega boss test, 50 s: 24 fires, heard charge/fire/end incl. vega_lance_charge,
+  vega_lance, vega_lance_end, broadside, fins, ring, summon; boss music boss_vega. Editor save restored after.
+- Tests written but NOT run (owner): AudioDataTests (blasts vs creatures, Level 40 track, every boss attack has
+  charge/fire/end). Shared code changed (BossBrain, all boss attack scripts, LevelAudio, LevelMusic): older
+  sector tests not rerun.
+- Not checked: how it sounds (the owner judges); other bosses' fights in play (data check only); 3 short clips are
+  quieter on average (minos_summon, mireth_web, vega_halo; peaks are full).
+
 ## Sound fixes, menu and ending music (2026-12-11) - done, waiting for playtest; boss attack sounds next
 - Owner: remove the enemy attack sound; a different explosion-only death sound for every enemy type; calm but
   stirring menu music; a menu click; ending music; remove the moon behind Grax. Then: boss attack sounds (charge,

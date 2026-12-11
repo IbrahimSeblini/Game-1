@@ -42,17 +42,23 @@ namespace Game
             if (blast != null) blast.SetActive(false);
         }
 
+        // Calls out the attack's moments, for its sounds.
+        BossBrain _brain;
+        BossBrain Brain => _brain ??= GetComponent<BossBrain>();
+
         public bool Performs(BossAttackKind kind) => kind == BossAttackKind.Embers;
 
         public IEnumerator Perform(BossConfig.Attack attack)
         {
             blast.SetActive(true);
+            Brain.Cue(BossAttackKind.Embers, BossCue.Charge, attack.telegraph);
             for (float t = 0f; t < attack.telegraph; t += Time.deltaTime) yield return null;
             float edge = config.fieldHalfWidth - config.gapMargin;
             // The first gap is a little off the ship, so the curtain makes it move.
             float shipX = _target != null ? _target.position.x : 0f;
             GapX = Mathf.Clamp(shipX + (UnityEngine.Random.value < 0.5f ? -1f : 1f) * config.emberGapDrift, -edge, edge);
             float speed = attack.bulletSpeed * _difficulty.bulletSpeed;
+            Brain.Cue(BossAttackKind.Embers, BossCue.Fire);
             for (int row = 0; row < attack.volleys; row++)
             {
                 // Each later row's gap drifts a little from the one before.

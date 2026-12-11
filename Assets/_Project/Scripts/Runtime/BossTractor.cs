@@ -18,6 +18,10 @@ namespace Game
         public bool Pulling { get; private set; }
         Vector2 Emitter => (Vector2)transform.position + emitter;
 
+        // Calls out the moment the pull starts, for its sound (the brain calls out the rest).
+        BossBrain _brain;
+        BossBrain Brain => _brain ??= GetComponent<BossBrain>();
+
         void OnDisable()
         {
             cone.enabled = false;
@@ -37,6 +41,7 @@ namespace Game
             }
             SetAlpha(1f);
             Pulling = true;
+            Brain.Cue(BossAttackKind.Tractor, BossCue.Fire);
             for (float t = 0f; t < duration; t += Time.deltaTime)
             {
                 if (ship != null && target.gameObject.activeSelf && Catches(target.position))

@@ -240,6 +240,8 @@ namespace Game.EditorTools
 
         /// <summary>Sound effects that can play at once.</summary>
         const int EffectVoices = 24;
+        /// <summary>Boss charges and sustained attack sounds that can play at once.</summary>
+        const int BossVoices = 6;
 
         internal static AudioSource[] Voices(GameObject host, int count)
         {
@@ -420,6 +422,10 @@ namespace Game.EditorTools
             Set(audioObject.AddComponent<LevelAudio>(), ("bank", sounds), ("player", soundPlayer), ("music", music),
                 ("health", health), ("spawner", spawner), ("director", director), ("collector", collector),
                 ("power", power), ("lance", lance), ("gold", gold));
+            // The bosses' attack sounds: each charge and each beam under way needs a voice of its own.
+            var bossVoiceObject = new GameObject("BossVoice");
+            Set(bossVoiceObject.AddComponent<BossVoice>(), ("bosses", AudioKits.BossSounds()), ("director", director),
+                ("player", soundPlayer), ("music", music), ("voices", Voices(bossVoiceObject, BossVoices)));
 
             var flow = new GameObject("LevelFlow");
             var restart = flow.AddComponent<LevelRestart>();

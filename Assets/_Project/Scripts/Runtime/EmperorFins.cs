@@ -64,11 +64,16 @@ namespace Game
             foreach (GameObject glow in glows) glow.SetActive(false);
         }
 
+        // Calls out the attack's moments, for its sounds.
+        BossBrain _brain;
+        BossBrain Brain => _brain ??= GetComponent<BossBrain>();
+
         public bool Performs(BossAttackKind kind) => kind == BossAttackKind.FinGlaives;
 
         public IEnumerator Perform(BossConfig.Attack attack)
         {
             foreach (GameObject glow in glows) glow.SetActive(true);
+            Brain.Cue(BossAttackKind.FinGlaives, BossCue.Charge, attack.telegraph);
             for (float t = 0f; t < attack.telegraph; t += Time.deltaTime) yield return null;
             foreach (GameObject glow in glows) glow.SetActive(false);
             if (_target == null || !_target.gameObject.activeSelf) yield break;
@@ -76,6 +81,7 @@ namespace Game
             for (int i = 0; i < fins.Length; i++)
                 _aim[i] = Vector2.ClampMagnitude((Vector2)_target.position - (Vector2)fins[i].position, config.maxReach);
             Flying = true;
+            Brain.Cue(BossAttackKind.FinGlaives, BossCue.Fire);
             foreach (Collider2D body in _bodies) body.enabled = true;
             for (float t = 0f; t < config.flightTime; t += Time.deltaTime)
             {

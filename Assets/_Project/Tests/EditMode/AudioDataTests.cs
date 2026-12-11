@@ -7,7 +7,9 @@ namespace Game.Tests.EditMode
 {
     /// <summary>
     /// The game's sound (owner, 2026-12-11): three tracks per sector, one looping track per boss, the menus' and the
-    /// ending's tracks, the picked sound effects, an explosion of its own for every enemy type, and no sound for shots.
+    /// ending's tracks, level 40's own build-up, the picked sound effects, an explosion for every enemy type (creatures
+    /// their own, machines a plain arcade one their size), every boss attack's charge, fire and end, and no sound for
+    /// shots.
     /// </summary>
     public class AudioDataTests
     {
@@ -141,20 +143,35 @@ namespace Game.Tests.EditMode
         }
 
         [Test]
-        public void EveryEnemyType_HasAnExplosionOfItsOwn()
+        public void Creatures_ExplodeTheirOwnWay_AndMachines_WithAPlainArcadeBlastTheirSize()
         {
-            // Owner, 2026-12-11: "make it just a explosion and a different one for every type".
+            // Owner, 2026-12-11: "the death of spiders is logical, but when its an ufo or a spaceship ... just an
+            // explosion sound".
             var bank = Load<SoundBank>("Sounds");
-            var types = AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/_Project/Prefabs" })
-                .Select(g => AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(g)))
-                .Where(p => p.TryGetComponent(out Enemy e) && e.Config != null && !p.TryGetComponent(out BossBrain _))
-                .Select(p => p.GetComponent<Enemy>().Config)
-                .Distinct().ToArray();
-            Assert.That(types.Length, Is.GreaterThan(100));
-            foreach (EnemyConfig type in types)
-                Assert.IsTrue(bank.deaths.Any(d => d.enemy == type && d.sound.clip != null), type.name);
+            string[] own =
+                { "EnemyWidowling", "EnemyMite", "EnemyRockBig", "EnemyCrystal", "EnemyWisp", "EnemyBoneLink" };
+            string[] plain =
+                { "EnemyScout", "EnemySaucerHead", "EnemyDrillSaucer", "EnemyLander", "EnemyCarrier", "EnemyZealot" };
+            foreach (string name in own)
+                Assert.IsTrue(bank.deaths.Any(d => d.enemy != null && d.enemy.name == name && d.sound.clip != null),
+                    name);
+            foreach (string name in plain)
+                Assert.IsFalse(bank.deaths.Any(d => d.enemy != null && d.enemy.name == name), name);
             Assert.AreEqual(bank.deaths.Length, bank.deaths.Select(d => d.sound.clip).Distinct().Count(), "all differ");
             Assert.AreEqual(bank.deaths.Length, bank.deaths.Select(d => d.enemy).Distinct().Count(), "one per type");
+
+            // Five sizes, small to big, each with a few takes; every enemy size finds one.
+            Assert.AreEqual(5, bank.blasts.Length);
+            for (int i = 0; i < bank.blasts.Length; i++)
+            {
+                Assert.That(bank.blasts[i].takes.Length, Is.GreaterThanOrEqualTo(3), $"size {i}");
+                Assert.IsTrue(bank.blasts[i].takes.All(c => c != null), $"size {i}");
+                if (i > 0) Assert.That(bank.blasts[i].upToScale, Is.GreaterThan(bank.blasts[i - 1].upToScale));
+            }
+            foreach (float scale in new[] { 0.6f, 1f, 1.4f, 1.9f, 2.6f })
+                Assert.IsTrue(bank.TryBlast(scale, out SoundBank.Sound blast) && blast.clip != null, $"scale {scale}");
+            Assert.IsTrue(bank.TryBlast(0.6f, out SoundBank.Sound tiny) && tiny.clip.name.StartsWith("blast_tiny"));
+            Assert.IsTrue(bank.TryBlast(2.6f, out SoundBank.Sound huge) && huge.clip.name.StartsWith("blast_huge"));
             // Bigger explosions are louder.
             Assert.That(bank.DeathVolume(2.6f), Is.GreaterThan(bank.DeathVolume(0.6f)));
             Assert.That(bank.deathGap, Is.GreaterThan(0f));
@@ -173,6 +190,58 @@ namespace Game.Tests.EditMode
             Assert.That(music.ending.track.volume, Is.InRange(0.05f, 1f));
             var bank = Load<SoundBank>("Sounds");
             Assert.AreEqual("ui_click", bank.click.clip.name);
+        }
+
+        [Test]
+        public void Level40_BuildsUpToTheFinalBoss_OnATrackOfItsOwn()
+        {
+            MusicCatalog music = Music;
+            var catalog = Load<LevelCatalog>("Levels");
+            Assert.IsNotNull(catalog);
+            LevelDefinition level40 = catalog.levels[39];
+            Assert.IsTrue(music.TryLevel(catalog, level40, out MusicCatalog.Track track));
+            Assert.AreEqual("level40_final_approach", track.clip.name);
+            Assert.That(track.volume, Is.InRange(0.05f, 1f));
+            Assert.AreEqual(AudioClipLoadType.Streaming, ImporterOf(track.clip).defaultSampleSettings.loadType);
+            // It lasts until the boss arrives.
+            float bossAt = level40.waves.Where(w => w.enemy.TryGetComponent(out BossBrain _)).Min(w => w.time);
+            Assert.That(track.clip.length, Is.GreaterThan(bossAt));
+            Assert.IsFalse(music.TryLevel(catalog, catalog.levels[38], out _), "only level 40");
+        }
+
+        [Test]
+        public void EveryBossAttack_ChargesFiresAndEnds_InItsBossesOwnSounds()
+        {
+            // Owner, 2026-12-11: "I want to hear it charging going out then ending it cleanly", cohesive per boss.
+            string[] bosses = AssetDatabase.FindAssets("t:BossConfig", new[] { "Assets/_Project/Data" })
+                .Select(AssetDatabase.GUIDToAssetPath).ToArray();
+            var sets = AssetDatabase.FindAssets("t:BossSounds", new[] { "Assets/_Project/Data" })
+                .Select(g => AssetDatabase.LoadAssetAtPath<BossSounds>(AssetDatabase.GUIDToAssetPath(g))).ToArray();
+            Assert.AreEqual(8, sets.Length);
+            foreach (BossSounds set in sets)
+            {
+                Assert.IsNotNull(set.boss, set.name);
+                foreach (BossConfig.Phase phase in set.boss.phases)
+                foreach (BossConfig.Attack attack in phase.attacks)
+                {
+                    Assert.IsTrue(set.TryMove(attack.kind, out BossSounds.Move move), $"{set.name}: {attack.kind}");
+                    Assert.IsNotNull(move.fire.clip, $"{set.name}: {attack.kind} fires");
+                    if (attack.kind != BossAttackKind.Shuffle)
+                        Assert.IsNotNull(move.charge.clip, $"{set.name}: {attack.kind} charges");
+                    if (move.sustain) Assert.IsNotNull(move.end.clip, $"{set.name}: {attack.kind} ends cleanly");
+                }
+            }
+            Assert.That(bosses.Length, Is.GreaterThanOrEqualTo(sets.Length));
+            // King Vega's lance: charge, a beam that lasts, a clean end, and the music dips under it.
+            BossSounds vega = sets.Single(s => s.boss.name == "BossEmperorAttacks");
+            Assert.IsTrue(vega.TryMove(BossAttackKind.Lance, out BossSounds.Move lance));
+            Assert.IsTrue(lance.sustain && lance.fire.ducksMusic);
+            Assert.AreEqual("vega_lance_charge", lance.charge.clip.name);
+            Assert.AreEqual("vega_lance_end", lance.end.clip.name);
+            // One family per boss: no clip is shared between two bosses.
+            var owners = sets.SelectMany(s => s.moves.SelectMany(m => new[] { m.charge.clip, m.fire.clip, m.end.clip })
+                .Where(c => c != null).Distinct().Select(c => (clip: c, set: s)));
+            Assert.IsFalse(owners.GroupBy(o => o.clip).Any(g => g.Count() > 1));
         }
     }
 }

@@ -61,6 +61,7 @@ namespace Game
             float start = -shipSide * attack.angle;
 
             bolt.Show(true);
+            _brain.Cue(BossAttackKind.Pendulum, BossCue.Charge, attack.telegraph);
             for (float t = 0f; t < attack.telegraph; t += Time.deltaTime)
             {
                 Pose(Mathf.Lerp(0f, start, Mathf.SmoothStep(0f, 1f, t / attack.telegraph)));
@@ -70,6 +71,7 @@ namespace Game
             bolt.Show(false);
 
             bolt.Fire(true);
+            _brain.Cue(BossAttackKind.Pendulum, BossCue.Fire);
             float from = start;
             for (int swing = 0; swing < attack.volleys; swing++)
             {
@@ -82,6 +84,7 @@ namespace Game
                 Pose(from);
             }
             bolt.Fire(false);
+            _brain.Cue(BossAttackKind.Pendulum, BossCue.End);
 
             while (!Mathf.Approximately(_angle, 0f))
             {

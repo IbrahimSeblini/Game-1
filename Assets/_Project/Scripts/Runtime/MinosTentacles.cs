@@ -100,11 +100,16 @@ namespace Game
             }
         }
 
+        // Calls out the attack's moments, for its sounds.
+        BossBrain _brain;
+        BossBrain Brain => _brain ??= GetComponent<BossBrain>();
+
         public bool Performs(BossAttackKind kind) => kind == BossAttackKind.Lash || kind == BossAttackKind.Whirl;
 
         public IEnumerator Perform(BossConfig.Attack attack)
         {
             if (_target == null) yield break;
+            Brain.Cue(attack.kind, BossCue.Charge, attack.telegraph);
             if (attack.kind == BossAttackKind.Whirl)
             {
                 foreach (float side in new[] { -1f, 1f })
@@ -169,6 +174,7 @@ namespace Game
                 yield return null;
             }
             SetLength(i, config.reach);
+            Brain.Cue(BossAttackKind.Lash, BossCue.Fire);
 
             // The sweep, down and in under his body.
             float last = config.outAngle;
@@ -221,6 +227,7 @@ namespace Game
                 yield return null;
             }
             SetLength(i, config.whirlReach);
+            Brain.Cue(BossAttackKind.Whirl, BossCue.Fire);
 
             // A steady spin, downwards first (under his body and up round the far side).
             float end = config.whirlStart - 360f * config.whirlTurns;
