@@ -64,19 +64,25 @@ namespace Game.EditorTools
             LevelUiBuilder.GoldLine(ui, purse.transform, null, 40, 30);
             DeveloperGold(ui, area, economy);
 
-            Image ship = TitleBuilder.Picture(area, "Hero", HeroArt.StillPath, new Vector2(0, 350), 1.2f, Color.white);
+            // The ship flown, its name, and arrows to switch to another ship owned (each has its own upgrades).
+            Image ship = TitleBuilder.Picture(area, "Hero", HeroArt.StillPath, new Vector2(0, 356), 1f, Color.white);
+            ship.preserveAspect = true;
             ship.gameObject.AddComponent<UiBob>();
             HeroArt.AnimateUi(ship);
-            TitleBuilder.ShowFlownPlane(ship);
+            TMP_Text shipName = ui.Heading(area, "ShipName", new Vector2(0, 266), 26, UiFactory.Gold);
+            Button previousShip = ui.Button(area, "<", Middle, new Vector2(-170, 356), new Vector2(84, 84), 40);
+            Button nextShip = ui.Button(area, ">", Middle, new Vector2(170, 356), new Vector2(84, 84), 40);
+            var planes = TitleBuilder.Data<PlaneCatalog>("Planes/PlaneCatalog");
 
             // ---- Tabs: one per kind of upgrade, the current one in gold.
-            var tabs = new Button[upgrades.categories.Length];
+            // As many tabs as one ship has: the shared ones and its own (the icons are set by the hangar).
+            var tabs = new Button[upgrades.TabsFor(Profile.HeroShip).Count];
             // Six tabs fit the width of the cards; fewer keep the roomier spacing.
             float tabStep = Mathf.Min(136f, 672f / tabs.Length), firstTab = -tabStep * (tabs.Length - 1) / 2f;
             for (int i = 0; i < tabs.Length; i++)
             {
-                UpgradeCatalog.Category category = upgrades.categories[i];
-                tabs[i] = ui.Button(area, $"Tab{category.category}", Middle, new Vector2(firstTab + i * tabStep, 212),
+                UpgradeCatalog.Category category = upgrades.TabsFor(Profile.HeroShip)[i];
+                tabs[i] = ui.Button(area, $"Tab{i + 1}", Middle, new Vector2(firstTab + i * tabStep, 212),
                     new Vector2(tabStep - 12f, 84));
                 Object.DestroyImmediate(tabs[i].transform.Find("Caption").gameObject);
                 UiFactory.Art(tabs[i].transform, "Icon", category.icon, Middle, Vector2.zero, new Vector2(60, 60));
@@ -94,7 +100,9 @@ namespace Game.EditorTools
             LevelBuilder.Set(canvas.gameObject.AddComponent<HangarScreen>(), ("catalog", upgrades), ("levels", levels),
                 ("tabs", tabs), ("tabSprite", kit.Button), ("currentTabSprite", kit.ButtonCurrent),
                 ("categoryTitle", categoryTitle), ("categoryTagline", categoryTagline), ("cards", cards),
-                ("playButton", play), ("playHint", hint), ("menuButton", menu));
+                ("playButton", play), ("playHint", hint), ("menuButton", menu), ("planes", planes),
+                ("shipPicture", ship.GetComponent<UiFrameLoop>()), ("shipName", shipName), ("previousShip", previousShip),
+                ("nextShip", nextShip));
 
             EditorSceneManager.SaveScene(scene, ScenePath);
         }
@@ -126,7 +134,7 @@ namespace Game.EditorTools
             LevelBuilder.Set(upgradeCard, ("title", title), ("description", description), ("effect", effect),
                 ("levels", levels), ("buyButton", buy), ("price", price), ("priceCoin", coin.gameObject),
                 ("nextColor", UiFactory.Gold), ("complete", UiFactory.Gold), ("affordable", UiFactory.Ink),
-                ("tooDear", UiFactory.Dim));
+                ("tooDear", UiFactory.Dim), ("effectFit", 40));
             return upgradeCard;
         }
 

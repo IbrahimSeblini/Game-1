@@ -21,9 +21,13 @@ namespace Game
         [SerializeField] Color affordable = new(0.95f, 0.95f, 0.94f);
         [SerializeField] Color tooDear = new(0.55f, 0.58f, 0.7f);
         [SerializeField] Color complete = new(0.98f, 0.79f, 0.22f);
+        [Tooltip("Letters of the effect line that fit before the button at full size (the font is monospaced); a longer " +
+                 "line is drawn smaller to fit.")]
+        [SerializeField] int effectFit = 40;
 
         UpgradeCatalog.Upgrade _upgrade;
         Vector2 _pricePosition;
+        float _effectSize;
 
         public UpgradeCatalog.Upgrade Upgrade => _upgrade;
         public Button BuyButton => buyButton;
@@ -32,6 +36,7 @@ namespace Game
         {
             buyButton.onClick.AddListener(Buy);
             _pricePosition = price.rectTransform.anchoredPosition;
+            _effectSize = effect.fontSize;
         }
 
         public void Show(UpgradeCatalog.Upgrade upgrade)
@@ -51,9 +56,12 @@ namespace Game
             bool canBuy = UpgradeShop.CanBuy(_upgrade);
             levels.Show(level);
             string now = level > 0 ? _upgrade.Describe(level) : notBought;
+            string next = done ? "" : $"      Next {_upgrade.Describe(level + 1)}";
             effect.text = done
                 ? $"Now {now}"
-                : $"Now {now}      <color=#{ColorUtility.ToHtmlStringRGB(nextColor)}>Next {_upgrade.Describe(level + 1)}</color>";
+                : $"Now {now}<color=#{ColorUtility.ToHtmlStringRGB(nextColor)}>{next}</color>";
+            int letters = 4 + now.Length + next.Length;
+            effect.fontSize = letters > effectFit ? _effectSize * effectFit / letters : _effectSize;
             price.text = done ? maxed : GoldLabel.Format(UpgradeShop.PriceOf(_upgrade));
             price.color = done ? complete : canBuy ? affordable : tooDear;
             // Without the coin, MAX sits in the middle.

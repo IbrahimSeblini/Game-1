@@ -7,6 +7,8 @@ namespace Game
     public class CrystalOrbitConfig : ScriptableObject
     {
         [Header("Crystals")]
+        [Tooltip("Crystals circling the ship without upgrades.")]
+        [Min(1)] public int crystals = 3;
         [Tooltip("Just outside the energy shield, so they read clearly.")]
         [Min(0.3f)] public float orbitRadius = 1.95f;
         [Tooltip("Degrees a second round the ship.")]

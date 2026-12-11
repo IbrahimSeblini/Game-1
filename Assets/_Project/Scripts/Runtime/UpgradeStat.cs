@@ -43,10 +43,47 @@ namespace Game
         LanceWidth,
         WingmanFireRate,
         // Added with the Disc Laser's long cooldown (owner, 2026-12-11)
-        LaserCooldown
+        LaserCooldown,
+
+        // Each ship's own upgrades (owner, 2026-12-11: upgrades are bought per ship, some only for one ship)
+        // larva2000
+        LaserDuration,
+        LaserPower,
+        CrescentPower,
+        MissileRate,
+        // Red Comet
+        DashCooldown,
+        DashPower,
+        DashReach,
+        NeedlePierce,
+        Slipstream,
+        // Thunder Hog
+        SlamRadius,
+        SlamPower,
+        SlamCooldown,
+        PelletReach,
+        SlamGuard,
+        // Iron Anvil
+        CannonCharge,
+        SlugPower,
+        OverchargeTime,
+        OverchargeCooldown,
+        TwinBarrel,
+        // Hive
+        DroneCount,
+        DronePower,
+        DroneSpeed,
+        SwarmSize,
+        SwarmCooldown,
+        // Ruby Prism
+        CrystalCount,
+        CrystalReach,
+        BurstPower,
+        QuickFocus,
+        BurstCooldown
     }
 
-    /// <summary>The hangar's tabs.</summary>
+    /// <summary>The hangar's tabs: five for every ship, then one per ship for its own upgrades.</summary>
     public enum UpgradeCategory
     {
         Weapon,
@@ -54,6 +91,12 @@ namespace Game
         Systems,
         StarLance,
         Wingmen,
-        DiscLaser
+        /// <summary>larva2000's own tab (the Disc Laser, crescents and missiles).</summary>
+        DiscLaser,
+        RedComet,
+        ThunderHog,
+        IronAnvil,
+        Hive,
+        RubyPrism
     }
 }

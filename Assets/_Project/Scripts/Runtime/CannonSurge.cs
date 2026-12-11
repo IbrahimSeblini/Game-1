@@ -7,8 +7,8 @@ namespace Game
     {
         [SerializeField] ChargeCannon cannon;
 
-        protected override float Duration => cannon.Config.surgeDuration;
-        protected override float CooldownTime => cannon.Config.surgeCooldown;
+        protected override float Duration => cannon.Config.surgeDuration + cannon.ExtraSurge;
+        protected override float CooldownTime => Mathf.Max(1f, cannon.Config.surgeCooldown - cannon.SurgeCooldownCut);
 
         protected override void Begin() => cannon.Surging = true;
         protected override void End() => cannon.Surging = false;

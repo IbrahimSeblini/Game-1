@@ -367,7 +367,8 @@ namespace Game.EditorTools
             PlaneLoadout loadout = FleetKits.Add(new FleetKits.Ship
             {
                 player = player, body = body, outline = heroOutline, heroOnly = heroOnly, hero = heroWeapons, pools = pools,
-                gun = gun, power = power, health = health, movement = movement, spawner = spawner, shake = shake
+                gun = gun, power = power, health = health, movement = movement, spawner = spawner, shake = shake,
+                upgrades = upgrades
             }, fleet);
 
             Sprite wingmanArt = ProceduralArt.Load($"{Root}/Art/Sprites/wingman.png");
@@ -400,7 +401,7 @@ namespace Game.EditorTools
             Set(recall, ("wingmen", wingmen), ("health", health));
             Set(player.AddComponent<ShipUpgrades>(), ("catalog", upgrades), ("weapon", gun), ("power", power),
                 ("health", health), ("repair", repair), ("movement", movement), ("magnet", magnet), ("gold", gold),
-                ("meter", meter), ("lance", lance), ("laser", heroWeapons.laser), ("wingmen", wingmen), ("recall", recall),
+                ("meter", meter), ("lance", lance), ("wingmen", wingmen), ("recall", recall),
                 ("collector", collector), ("loadout", loadout));
             Set(collector, ("config", pickupConfig), ("health", health), ("power", power), ("wingmen", wingmen),
                 ("meter", meter));

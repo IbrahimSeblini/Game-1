@@ -24,6 +24,21 @@ namespace Game
         public void Use(WeaponConfig gun) => config = gun;
         public float DamageScale { get; set; } = 1f;
         public float FireRateScale { get; set; } = 1f;
+        /// <summary>Enemies each bullet goes through beyond its gun's own (the Red Comet's Needle pierce).</summary>
+        public int ExtraPierce { get; set; }
+        /// <summary>Distance added to a gun whose shots fade (the Thunder Hog's Long barrels).</summary>
+        public float ExtraRange { get; set; }
+        /// <summary>How far its shots fly before fading; 0 = to the edge of the screen.</summary>
+        public float Range => config.range > 0f ? config.range + ExtraRange : 0f;
+
+        float _boost = 1f, _boostLeft;
+
+        /// <summary>Fires <paramref name="scale"/> times as fast for <paramref name="seconds"/> (the Comet's Slipstream).</summary>
+        public void Boost(float scale, float seconds)
+        {
+            _boost = Mathf.Max(1f, scale);
+            _boostLeft = seconds;
+        }
         /// <summary>Chance (0 to 1) that a bullet is critical: stronger, and drawn brighter.</summary>
         public float CriticalChance { get; set; }
 
@@ -51,9 +66,11 @@ namespace Game
         void Update()
         {
             if (Time.deltaTime <= 0f || Jammed) return;
+            if (_boostLeft > 0f) _boostLeft -= Time.deltaTime;
             _cooldown -= Time.deltaTime;
             if (_cooldown > 0f) return;
-            _cooldown = Mathf.Max(0f, _cooldown + 1f / (config.shotsPerSecond * FireRateScale));
+            float boost = _boostLeft > 0f ? _boost : 1f;
+            _cooldown = Mathf.Max(0f, _cooldown + 1f / (config.shotsPerSecond * FireRateScale * boost));
             float damage = config.damage * DamageScale;
 
             Vector3 muzzle = transform.position + Vector3.up * config.muzzleOffset;
@@ -65,7 +82,7 @@ namespace Game
                 bool critical = CriticalChance > 0f && UnityEngine.Random.value < CriticalChance;
                 bullet.Launch(WeaponConfig.Direction(barrel.angle) * config.bulletSpeed,
                     critical ? damage * config.criticalMultiplier : damage, _pool.ReleaseAction, critical);
-                bullet.Reach(config.pierce, config.range);
+                bullet.Reach(config.pierce + ExtraPierce, Range);
             }
             Fired?.Invoke();
         }

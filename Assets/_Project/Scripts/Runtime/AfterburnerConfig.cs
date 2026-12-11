@@ -20,5 +20,7 @@ namespace Game
         [Tooltip("Seconds an afterimage takes to fade.")]
         [Min(0.05f)] public float afterimageLife = 0.3f;
         [Range(0f, 1f)] public float afterimageAlpha = 0.6f;
+        [Tooltip("Seconds the guns fire faster after a dash, with the Slipstream upgrade.")]
+        [Min(0f)] public float slipstreamTime = 2f;
     }
 }

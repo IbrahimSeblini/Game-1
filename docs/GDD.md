@@ -328,13 +328,13 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
 - Title button **FLEET** opens the Fleet screen: one plane at a time (animated), arrows and a row of small ships,
   pilot, how it fights, speed / armour / firepower bars, its special; **buy it with gold**, then **Fly this**. The
   chosen plane flies in every level and shows on the title and hangar. larva2000 is free and owned from the start.
-- Shared by every plane: the Star Lance, wingmen, items, and hangar upgrades (the Weapon tab boosts every gun and
-  part). larva2000 keeps its crescents, tail missiles and Disc Laser (and the Disc Laser tab).
+- Shared by every plane: the Star Lance, wingmen and items. Hangar upgrades are bought per ship (see Upgrades).
+  larva2000 keeps its crescents, tail missiles and Disc Laser.
 - Each special: E / Shift / middle mouse / gamepad X or LT, or the button above the Lance; its icon and word change.
 | Plane (pilot) | Price | Moves | Main gun | Special (cooldown) |
 |---|---|---|---|---|
 | Red Comet (Ibrahim) | 15,000 | speed x1.35, hitbox x0.75, 1 less health | rapid needles, each goes through 1 enemy | Afterburner Dash (4 s): 5 units the way it flies, untouchable, burns what it crosses |
-| Thunder Hog (Abou Hmed) | 20,000 | speed x0.8, +2 health, hitbox x1.15 | wide pellet blasts that fade after 6.5 units | Shockwave Slam (12 s): ring of radius 5, 12 damage, wipes enemy shots |
+| Thunder Hog (Abou Hmed) | 20,000 | speed x0.8, +2 health, hitbox x1.15 | wide pellets that fade after 10 units | Shockwave Slam (12 s): ring of radius 5, 12 damage, wipes enemy shots |
 | Ruby Prism (Bariaa) | 30,000 | normal | fan of crystal shards | 3 crystals circle the ship and catch enemy shots; Prism Burst (8 s, needs 8): they fly back as homing shards |
 | Iron Anvil (Abou el Wiss) | 40,000 | speed x0.85, +1 health | small pilot gun + a cannon that charges itself (1.4 s, twice as fast held still) and fires a slug through a whole line | Overcharge (20 s): slug after slug for 4 s |
 | Hive (Aryss) | 50,000 | normal | weak twin gun; 2-4 drones (more with power) dart at enemies and come back | Swarm (18 s): 12 mini-drones, each hunting a different enemy |
@@ -353,7 +353,10 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
 - Ship unlock requires predecessor ship + required module upgrades. Modules: weapon, fire rate, engine, special.
 - Hangar screen: view, buy, equip, compare.
 
-## Upgrades (built in M5; 26 upgrades: 5 per tab since 9e, plus the Disc Laser tab; data in Data/Upgrades)
+## Upgrades (built in M5; per ship since 2026-12-11; 55 upgrades; data in Data/Upgrades)
+- Owner (2026-12-11): every ship buys its own levels. The hangar shows the flown ship with < > to switch between
+  owned ships (switching also chooses the ship to fly). Five shared tabs (below), then the ship's own tab of 5.
+  Upgrades bought before the Fleet belong to larva2000.
 - Weapon: Beam power, Rapid fire, Critical shots (white shots, x2 damage), Overdrive (power past level 5, up to 7),
   Power guard (1-3 hits per level don't lower power).
 - Hull: Armour (+health), Shock absorbers (longer safe time after a hit), Self-repair, Last stand (survive one
@@ -365,7 +368,16 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
   Wide strike (wider column).
 - Wingmen: Guns, Armour (survive hits), Escort (start each level with them), Recall beacon (they come back),
   Rapid wingmen (fire rate).
-- Disc Laser: Quick cooling (owner: 10 s off the 120 s cooldown per level, 3 levels).
+- Each ship's own tab (values per level):
+
+| Ship | Own upgrades |
+|---|---|
+| larva2000 (Disc Laser) | Quick cooling -10/20/30 s, Long burn +0.5/1/1.5 s, Hot beams +30/60/100%, Sharp crescents +25/50/100%, Missile rack (tail rate) +25/50/80% |
+| Red Comet (Afterburner) | Quick burner -0.5/1/1.5 s, Hot trail +50/100/200%, Long dash +1/2/3, Needle pierce +1/2, Slipstream (fire rate after a dash) +30/60/100% |
+| Thunder Hog (Slam) | Wide slam +0.75/1.5/2.5, Heavy slam +50/100/150%, Quick slam -2/4/6 s, Long barrels +1/2/3, Iron hide (untouchable after a slam) 0.5/1/1.5 s |
+| Iron Anvil (Overcharge) | Fast capacitors -10/20/30% charge, Heavy slugs +25/50/100%, Long overcharge +1/2/3 s, Quick overcharge -3/6/9 s, Twin barrel (two slugs) |
+| Hive (Swarm) | Bigger hive +1/2 drones, Stingers +30/60/100%, Quick wings +20/40/60%, Bigger swarm +4/8/12, Quick swarm -3/6/9 s |
+| Ruby Prism (Burst) | More crystals +1/2, Wide facets +25/50/80% reach, Sharp shards +50/100/150%, Quick focus -2/4 crystals needed, Quick burst -2/4 s |
 - Later (owner): ally ships, more weapons (crescents, laser and tail missiles are in, see Arsenal), damage types,
   upgraded ship looks.
 

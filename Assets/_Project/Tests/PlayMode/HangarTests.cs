@@ -33,13 +33,15 @@ namespace Game.Tests.PlayMode
         {
             yield return Open();
             UpgradeCatalog catalog = Resources.FindObjectsOfTypeAll<UpgradeCatalog>().First();
-            for (int tab = 0; tab < catalog.categories.Length; tab++)
+            for (int tab = 0; tab < _hangar.Tabs.Count; tab++)
             {
                 _hangar.Select(tab);
                 UpgradeCard[] cards = Cards();
-                Assert.AreEqual(catalog.upgrades.Count(u => u.category == catalog.categories[tab].category), cards.Length);
+                UpgradeCategory category = _hangar.Tabs[tab].category;
+                Assert.AreEqual(catalog.upgrades.Count(u => u.category == category && u.IsFor(Profile.FlownShip)),
+                    cards.Length);
                 Assert.Greater(cards.Length, 0);
-                Assert.IsTrue(cards.All(c => c.Upgrade.category == catalog.categories[tab].category));
+                Assert.IsTrue(cards.All(c => c.Upgrade.category == category));
                 // The cards fit between the tagline and the Play button without touching (top to bottom).
                 cards = cards.OrderByDescending(c => ((RectTransform)c.transform).anchoredPosition.y).ToArray();
                 for (int i = 1; i < cards.Length; i++)
@@ -50,6 +52,34 @@ namespace Game.Tests.PlayMode
                         $"tab {tab}: cards {i} and {i + 1} overlap");
                 }
             }
+        }
+
+        [UnityTest]
+        public IEnumerator EachShip_BuysItsOwnLevels_AndShowsItsOwnTab()
+        {
+            yield return SceneManager.LoadSceneAsync(GameScenes.Fleet);
+            PlaneCatalog planes = Object.FindAnyObjectByType<FleetScreen>().Catalog;
+            yield return Open();
+            PlaneDefinition comet = planes.planes.First(p => p.id == "comet");
+            Assert.IsFalse(_hangar.NextShipButton.gameObject.activeSelf, "one ship owned: nothing to switch to");
+            Assert.AreEqual(UpgradeCategory.DiscLaser, _hangar.Tabs.Last().category, "larva2000's own tab");
+
+            Profile.AddGold(comet.price + 1000);
+            Profile.BuyPlane(comet);
+            yield return Open();
+            _hangar.Select(0);
+            UpgradeCard damage = Cards().First(c => c.Upgrade.stat == UpgradeStat.BeamDamage);
+            damage.BuyButton.onClick.Invoke();
+            Assert.AreEqual(1, Profile.LevelOf(Profile.HeroShip, UpgradeStat.BeamDamage));
+
+            Assert.IsTrue(_hangar.NextShipButton.gameObject.activeSelf);
+            _hangar.NextShipButton.onClick.Invoke();
+            Assert.AreEqual("comet", Profile.FlownShip, "the hangar's arrows switch the ship flown");
+            Assert.AreEqual(0, Profile.LevelOf(UpgradeStat.BeamDamage), "the Comet has its own levels");
+            Assert.AreEqual(UpgradeCategory.RedComet, _hangar.Tabs.Last().category, "and its own tab");
+            _hangar.Select(_hangar.Tabs.Count - 1);
+            Assert.IsTrue(Cards().All(c => c.Upgrade.ship == "comet"));
+            Assert.AreEqual("RED COMET", GameObject.Find("ShipName").GetComponent<TMPro.TMP_Text>().text);
         }
 
         [UnityTest]

@@ -15,9 +15,9 @@ namespace Game
         [Tooltip("Slower than this (units a second) counts as holding still.")]
         [Min(0f)] public float stillSpeed = 0.5f;
         [Tooltip("Damage of a slug at power 1 (the gun's damage upgrades apply).")]
-        [Min(0f)] public float damage = 24f;
+        [Min(0f)] public float damage = 16f;
         [Tooltip("Extra damage for each power level above 1, as a share of the base (0.15 = +15%).")]
-        [Min(0f)] public float damagePerPower = 0.15f;
+        [Min(0f)] public float damagePerPower = 0.1f;
         [Tooltip("Enemies a slug goes through.")]
         [Min(0)] public int pierce = 99;
         [Min(0.1f)] public float speed = 15f;
@@ -26,10 +26,14 @@ namespace Game
         [Tooltip("The nose glow's size when fully charged.")]
         [Min(0f)] public float glowScale = 1.4f;
 
+        [Tooltip("With the Twin barrel upgrade: how far apart the two slugs fly, and each one's share of the damage.")]
+        [Min(0f)] public float twinSpacing = 0.55f;
+        [Range(0.1f, 1f)] public float twinDamageShare = 0.65f;
+
         [Header("Surge (special)")]
         [Min(0.1f)] public float surgeDuration = 4f;
         [Tooltip("Seconds per slug while it surges.")]
-        [Min(0.05f)] public float surgeInterval = 0.22f;
+        [Min(0.05f)] public float surgeInterval = 0.3f;
         [Min(0f)] public float surgeCooldown = 20f;
     }
 }

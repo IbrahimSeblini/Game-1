@@ -39,6 +39,8 @@ namespace Game.Tests.PlayMode
 
         // Preferences once it is safe; a path that gets hit always costs more than any of these.
         const float HitCost = 1000f, NearCost = 25f, NearDistance = 1f;
+        // A short gun's target is kept this share of its reach away.
+        const float ReachShare = 0.75f, TopRoom = 4f;
         const float HomeHeight = -7f, HomeWeight = 1f, AimWeight = 2f, AimReach = 4f, PickupWeight = 3f;
         const float EdgeMargin = 1.5f, EdgeWeight = 5f, AimClearance = 1.5f, PlanStep = 1f / 30f;
         // A laser fence is seen as a row of small dots.
@@ -90,6 +92,10 @@ namespace Game.Tests.PlayMode
         float _clock; // its own: absolute game time rounds differently from run to run
 
         public int LancesFired { get; private set; }
+        /// <summary>Every way it could move gets hit: when a pilot would use an escape (the Red Comet's dash).</summary>
+        public bool Cornered { get; private set; }
+        /// <summary>How far the gun reaches (0 = the whole screen): with a short gun it flies up to its target.</summary>
+        public float GunReach { get; set; }
 
         public void Arm(EnemySpawner spawner, Limits limits, float lanceWidth)
         {
@@ -180,7 +186,10 @@ namespace Game.Tests.PlayMode
         {
             GatherThreats();
             Vector2 start = transform.position;
-            float aimX = AimTarget(start, out bool hasAim, out bool isGap);
+            float aimX = AimTarget(start, out bool hasAim, out bool isGap, out float aimY);
+            float home = GunReach > 0f && hasAim && !isGap
+                ? Mathf.Clamp(aimY - GunReach * ReachShare, HomeHeight, _movement.Config.boundsHalfSize.y - TopRoom)
+                : HomeHeight;
             bool hasPickup = NearestPickup(start, out Vector2 pickup, out Vector2 pickupVelocity) && !isGap;
 
             float best = float.MaxValue, bestDanger = 0f;
@@ -189,7 +198,7 @@ namespace Game.Tests.PlayMode
             {
                 float danger = Danger(start, input);
                 Vector2 end = _path[^1];
-                float cost = danger + HomeWeight * Mathf.Abs(end.y - HomeHeight);
+                float cost = danger + HomeWeight * Mathf.Abs(end.y - home);
                 if (isGap) cost += GapWeight * Mathf.Abs(end.x - aimX);
                 else if (hasAim) cost += AimWeight * Mathf.Min(Mathf.Abs(end.x - aimX), AimReach);
                 if (hasPickup) cost += PickupWeight * Vector2.Distance(end, pickup + pickupVelocity * _limits.lookahead);
@@ -200,7 +209,8 @@ namespace Game.Tests.PlayMode
                 bestInput = input;
             }
             _input = bestInput;
-            ConsiderStarLance(bestDanger >= HitCost, start);
+            Cornered = bestDanger >= HitCost;
+            ConsiderStarLance(Cornered, start);
         }
 
         void GatherThreats()
@@ -365,10 +375,11 @@ namespace Game.Tests.PlayMode
         }
 
         /// <summary>The x of the enemy to shoot first: a shield carrier, else the lowest unshielded one above the ship.</summary>
-        float AimTarget(Vector2 from, out bool found, out bool isGap)
+        float AimTarget(Vector2 from, out bool found, out bool isGap, out float y)
         {
             found = isGap = false;
             float lowest = float.MaxValue, x = 0f;
+            y = 0f;
             foreach (Enemy enemy in _spawner.Alive)
             {
                 // Aim at the part that can be hit (a boss's core).
@@ -379,6 +390,7 @@ namespace Game.Tests.PlayMode
                     if (p.y > from.y && p.y < from.y + WallLookAhead)
                     {
                         found = isGap = true;
+                        y = p.y;
                         return p.x;
                     }
                     continue;
@@ -393,11 +405,13 @@ namespace Game.Tests.PlayMode
                 if (enemy.TryGetComponent(out ShieldAura _))
                 {
                     found = true;
+                    y = p.y;
                     return p.x;
                 }
                 if (enemy.IsShielded || p.y >= lowest) continue;
                 lowest = p.y;
                 x = p.x;
+                y = p.y;
                 found = true;
             }
             return x;

@@ -144,6 +144,48 @@ namespace Game.Tests.PlayMode
             Assert.AreSame(plane.specialIcon, button.transform.Find("Icon").GetComponent<UnityEngine.UI.Image>().sprite);
         }
 
+        /// <summary>Sets every upgrade of ship <paramref name="id"/>'s own tab to its top level.</summary>
+        static void MaxOwnTab(string id, UpgradeCatalog upgrades)
+        {
+            foreach (UpgradeCatalog.Upgrade u in upgrades.upgrades)
+                if (u.ship == id) Profile.SetLevel(id, u.stat, u.MaxLevel);
+        }
+
+        [UnityTest]
+        public IEnumerator EachShipsOwnUpgrades_ReachItsParts_AndNoOtherShip()
+        {
+            yield return SceneManager.LoadSceneAsync(GameScenes.Hangar);
+            UpgradeCatalog upgrades = Object.FindAnyObjectByType<HangarScreen>().Catalog;
+            foreach (PlaneDefinition p in Catalog.planes) MaxOwnTab(p.id, upgrades);
+            // A shared upgrade bought for the Hog only.
+            Profile.SetLevel("hog", UpgradeStat.Armour, 3);
+
+            yield return Fly("comet");
+            Assert.AreEqual(5f + 3f, Part<AfterburnerDash>().Distance, 0.001f, "Long dash");
+            Assert.AreEqual(2, Part<PlayerWeapon>().ExtraPierce, "Needle pierce");
+            Assert.AreEqual(4, Part<PlayerHealth>().Max, "the Hog's armour is not the Comet's");
+
+            yield return Fly("hog");
+            Assert.AreEqual(5f + 2.5f, Part<ThunderSlam>().Radius, 0.001f, "Wide slam");
+            Assert.AreEqual(5 + 2 + 3, Part<PlayerHealth>().Max, "its own armour");
+
+            yield return Fly("anvil");
+            Assert.IsTrue(Part<ChargeCannon>().Twin, "Twin barrel");
+
+            yield return Fly("hive");
+            Assert.AreEqual(2 + 2, Part<DroneBay>().Count, "Bigger hive at power 1");
+
+            yield return Fly("prism");
+            yield return null;
+            Assert.AreEqual(3 + 2, Part<CrystalOrbit>().Count, "More crystals");
+            Assert.AreEqual(5, Part<CrystalOrbit>().Crystals.Count(c => c.gameObject.activeSelf));
+            Assert.AreEqual(8 - 4, Part<PrismBurst>().Minimum, "Quick focus");
+
+            yield return Fly("larva2000");
+            Assert.AreEqual(90f, Part<DiscLaser>().Cooldown, 0.001f, "Quick cooling");
+            Assert.AreEqual(0, Part<PlayerWeapon>().ExtraPierce, "nothing of the Comet's");
+        }
+
         [UnityTest]
         public IEnumerator RedComet_Dash_CrossesAhead_Untouchable_BurningWhatItPasses()
         {
@@ -249,7 +291,7 @@ namespace Game.Tests.PlayMode
             int needed = orbit.Config.burstMinimum;
             for (int i = 0; i < needed; i++)
             {
-                Bullet shot = pool.Get(orbit.Crystals[i % orbit.Crystals.Length].position);
+                Bullet shot = pool.Get(orbit.Crystals[i % orbit.Count].position);
                 shot.Launch(Vector2.zero, 1f, pool.ReleaseAction);
                 int stored = orbit.Stored;
                 yield return WaitUntil(() => orbit.Stored > stored, 0.5f);
@@ -262,6 +304,36 @@ namespace Game.Tests.PlayMode
             int after = Object.FindObjectsByType<SeekerMissile>().Count(m => m.gameObject.activeInHierarchy);
             Assert.AreEqual(needed, after - before);
             Assert.AreEqual(0, orbit.Stored);
+        }
+
+        [UnityTest]
+        public IEnumerator APiercingShot_StrikesAnEnemyOnce_HoweverManyCollidersItHas()
+        {
+            yield return Fly("comet");
+            var weapon = Part<PlayerWeapon>();
+            weapon.enabled = false;
+            // Needles already on their way would hit it too.
+            foreach (Bullet shot in Object.FindObjectsByType<Bullet>())
+                if (!shot.Hostile) shot.gameObject.SetActive(false);
+            Enemy enemy = SpawnToughest(new Vector2(0f, 4f));
+            // Like the Emperor or Admiral Minos: more colliders up the same body.
+            for (int i = 1; i <= 3; i++)
+            {
+                var part = enemy.gameObject.AddComponent<CircleCollider2D>();
+                part.isTrigger = true;
+                part.radius = 0.3f;
+                part.offset = new Vector2(0f, 0.8f * i);
+            }
+            yield return null;
+            Assert.IsFalse(enemy.IsShielded);
+            float before = enemy.HitPoints;
+            Bullet needle = Object.Instantiate(weapon.Config.bulletPrefab, enemy.transform.position + Vector3.down * 2f,
+                Quaternion.identity);
+            needle.Launch(Vector2.up * 30f, 1f, b => b.gameObject.SetActive(false));
+            needle.Reach(5, 0f);
+            yield return new WaitForSeconds(0.4f);
+            Assert.AreEqual(before - 1f, enemy.HitPoints, 0.001f, "one strike, not one per collider");
+            Object.Destroy(needle.gameObject);
         }
 
         [UnityTest]

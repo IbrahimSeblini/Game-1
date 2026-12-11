@@ -12,8 +12,14 @@ namespace Game
 
         Pool<Bullet> _pool;
 
+        /// <summary>Mini-drones added to each swarm (Bigger swarm upgrade).</summary>
+        public int ExtraMinis { get; set; }
+        /// <summary>Seconds off the cooldown (Quick swarm upgrade).</summary>
+        public float CooldownCut { get; set; }
+        public int SwarmCount => config.swarmCount + ExtraMinis;
+
         protected override float Duration => 0f;
-        protected override float CooldownTime => config.swarmCooldown;
+        protected override float CooldownTime => Mathf.Max(1f, config.swarmCooldown - CooldownCut);
 
         void Start()
         {
@@ -25,9 +31,10 @@ namespace Game
         {
             var targets = EnemyPicks.OnScreen(spawner.Alive, transform.position, config.targetArea);
             float damage = config.swarmDamage * weapon.DamageScale;
-            for (int i = 0; i < config.swarmCount; i++)
+            int count = SwarmCount;
+            for (int i = 0; i < count; i++)
             {
-                Vector2 velocity = WeaponConfig.Direction(i * 360f / config.swarmCount) * config.swarmSpeed;
+                Vector2 velocity = WeaponConfig.Direction(i * 360f / count) * config.swarmSpeed;
                 Bullet mini = _pool.Get(transform.position);
                 mini.Launch(velocity, damage, _pool.ReleaseAction);
                 mini.Steer(velocity);

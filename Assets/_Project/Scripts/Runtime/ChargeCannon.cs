@@ -24,9 +24,19 @@ namespace Game
         public float Charge { get; private set; }
         /// <summary>Firing slugs one after another (the Surge special).</summary>
         public bool Surging { get; set; }
-        /// <summary>Damage of the next slug.</summary>
+        /// <summary>Share of the charge time taken off (Fast capacitors upgrade).</summary>
+        public float ChargeCut { get; set; }
+        /// <summary>Multiplies the slugs' damage (Heavy slugs upgrade).</summary>
+        public float DamageScale { get; set; } = 1f;
+        /// <summary>Two slugs side by side, each a share of the damage (Twin barrel upgrade).</summary>
+        public bool Twin { get; set; }
+        /// <summary>Seconds added to the Surge, and taken off its cooldown (upgrades).</summary>
+        public float ExtraSurge { get; set; }
+        public float SurgeCooldownCut { get; set; }
+        /// <summary>Damage of the next slug (each of the two with the Twin barrel).</summary>
         public float SlugDamage =>
-            config.damage * (1f + config.damagePerPower * (power.Current - 1)) * weapon.DamageScale;
+            config.damage * (1f + config.damagePerPower * (power.Current - 1)) * weapon.DamageScale * DamageScale *
+            (Twin ? config.twinDamageShare : 1f);
 
         public event Action Fired;
 
@@ -48,7 +58,7 @@ namespace Game
             bool on = Time.deltaTime > 0f && weapon.isActiveAndEnabled && !weapon.Jammed;
             glow.enabled = on;
             if (!on) return;
-            float time = Surging ? config.surgeInterval : config.chargeTime;
+            float time = Surging ? config.surgeInterval : config.chargeTime * (1f - Mathf.Clamp(ChargeCut, 0f, 0.8f));
             bool still = motion.Velocity.sqrMagnitude < config.stillSpeed * config.stillSpeed;
             float scale = (still && !Surging ? config.stillChargeScale : 1f) * Mathf.Max(0.1f, weapon.FireRateScale);
             Charge += Time.deltaTime * scale / time;
@@ -65,10 +75,20 @@ namespace Game
 
         void Fire()
         {
-            Bullet slug = _pool.Get(transform.position + Vector3.up * config.muzzleOffset);
+            if (Twin)
+            {
+                Shoot(-config.twinSpacing / 2f);
+                Shoot(config.twinSpacing / 2f);
+            }
+            else Shoot(0f);
+            Fired?.Invoke();
+        }
+
+        void Shoot(float x)
+        {
+            Bullet slug = _pool.Get(transform.position + new Vector3(x, config.muzzleOffset, 0f));
             slug.Launch(Vector2.up * config.speed, SlugDamage, _pool.ReleaseAction);
             slug.Reach(config.pierce, 0f);
-            Fired?.Invoke();
         }
     }
 }

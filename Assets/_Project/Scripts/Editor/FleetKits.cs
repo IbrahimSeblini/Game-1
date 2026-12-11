@@ -31,6 +31,14 @@ namespace Game.EditorTools
             public PlayerMovement movement;
             public EnemySpawner spawner;
             public CameraShake shake;
+            public UpgradeCatalog upgrades;
+        }
+
+        /// <summary>The most an upgrade can add (its top level), for parts that need room built for it.</summary>
+        static int MostAdded(UpgradeCatalog upgrades, UpgradeStat stat)
+        {
+            UpgradeCatalog.Upgrade upgrade = upgrades.Find(stat);
+            return upgrade == null ? 0 : Mathf.RoundToInt(upgrade.ValueAt(upgrade.MaxLevel));
         }
 
         struct Kit
@@ -93,7 +101,7 @@ namespace Game.EditorTools
             // ---- Hive: its drones fly on their own (outside the ship); the bay shows as many as it flies.
             var droneRoot = new GameObject("HiveDrones");
             Sprite droneArt = FleetArt.Part("drone");
-            var drones = new Transform[fleet.drones.maxDrones];
+            var drones = new Transform[fleet.drones.maxDrones + MostAdded(s.upgrades, UpgradeStat.DroneCount)];
             for (int i = 0; i < drones.Length; i++)
             {
                 GameObject drone = LevelBuilder.Child(droneRoot, "Drone");
@@ -112,7 +120,7 @@ namespace Game.EditorTools
 
             // ---- Ruby Prism: three crystals circling the ship.
             Sprite crystalArt = FleetArt.Part("crystal");
-            var crystals = new Transform[3];
+            var crystals = new Transform[fleet.crystals.crystals + MostAdded(s.upgrades, UpgradeStat.CrystalCount)];
             var crystalObjects = new GameObject[crystals.Length];
             for (int i = 0; i < crystals.Length; i++)
             {
@@ -128,6 +136,11 @@ namespace Game.EditorTools
             LevelBuilder.Set(burst, ("health", s.health), ("orbit", orbit), ("pools", s.pools), ("weapon", s.gun),
                 ("spawner", s.spawner));
             kits.Add(new Kit { plane = fleet.prism, parts = new Behaviour[] { orbit, burst }, objects = crystalObjects, special = burst });
+
+            // ---- Each ship's own upgrades, given to its parts as a level starts.
+            LevelBuilder.Set(player.AddComponent<PlaneUpgrades>(), ("catalog", s.upgrades), ("weapon", s.gun),
+                ("laser", s.hero.laser), ("cutters", s.hero.cutters), ("tail", s.hero.tail), ("dash", dash),
+                ("slam", slam), ("cannon", cannon), ("bay", bay), ("swarm", swarm), ("orbit", orbit), ("burst", burst));
 
             // ---- The loadout: first of all the ship's parts to wake.
             var loadout = player.AddComponent<PlaneLoadout>();

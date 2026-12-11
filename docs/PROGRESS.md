@@ -668,6 +668,28 @@ Owner agreed; the concept files were deleted (2026-12-05).
 
 Also pending: owner playtest of BOSS TEST 5 and the new upgrades; perf run when the PC is free.
 
+## Per-ship upgrades + fleet balance (2026-12-11) - done, waiting for playtest
+- Owner: each ship's upgrades its own, shared ones plus unique ones, every playstyle playable. Every ship buys its
+  own levels of the 25 shared upgrades, plus its own tab of 5 (GDD "Upgrades"; 55 in all). Old purchases belong to
+  larva2000. Hangar: the flown ship's picture and name with < > to switch owned ships (also chooses the one to fly).
+- New: PlaneUpgrades (applies a ship's own tab), upgrade hooks on every part, Profile levels per ship
+  (UpgradeLevel.ship), UpgradeCatalog.TabsFor. Long "Now / Next" lines shrink to fit (UpgradeCard.effectFit).
+- Bug fixed: a piercing shot struck a boss once per collider (the Emperor has 13, Minos 15): the Red Comet killed
+  the Emperor in 8 s. Now once per enemy (Bullet.FirstTouch).
+- Balance (FleetBeatabilityTests, bot per ship on levels 5, 20, 30, 40 with that sector's upgrades and its own tab
+  bought up with the sectors; bot moves into a short gun's reach, dashes only when cornered). Changed: Thunder Hog
+  gun (range 6.5 -> 10, damage 2 -> 3, 3.5 -> 4.5 shots/s, fans 24-48 deg instead of 36-72); Iron Anvil slug
+  (damage 24 -> 16, +10% per power instead of 15%, Overcharge every 0.3 s instead of 0.22).
+  Result, all won (health left; boss fight s for L5/L20/L30/L40):
+  larva2000 5/5 7/7 8/8 7/8 (40/68/70/80); Comet 4/4 5/6 5/7 5/7 (22/81/67/56); Hog 7/7 8/9 8/10 6/10
+  (86/173/44/45); Anvil 6/6 8/8 9/9 8/9 (16/25/29/39, the boss killer); Hive 5/5 7/7 6/8 6/8 (62/60/108/121);
+  Prism 5/5 7/7 8/8 7/8 (61/51/117/148). One seed each.
+- Tests: EditMode 70, Fleet 16 (pierce once per enemy is new, and fails without the fix), Hangar 6, Upgrade 15,
+  Title 7, Hero 6, Arsenal 13, FleetBeatability 6 pass.
+- Shared code changed: Bullet/Enemy (pierce once per enemy, every level), Autopilot (GunReach, Cornered; off by
+  default), BeatabilityTests (upgrade tables moved into UpgradesBefore). Older sectors' tests not rerun.
+- Not checked: by hand, gamepad in the hangar, frame rate, the bot with a second seed, prices (tuned at the end).
+
 ## Fleet: five planes to buy (2026-12-11) - done, waiting for playtest
 - Owner picks: 1D Red Comet (Ibrahim), 2B Thunder Hog (Abou Hmed), 3B Iron Anvil (Abou el Wiss), 4B Hive (Aryss),
   5D Ruby Prism (Bariaa). Bought with gold on the new Fleet screen (title button FLEET), then flown in every level.

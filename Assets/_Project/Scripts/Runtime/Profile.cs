@@ -46,25 +46,40 @@ namespace Game
             return true;
         }
 
-        public static int LevelOf(UpgradeStat stat)
+        /// <summary>larva2000's plane id: upgrades bought before the Fleet belong to it.</summary>
+        public const string HeroShip = "larva2000";
+
+        /// <summary>The plane id of the ship flown (larva2000 until another is chosen).</summary>
+        public static string FlownShip => string.IsNullOrEmpty(Data.plane) ? HeroShip : Data.plane;
+
+        static string ShipOf(UpgradeLevel bought) => string.IsNullOrEmpty(bought.ship) ? HeroShip : bought.ship;
+
+        /// <summary>The level of <paramref name="stat"/> bought for the ship flown.</summary>
+        public static int LevelOf(UpgradeStat stat) => LevelOf(FlownShip, stat);
+
+        /// <summary>Every ship buys its own upgrade levels (owner, 2026-12-11).</summary>
+        public static int LevelOf(string ship, UpgradeStat stat)
         {
             string name = stat.ToString();
             foreach (UpgradeLevel bought in Data.upgrades)
-                if (bought.stat == name) return bought.level;
+                if (bought.stat == name && ShipOf(bought) == ship) return bought.level;
             return 0;
         }
 
-        public static void SetLevel(UpgradeStat stat, int level)
+        /// <summary>Sets the level for the ship flown.</summary>
+        public static void SetLevel(UpgradeStat stat, int level) => SetLevel(FlownShip, stat, level);
+
+        public static void SetLevel(string ship, UpgradeStat stat, int level)
         {
             string name = stat.ToString();
-            var entry = new UpgradeLevel { stat = name, level = Mathf.Max(0, level) };
-            int i = Data.upgrades.FindIndex(bought => bought.stat == name);
+            var entry = new UpgradeLevel { stat = name, level = Mathf.Max(0, level), ship = ship };
+            int i = Data.upgrades.FindIndex(bought => bought.stat == name && ShipOf(bought) == ship);
             if (i >= 0) Data.upgrades[i] = entry;
             else Data.upgrades.Add(entry);
             Changed?.Invoke();
         }
 
-        /// <summary>Id of the plane flown; empty for the hero's.</summary>
+        /// <summary>Id of the plane chosen; empty for the hero's (see <see cref="FlownShip"/>).</summary>
         public static string SelectedPlane => Data.plane ?? "";
 
         public static bool OwnsPlane(PlaneDefinition plane) => plane.IsFree || Data.planes.Contains(plane.id);

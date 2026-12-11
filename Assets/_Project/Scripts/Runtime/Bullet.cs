@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Game
@@ -38,10 +39,17 @@ namespace Game
         /// <summary>Enemies it may still go through (player shots).</summary>
         public int PiercesLeft { get; private set; }
 
+        // Enemies this shot has already struck: a boss made of many colliders is still one enemy.
+        readonly HashSet<Enemy> _struck = new();
+
+        /// <summary>True the first time this shot touches <paramref name="enemy"/>, false after.</summary>
+        public bool FirstTouch(Enemy enemy) => _struck.Add(enemy);
+
         public void Launch(Vector2 velocity, float damage, Action<Bullet> release, bool critical = false)
         {
             PiercesLeft = 0;
             _rangeLeft = 0f;
+            _struck.Clear();
             _velocity = velocity;
             Damage = damage;
             _release = release;

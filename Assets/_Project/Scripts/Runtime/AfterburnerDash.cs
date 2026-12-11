@@ -29,8 +29,18 @@ namespace Game
         /// <summary>Which way the last dash went.</summary>
         public Vector2 Direction { get; private set; } = Vector2.up;
 
+        /// <summary>Seconds off the cooldown (Quick burner upgrade).</summary>
+        public float CooldownCut { get; set; }
+        /// <summary>Multiplies the burn's damage (Hot trail upgrade).</summary>
+        public float DamageScale { get; set; } = 1f;
+        /// <summary>World units added to the dash (Long dash upgrade).</summary>
+        public float ExtraDistance { get; set; }
+        /// <summary>Extra fire rate after a dash, 0.3 = +30% (Slipstream upgrade).</summary>
+        public float Slipstream { get; set; }
+        public float Distance => config.distance + ExtraDistance;
+
         protected override float Duration => config.duration;
-        protected override float CooldownTime => config.cooldown;
+        protected override float CooldownTime => Mathf.Max(0.5f, config.cooldown - CooldownCut);
 
         protected override void Awake()
         {
@@ -46,11 +56,12 @@ namespace Game
             _struck.Clear();
             health.Phased = true;
             _imageTimer = 0f;
+            if (Slipstream > 0f) weapon.Boost(1f + Slipstream, config.duration + config.slipstreamTime);
         }
 
         protected override void Act(float deltaTime)
         {
-            movement.Drag(Direction * (config.distance / config.duration * deltaTime));
+            movement.Drag(Direction * (Distance / config.duration * deltaTime));
             Strike();
             _imageTimer -= deltaTime;
             if (_imageTimer > 0f || afterimages.Length == 0) return;
@@ -94,7 +105,7 @@ namespace Game
         {
             var filter = new ContactFilter2D { useLayerMask = true, useTriggers = true, layerMask = enemies };
             Physics2D.OverlapCircle(transform.position, config.hitRadius, filter, _found);
-            float damage = config.damage * weapon.DamageScale;
+            float damage = config.damage * weapon.DamageScale * DamageScale;
             foreach (Collider2D found in _found)
                 if (found.TryGetComponent(out Enemy enemy) && enemy.gameObject.activeSelf && _struck.Add(enemy))
                     enemy.TakeDamage(damage, enemy.transform.position);

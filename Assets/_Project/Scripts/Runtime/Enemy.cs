@@ -70,6 +70,7 @@ namespace Game
         {
             if (!gameObject.activeSelf) return;
             if (!other.TryGetComponent(out Bullet bullet) || bullet.Hostile || !bullet.gameObject.activeSelf) return;
+            if (!bullet.FirstTouch(this)) return; // a piercing shot crossing another of this enemy's colliders
             Vector3 at = bullet.transform.position;
             float damage = bullet.Damage;
             bullet.HitAndContinue();

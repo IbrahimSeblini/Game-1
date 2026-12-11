@@ -32,6 +32,10 @@ namespace Game
         public float CooldownCut { get; set; }
         /// <summary>Seconds after the beams stop before it can fire again, upgrades included.</summary>
         public float Cooldown => Mathf.Max(0f, config.cooldown - CooldownCut);
+        /// <summary>Seconds added to how long the beams fire (Long burn upgrade).</summary>
+        public float ExtraDuration { get; set; }
+        /// <summary>Multiplies the beams' damage (Hot beams upgrade).</summary>
+        public float DamageScale { get; set; } = 1f;
         /// <summary>1 just after firing, falling to 0 when it is ready again (0 while it fires).</summary>
         public float CooldownShare => Cooldown > 0f ? Mathf.Clamp01(_cooldown / Cooldown) : 0f;
 
@@ -57,7 +61,7 @@ namespace Game
         public bool Activate()
         {
             if (!IsReady || health.IsDead || Time.timeScale <= 0f) return false;
-            _remaining = config.duration;
+            _remaining = config.duration + ExtraDuration;
             _tick = 0f;
             foreach (GameObject beam in beams) beam.SetActive(true);
             if (shake != null) shake.Shake(config.shake);
@@ -90,7 +94,7 @@ namespace Game
             float bottom = transform.position.y + config.discOffset.y;
             var centre = new Vector2(transform.position.x + config.discOffset.x * side, bottom + Reach / 2f);
             Physics2D.OverlapBox(centre, new Vector2(config.width, Reach), 0f, filter, _found);
-            float damage = config.damagePerTick * weapon.DamageScale;
+            float damage = config.damagePerTick * weapon.DamageScale * DamageScale;
             foreach (Collider2D found in _found)
                 if (found.TryGetComponent(out Enemy enemy) && enemy.gameObject.activeSelf)
                     enemy.TakeDamage(damage, new Vector3(centre.x, found.transform.position.y, 0f));

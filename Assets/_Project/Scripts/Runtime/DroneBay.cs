@@ -22,9 +22,15 @@ namespace Game
         float _angle;
 
         public DroneBayConfig Config => config;
+        /// <summary>Drones added to the fewest and the most (Bigger hive upgrade).</summary>
+        public int ExtraDrones { get; set; }
+        /// <summary>Multiplies their damage (Stingers upgrade).</summary>
+        public float DamageScale { get; set; } = 1f;
+        /// <summary>Multiplies how fast they fly, and shortens their rest (Quick wings upgrade).</summary>
+        public float SpeedScale { get; set; } = 1f;
         /// <summary>Drones flying now.</summary>
-        public int Count => Mathf.Clamp(config.minDrones + (power.Current - 1) / config.powerPerDrone, config.minDrones,
-            Mathf.Min(config.maxDrones, drones.Length));
+        public int Count => Mathf.Clamp(config.minDrones + ExtraDrones + (power.Current - 1) / config.powerPerDrone,
+            config.minDrones + ExtraDrones, Mathf.Min(config.maxDrones + ExtraDrones, drones.Length));
         /// <summary>Strikes landed (tests and effects).</summary>
         public int Strikes { get; private set; }
 
@@ -77,13 +83,13 @@ namespace Game
                 }
 
                 Vector3 goal = _targets[i] != null ? _targets[i].transform.position : Home(i, count);
-                drone.position = Vector3.MoveTowards(drone.position, goal, config.flySpeed * dt);
+                drone.position = Vector3.MoveTowards(drone.position, goal, config.flySpeed * SpeedScale * dt);
                 if (_targets[i] == null || (drone.position - goal).sqrMagnitude > config.strikeDistance * config.strikeDistance)
                     continue;
-                _targets[i].TakeDamage(config.damage * weapon.DamageScale, goal);
+                _targets[i].TakeDamage(config.damage * weapon.DamageScale * DamageScale, goal);
                 Strikes++;
                 _targets[i] = null;
-                _rest[i] = config.rest / Mathf.Max(0.1f, weapon.FireRateScale);
+                _rest[i] = config.rest / Mathf.Max(0.1f, weapon.FireRateScale * SpeedScale);
             }
         }
 

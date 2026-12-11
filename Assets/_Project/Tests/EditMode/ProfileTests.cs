@@ -33,6 +33,33 @@ namespace Game.Tests.EditMode
             if (Directory.Exists(_folder)) Directory.Delete(_folder, true);
         }
 
+        sealed class OldSave : IProfileStore
+        {
+            public ProfileData Load() => JsonUtility.FromJson<ProfileData>(
+                "{\"version\":1,\"gold\":50,\"upgrades\":[{\"stat\":\"Armour\",\"level\":2}],\"levelsWon\":[]}");
+            public void Save(ProfileData data) { }
+        }
+
+        [Test]
+        public void UpgradesSavedBeforeTheFleet_BelongToLarva2000()
+        {
+            Profile.Store = new OldSave();
+            Assert.AreEqual(2, Profile.LevelOf(Profile.HeroShip, UpgradeStat.Armour));
+            Assert.AreEqual(0, Profile.LevelOf("hog", UpgradeStat.Armour));
+            Assert.AreEqual(2, Profile.LevelOf(UpgradeStat.Armour), "larva2000 is flown");
+        }
+
+        [Test]
+        public void AShipsOwnUpgrade_CantBeBoughtForAnother()
+        {
+            UpgradeCatalog.Upgrade dash = Catalog.Find(UpgradeStat.DashCooldown);
+            Assert.AreEqual("comet", dash.ship);
+            Profile.AddGold(100000);
+            Assert.IsFalse(UpgradeShop.Buy(dash), "larva2000 is flown");
+            Assert.AreEqual(100000, Profile.Gold);
+            Assert.IsTrue(UpgradeShop.Buy(Catalog.Find(UpgradeStat.LaserPower)), "its own one");
+        }
+
         [Test]
         public void Buy_SpendsGoldAndRaisesTheLevel()
         {

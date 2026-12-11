@@ -27,5 +27,7 @@ namespace Game
         /// <summary>The <see cref="UpgradeStat"/> name.</summary>
         public string stat;
         public int level;
+        /// <summary>The ship it was bought for (a plane id). Empty in profiles from before the Fleet: larva2000.</summary>
+        public string ship;
     }
 }

@@ -17,6 +17,8 @@ namespace Game
         float _cooldown;
 
         public CrescentConfig Config => config;
+        /// <summary>Multiplies the blades' damage (Sharp crescents upgrade).</summary>
+        public float DamageScale { get; set; } = 1f;
 
         /// <summary>A pair has just left the discs.</summary>
         public event Action Fired;
@@ -46,7 +48,7 @@ namespace Game
             float angle = config.outwardAngle * side;
             Bullet blade = _pool.Get(from);
             blade.transform.rotation = Quaternion.Euler(0f, 0f, -angle);
-            blade.Launch(WeaponConfig.Direction(angle) * config.speed, config.damage * weapon.DamageScale,
+            blade.Launch(WeaponConfig.Direction(angle) * config.speed, config.damage * weapon.DamageScale * DamageScale,
                 _pool.ReleaseAction);
         }
     }

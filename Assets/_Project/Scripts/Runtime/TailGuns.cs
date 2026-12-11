@@ -18,6 +18,8 @@ namespace Game
         float _cooldown;
 
         public TailGunConfig Config => config;
+        /// <summary>Multiplies how often they fire (Missile rack upgrade).</summary>
+        public float RateScale { get; set; } = 1f;
 
         public event Action Fired;
 
@@ -34,7 +36,7 @@ namespace Game
             if (Time.deltaTime <= 0f || !weapon.isActiveAndEnabled || weapon.Jammed) return;
             _cooldown -= Time.deltaTime;
             if (_cooldown > 0f) return;
-            _cooldown = Mathf.Max(0f, _cooldown + config.interval / Mathf.Max(0.1f, weapon.FireRateScale));
+            _cooldown = Mathf.Max(0f, _cooldown + config.interval / Mathf.Max(0.1f, weapon.FireRateScale * RateScale));
             Fire(1f);
             Fire(-1f);
             Fired?.Invoke();

@@ -77,6 +77,16 @@ namespace Game.Tests.PlayMode
             (UpgradeStat.PowerGuard, 2)
         };
 
+        /// <summary>The shared upgrades a player has bought by the time they reach <paramref name="level"/>.</summary>
+        internal static (UpgradeStat stat, int level)[] UpgradesBefore(int level) =>
+            level <= LevelsPerSector ? System.Array.Empty<(UpgradeStat, int)>()
+            : level > 7 * LevelsPerSector ? SectorEightUpgrades
+            : level > 6 * LevelsPerSector ? SectorSevenUpgrades
+            : level > 5 * LevelsPerSector ? SectorSixUpgrades
+            : level > 4 * LevelsPerSector ? SectorFiveUpgrades
+            : level > 3 * LevelsPerSector ? SectorFourUpgrades
+            : level > 2 * LevelsPerSector ? SectorThreeUpgrades : SectorTwoUpgrades;
+
         int _savedUnlocked, _savedVSync, _savedFrameRate;
         float _savedVolume;
         SimulationMode2D _savedPhysics;
@@ -169,14 +179,7 @@ namespace Game.Tests.PlayMode
             Physics2D.simulationMode = SimulationMode2D.Update;
             LevelProgress.Current = level - 1;
             Profile.Clear();
-            if (level > LevelsPerSector)
-                foreach ((UpgradeStat stat, int bought) in level > 7 * LevelsPerSector ? SectorEightUpgrades
-                             : level > 6 * LevelsPerSector ? SectorSevenUpgrades
-                             : level > 5 * LevelsPerSector ? SectorSixUpgrades
-                             : level > 4 * LevelsPerSector ? SectorFiveUpgrades
-                             : level > 3 * LevelsPerSector ? SectorFourUpgrades
-                             : level > 2 * LevelsPerSector ? SectorThreeUpgrades : SectorTwoUpgrades)
-                    Profile.SetLevel(stat, bought);
+            foreach ((UpgradeStat stat, int bought) in UpgradesBefore(level)) Profile.SetLevel(stat, bought);
             yield return SceneManager.LoadSceneAsync("Level");
             yield return null; // let every Start run
 

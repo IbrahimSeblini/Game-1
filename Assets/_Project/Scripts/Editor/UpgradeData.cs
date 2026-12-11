@@ -7,11 +7,12 @@ using Category = Game.UpgradeCatalog.Category;
 namespace Game.EditorTools
 {
     /// <summary>
-    /// The hangar's 26 upgrades, five per tab plus the Disc Laser's one (the hero only; ally ships come later) and the
-    /// gold rules. Balancing data: existing
-    /// assets keep hand-tuned values unless the "reset balance data" build is used.
-    /// Prices: a first clear of Sector 1 pays about 13,000 gold, enough for most first levels; everything costs about
-    /// 160,000, meant to last the whole game (later sectors pay more per kill).
+    /// The hangar's upgrades and the gold rules. Every ship buys its own levels (owner, 2026-12-11): five tabs of five
+    /// that every ship has, then one tab of five that only that ship has (larva2000's Disc Laser and discs, the Comet's
+    /// dash...). Balancing data: existing assets keep hand-tuned values unless the "reset balance data" build is used;
+    /// names, tabs and which ship an upgrade is for are refreshed on every build.
+    /// Prices: a first clear of Sector 1 pays about 13,000 gold, enough for most first levels; one ship's shared tabs
+    /// cost about 160,000 and its own tab about 40,000, meant to last the whole game (later sectors pay more per kill).
     /// </summary>
     internal static class UpgradeData
     {
@@ -27,31 +28,56 @@ namespace Game.EditorTools
         {
             var catalog = Data<UpgradeCatalog>("Upgrades", c => c.upgrades = Upgrades());
             // Upgrades added since the asset was made join it; the existing ones keep their tuned values.
-            Upgrade[] missing = Upgrades().Where(u => catalog.upgrades.All(have => have.stat != u.stat)).ToArray();
+            Upgrade[] all = Upgrades();
+            Upgrade[] missing = all.Where(u => catalog.upgrades.All(have => have.stat != u.stat)).ToArray();
             if (missing.Length > 0) catalog.upgrades = catalog.upgrades.Concat(missing).ToArray();
+            // Names, tabs and ships come from here every time; only the values and prices are the asset's own.
+            foreach (Upgrade have in catalog.upgrades)
+            {
+                Upgrade made = all.First(u => u.stat == have.stat);
+                have.category = made.category; have.ship = made.ship; have.title = made.title;
+                have.description = made.description; have.effect = made.effect;
+            }
             // The tab icons are interface art, rebuilt every time, so the tabs are always reassigned.
             catalog.categories = new[]
             {
-                Tab(UpgradeCategory.Weapon, "Weapon", "The Falcon Beam: larva2000's main guns.", kit.IconPower),
+                Tab(UpgradeCategory.Weapon, "Weapon", "Your ship's guns: everything it fires.", kit.IconPower),
                 Tab(UpgradeCategory.Hull, "Hull", "Armour and repairs: stay in the fight.", kit.IconHealth),
                 Tab(UpgradeCategory.Systems, "Systems", "Engines, item magnet, start-up and salvage.", kit.IconHero),
                 Tab(UpgradeCategory.StarLance, "Star Lance", "The lightning column from the horns.", kit.IconLance),
                 Tab(UpgradeCategory.Wingmen, "Wingmen", "The two escort craft that fly beside you.", kit.IconWing),
-                Tab(UpgradeCategory.DiscLaser, "Disc Laser", "The twin beams from the side discs.", kit.IconLaser)
+                // Each ship's own tab.
+                Tab(UpgradeCategory.DiscLaser, "larva2000", "The Disc Laser, the crescents and the tail missiles.",
+                    kit.IconLaser, Profile.HeroShip),
+                Tab(UpgradeCategory.RedComet, "Red Comet", "The Afterburner Dash and the needles.",
+                    FleetArt.Part("icon_dash"), Comet),
+                Tab(UpgradeCategory.ThunderHog, "Thunder Hog", "The Shockwave Slam and the pellets.",
+                    FleetArt.Part("icon_slam"), Hog),
+                Tab(UpgradeCategory.IronAnvil, "Iron Anvil", "The Charge Cannon and Overcharge.",
+                    FleetArt.Part("icon_surge"), Anvil),
+                Tab(UpgradeCategory.Hive, "Hive", "The drones and the Swarm.", FleetArt.Part("icon_swarm"), Hive),
+                Tab(UpgradeCategory.RubyPrism, "Ruby Prism", "The crystals and the Prism Burst.",
+                    FleetArt.Part("icon_burst"), Prism)
             };
             EditorUtility.SetDirty(catalog);
             return catalog;
         }
 
-        static Category Tab(UpgradeCategory category, string title, string tagline, UnityEngine.Sprite icon) =>
-            new() { category = category, title = title, tagline = tagline, icon = icon };
+        // The Fleet's plane ids (FleetData).
+        const string Comet = "comet", Hog = "hog", Anvil = "anvil", Hive = "hive", Prism = "prism";
+
+        static Category Tab(UpgradeCategory category, string title, string tagline, UnityEngine.Sprite icon,
+            string ship = "") => new() { category = category, title = title, tagline = tagline, icon = icon, ship = ship };
 
         static Upgrade U(UpgradeStat stat, UpgradeCategory category, string title, string description, string effect,
-            float[] values, int[] costs) => new()
+            float[] values, int[] costs, string ship = "") => new()
         {
             stat = stat, category = category, title = title, description = description, effect = effect,
-            values = values, costs = costs
+            values = values, costs = costs, ship = ship
         };
+
+        // Each ship's own upgrades: a cheap first level (a taste of the tab), then dearer ones.
+        static readonly int[] Three = { 300, 2000, 6000 }, ThreeCheap = { 200, 1500, 4500 }, Two = { 1500, 7000 };
 
         static Upgrade[] Upgrades()
         {
@@ -118,10 +144,88 @@ namespace Game.EditorTools
                     "back in {0:0} s", new[] { 40f, 25f }, new[] { 2000, 6000 }),
                 U(UpgradeStat.WingmanFireRate, wing, "Rapid wingmen", "Wingmen fire faster.", "+{0:0%} fire rate",
                     new[] { 0.25f, 0.5f, 0.8f }, new[] { 500, 1500, 4000 }),
-                // Disc Laser (owner: 120 s cooldown, three upgrades of 10 s each)
+
+                // ---- larva2000's own (owner: the laser's 120 s cooldown, three upgrades of 10 s each)
                 U(UpgradeStat.LaserCooldown, UpgradeCategory.DiscLaser, "Quick cooling",
                     "The Disc Laser is ready again sooner.", "-{0:0} s cooldown", new[] { 10f, 20f, 30f },
-                    new[] { 1000, 3000, 7000 })
+                    new[] { 1000, 3000, 7000 }, Profile.HeroShip),
+                U(UpgradeStat.LaserDuration, UpgradeCategory.DiscLaser, "Long burn", "The Disc Laser fires for longer.",
+                    "+{0:0.0} s", new[] { 0.5f, 1f, 1.5f }, Three, Profile.HeroShip),
+                U(UpgradeStat.LaserPower, UpgradeCategory.DiscLaser, "Hot beams", "The Disc Laser hits harder.",
+                    "+{0:0%} damage", new[] { 0.3f, 0.6f, 1f }, Three, Profile.HeroShip),
+                U(UpgradeStat.CrescentPower, UpgradeCategory.DiscLaser, "Sharp crescents",
+                    "The crescents from the discs hit harder.", "+{0:0%} damage", new[] { 0.25f, 0.5f, 1f },
+                    ThreeCheap, Profile.HeroShip),
+                U(UpgradeStat.MissileRate, UpgradeCategory.DiscLaser, "Missile rack",
+                    "The tail wing fires its missiles more often.", "+{0:0%} rate", new[] { 0.25f, 0.5f, 0.8f },
+                    ThreeCheap, Profile.HeroShip),
+
+                // ---- Red Comet's own: dash more often, further, harder; needles through more enemies
+                U(UpgradeStat.DashCooldown, UpgradeCategory.RedComet, "Quick burner", "Dash again sooner.",
+                    "-{0:0.0} s cooldown", new[] { 0.5f, 1f, 1.5f }, Three, Comet),
+                U(UpgradeStat.DashPower, UpgradeCategory.RedComet, "Hot trail",
+                    "The dash burns what it crosses harder.", "+{0:0%} damage", new[] { 0.5f, 1f, 2f }, ThreeCheap,
+                    Comet),
+                U(UpgradeStat.DashReach, UpgradeCategory.RedComet, "Long dash", "Each dash goes further.",
+                    "+{0:0} m", new[] { 1f, 2f, 3f }, ThreeCheap, Comet),
+                U(UpgradeStat.NeedlePierce, UpgradeCategory.RedComet, "Needle pierce",
+                    "Each needle goes through more enemies.", "+{0:0} enemies", new[] { 1f, 2f }, Two, Comet),
+                U(UpgradeStat.Slipstream, UpgradeCategory.RedComet, "Slipstream",
+                    "The guns fire faster for 2 s after a dash.", "+{0:0%} fire rate", new[] { 0.3f, 0.6f, 1f },
+                    Three, Comet),
+
+                // ---- Thunder Hog's own: a bigger, harder, quicker slam; longer reach; safety after a slam
+                U(UpgradeStat.SlamRadius, UpgradeCategory.ThunderHog, "Wide slam", "A bigger shock ring.",
+                    "+{0:0.##} m", new[] { 0.75f, 1.5f, 2.5f }, Three, Hog),
+                U(UpgradeStat.SlamPower, UpgradeCategory.ThunderHog, "Heavy slam", "The shock ring hits harder.",
+                    "+{0:0%} damage", new[] { 0.5f, 1f, 1.5f }, ThreeCheap, Hog),
+                U(UpgradeStat.SlamCooldown, UpgradeCategory.ThunderHog, "Quick slam", "Slam again sooner.",
+                    "-{0:0} s cooldown", new[] { 2f, 4f, 6f }, Three, Hog),
+                U(UpgradeStat.PelletReach, UpgradeCategory.ThunderHog, "Long barrels", "The pellets fly further.",
+                    "+{0:0} m reach", new[] { 1f, 2f, 3f }, ThreeCheap, Hog),
+                U(UpgradeStat.SlamGuard, UpgradeCategory.ThunderHog, "Iron hide",
+                    "Nothing can hit you for a moment after a slam.", "{0:0.0} s", new[] { 0.5f, 1f, 1.5f },
+                    new[] { 500, 3000, 7000 }, Hog),
+
+                // ---- Iron Anvil's own: faster, heavier slugs; a longer, more frequent Overcharge; a second barrel
+                U(UpgradeStat.CannonCharge, UpgradeCategory.IronAnvil, "Fast capacitors", "The cannon charges faster.",
+                    "-{0:0%} charge time", new[] { 0.1f, 0.2f, 0.3f }, Three, Anvil),
+                U(UpgradeStat.SlugPower, UpgradeCategory.IronAnvil, "Heavy slugs", "The slugs hit harder.",
+                    "+{0:0%} damage", new[] { 0.25f, 0.5f, 1f }, ThreeCheap, Anvil),
+                U(UpgradeStat.OverchargeTime, UpgradeCategory.IronAnvil, "Long overcharge",
+                    "Overcharge lasts longer.", "+{0:0} s", new[] { 1f, 2f, 3f }, Three, Anvil),
+                U(UpgradeStat.OverchargeCooldown, UpgradeCategory.IronAnvil, "Quick overcharge",
+                    "Overcharge is ready again sooner.", "-{0:0} s cooldown", new[] { 3f, 6f, 9f }, Three, Anvil),
+                U(UpgradeStat.TwinBarrel, UpgradeCategory.IronAnvil, "Twin barrel",
+                    "Two slugs side by side, each a little lighter.", "on", new[] { 1f }, new[] { 8000 }, Anvil),
+
+                // ---- Hive's own: more, stronger, quicker drones; a bigger, more frequent Swarm
+                U(UpgradeStat.DroneCount, UpgradeCategory.Hive, "Bigger hive", "More drones fly with you.",
+                    "+{0:0} drones", new[] { 1f, 2f }, Two, Hive),
+                U(UpgradeStat.DronePower, UpgradeCategory.Hive, "Stingers", "The drones strike harder.",
+                    "+{0:0%} damage", new[] { 0.3f, 0.6f, 1f }, ThreeCheap, Hive),
+                U(UpgradeStat.DroneSpeed, UpgradeCategory.Hive, "Quick wings",
+                    "The drones fly faster and rest less.", "+{0:0%} speed", new[] { 0.2f, 0.4f, 0.6f }, ThreeCheap,
+                    Hive),
+                U(UpgradeStat.SwarmSize, UpgradeCategory.Hive, "Bigger swarm", "More mini-drones in each Swarm.",
+                    "+{0:0} drones", new[] { 4f, 8f, 12f }, Three, Hive),
+                U(UpgradeStat.SwarmCooldown, UpgradeCategory.Hive, "Quick swarm", "The Swarm is ready again sooner.",
+                    "-{0:0} s cooldown", new[] { 3f, 6f, 9f }, Three, Hive),
+
+                // ---- Ruby Prism's own: more, wider crystals; harder, quicker bursts
+                U(UpgradeStat.CrystalCount, UpgradeCategory.RubyPrism, "More crystals",
+                    "More crystals circle the ship.", "+{0:0} crystals", new[] { 1f, 2f }, Two, Prism),
+                U(UpgradeStat.CrystalReach, UpgradeCategory.RubyPrism, "Wide facets",
+                    "The crystals catch shots from further.", "+{0:0%} reach", new[] { 0.25f, 0.5f, 0.8f },
+                    ThreeCheap, Prism),
+                U(UpgradeStat.BurstPower, UpgradeCategory.RubyPrism, "Sharp shards", "Burst shards hit harder.",
+                    "+{0:0%} damage", new[] { 0.5f, 1f, 1.5f }, ThreeCheap, Prism),
+                U(UpgradeStat.QuickFocus, UpgradeCategory.RubyPrism, "Quick focus",
+                    "Fewer caught shots are needed to burst.", "-{0:0} needed", new[] { 2f, 4f },
+                    new[] { 1000, 4500 }, Prism),
+                U(UpgradeStat.BurstCooldown, UpgradeCategory.RubyPrism, "Quick burst",
+                    "The Prism Burst is ready again sooner.", "-{0:0} s cooldown", new[] { 2f, 4f },
+                    new[] { 300, 2400 }, Prism)
             };
         }
     }

@@ -13,6 +13,8 @@ namespace Game
         {
             public UpgradeStat stat;
             public UpgradeCategory category;
+            [Tooltip("The plane id it is sold for; empty = every ship (each ship still buys its own levels).")]
+            public string ship = "";
             public string title;
             [Tooltip("One short line: what it does.")]
             public string description;
@@ -24,6 +26,8 @@ namespace Game
             public int[] costs = Array.Empty<int>();
 
             public int MaxLevel => Mathf.Min(values.Length, costs.Length);
+
+            public bool IsFor(string shipId) => string.IsNullOrEmpty(ship) || ship == shipId;
 
             /// <summary>The effect at <paramref name="level"/>; 0 when nothing is bought.</summary>
             public float ValueAt(int level) => level <= 0 || MaxLevel == 0 ? 0f : values[Mathf.Min(level, MaxLevel) - 1];
@@ -40,13 +44,26 @@ namespace Game
         public class Category
         {
             public UpgradeCategory category;
+            [Tooltip("The plane id whose own tab this is; empty = a tab every ship has.")]
+            public string ship = "";
             public string title;
             public string tagline;
             public Sprite icon;
+
+            public bool IsFor(string shipId) => string.IsNullOrEmpty(ship) || ship == shipId;
         }
 
         public Category[] categories = Array.Empty<Category>();
         public Upgrade[] upgrades = Array.Empty<Upgrade>();
+
+        /// <summary>The tabs the hangar shows for ship <paramref name="shipId"/>: the shared ones, then its own.</summary>
+        public System.Collections.Generic.List<Category> TabsFor(string shipId)
+        {
+            var tabs = new System.Collections.Generic.List<Category>();
+            foreach (Category c in categories)
+                if (c.IsFor(shipId)) tabs.Add(c);
+            return tabs;
+        }
 
         public Upgrade Find(UpgradeStat stat)
         {

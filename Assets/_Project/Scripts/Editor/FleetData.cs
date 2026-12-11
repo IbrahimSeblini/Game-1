@@ -73,9 +73,10 @@ namespace Game.EditorTools
             WeaponConfig hogGun = Data<WeaponConfig>("GunHog", c =>
             {
                 // Wide blasts of heavy pellets that fade after a short reach: get close.
-                c.shotsPerSecond = 3.5f; c.bulletSpeed = 17f; c.damage = 2; c.muzzleOffset = 1.2f; c.prewarm = 90;
-                c.pierce = 0; c.range = 6.5f; c.standardLevels = 5; c.criticalMultiplier = 2f;
-                c.stages = new[] { Fan(4, 36f), Fan(5, 42f), Fan(6, 48f), Fan(7, 54f), Fan(8, 60f), Fan(9, 66f), Fan(10, 72f) };
+                // Balanced by the fleet bot (2026-12-11): tighter fans and harder pellets, so it can kill up close.
+                c.shotsPerSecond = 4.5f; c.bulletSpeed = 17f; c.damage = 3; c.muzzleOffset = 1.2f; c.prewarm = 90;
+                c.pierce = 0; c.range = 10f; c.standardLevels = 5; c.criticalMultiplier = 2f;
+                c.stages = new[] { Fan(4, 24f), Fan(5, 28f), Fan(6, 32f), Fan(7, 36f), Fan(8, 40f), Fan(9, 44f), Fan(10, 48f) };
             });
             WeaponConfig anvilGun = Data<WeaponConfig>("GunAnvil", c =>
             {
@@ -128,9 +129,9 @@ namespace Game.EditorTools
             });
             set.cannon = Data<ChargeCannonConfig>("SpecialChargeCannon", c =>
             {
-                c.prewarm = 8; c.chargeTime = 1.4f; c.stillChargeScale = 2f; c.stillSpeed = 0.5f; c.damage = 24f;
-                c.damagePerPower = 0.15f; c.pierce = 99; c.speed = 15f; c.muzzleOffset = 1.3f; c.glowScale = 1.4f;
-                c.surgeDuration = 4f; c.surgeInterval = 0.22f; c.surgeCooldown = 20f;
+                c.prewarm = 8; c.chargeTime = 1.4f; c.stillChargeScale = 2f; c.stillSpeed = 0.5f; c.damage = 16f;
+                c.damagePerPower = 0.1f; c.pierce = 99; c.speed = 15f; c.muzzleOffset = 1.3f; c.glowScale = 1.4f;
+                c.surgeDuration = 4f; c.surgeInterval = 0.3f; c.surgeCooldown = 20f;
             });
             set.drones = Data<DroneBayConfig>("SpecialDroneBay", c =>
             {
@@ -141,7 +142,7 @@ namespace Game.EditorTools
             });
             set.crystals = Data<CrystalOrbitConfig>("SpecialCrystalOrbit", c =>
             {
-                c.orbitRadius = 1.95f; c.orbitSpeed = 150f; c.catchRadius = 0.4f; c.maxStored = 60; c.spin = 90f;
+                c.crystals = 3; c.orbitRadius = 1.95f; c.orbitSpeed = 150f; c.catchRadius = 0.4f; c.maxStored = 60; c.spin = 90f;
                 c.prewarm = 60; c.burstMinimum = 8; c.shardDamage = 3f; c.shardSpeed = 13f; c.shardTurnRate = 360f;
                 c.burstCooldown = 8f; c.targetArea = new Vector2(7.5f, 13.3f);
             });
