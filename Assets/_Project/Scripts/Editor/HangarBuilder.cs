@@ -38,6 +38,7 @@ namespace Game.EditorTools
             camera.cullingMask = 0;
             camera.gameObject.AddComponent<AudioListener>();
             AudioKits.AddPurchaseSound(camera.gameObject);
+            AudioKits.AddMenuMusic();
 
             Canvas canvas = UiFactory.Canvas("Interface");
             var scaler = canvas.GetComponent<CanvasScaler>();
@@ -103,6 +104,7 @@ namespace Game.EditorTools
                 ("shipPicture", ship.GetComponent<UiFrameLoop>()), ("shipName", shipName), ("previousShip", previousShip),
                 ("nextShip", nextShip), ("squadPanel", squads));
 
+            AudioKits.AddClickSounds();
             EditorSceneManager.SaveScene(scene, ScenePath);
         }
 

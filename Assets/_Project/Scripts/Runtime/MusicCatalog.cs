@@ -4,8 +4,8 @@ using UnityEngine;
 namespace Game
 {
     /// <summary>
-    /// The game's music (owner, 2026-12-11): three tracks per sector, played in turn through its levels, and one track
-    /// for each boss that loops for as long as the fight lasts.
+    /// The game's music (owner, 2026-12-11): three tracks per sector, played in turn through its levels, one track
+    /// for each boss that loops for as long as the fight lasts, the menus' track and the ending film's.
     /// </summary>
     [CreateAssetMenu(menuName = "Game/Music Catalog")]
     public class MusicCatalog : ScriptableObject
@@ -37,6 +37,29 @@ namespace Game
             public bool HasLoop => loopEnd > loopStart;
         }
 
+        [Serializable]
+        public struct MenuTrack
+        {
+            public Track track;
+            [Tooltip("Seconds: the part from here to Loop End repeats after the intro. Loop End 0: the whole track loops.")]
+            [Min(0)] public float loopStart;
+            [Min(0)] public float loopEnd;
+
+            public bool HasLoop => loopEnd > loopStart;
+        }
+
+        [Serializable]
+        public struct FilmTrack
+        {
+            public Track track;
+            [Tooltip("Seconds into the film before the music starts.")]
+            [Min(0)] public float delay;
+            [Tooltip("Seconds into the track it starts from.")]
+            [Min(0)] public float startAt;
+            [Tooltip("Seconds it takes to fade in.")]
+            [Min(0.01f)] public float fadeIn;
+        }
+
         [Tooltip("In sector order.")]
         public Sector[] sectors = Array.Empty<Sector>();
         public BossTrack[] bosses = Array.Empty<BossTrack>();
@@ -54,8 +77,17 @@ namespace Game
         [Range(0, 1)] public float duckLevel = 0.5f;
         [Tooltip("Seconds the music takes to come back up after a dip.")]
         [Min(0.01f)] public float duckRecover = 1.5f;
-        [Tooltip("Seconds ahead each part of a looping boss track is lined up, so the joins are exact.")]
+        [Tooltip("Seconds ahead each part of a looping track is lined up, so the joins are exact.")]
         [Min(0.05f)] public float scheduleAhead = 1f;
+
+        [Tooltip("The title, Hangar and Fleet: one track that carries on from one menu screen to the next.")]
+        public MenuTrack menu;
+        [Tooltip("Seconds the menu music fades in.")]
+        [Min(0.01f)] public float menuFadeIn = 2.5f;
+        [Tooltip("Seconds it fades away when a level or the ending starts.")]
+        [Min(0.01f)] public float menuFadeOut = 1f;
+        [Tooltip("The ending film's music. It fades away while THE END is shown.")]
+        public FilmTrack ending;
 
         /// <summary>The sector <paramref name="level"/> belongs to, from 0 (boss tests: the sector of their boss).</summary>
         public int SectorOf(LevelCatalog catalog, LevelDefinition level)

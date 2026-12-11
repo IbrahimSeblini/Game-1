@@ -1,8 +1,9 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Game
 {
-    /// <summary>Picks the sound for each level event; <see cref="SoundPlayer"/> plays it. The player's shots are silent (owner).</summary>
+    /// <summary>Picks the sound for each level event; <see cref="SoundPlayer"/> plays it. Shots, the player's and the enemies', are silent (owner).</summary>
     public class LevelAudio : MonoBehaviour
     {
         [SerializeField] SoundBank bank;
@@ -16,15 +17,22 @@ namespace Game
         [SerializeField] StarLance lance;
         [SerializeField] LevelGold gold;
 
-        float _nextEnemyShot, _nextHit, _nextExplosion, _nextBigExplosion;
+        float _nextHit, _nextExplosion, _nextBigExplosion, _nextDeath;
         int _lastPower = 1;
+        readonly Dictionary<EnemyConfig, SoundBank.Sound> _deaths = new();
+        readonly Dictionary<EnemyConfig, float> _nextOfType = new();
+
+        void Awake()
+        {
+            foreach (SoundBank.Death death in bank.deaths)
+                if (death.enemy != null && death.sound.clip != null) _deaths[death.enemy] = death.sound;
+        }
 
         void OnEnable()
         {
             health.Damaged += OnPlayerHit;
             health.Died += OnPlayerDied;
             health.Blocked += OnBlocked;
-            spawner.ShotFired += OnEnemyShot;
             spawner.Hit += OnEnemyHit;
             spawner.Killed += OnEnemyKilled;
             director.Spawned += OnSpawned;
@@ -40,7 +48,6 @@ namespace Game
             health.Damaged -= OnPlayerHit;
             health.Died -= OnPlayerDied;
             health.Blocked -= OnBlocked;
-            spawner.ShotFired -= OnEnemyShot;
             spawner.Hit -= OnEnemyHit;
             spawner.Killed -= OnEnemyKilled;
             director.Spawned -= OnSpawned;
@@ -51,14 +58,28 @@ namespace Game
             gold.Settled -= OnGoldSettled;
         }
 
-        void OnEnemyShot() => Play(bank.enemyShot, ref _nextEnemyShot);
         void OnEnemyHit(Vector3 position) => Play(bank.enemyHit, ref _nextHit);
 
         void OnEnemyKilled(Vector3 position, Enemy enemy)
         {
             if (enemy.TryGetComponent(out BossBrain _)) Play(bank.bossExplosion);
+            else if (enemy.Config != null && _deaths.TryGetValue(enemy.Config, out SoundBank.Sound death))
+                PlayDeath(enemy, death);
             else if (enemy.ExplosionScale > bank.bigExplosionScale) Play(bank.bigExplosion, ref _nextBigExplosion);
             else Play(bank.enemyExplosion, ref _nextExplosion);
+        }
+
+        // The enemy type's own explosion, as loud as it is drawn big; each type is spaced on its own, all of them a
+        // little apart.
+        void PlayDeath(Enemy enemy, SoundBank.Sound death)
+        {
+            float now = Time.time;
+            if (now < _nextDeath) return;
+            if (_nextOfType.TryGetValue(enemy.Config, out float next) && now < next) return;
+            _nextDeath = now + bank.deathGap;
+            _nextOfType[enemy.Config] = now + death.minInterval;
+            death.volume *= bank.DeathVolume(enemy.ExplosionScale);
+            Play(death);
         }
 
         void OnSpawned(Enemy enemy, int wave)

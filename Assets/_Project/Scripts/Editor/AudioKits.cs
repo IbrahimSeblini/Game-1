@@ -1,24 +1,35 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.UI;
 using static Game.EditorTools.LevelBuilder;
 
 namespace Game.EditorTools
 {
     /// <summary>
-    /// The game's sound (owner picks, 2026-12-11): the level's sound effects (Data/Sounds) and its music (Data/Music),
-    /// with the import settings each kind needs. Written on every build, so this file is where the volumes live.
+    /// The game's sound (owner picks, 2026-12-11): the sound effects (Data/Sounds) and the music (Data/Music), with the
+    /// import settings each kind needs, and the sound parts of the menu and ending scenes. Written on every build, so
+    /// this file is where the volumes live.
     /// </summary>
     internal static class AudioKits
     {
         const string Sfx = Root + "/Audio/SFX/";
+        // One explosion per enemy type, named after its EnemyConfig (made with tools/prep_sfx.py).
+        const string Deaths = Sfx + "Deaths/";
         const string Music = Root + "/Audio/Music/";
+        const string MenuFile = Music + "Menu/menu_theme.mp3";
+        const string EndingFile = Music + "Ending/ending_theme.mp3";
 
         /// <summary>How loud the music sits (average level, dB below full scale), under the sound effects.</summary>
         const float MusicLoudness = -23f;
         /// <summary>Boss tracks sit this much louder than the sector music (dB): the big fights.</summary>
         const float BossLift = 2f;
+        /// <summary>The menus have no sound effects to make room for (dB).</summary>
+        const float MenuLift = 3f;
+        /// <summary>The ending film: the music carries it (dB).</summary>
+        const float EndingLift = 5f;
         /// <summary>Average level (dB) assumed for a track not yet measured.</summary>
         const float UnmeasuredLoudness = -14f;
 
@@ -40,6 +51,12 @@ namespace Game.EditorTools
             ("BossEmperorAttacks", "boss_vega", 86.796f, 237.855f)
         };
 
+        // The menu track's loop (seconds, from its looping take).
+        const float MenuLoopStart = 75.326f, MenuLoopEnd = 192.990f;
+        // The ending film's track: when it starts in the film, where in the track, and its fade in (seconds). Started
+        // 5.1 s in, the swell it builds to (19.3 s into the track) lands on the planet's blast (14.2 s into the film).
+        const float EndingDelay = 0f, EndingStartAt = 5.1f, EndingFadeIn = 2f;
+
         // Each track's measured average level (RMS dB, read through Unity's decoder), so all play equally loud.
         static readonly Dictionary<string, float> Loudness = new()
         {
@@ -52,15 +69,16 @@ namespace Game.EditorTools
             { "s7_A", -15.7f }, { "s7_B", -15.4f }, { "s7_C", -16.5f },
             { "s8_A", -17.1f }, { "s8_B", -16.1f }, { "s8_C", -17.5f },
             { "boss_grax", -16.2f }, { "boss_skarvo", -16.2f }, { "boss_ruvane", -16.7f }, { "boss_mireth", -16.8f },
-            { "boss_blaki", -16.2f }, { "boss_goda", -14.5f }, { "boss_minos", -16.0f }, { "boss_vega", -17.9f }
+            { "boss_blaki", -16.2f }, { "boss_goda", -14.5f }, { "boss_minos", -16.0f }, { "boss_vega", -17.9f },
+            { "menu_theme", -16.1f }, { "ending_theme", -18.2f }
         };
 
-        /// <summary>The level's sound effects. The player's own shots have no sound (owner).</summary>
+        /// <summary>The game's sound effects. Shots have no sound (owner).</summary>
         internal static SoundBank Sounds()
         {
             SoundBank bank = Data<SoundBank>("Sounds", _ => { });
-            bank.enemyShot = Effect("enemy_shot", 0.3f, 0.08f, 0.05f);
             bank.enemyHit = Effect("enemy_hit", 0.35f, 0.06f, 0.08f);
+            bank.deaths = DeathSounds();
             bank.enemyExplosion = Effect("small_kill", 0.35f, 0.07f, 0.07f);
             bank.bigExplosion = Effect("big_kill", 0.55f, 0.15f, 0.05f);
             bank.bigExplosionScale = 1.5f;
@@ -75,13 +93,28 @@ namespace Game.EditorTools
             bank.powerDown = Effect("power_down", 0.5f);
             bank.starLance = Effect("lance", 0.75f, 0f, 0f, ducks: true);
             bank.shieldBlock = Effect("shield_block", 0.6f);
+            bank.click = Effect("ui_click", 0.6f, 0f, 0.03f);
             // Written now: a reimport later in the build can reload the asset from disk.
             EditorUtility.SetDirty(bank);
             AssetDatabase.SaveAssetIfDirty(bank);
             return bank;
         }
 
-        /// <summary>Three tracks per sector and one per boss.</summary>
+        // Every enemy type with a sound of its own; full trim, so its size alone sets how loud it is.
+        static SoundBank.Death[] DeathSounds()
+        {
+            var deaths = new List<SoundBank.Death>();
+            foreach (string guid in AssetDatabase.FindAssets("t:EnemyConfig", new[] { Root + "/Data" }))
+            {
+                var config = AssetDatabase.LoadAssetAtPath<EnemyConfig>(AssetDatabase.GUIDToAssetPath(guid));
+                string path = $"{Deaths}{config.name}.wav";
+                if (!File.Exists(path)) continue;
+                deaths.Add(new SoundBank.Death { enemy = config, sound = Clip(path, 1f, 0.06f, 0.05f, false) });
+            }
+            return deaths.OrderBy(d => d.enemy.name).ToArray();
+        }
+
+        /// <summary>Three tracks per sector, one per boss, the menus' track and the ending film's.</summary>
         internal static MusicCatalog MusicCatalog()
         {
             var sectors = new MusicCatalog.Sector[SectorNames.Length];
@@ -108,10 +141,22 @@ namespace Game.EditorTools
                     loopStart = loopStart, loopEnd = loopEnd
                 });
             }
+            var menu = new MusicCatalog.MenuTrack
+            {
+                track = Track(MenuFile, AudioClipLoadType.DecompressOnLoad, MenuLift),
+                loopStart = MenuLoopStart, loopEnd = MenuLoopEnd
+            };
+            var ending = new MusicCatalog.FilmTrack
+            {
+                track = Track(EndingFile, AudioClipLoadType.Streaming, EndingLift),
+                delay = EndingDelay, startAt = EndingStartAt, fadeIn = EndingFadeIn
+            };
             // Filled after the imports above, and written at once, so a later reimport can't bring back an old copy.
             MusicCatalog catalog = Data<MusicCatalog>("Music", _ => { });
             catalog.sectors = sectors;
             catalog.bosses = bosses.ToArray();
+            catalog.menu = menu;
+            catalog.ending = ending;
             EditorUtility.SetDirty(catalog);
             AssetDatabase.SaveAssetIfDirty(catalog);
             return catalog;
@@ -125,10 +170,51 @@ namespace Game.EditorTools
             Set(host.AddComponent<PurchaseSound>(), ("bank", Sounds()), ("source", source));
         }
 
-        static SoundBank.Sound Effect(string name, float volume, float minInterval = 0f, float pitchJitter = 0f,
-            bool ducks = false) => new()
+        /// <summary>The menus' music, carried from one menu scene to the next (one per scene; the first keeps playing).</summary>
+        internal static void AddMenuMusic()
         {
-            clip = Import($"{Sfx}{name}.wav", AudioClipLoadType.DecompressOnLoad, AudioCompressionFormat.PCM, true),
+            var host = new GameObject("MenuMusic");
+            Set(host.AddComponent<MenuMusic>(), ("catalog", MusicCatalog()), ("voices", LevelBuilder.Voices(host, 2)));
+        }
+
+        /// <summary>The ending film's music.</summary>
+        internal static void AddEndingMusic(EndingDirector director, EndingConfig config)
+        {
+            var host = new GameObject("EndingMusic");
+            var source = host.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+            Set(host.AddComponent<EndingMusic>(), ("catalog", MusicCatalog()), ("director", director),
+                ("config", config), ("source", source));
+        }
+
+        /// <summary>
+        /// The click on every button in the open scene, but <paramref name="silent"/> ones (ship abilities, which have
+        /// their own sounds). Copies made of a button while the game runs click too.
+        /// </summary>
+        internal static void AddClickSounds(params Button[] silent)
+        {
+            SoundBank.Sound click = Sounds().click;
+            foreach (Button button in Object.FindObjectsByType<Button>(FindObjectsInactive.Include))
+                if (!silent.Contains(button) && !button.TryGetComponent(out ClickSound _))
+                    Set(button.gameObject.AddComponent<ClickSound>(), ("click.clip", click.clip),
+                        ("click.volume", click.volume), ("click.pitchJitter", click.pitchJitter));
+        }
+
+        /// <summary>The ship-ability buttons in the open level (Star Lance, the plane's special): they make no click.</summary>
+        internal static Button[] AbilityButtons() =>
+            Object.FindObjectsByType<SpecialHud>(FindObjectsInactive.Include)
+                .Cast<Object>()
+                .Concat(Object.FindObjectsByType<AbilityHud>(FindObjectsInactive.Include))
+                .Select(hud => new SerializedObject(hud).FindProperty("button").objectReferenceValue as Button)
+                .Where(button => button != null)
+                .ToArray();
+
+        static SoundBank.Sound Effect(string name, float volume, float minInterval = 0f, float pitchJitter = 0f,
+            bool ducks = false) => Clip($"{Sfx}{name}.wav", volume, minInterval, pitchJitter, ducks);
+
+        static SoundBank.Sound Clip(string path, float volume, float minInterval, float pitchJitter, bool ducks) => new()
+        {
+            clip = Import(path, AudioClipLoadType.DecompressOnLoad, AudioCompressionFormat.PCM, true),
             volume = volume, minInterval = minInterval, pitchJitter = pitchJitter, ducksMusic = ducks
         };
 

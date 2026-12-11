@@ -37,6 +37,7 @@ namespace Game.EditorTools
             camera.cullingMask = 0;
             camera.gameObject.AddComponent<AudioListener>();
             AudioKits.AddPurchaseSound(camera.gameObject);
+            AudioKits.AddMenuMusic();
 
             Canvas canvas = UiFactory.Canvas("Interface");
             var scaler = canvas.GetComponent<CanvasScaler>();
@@ -128,6 +129,7 @@ namespace Game.EditorTools
                 ("hangarButton", hangar), ("affordable", UiFactory.Ink), ("tooDear", UiFactory.Dim),
                 ("gold", UiFactory.Gold));
 
+            AudioKits.AddClickSounds();
             EditorSceneManager.SaveScene(scene, ScenePath);
         }
 

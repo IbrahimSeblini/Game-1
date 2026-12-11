@@ -28,9 +28,9 @@ namespace Game
         bool _sectorPlaying, _sectorHeard;
 
         MusicCatalog.BossTrack _boss;
+        LoopingTrack _bossLoop;
         bool _bossPending, _bossPlaying;
-        int _bossesAlive, _loopVoice;
-        double _nextLoopStart;
+        int _bossesAlive;
         float _duck = 1f;
 
         /// <summary>The boss's track is playing (or waiting for its audio to load).</summary>
@@ -41,6 +41,8 @@ namespace Game
         public AudioClip BossTrack => BossMusic ? _boss.track.clip : null;
         /// <summary>How far the music is dipped now (1 = not at all).</summary>
         public float DuckAmount => _duck;
+
+        void Awake() => _bossLoop = new LoopingTrack(voices[BossLoopA], voices[BossLoopB]);
 
         void Start()
         {
@@ -109,7 +111,7 @@ namespace Game
         {
             float dt = Time.unscaledDeltaTime;
             if (_bossPending && _boss.track.clip.loadState == AudioDataLoadState.Loaded) StartBossTrack();
-            if (_bossPlaying && _boss.HasLoop) QueueBossLoop();
+            if (_bossPlaying) _bossLoop.Tick(catalog.scheduleAhead);
             if (_sectorPlaying && !BossMusic) NextSectorTrackWhenEnding();
 
             _duck = Mathf.MoveTowards(_duck, 1f, dt * (1f - catalog.duckLevel) / catalog.duckRecover);
@@ -175,51 +177,21 @@ namespace Game
             _fadeSpeed[channel] = seconds > 0f ? 1f / seconds : float.MaxValue;
         }
 
-        // The intro plays to the loop's end, then the loop is lined up again and again on alternating voices.
+        // The intro plays to the loop's end, then the loop again and again.
         void StartBossTrack()
         {
             _bossPending = false;
             _bossPlaying = true;
-            AudioClip clip = _boss.track.clip;
-            double start = AudioSettings.dspTime + 0.05;
-            AudioSource first = voices[BossLoopA];
-            first.Stop();
-            first.clip = clip;
-            first.timeSamples = 0;
-            first.loop = !_boss.HasLoop;
-            first.PlayScheduled(start);
-            if (_boss.HasLoop)
-            {
-                _nextLoopStart = start + _boss.loopEnd;
-                first.SetScheduledEndTime(_nextLoopStart);
-                _loopVoice = BossLoopB;
-            }
+            _bossLoop.Play(_boss.track.clip, _boss.loopStart, _boss.HasLoop ? _boss.loopEnd : 0f);
             _volume[Boss] = _boss.track.volume;
             _fade[Boss] = 1f;
             FadeTo(Boss, 1f, 0f);
         }
 
-        void QueueBossLoop()
-        {
-            if (AudioSettings.dspTime + catalog.scheduleAhead < _nextLoopStart) return;
-            AudioClip clip = _boss.track.clip;
-            double length = _boss.loopEnd - _boss.loopStart;
-            AudioSource source = voices[_loopVoice];
-            source.Stop();
-            source.clip = clip;
-            source.loop = false;
-            source.timeSamples = Mathf.Clamp(Mathf.RoundToInt(_boss.loopStart * clip.frequency), 0, clip.samples - 1);
-            source.PlayScheduled(_nextLoopStart);
-            source.SetScheduledEndTime(_nextLoopStart + length);
-            _nextLoopStart += length;
-            _loopVoice = _loopVoice == BossLoopA ? BossLoopB : BossLoopA;
-        }
-
         void StopBoss()
         {
             _bossPlaying = false;
-            voices[BossLoopA].Stop();
-            voices[BossLoopB].Stop();
+            _bossLoop.Stop();
         }
     }
 }

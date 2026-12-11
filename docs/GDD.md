@@ -328,16 +328,19 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
   skips): Planet Vega seen from space (the throne world, named by the owner) with its fleets leaving in 7 clean convoys
   (Data/EndingFleet); glowing cracks spread across it and it explodes; the hero warps home past the earlier sectors'
   worlds to Earth, then sets out to Planet Fleed (his homeworld, named by the owner; was Najmara), which turns green
-  again. THE END, then the title. Dedication and credits: later (owner). No music yet.
+  again. THE END, then the title. Dedication and credits: later (owner). Its own music (see Audio).
 
 ## Audio (owner, 2026-12-11; built)
 - Music (PixelLab, Data/Music, volumes in Editor/AudioKits): 3 tracks per sector (deep void, synthwave, orchestral,
   each in the sector's mood), played in turn with 4 s crossfades; a level starts on track (level in sector) mod 3.
   Each boss has its own track: intro once, then a seamless loop while it fights; the sector music returns once it falls.
-- Effects (owner picks): enemy hit, small/big/boss explosion, boss warning, player hit, power-up, Lance, gold chime
-  (win bonus; Hangar and Fleet purchases). **No sound for the player's shots** (owner). Frequent sounds vary in
-  pitch and are rate-limited; boss warning, boss explosion and Lance dip the music. Enemy shots, player explosion,
-  level complete, power down and shield block are still the early placeholders.
+  Menus (title, Hangar, Fleet): one calm, stirring looping track that carries on unbroken between them and fades in a
+  level. The ending film has its own track, lined up so its swell lands on the planet's blast.
+- Effects (owner picks): enemy hit, boss explosion, boss warning, player hit, power-up, Lance, gold chime (win bonus;
+  Hangar and Fleet purchases), a click on every menu and pause button. **No sound for any shot**, the player's or
+  the enemies' (owner). **Every enemy type has its own explosion** (explosion only), as loud as it is drawn big.
+  Frequent sounds vary in pitch and are rate-limited; boss warning, boss explosion and Lance dip the music. Player
+  explosion, level complete, power down and shield block are still the early placeholders.
 
 ## Fleet: five more planes (owner 2026-12-11) - built
 - Title button **FLEET** opens the Fleet screen: one plane at a time (animated), arrows and a row of small ships,

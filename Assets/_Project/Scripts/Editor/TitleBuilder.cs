@@ -38,6 +38,7 @@ namespace Game.EditorTools
             camera.backgroundColor = Color.black;
             camera.cullingMask = 0;
             camera.gameObject.AddComponent<AudioListener>();
+            AudioKits.AddMenuMusic();
 
             Canvas canvas = UiFactory.Canvas("Interface");
             var scaler = canvas.GetComponent<CanvasScaler>();
@@ -81,6 +82,7 @@ namespace Game.EditorTools
             LevelBuilder.Set(title, ("catalog", catalog), ("playButton", play), ("playHint", hint),
                 ("hangarButton", hangar), ("fleetButton", fleet), ("quitButton", quit));
 
+            AudioKits.AddClickSounds();
             EditorSceneManager.SaveScene(scene, ScenePath);
         }
 

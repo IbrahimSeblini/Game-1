@@ -12,18 +12,856 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dbda3a676edf2a24a88fad34fc515cc9, type: 3}
   m_Name: Sounds
   m_EditorClassIdentifier: Game.Runtime::Game.SoundBank
-  enemyShot:
-    clip: {fileID: 8300000, guid: bdcaa43e0f776c84a800500caeaf87fd, type: 3}
-    volume: 0.3
-    minInterval: 0.08
-    pitchJitter: 0.05
-    ducksMusic: 0
   enemyHit:
     clip: {fileID: 8300000, guid: c5cb8e2d88cd82b459723f96cdb45afb, type: 3}
     volume: 0.35
     minInterval: 0.06
     pitchJitter: 0.08
     ducksMusic: 0
+  deaths:
+  - enemy: {fileID: 11400000, guid: 4628140717136584085030c394eb78d6, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 49cc911b487b67e48984d4bd285d2b6b, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: fdb1ea359396b824db2fa7bcf04a847a, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 03f9d737fc694d9409ebc86f946e4c89, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 887c984fe347667499adcb3cd054094d, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 60a1000f4d3e32f449ea1398b5c64584, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: bf5c9df4f26c9fb4886211aebc95aaad, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: c7bb53bbf3a59524285229c2cc88f165, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 4041c4bc622fb2a4a8e027d628d2814c, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 8d4a77c88092eb646b3d2a1a9e79a8fa, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: c220e57b96080c2438936b0f2db7068b, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 69b78335655f9bd45bc167bcc26012bb, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 7ad59674e43dd704fa874e2dad4ac3aa, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: b6b28ab6f5237804181f5c643071f238, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: af7bc60c6060dd84da76fafc1c116a1a, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 4d77e14606534cc4a8e50c76390d0e59, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: cc9923a83888d554cb4d54956d4c6afe, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 1abe90f4e978983429d0c9cf1631968b, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: cff9451ba099ff44c830770cbc278406, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 710839229110e8a41b2bf245d452249e, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 615ace440d359494b9a0afb6454b8dfc, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 0a851b9766778cc42b9082640151d884, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: fcf2133d40dbc684383d22d31f62db42, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: bf4d07c0a6985944aaf9196309d527e1, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: b8b871ded4c8ec54cab974c158048003, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 280a9bf974cb5984a92401d3e8b4450f, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 4d2354c0b793d5a488705bb016b720b2, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: bf56cb2b5dddbe641b3ce9654a124bcf, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: fe47db44b38af184189e975f9f237d39, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 07d731ee813b23a428d1a6b0d2994896, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 98d2434f3e610ac498a8c70b721d9888, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 52e24e0df9ad53640a9cc754332d93de, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: d847d7cac9fd49342b3cd0c5822925cd, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 3cd76a35b9aa18645bf93199305d4e33, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: c31ba0d9732633b448c89d15fbb50fe3, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: acf42d3d0ea553146896aaecd5e3e8da, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 9f31ff7731a4e664aa9ba324f02c8d26, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 4c1c348744709934d8c7464f6137f6e3, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: c618ba595fad60c428025845fa0f9f9d, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: a5c12a1c9be4f664d99e7463ff5e7fe1, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 6bfc2252fad2d5f4a81a07c53564fa76, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: f67acde27913a8c4fbb2ad971db79fba, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 88971a112dfe8184d8180c48e7c32451, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 15b520f67fd9151489d47b8231d6cc35, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 4e8fd7ea841f6ac4d8b251d54dc2c3f1, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 8546743c23ce10e4ab4127316319b220, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 1ea1d2e3e5927ee47b153873a1b0bf1f, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: f65f781552d81ce4d9baae948096f40e, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 413695cb2668a4f49a44fe3c8bb4317d, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: e7d560c7dcc12ba478bb66d0e0b02b9d, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: ffa075997ec14b64c8bd54bf1a0fe4ae, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 6deaca5e24e7a1d429aaeb1d4039bb41, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 77c70a8a9f6476947bdb8a9bf3ec15ce, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 8125829bbca314c48984fe42f663cc50, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 13154c0d26ce07745ac2970f9436f87e, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 39d82c06a6dcdfb44b89e0add79fa68b, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 331a3aa8202769245b8c08289530841e, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 233f9292540022f4d8e93e41388b5f9c, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 54d882e05286cbe4d8e0e9afbaf50871, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 220274424d165594bb6757648a7c7cfa, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 719f5277bd8bc8749b08d01a9bbb1e20, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: fbc7f5ed2b8c72446ab254fc0174e138, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 383966845714ee647aa5f5c44766aff9, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 7b871bd6516640c4a9bc3978310376b4, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: bc6ddf27437af7447af76138c6927c27, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 030ef2fff1f65354faa88120660fb88b, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: acb955ea5d133e74fb4efa8d8443b059, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: c59b4ccd6fa0c9d44b96cfdd7a9bcfa7, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 898d7a5a19b0d774882effae0eda35ee, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: e07aa9f10dac43e47941e9f41820f276, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 758908a0b58efd8429d9c0435115539a, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: d6a0049d9332f6f4ab543df6c7a134a6, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: daa812234d3058345abaec3bc70a131d, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 21b0d5c946e27ff4990ec01362bc74d4, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 538d6629e1bb74f41a0da8c295828ad3, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 71c07d5175931294fb70f5c36199b8aa, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 52fd91c162cdb9543b2cd46d056f6678, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 17483ead17d61ff4b95b17c767f52f31, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 7e27b192ec99cf94daf5fcfb23ae46d0, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: f289f4a79361ea44bb06b001c49e2a77, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 1f32d8dbb572478469c5f9bac002fe85, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 362d14d61eae8b14d995e84f4da20de0, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 45f4a2edc8cf50641a3e25797e1a123c, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 93300e2df3b19c34b961f50aeb5c10a2, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 61494e3579071a64b872fcaa472fb9f7, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: be9d39989d038ae49a07a4054f3bb15d, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 9bc935b519044b2459ae92ff8a7d90ad, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 5397f8946c59de14c94270fb29fd8324, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 87e73d599ab00b64d89c7c95465a93f3, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 0f3479926d66bcb4482a7793b215c286, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: d62afa5a53230554e80b2d12cc2b0c8b, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 9943386acdea9a44eb349631c418af0f, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 7f141d9de3c68ed47a231b5dd4002d01, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: ce8ee3e6aa704c142919c9dc7d64b76b, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 5b6179f55a54c7c478bf431ab8d15302, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 972af473545a19c4390c4508411bfe53, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 8a9d9b2c9e23cf440a69701f08488868, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 02aff6c9601dcf14d8e39c3969d591a6, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: e44369d5932e18140aa4226b047577d4, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: ec291deb823a5e746ae517b1aee608c1, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 0ea0f41104d99dd4fb31e5dedd266a10, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 5cbcca073e4428f4082644d2aaebccd8, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: c4b402b74cac9e94f8c740382b046bf5, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 8bb97808e75c28148b4da9c7731c6a94, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 977056965e8dee348bec68a5df96040a, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: cb4d8d3238abc62439b75bab8f542a1f, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 628477c07c4fec243b5c5b3470e02110, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 1b7fa490c50a2874ea16951f2ce3844f, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 609cf4c53a4f72344879c88c1c8ffa71, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 754a07b493ead364d962ab19c5ad060c, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 4f675952bd2b1ad419857a4987cdb29d, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: a089d86c8138b414f9db556442d45572, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: cac178f00f2131f4b8be3107c0f06ef4, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 9cc82bfe02ebd0e4a8294b912823358a, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: cdf36533565cee544ba93b7246fe6c43, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 717713eb91af73642b8e80c1cb67c8f2, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: a92d86911fb6c6c4c9309238479413ef, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: a8dbe1c581f83b84ab8c2a348f18e540, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: fa7c6978499cb764d9664897ff95f8a4, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: ea4842620b7f5a547a390f287b732378, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: c374275635dba3d44a880f7ba284b6e0, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 6cc43007a1183e443a97eea0c1d6dee4, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 781b3d37cd45c1d40980579e98bc33fd, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 78aed95960af1bf46b78526760089714, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: e99d73c0541930242900c1cd5ed0c089, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: d9e8005256e161743b6f108330fea8eb, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 2064bed97541d0446a31b2a3a896013e, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 8bba889997619c549b06d617270a98ea, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 850cb16039f473645bd3409770595cc4, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 7a55ab7dc7b927c49a3bc6127d58c98c, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 092ef93123dc2d54f977805ffab0346b, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: c18427c5ab8e2f74f8d961d28f449114, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 7a05affa980b5424fa0c7c6ed3d751dc, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 08e71846fd0a9ae488f7ff94fe2b1dbb, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 1241eb6256315bd45858d78434aaa182, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: d929eb6d4c2734b48af9ce77bf84129b, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 1612a5d6427cc8342ae5128bb73df803, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 21004728a3fce27419a04cdc7db8c752, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 81da25e594f4ff649b96f2e1ac99cebb, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 398a5d19d3e3e254b9d7e919212b90bd, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 175aa93bd46c9e3479cad8b8075f38f4, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 967ad06c27085ff44b75e0848abb38b0, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 162ce39b9e9998c4ea07019f3ade059e, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 252b10d1762a4464aa6dd0cc9358bb4d, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 9f33b4081d3b4864e9e4d662ecdcc543, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 9d7e7b7a90f5d2548bc22fef9a8c5226, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: f452d2c5aa4bfa14f8ba794b6d40de2f, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: bbf3ba24ff41fdd4eba63d0217a493c4, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 14312da2686a44f46ac71adc31c80774, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 3d37309f701091c429cfe994cb8d10e9, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 5cced768af54d9c40af4cc1797c9d954, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 4dec05e190919f64ea57a5b885bcc87c, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 12d06264c96132342a6eb9efa697d3bc, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 73fe51211b4080547ab31c38b7060809, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: b1c32177144fae54c9960f1d8303eb72, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 0bd69a36a33e40f45b897c052a363340, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 2426949cbefeda54d8841a3c83f91073, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 378fe6689a4e58446994e2890a0f3286, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 745ffcfc36a65a7419985f047f64437d, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: dec4ac2c1a0542047ad54a09a2457b4b, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: c08c65bfbf20a6e4783b2e68c7d6c948, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 2d45184afdfc55a4a92d785051f0031a, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 4de294a27b62af942ad59ef96e56b802, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: d3ef7f6df1b0505419fc1c1505a2d607, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: f220a9d4df4d7eb498bd721472583ac0, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 5c416d3506e87ef499818bacecd0addc, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: d70dccf694f3a3047a968f551e3855ec, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: c7205cbaffc53f04e902b4e687dfcd4f, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: e0445f0402e341142a91f81325a216cb, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: fa13286a079973c4399f65a58fab98a8, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: d0a2353aa3864c4439acf0e1218f35f9, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 3c8a8fd20d17e4f46b180d4728ce5244, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 34485dd05447d6245aec1f0017439bed, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 3aca21a50af34b142b86869a13a25d0d, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: c2743c5b142561446b4538b239667274, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 81a2c99f55a38bc4d804912cdc08f1d0, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 994bdecd68e94fb49ac77ec128e3d7d1, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: d67671e98930bac4a92f3d0aa63e2718, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: b747c9a481bd12b4ba3cbd7ed641756b, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: d050c593577cf2745ad3d147d107c27c, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 1e8d82780f177f34b923880623ddd473, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: edad91363bfccb842982d0830061f37f, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 04821e190f6054c4c92b0970c815e4b8, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: ac92898a4e9d284459553e07226251c6, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 9593c87b00e1e064bb48bf61d8b1321b, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: e9b445745284d294cae8229062d57141, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 9d07b3f03b8bffc408c263149ff5c236, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 3995e145b24b82847b97d9e8af03e043, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: e0c47f59b5deb1b409f3e0897bb214c1, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 0b91bf0b255bdd34baf67a054b866a08, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 32ab92a9d6179214bb3be8ddc4022ff4, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 7a22f308f95aa3e479a00afaa5e26598, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 6f8707cd34aed814b836d1a0bd97d092, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 1f515246d7c1aac40856d10f8d10c650, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: cbffe514aeda81747978f935046aef63, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 890d87b58946d4d45a1c445fafe711b4, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 1216239c74c26434282399ec328bd32d, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: b28aa9dc8593b2241a206b339d712919, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 3b16f70f5d0440745becec82b0ebe476, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: a6312b52d3df8c8429eee7820e5c66cb, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: f081b2e1251876a4c9a4d22b165d51bd, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 6ce1c52db849ee5479d632b64bc25377, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 3884e0c311e916140978e8daf703e7c1, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 99ebff398c3646d4a86f01d7cf67b27d, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 829fe3a940f684f46a24f8fb1cb441a8, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 5641ae1ce10cefc47830fa67b531f2b7, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 63c3bc7d0f9cec245922826039fdcc37, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: a6e663372493e274ab3e247acbf13874, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: fed83ace5097f0a4d8985fb469257e44, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: e426f8ff11e8aee42a669a07cbca0e66, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 93f1cd11f4a936d46ba929e60f60bdaf, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 99cf3236267254a4785341c7d129c6c3, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: cd2e5b8f68e211b40ac2274dc729adcd, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 1e2ef63afb9bb71459b8d76dfac81e59, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 07d7a88dc4d407340a73ec443726d1d1, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: aaa01de0876afb046ad71b52ca083329, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 7dade344a989f4e419c1b0442115bd13, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 28a76e93fce09b244aec4f4c134cf296, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 6651d473ea98b79459ea580e56355d16, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 1726d2e4104a8684fbbf0d5f071530cd, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: e4ea6810850e05545919c7f9945e77c9, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 47a67a474f6f0464aa6ba586ec14a1c4, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: dc9a19a9ceb07734d802a8823add5499, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 34d625cf112cf1745952491e75246f77, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 9fb42c45b5854ad44834598b3794a89e, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: a5261329f7c788e48b132f944e1c1387, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: dea6e7193ee8d634486bfec5f0b4e049, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 4ce560433d7b7b0439c7e65c47bc8de0, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 5a1ec19746362d64295c5e812bada0d9, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 6ce7748596df0da4694763469f34c76f, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: ada940934224a624bacc76da395acde3, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: c395a88d12471a84cbbed951e4d857d3, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: e8da65d285cfaf74d84a71167acccc55, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: ae17d2556b79b314eb8b1eba4f3397cb, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 098f1be9b8a59d44db1452dab58d83d2, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 25d33f0d780ab4d488a3bec45c154a1c, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 24f79392160fcce4ba365beb6a73bd8b, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: c87f09659d068a843bef2b0d4cafac5f, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  - enemy: {fileID: 11400000, guid: 929d6649378e10b4a84cbb75f6413eb5, type: 2}
+    sound:
+      clip: {fileID: 8300000, guid: 6b43dc60d27a812439d43b78bc5637a3, type: 3}
+      volume: 1
+      minInterval: 0.06
+      pitchJitter: 0.05
+      ducksMusic: 0
+  smallDeath: {x: 0.6, y: 0.3}
+  hugeDeath: {x: 2.6, y: 0.7}
+  deathGap: 0.035
   enemyExplosion:
     clip: {fileID: 8300000, guid: a49d476c501147a4ca277745d3acb0bb, type: 3}
     volume: 0.35
@@ -96,4 +934,10 @@ MonoBehaviour:
     volume: 0.6
     minInterval: 0
     pitchJitter: 0
+    ducksMusic: 0
+  click:
+    clip: {fileID: 8300000, guid: 0bd30226c7ff7a143b07bc3557968014, type: 3}
+    volume: 0.6
+    minInterval: 0
+    pitchJitter: 0.03
     ducksMusic: 0

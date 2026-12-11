@@ -142,6 +142,7 @@ namespace Game.EditorTools
                 ("worldBreak", WorldBreak()), ("pools", pools), ("blast", blast), ("sound", sound),
                 ("blastSound", blastSound), ("captions", captions), ("fade", fade), ("theEnd", theEnd));
             LevelBuilder.Set(director.gameObject.AddComponent<EndingSkip>(), ("director", director));
+            AudioKits.AddEndingMusic(director, config);
             // Frame times of the film in a build ("Game.exe -ending -perftest ..."); idle otherwise.
             new GameObject("PerfProbe").AddComponent<PerfProbe>();
 

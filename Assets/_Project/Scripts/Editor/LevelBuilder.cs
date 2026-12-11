@@ -241,7 +241,7 @@ namespace Game.EditorTools
         /// <summary>Sound effects that can play at once.</summary>
         const int EffectVoices = 24;
 
-        static AudioSource[] Voices(GameObject host, int count)
+        internal static AudioSource[] Voices(GameObject host, int count)
         {
             var voices = new AudioSource[count];
             for (int i = 0; i < count; i++)
@@ -432,6 +432,7 @@ namespace Game.EditorTools
             GameScreen screen = LevelUiBuilder.Build(new UiFactory(kit), display, camera, director, health,
                 restart, power, meter, lance, loadout, collector, spawner, gold, repair, wingmen, recall);
             Set(movement, ("config", playerConfig), ("screen", screen));
+            AudioKits.AddClickSounds(AudioKits.AbilityButtons());
 
             EditorSceneManager.SaveScene(scene, ScenePath);
         }

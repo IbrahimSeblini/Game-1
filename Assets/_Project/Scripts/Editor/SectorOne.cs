@@ -60,8 +60,11 @@ namespace Game.EditorTools
             Level4Scenery(levels[3], display, stars);
             Level5Scenery(levels[4], display, stars);
             Level5Scenery(bossTest, display, stars);
+            // Grax's fight (Level 5, its boss test) drops the faded moon surface: it looked out of place over the
+            // painted sky (owner, 2026-12-11).
             foreach (LevelDefinition level in levels.Take(5).Append(bossTest))
-                PaintedSkies.Use(level, display, PaintedSkies.Sector1);
+                PaintedSkies.Use(level, display, PaintedSkies.Sector1,
+                    dropPlanets: level == levels[4] || level == bossTest);
             foreach (LevelDefinition level in levels) EditorUtility.SetDirty(level);
             EditorUtility.SetDirty(bossTest);
 

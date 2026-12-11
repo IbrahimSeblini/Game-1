@@ -6,8 +6,8 @@ using UnityEngine;
 namespace Game.Tests.EditMode
 {
     /// <summary>
-    /// The game's sound (owner, 2026-12-11): three tracks per sector, one looping track per boss, and the picked sound
-    /// effects, with no sound for the player's shots.
+    /// The game's sound (owner, 2026-12-11): three tracks per sector, one looping track per boss, the menus' and the
+    /// ending's tracks, the picked sound effects, an explosion of its own for every enemy type, and no sound for shots.
     /// </summary>
     public class AudioDataTests
     {
@@ -128,12 +128,51 @@ namespace Game.Tests.EditMode
         }
 
         [Test]
-        public void ThePlayersShots_HaveNoSound()
+        public void Shots_HaveNoSound()
         {
-            // Owner, 2026-12-11: "I don't want any sound when the player is shooting".
+            // Owner, 2026-12-11: "I don't want any sound when the player is shooting"; later "remove the enemy attack
+            // sound completely".
             Assert.IsNull(typeof(SoundBank).GetField("playerShot"));
+            Assert.IsNull(typeof(SoundBank).GetField("enemyShot"));
             Assert.IsNull(typeof(LevelAudio).GetField("weapon",
                 System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic));
+            Assert.IsNull(typeof(LevelAudio).GetMethod("OnEnemyShot",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic));
+        }
+
+        [Test]
+        public void EveryEnemyType_HasAnExplosionOfItsOwn()
+        {
+            // Owner, 2026-12-11: "make it just a explosion and a different one for every type".
+            var bank = Load<SoundBank>("Sounds");
+            var types = AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/_Project/Prefabs" })
+                .Select(g => AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(g)))
+                .Where(p => p.TryGetComponent(out Enemy e) && e.Config != null && !p.TryGetComponent(out BossBrain _))
+                .Select(p => p.GetComponent<Enemy>().Config)
+                .Distinct().ToArray();
+            Assert.That(types.Length, Is.GreaterThan(100));
+            foreach (EnemyConfig type in types)
+                Assert.IsTrue(bank.deaths.Any(d => d.enemy == type && d.sound.clip != null), type.name);
+            Assert.AreEqual(bank.deaths.Length, bank.deaths.Select(d => d.sound.clip).Distinct().Count(), "all differ");
+            Assert.AreEqual(bank.deaths.Length, bank.deaths.Select(d => d.enemy).Distinct().Count(), "one per type");
+            // Bigger explosions are louder.
+            Assert.That(bank.DeathVolume(2.6f), Is.GreaterThan(bank.DeathVolume(0.6f)));
+            Assert.That(bank.deathGap, Is.GreaterThan(0f));
+        }
+
+        [Test]
+        public void TheMenus_HaveALoopingTrack_AndTheEndingItsOwn()
+        {
+            MusicCatalog music = Music;
+            Assert.IsNotNull(music.menu.track.clip);
+            Assert.IsTrue(music.menu.HasLoop);
+            Assert.That(music.menu.loopEnd, Is.LessThanOrEqualTo(music.menu.track.clip.length + 0.01f));
+            Assert.That(music.menu.track.volume, Is.InRange(0.05f, 1f));
+            Assert.IsNotNull(music.ending.track.clip);
+            Assert.That(music.ending.startAt, Is.LessThan(music.ending.track.clip.length - 30f), "most of it is heard");
+            Assert.That(music.ending.track.volume, Is.InRange(0.05f, 1f));
+            var bank = Load<SoundBank>("Sounds");
+            Assert.AreEqual("ui_click", bank.click.clip.name);
         }
     }
 }

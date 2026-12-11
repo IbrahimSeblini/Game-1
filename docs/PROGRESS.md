@@ -668,6 +668,26 @@ Owner agreed; the concept files were deleted (2026-12-05).
 
 Also pending: owner playtest of BOSS TEST 5 and the new upgrades; perf run when the PC is free.
 
+## Sound fixes, menu and ending music (2026-12-11) - done, waiting for playtest; boss attack sounds next
+- Owner: remove the enemy attack sound; a different explosion-only death sound for every enemy type; calm but
+  stirring menu music; a menu click; ending music; remove the moon behind Grax. Then: boss attack sounds (charge,
+  fire, clean end; milestone 2) and story cinematics between sectors (milestone 3).
+- Enemy shots are silent. 120 explosions, one per enemy type (boss parts and spawned minions too), made from
+  prompts by type and size (tools/deaths_prompts.tsv), evened by tools/prep_sfx.py; SoundBank.deaths, volume by
+  the explosion's drawn size, spaced per type and 35 ms apart overall. Old small/big kill sounds are the fallback.
+- MenuMusic (persists across Title/Hangar/Fleet, fades in a level), EndingMusic (starts 5.1 s into its track so
+  its swell lands on the blast; fades during THE END), ClickSound on every button (not Lance/special), played
+  from a source kept across scene changes. LoopingTrack now shared by the boss and menu loops. Grax's fight
+  (Level 5 and boss test 1) drops the moon surface. PixelLab: 171 generations this milestone, 442 left.
+- Checked: compile, Build Levels, console 0 errors; in play: the title's track starts and carries on into the
+  Hangar (same player, no restart), the Hangar button clicks and the click outlives the scene change, Level 1
+  has no menu music and kills play their type's own explosion (Scout: "EnemyScout" at 0.38), the ending's track
+  starts at 5.1 s; capture of Grax's boss test: no moon. Editor save restored after.
+- Tests written but NOT run (owner: no tests this time): AudioDataTests +2 and updated, PlayMode MenuMusicTests (2).
+  Shared code changed (LevelMusic boss loop now via LoopingTrack, LevelAudio, SoundBank): older tests not rerun.
+- Not checked: how anything sounds (Claude can't hear: the owner judges; spares for menu, ending and click are in
+  tools/staging), a boss loop join after the LoopingTrack move, the built exe.
+
 ## Music and sound effects (2026-12-11) - done, waiting for playtest
 - Owner: loved all three sample styles; wants 3 tracks per sector and 1 unique track per boss; no sound for the
   player's shots; picked the effects (GDD Audio). 21 new sector tracks (Sector 1 uses the three sample level takes),
