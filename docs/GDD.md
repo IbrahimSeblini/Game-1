@@ -29,7 +29,8 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
   waves of 4+ may lose a quarter of their enemies off screen. Below power 3 any wave that is cleared from the
   screen drops its item (catch-up). Each destroyed boss head also drops one.
   Every hit costs 1 power level; power resets each level.
-- **Star Lance**: 200 kills of any enemy fill its meter (owner, 2026-12-11); when full, Space / right mouse / gamepad A or RT / on-screen button fires a
+- **Star Lance**: kills of any enemy fill its meter: half the level's wave enemies, at least 150 (owner: 1-2 Lances
+  in mid and late levels); spare items and Pre-charge also fill it; when full, Space / right mouse / gamepad A or RT / on-screen button fires a
   lightning column (hurts enemies in it, clears enemy bullets, ship can't be hurt for 1.6 s).
 - **Hero extras (owner, 2026-12-10), always on:** Crescent Cutters (a crescent from each side disc, 0.8 s), tail
   seeker missiles (one from each tail wing tip, 1.2 s, home on the nearest enemy ahead), and the **Disc Laser** special:

@@ -668,6 +668,15 @@ Owner agreed; the concept files were deleted (2026-12-05).
 
 Also pending: owner playtest of BOSS TEST 5 and the new upgrades; perf run when the PC is free.
 
+## Lance tuned per level + clean-up (2026-12-11) - done, waiting for playtest
+- Owner: the Lance 1-2 times max in mid to late levels. Wave enemies per level: 104-171 (S1), 140-303 (S2),
+  160-397 (S3), 213-516 (S4-S8), level 39 2791, level 40 1164. A flat 200 would give 13 Lances in level 39.
+  Now: kills needed = half the level's wave enemies, at least 150 (SpecialConfig levelShare / minimumKills),
+  then Capacitor's 5% steps. Killing every wave enemy in levels 11-40 gives 1.0-2.0 Lances (EditMode test);
+  boss levels add the boss's own summons; spare items and Pre-charge still add charge (owner: keep).
+- Deleted (owner's OK): looks A-D, the six unused fonts and their font sets, Assets/_Recovery.
+- Tests: 65 EditMode; PlayMode 13 Arsenal, 15 Upgrade, 7 Title, 5 Hangar pass.
+
 ## Campaign, names, Lance and laser timing (2026-12-11) - done, waiting for playtest
 - Owner picks: Current look + VT323 font (Data/UiSettings). The other looks and fonts are still in the project.
 - Title: the game is "Happy Birthday Dad !" (GameInfo.Title, two lines on the title screen); the hero is "larva2000"

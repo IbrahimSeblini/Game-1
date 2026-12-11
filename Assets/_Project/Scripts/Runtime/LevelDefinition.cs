@@ -103,6 +103,17 @@ namespace Game
         [Min(0)] public int winGold;
         public Wave[] waves = Array.Empty<Wave>();
 
+        /// <summary>Enemies the waves bring in (not counting what bosses, carriers or splits add).</summary>
+        public int EnemyCount
+        {
+            get
+            {
+                int count = 0;
+                foreach (Wave wave in waves) count += wave.count;
+                return count;
+            }
+        }
+
         [Header("Start (the developer boss test)")]
         [Tooltip("Seconds into the timeline the level starts at; earlier waves are skipped.")]
         [Min(0)] public float startTime;

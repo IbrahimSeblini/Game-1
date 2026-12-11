@@ -33,9 +33,22 @@ namespace Game.Tests.EditMode
         }
 
         [Test]
-        public void StarLance_TakesTwoHundredKills_AndTheDiscLaserTwoMinutes_LessWithUpgrades()
+        public void StarLance_ComesOnceOrTwice_InMidAndLateLevels()
         {
-            Assert.AreEqual(200, Data<SpecialConfig>("StarLance").killsToCharge);
+            // Owner: 1 to 2 Lances in mid to late levels. Killing every wave enemy (bosses add more) gives this many.
+            var lance = Data<SpecialConfig>("StarLance");
+            LevelCatalog levels = Data<LevelCatalog>("Levels");
+            for (int i = 10; i < levels.Count; i++)
+            {
+                LevelDefinition level = levels.levels[i];
+                float lances = (float)level.EnemyCount / SpecialMeter.KillsFor(lance, level);
+                Assert.That(lances, Is.InRange(1f, 2f), $"level {i + 1}: {lances:0.00} Lances");
+            }
+        }
+
+        [Test]
+        public void Capacitor_And_QuickCooling_FollowTheOwnersSteps()
+        {
             UpgradeCatalog.Upgrade capacitor = Catalog.upgrades.Single(u => u.stat == UpgradeStat.LanceCharge);
             CollectionAssert.AreEqual(new[] { 0.05f, 0.1f, 0.15f }, capacitor.values, "5% fewer kills per level");
             Assert.AreEqual(120f, Data<DiscLaserConfig>("HeroDiscLaser").cooldown);

@@ -9,8 +9,8 @@ namespace Game.EditorTools
     [CreateAssetMenu(menuName = "Game/UI Font Set")]
     public class UiFontSet : ScriptableObject
     {
-        [Tooltip("Headings, titles, shouts.")] public string heading = "Rajdhani-Bold";
-        [Tooltip("Everything else: buttons, cards, hints.")] public string body = "Rajdhani-SemiBold";
-        [Min(0.1f)] public float headingScale = 1.25f, bodyScale = 1.25f;
+        [Tooltip("Headings, titles, shouts.")] public string heading = "VT323-Regular";
+        [Tooltip("Everything else: buttons, cards, hints.")] public string body = "VT323-Regular";
+        [Min(0.1f)] public float headingScale = 1.41f, bodyScale = 1.41f;
     }
 }

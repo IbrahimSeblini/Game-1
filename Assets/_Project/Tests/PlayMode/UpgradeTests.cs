@@ -93,7 +93,8 @@ namespace Game.Tests.PlayMode
             Assert.AreEqual(1f + Top(UpgradeStat.Salvage), Object.FindAnyObjectByType<LevelGold>().Multiplier, 0.001f);
 
             Assert.AreEqual(Top(UpgradeStat.LanceCharge), Part<SpecialMeter>().KillCut, 0.001f);
-            Assert.AreEqual(170, Part<SpecialMeter>().KillsNeeded, "owner: 200 kills, 5% fewer per Capacitor level");
+            var meter = Part<SpecialMeter>();
+            Assert.AreEqual(Mathf.RoundToInt(meter.BaseKills * 0.85f), meter.KillsNeeded, "5% fewer per Capacitor level");
             Assert.AreEqual(Top(UpgradeStat.LaserCooldown), Part<DiscLaser>().CooldownCut, 0.001f);
             Assert.AreEqual(90f, Part<DiscLaser>().Cooldown, 0.001f, "owner: 120 s, 10 s less per upgrade");
             Assert.AreEqual(Top(UpgradeStat.PreCharge), Part<SpecialMeter>().Charge, 0.001f);

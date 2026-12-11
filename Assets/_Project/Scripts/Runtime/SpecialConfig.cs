@@ -14,8 +14,10 @@ namespace Game
         [Tooltip("Where the column starts, above the ship's centre.")]
         public float noseOffset = 1.1f;
         [Min(0)] public float shake = 0.3f;
-        [Tooltip("Kills that charge the Lance from empty, whatever the enemy (owner: 200). The Capacitor upgrade " +
-                 "takes a share off.")]
-        [Min(1)] public int killsToCharge = 200;
+        [Tooltip("Share of the level's wave enemies that charges the Lance from empty: 0.5 = twice at most (owner: " +
+                 "1 to 2 Lances in mid and late levels). The Capacitor upgrade takes a share off.")]
+        [Range(0.05f, 1f)] public float levelShare = 0.5f;
+        [Tooltip("Fewest kills that charge it, for levels with few enemies (boss fights add their own).")]
+        [Min(1)] public int minimumKills = 150;
     }
 }

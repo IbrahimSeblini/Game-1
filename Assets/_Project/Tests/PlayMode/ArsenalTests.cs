@@ -171,9 +171,9 @@ namespace Game.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator Kills_FillTheMeter_TwoHundredOfThem()
+        public IEnumerator Kills_FillTheMeter_HalfTheLevelsEnemies()
         {
-            Assert.AreEqual(200, _meter.KillsNeeded, "owner: 200 kills charge the Star Lance");
+            Assert.AreEqual(Mathf.Max(150, Mathf.CeilToInt(_director.Level.EnemyCount * 0.5f)), _meter.KillsNeeded);
             for (int i = 0; i < _meter.KillsNeeded; i++)
             {
                 Assert.IsFalse(_meter.IsFull, $"full after {i} kills");

@@ -167,7 +167,7 @@ namespace Game.EditorTools
             var special = Data<SpecialConfig>("StarLance", c =>
             {
                 c.duration = 1.6f; c.width = 2.6f; c.tickInterval = 0.1f; c.damagePerTick = 3; c.noseOffset = 1.1f;
-                c.shake = 0.3f; c.killsToCharge = 200;
+                c.shake = 0.3f; c.levelShare = 0.5f; c.minimumKills = 150;
             });
             var wingmanConfig = Data<WingmanConfig>("Wingmen", c =>
             {
@@ -354,7 +354,7 @@ namespace Game.EditorTools
 
             // ---- Arsenal: Star Lance, wingmen, items
             var meter = player.AddComponent<SpecialMeter>();
-            Set(meter, ("spawner", spawner), ("config", special));
+            Set(meter, ("spawner", spawner), ("config", special), ("director", director));
             StarLance lance = StarLanceColumn(player, special, meter, health, shake);
             // The owner's extra power: crescents and a laser from the side discs, missiles from the tail wing tips.
             HeroWeapons.Kit heroWeapons = HeroWeapons.Add(player, pools, gun, health, spawner, shake);
