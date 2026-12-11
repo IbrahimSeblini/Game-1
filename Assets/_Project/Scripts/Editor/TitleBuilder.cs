@@ -55,19 +55,21 @@ namespace Game.EditorTools
             Picture(area, "Earth", Backgrounds + "earth_planet.png", new Vector2(0, -500), 2.1f,
                 new Color(0.7f, 0.72f, 0.8f));
 
-            UiFactory.Art(area, "Crest", ui.Kit.Emblem, Middle, new Vector2(0, 470), new Vector2(256, 256));
-            ui.Heading(area, "GameName", new Vector2(0, 276), 72, UiFactory.Gold).text = GameName;
+            // Top to bottom: crest, name, ship, Play, Hangar + Quit side by side, then the six rows of levels.
+            UiFactory.Art(area, "Crest", ui.Kit.Emblem, Middle, new Vector2(0, 486), new Vector2(220, 220));
+            ui.Heading(area, "GameName", new Vector2(0, 330), 72, UiFactory.Gold).text = GameName;
 
-            Image ship = Picture(area, "Hero", HeroArt.StillPath, new Vector2(0, 92), 2f, Color.white);
+            Image ship = Picture(area, "Hero", HeroArt.StillPath, new Vector2(0, 150), 1.8f, Color.white);
             ship.gameObject.AddComponent<UiBob>();
             HeroArt.AnimateUi(ship);
 
-            (Button play, TMP_Text hint) = PlayButton(ui, area, new Vector2(0, -98), new Vector2(420, 96));
-            Button hangar = ui.Button(area, "Hangar", Middle, new Vector2(0, -192));
+            (Button play, TMP_Text hint) = PlayButton(ui, area, new Vector2(0, -40), new Vector2(420, 96));
+            var sideButton = new Vector2(204, 72);
+            Button hangar = ui.Button(area, "Hangar", Middle, new Vector2(-108, -134), sideButton, 28);
+            Button quit = ui.Button(area, "Quit game", Middle, new Vector2(108, -134), sideButton, 28);
 
-            ui.Body(area, "LevelsHeading", new Vector2(0, -252), 28, UiFactory.Gold).text = "LEVELS";
-            LevelUiBuilder.LevelPicker(ui, area, new Vector2(0, -404), catalog, null);
-            Button quit = ui.Button(area, "Quit game", Middle, new Vector2(0, -588));
+            ui.Body(area, "LevelsHeading", new Vector2(0, -200), 28, UiFactory.Gold).text = "LEVELS";
+            LevelUiBuilder.LevelPicker(ui, area, new Vector2(0, -384), catalog, null);
 
             Purse(ui, area);
 

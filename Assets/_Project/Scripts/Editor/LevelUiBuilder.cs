@@ -10,8 +10,7 @@ namespace Game.EditorTools
     /// </summary>
     internal static class LevelUiBuilder
     {
-        static readonly Color HealthRed = new(0.94f, 0.28f, 0.2f);
-        static readonly Color EmptyPip = new(0.17f, 0.2f, 0.36f, 1f);
+        static UiTheme Theme => UiFactory.Theme;
         static readonly Vector2 Top = new(0.5f, 1f), TopLeft = new(0f, 1f), TopRight = new(1f, 1f);
         static readonly Vector2 BottomRight = new(1f, 0f), Middle = new(0.5f, 0.5f);
 
@@ -41,7 +40,7 @@ namespace Game.EditorTools
             // The plates widen when upgrades add pips (up to 8 health and 7 power).
             Image healthPlate = Gauge(ui, area, "HealthPlate", new Vector2(14, -14), new Vector2(236, 56), kit.IconHealth,
                 48);
-            PipRow healthPips = Pips(area, "Health", new Vector2(72, -30), kit.PipHealth, -6, HealthRed,
+            PipRow healthPips = Pips(area, "Health", new Vector2(72, -30), kit.PipHealth, -6, Theme.health,
                 healthPlate.rectTransform);
             LevelBuilder.Set(healthPips.gameObject.AddComponent<HealthBar>(), ("health", player), ("pips", healthPips));
 
@@ -77,7 +76,7 @@ namespace Game.EditorTools
             // ---- Star Lance button, bottom right: a gold socket that fills as the charge builds, and glows when ready.
             Vector2 corner = new(-90, 90);
             Image glow = UiFactory.Art(area, "StarLanceGlow", kit.LanceGlow, BottomRight, corner);
-            glow.color = new Color(1f, 0.85f, 0.35f, 0f);
+            glow.color = Theme.lanceGlow;
             Image socket = UiFactory.Art(area, "StarLanceButton", kit.LanceFrame, BottomRight, corner);
             socket.raycastTarget = true;
             var lanceButton = socket.gameObject.AddComponent<Button>();
@@ -87,7 +86,7 @@ namespace Game.EditorTools
             lanceColors.disabledColor = new Color(0.72f, 0.72f, 0.8f, 0.92f);
             lanceButton.colors = lanceColors;
             Image charge = UiFactory.Art(socket.transform, "Charge", kit.LanceCharge, Middle, Vector2.zero);
-            charge.color = new Color(0.82f, 0.2f, 0.12f, 0.92f); // deep red, so the gold lance stands out
+            charge.color = Theme.lanceCharge; // so the lance icon stands out
             charge.type = Image.Type.Filled;
             charge.fillMethod = Image.FillMethod.Radial360;
             charge.fillOrigin = (int)Image.Origin360.Top;
@@ -100,14 +99,14 @@ namespace Game.EditorTools
             // ---- Disc Laser button, above the Star Lance: the same socket in cyan; it refills as the cooldown ends.
             Vector2 laserCorner = corner + new Vector2(0, 150);
             Image laserGlow = UiFactory.Art(area, "DiscLaserGlow", kit.LanceGlow, BottomRight, laserCorner);
-            laserGlow.color = new Color(0.4f, 0.95f, 1f, 0f);
+            laserGlow.color = Theme.laserGlow;
             Image laserSocket = UiFactory.Art(area, "DiscLaserButton", kit.LanceFrame, BottomRight, laserCorner);
             laserSocket.raycastTarget = true;
             var laserButton = laserSocket.gameObject.AddComponent<Button>();
             laserButton.targetGraphic = laserSocket;
             laserButton.colors = lanceColors;
             Image cooldown = UiFactory.Art(laserSocket.transform, "Charge", kit.LanceCharge, Middle, Vector2.zero);
-            cooldown.color = new Color(0.1f, 0.45f, 0.75f, 0.92f); // deep blue, so the cyan beams stand out
+            cooldown.color = Theme.laserCharge; // so the cyan beams stand out
             cooldown.type = Image.Type.Filled;
             cooldown.fillMethod = Image.FillMethod.Radial360;
             cooldown.fillOrigin = (int)Image.Origin360.Top;
@@ -142,7 +141,7 @@ namespace Game.EditorTools
             ui.Body(bossPanel, "Name", new Vector2(20, 18), 24, UiFactory.Alarm);
             Image bossTrack = UiFactory.Sliced(bossPanel, "Track", kit.Track, Middle, new Vector2(24, -12),
                 new Vector2(580, 24));
-            RectTransform bossFill = Bar(kit, bossTrack.rectTransform, new Color(0.92f, 0.24f, 0.18f));
+            RectTransform bossFill = Bar(kit, bossTrack.rectTransform, Theme.bossFill);
             UiFactory.Art(bossPanel, "Skull", kit.IconBoss, Middle, new Vector2(-290, -4), new Vector2(64, 64));
             LevelBuilder.Set(canvasObject.AddComponent<BossHealthBar>(), ("director", director),
                 ("panel", bossPanel.gameObject), ("title", bossPanel.Find("Name").GetComponent<TMP_Text>()),
@@ -220,13 +219,14 @@ namespace Game.EditorTools
         }
 
         /// <summary>
-        /// Level buttons, five to a row (one row per sector, then the developer boss tests): room for five rows. Give the catalog on the
+        /// Level buttons, eight to a row (five rows of levels, then the developer boss tests): six rows. Give the catalog on the
         /// title screen; in a level, the director (to mark the level being played).
         /// </summary>
         public static void LevelPicker(UiFactory ui, Transform parent, Vector2 position, LevelCatalog catalog,
             LevelDirector director)
         {
-            RectTransform rows = UiFactory.Box(parent, "Levels", Middle, position, new Vector2(600, 274), Color.clear);
+            // Six rows of 50 with 6 between.
+            RectTransform rows = UiFactory.Box(parent, "Levels", Middle, position, new Vector2(600, 330), Color.clear);
             var layout = rows.gameObject.AddComponent<GridLayoutGroup>();
             layout.cellSize = new Vector2(68, 50);
             layout.spacing = new Vector2(8, 6);
@@ -243,7 +243,7 @@ namespace Game.EditorTools
             string heading, Vector2 headingPosition)
         {
             RectTransform dim = UiFactory.Box(parent, name, Vector2.zero, Vector2.zero, Vector2.zero,
-                new Color(0.01f, 0.015f, 0.05f, 0.72f));
+                Theme.menuDim);
             UiFactory.Stretch(dim);
             dim.GetComponent<Image>().raycastTarget = true;
             UiFactory.Sliced(dim, "Window", ui.Kit.Panel, Middle, frameCentre, frameSize);
@@ -283,7 +283,7 @@ namespace Game.EditorTools
             LevelBuilder.Set(row, ("pipTemplate", pip));
             var serialized = new UnityEditor.SerializedObject(row);
             serialized.FindProperty("full").colorValue = full;
-            serialized.FindProperty("empty").colorValue = EmptyPip;
+            serialized.FindProperty("empty").colorValue = Theme.emptyPip;
             serialized.FindProperty("frame").objectReferenceValue = plate;
             serialized.ApplyModifiedPropertiesWithoutUndo();
             return row;

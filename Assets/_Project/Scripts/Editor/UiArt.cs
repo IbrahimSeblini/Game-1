@@ -7,17 +7,18 @@ using UnityEngine;
 namespace Game.EditorTools
 {
     /// <summary>
-    /// The cockpit-style interface art: riveted metal plates, buttons, gauges and pips drawn as pixel art, one pixel per
-    /// interface unit, plus the imported emblem, icons and fonts.
+    /// The interface art: framed panels, plates, banners, buttons, gauges and pips drawn as pixel art in the active
+    /// <see cref="UiTheme"/>, one pixel per interface unit, plus the imported emblem, icons and fonts.
     /// </summary>
     public static class UiArt
     {
         const string Folder = "Assets/_Project/Art/UI";
         const int PixelsPerUnit = 100; // the interface's own scale: one pixel is one unit of a 720 x 1280 screen
 
-        static readonly Color32 Black = Hex("05060F"), Navy = Hex("0E1433"), NavyLight = Hex("1B2658");
-        static readonly Color32 SteelLight = Hex("A9B6E0"), Steel = Hex("5566A0"), SteelDark = Hex("2A3261");
+        // The coin is gold in every theme (it is the money).
+        static readonly Color32 CoinEdge = Hex("05060F");
         static readonly Color32 GoldLight = Hex("FFE89A"), Gold = Hex("F0C030"), GoldDark = Hex("8A6212");
+        static UiTheme _t;
 
         /// <summary>Everything the interface builders need.</summary>
         public sealed class Kit
@@ -30,21 +31,26 @@ namespace Game.EditorTools
             public TMP_FontAsset Heading, Body;
         }
 
+        /// <summary>Draws the kit in the active theme (Data/UiSettings), which the screen builders then use too.</summary>
         public static Kit Build()
         {
+            _t = UiThemes.Active();
+            UiFontSet fonts = UiThemes.ActiveFonts();
+            UiFactory.Theme = _t;
+            UiFactory.Fonts = fonts;
             var kit = new Kit
             {
                 Panel = Panel(),
-                Plate = Plate("ui_plate", 215),
-                Card = Plate("ui_card", 255),
+                Plate = Plate("ui_plate", _t.plateBody),
+                Card = Plate("ui_card", _t.cardBody),
                 HeadingPlate = HeadingPlate(),
                 Track = Track(),
                 Fill = Fill(),
-                Button = ButtonPlate("ui_button", Hex("2846B4"), Hex("4C6CE0"), Hex("1A2E78"), Gold),
-                ButtonHover = ButtonPlate("ui_button_hover", Hex("C4262A"), Hex("F2544A"), Hex("7C1218"), GoldLight),
-                ButtonPressed = ButtonPlate("ui_button_pressed", Hex("8C161C"), Hex("8C161C"), Hex("5A0C10"), GoldDark),
-                ButtonDisabled = ButtonPlate("ui_button_disabled", Hex("2B2F45"), Hex("383D57"), Hex("1C1F30"), Steel),
-                ButtonCurrent = ButtonPlate("ui_button_current", Hex("B8860E"), Hex("E8B428"), Hex("77530A"), GoldLight),
+                Button = ButtonPlate("ui_button", _t.normal),
+                ButtonHover = ButtonPlate("ui_button_hover", _t.hover),
+                ButtonPressed = ButtonPlate("ui_button_pressed", _t.pressed),
+                ButtonDisabled = ButtonPlate("ui_button_disabled", _t.disabled),
+                ButtonCurrent = ButtonPlate("ui_button_current", _t.current),
                 PipHealth = Pip("ui_pip_health", 36, 24, 9),
                 PipPower = Pip("ui_pip_power", 28, 14, 5),
                 LanceFrame = LanceFrame(),
@@ -61,67 +67,97 @@ namespace Game.EditorTools
                 IconWing = Imported("ui_icon_wing"),
                 IconLaser = Imported("ui_icon_laser"),
                 IconGold = Coin(),
-                Heading = UiFonts.Load("Rajdhani-Bold"),
-                Body = UiFonts.Load("Rajdhani-SemiBold")
+                Heading = UiFonts.Load(fonts.heading),
+                Body = UiFonts.Load(fonts.body)
             };
             return kit;
         }
 
         // ------------------------------------------------------------------------------------------ plates
 
-        /// <summary>Menu frame: cut corners, a gold bevel, a navy body and a rivet in each corner.</summary>
-        static Sprite Panel() => Draw("ui_panel", 64, 64, 24, (x, y, w, h) =>
+        /// <summary>
+        /// Menu frame: cut corners, an outline, a lit rim, a thin inner line round the body; rivets or bright corner
+        /// marks when the theme has them.
+        /// </summary>
+        static Sprite Panel()
         {
-            int d = Depth(x, y, w, h, 14, out bool lit);
-            if (d < 0) return default;
-            if (d < 3) return Black;
-            if (d < 8) return lit ? (d < 5 ? GoldLight : Gold) : (d < 5 ? Gold : GoldDark);
-            if (d < 10) return Black;
-            if (d < 12) return lit ? SteelDark : NavyLight;
-            int rx = Mathf.Min(x, w - 1 - x), ry = Mathf.Min(y, h - 1 - y);
-            return Rivet(rx - 18, ry - 18, out Color32 rivet) ? rivet : WithAlpha(Navy, 245);
-        });
+            UiTheme.Frame f = _t.panelFrame;
+            int rimFrom = f.outline, gapFrom = rimFrom + f.bevel, lineFrom = gapFrom + f.gap, bodyFrom = lineFrom + f.line;
+            // Corners stay whole when the frame is stretched: marks and rivets must sit inside the border.
+            int border = Mathf.Clamp(_t.panelCut + 10, 16, 30);
+            int rivetAt = bodyFrom + 6;
+            return Draw("ui_panel", 64, 64, border, (x, y, w, h) =>
+            {
+                int d = Depth(x, y, w, h, _t.panelCut, out bool lit);
+                if (d < 0) return default;
+                if (d < rimFrom) return _t.outline;
+                int rx = Mathf.Min(x, w - 1 - x), ry = Mathf.Min(y, h - 1 - y);
+                if (d < gapFrom)
+                {
+                    if (_t.cornerMarks && rx + ry < border - 1) return _t.cornerMark;
+                    bool outer = d - rimFrom < Mathf.Max(1, f.bevel / 2);
+                    return lit ? (outer ? _t.rimLight : _t.rim) : (outer ? _t.rim : _t.rimDark);
+                }
+                if (d < lineFrom) return _t.outline;
+                if (d < bodyFrom) return lit ? _t.lineLit : _t.line;
+                if (_t.rivets && Rivet(rx - rivetAt, ry - rivetAt, out Color32 rivet)) return rivet;
+                return _t.body;
+            });
+        }
 
         /// <summary>
         /// Small dark plate: see-through behind the gauges of the HUD, solid behind the hangar's cards (no stars between
         /// the words).
         /// </summary>
-        static Sprite Plate(string name, byte opacity) => Draw(name, 32, 32, 12, (x, y, w, h) =>
+        static Sprite Plate(string name, Color body)
         {
-            int d = Depth(x, y, w, h, 8, out bool lit);
-            if (d < 0) return default;
-            if (d < 2) return Black;
-            if (d < 4) return lit ? Steel : SteelDark;
-            return WithAlpha(Navy, opacity);
-        });
-
-        /// <summary>Red banner with a gold edge, behind a screen's heading.</summary>
-        static Sprite HeadingPlate() => Draw("ui_heading", 64, 64, 24, (x, y, w, h) =>
-        {
-            int d = Depth(x, y, w, h, 18, out bool lit);
-            if (d < 0) return default;
-            if (d < 3) return Black;
-            if (d < 7) return lit ? GoldLight : GoldDark;
-            if (d < 9) return Black;
-            int fromTop = h - 1 - y;
-            if (fromTop < 18) return Hex("C4262A");
-            return y < 16 ? Hex("6A0E14") : Hex("9C1A20");
-        });
-
-        /// <summary>Raised metal button: steel edge, lit top, shadowed bottom, a stud at each end.</summary>
-        static Sprite ButtonPlate(string name, Color32 body, Color32 top, Color32 bottom, Color32 stud) =>
-            Draw(name, 64, 48, 18, (x, y, w, h) =>
+            int outline = Mathf.Max(1, _t.buttonFrame.outline - 1), edge = outline + 2;
+            return Draw(name, 32, 32, 12, (x, y, w, h) =>
             {
-                int d = Depth(x, y, w, h, 10, out bool lit);
+                int d = Depth(x, y, w, h, _t.plateCut, out bool lit);
                 if (d < 0) return default;
-                if (d < 3) return Black;
-                if (d < 6) return lit ? SteelLight : SteelDark;
-                if (d < 7) return Black;
-                bool inStud = (x >= 10 && x < 14 || x >= w - 14 && x < w - 10) && y >= 15 && y < h - 15;
-                if (inStud) return stud;
-                if (h - 1 - y < 14) return top;
-                return y < 13 ? bottom : body;
+                if (d < outline) return _t.outline;
+                if (d < edge) return lit ? _t.plateEdgeLit : _t.plateEdge;
+                return body;
             });
+        }
+
+        /// <summary>The banner behind a screen's heading: a two-tone rim round a body lit at the top.</summary>
+        static Sprite HeadingPlate()
+        {
+            UiTheme.Frame f = _t.panelFrame;
+            int rimFrom = f.outline, gapFrom = rimFrom + Mathf.Max(1, f.bevel - 1), bodyFrom = gapFrom + f.gap;
+            return Draw("ui_heading", 64, 64, 24, (x, y, w, h) =>
+            {
+                int d = Depth(x, y, w, h, _t.bannerCut, out bool lit);
+                if (d < 0) return default;
+                if (d < rimFrom) return _t.outline;
+                if (d < gapFrom) return lit ? _t.rimLight : _t.rimDark;
+                if (d < bodyFrom) return _t.outline;
+                int fromTop = h - 1 - y;
+                if (fromTop < 18) return _t.bannerTop;
+                return y < 16 ? _t.bannerBottom : _t.banner;
+            });
+        }
+
+        /// <summary>A raised button: outline, lit edge, lit top band, shaded bottom band; a stud at each end if the theme has them.</summary>
+        static Sprite ButtonPlate(string name, UiTheme.ButtonLook look)
+        {
+            UiTheme.Frame f = _t.buttonFrame;
+            int edgeFrom = f.outline, gapFrom = edgeFrom + f.bevel, bodyFrom = gapFrom + f.gap;
+            return Draw(name, 64, 48, 18, (x, y, w, h) =>
+            {
+                int d = Depth(x, y, w, h, _t.buttonCut, out bool lit);
+                if (d < 0) return default;
+                if (d < edgeFrom) return _t.outline;
+                if (d < gapFrom) return lit ? look.edgeLit : look.edge;
+                if (d < bodyFrom) return _t.outline;
+                bool inStud = _t.studs && (x >= 10 && x < 14 || x >= w - 14 && x < w - 10) && y >= 15 && y < h - 15;
+                if (inStud) return look.stud;
+                if (h - 1 - y < 14) return look.top;
+                return y < 13 ? look.bottom : look.body;
+            });
+        }
 
         // ------------------------------------------------------------------------------------------ gauges
 
@@ -130,9 +166,9 @@ namespace Game.EditorTools
         {
             int d = Depth(x, y, w, h, 3, out bool lit);
             if (d < 0) return default;
-            if (d < 2) return Black;
-            if (d < 4) return lit ? SteelDark : Steel;
-            return Hex("0A0C1C");
+            if (d < 2) return _t.outline;
+            if (d < 4) return lit ? _t.trackEdgeLit : _t.trackEdge;
+            return _t.trackBody;
         });
 
         /// <summary>White bar with a bright top and shaded bottom, tinted by the image.</summary>
@@ -146,32 +182,37 @@ namespace Game.EditorTools
             float left = x - lean, right = lean + (w - slant) - 1 - x;
             float edge = Mathf.Min(Mathf.Min(left, right), Mathf.Min(y, h - 1 - y));
             if (edge < 0f) return default;
-            if (edge < 2f) return Black;
+            if (edge < 2f) return _t.outline;
             int fromTop = h - 1 - y;
             return fromTop < h / 3 + 1 ? Grey(255) : y < h / 3 ? Grey(150) : Grey(210);
         });
 
         // ------------------------------------------------------------------------------------------ Star Lance
 
-        const int LanceSize = 132, LanceCut = 38;
+        // The socket: outline, an 8 px rim, a dark gap, a coloured line, then the body the charge fills.
+        const int LanceSize = 132, SocketRimFrom = 3, SocketGapFrom = 11, SocketLineFrom = 14, SocketBodyFrom = 17;
 
         static Sprite LanceFrame() => Draw("ui_lance_frame", LanceSize, LanceSize, 0, (x, y, w, h) =>
         {
-            int d = Depth(x, y, w, h, LanceCut, out bool lit);
+            int d = Depth(x, y, w, h, _t.socketCut, out bool lit);
             if (d < 0) return default;
-            if (d < 3) return Black;
-            if (d < 11) return lit ? (d < 6 ? GoldLight : Gold) : (d < 6 ? Gold : GoldDark);
-            if (d < 14) return Black;
-            if (d < 17) return Hex("9C1A20");
-            return Navy;
+            if (d < SocketRimFrom) return _t.outline;
+            if (d < SocketGapFrom)
+            {
+                bool outer = d < SocketRimFrom + 3;
+                return lit ? (outer ? _t.rimLight : _t.rim) : (outer ? _t.rim : _t.rimDark);
+            }
+            if (d < SocketLineFrom) return _t.outline;
+            if (d < SocketBodyFrom) return _t.socketLine;
+            return _t.socketBody;
         });
 
         static Sprite LanceCharge() => Draw("ui_lance_charge", LanceSize, LanceSize, 0,
-            (x, y, w, h) => Depth(x, y, w, h, LanceCut, out _) >= 17 ? Grey(255) : default);
+            (x, y, w, h) => Depth(x, y, w, h, _t.socketCut, out _) >= SocketBodyFrom ? Grey(255) : default);
 
         static Sprite LanceGlow() => Draw("ui_lance_glow", 164, 164, 0, (x, y, w, h) =>
         {
-            int d = Depth(x, y, w, h, 48, out _);
+            int d = Depth(x, y, w, h, _t.socketCut + 10, out _);
             if (d < 0) return default;
             return new Color32(255, 255, 255, (byte)(255f * Mathf.Clamp01(d / 18f)));
         });
@@ -181,8 +222,8 @@ namespace Game.EditorTools
             bool bar = x >= 3 && x < 12 || x >= 16 && x < 25;
             if (!bar) return default;
             int lx = x < 14 ? x - 3 : x - 16;
-            if (lx == 0 || lx == 8 || y < 2 || y >= h - 2) return Black;
-            return lx < 4 ? GoldLight : Gold;
+            if (lx == 0 || lx == 8 || y < 2 || y >= h - 2) return _t.outline;
+            return lx < 4 ? _t.rimLight : _t.rim;
         });
 
         // ------------------------------------------------------------------------------------------ gold
@@ -193,7 +234,7 @@ namespace Game.EditorTools
             float cx = x - 31.5f, cy = y - 31.5f; // y points up
             float r = Mathf.Sqrt(cx * cx + cy * cy);
             if (r > 27.5f) return default;
-            if (r > 25.2f) return Black;
+            if (r > 25.2f) return CoinEdge;
             float light = (cy - cx) / Mathf.Max(r, 0.001f) * 0.7071f; // +1 facing the top left
             if (r > 20.5f)
             {
@@ -255,7 +296,7 @@ namespace Game.EditorTools
         static bool Rivet(int dx, int dy, out Color32 colour)
         {
             int r = dx * dx + dy * dy;
-            colour = r > 9 ? Black : dx + dy < 0 && dx <= 0 ? SteelDark : r <= 2 ? SteelLight : Steel;
+            colour = r > 9 ? _t.outline : dx + dy < 0 && dx <= 0 ? _t.rivetDark : r <= 2 ? _t.rivetLight : _t.rivet;
             return r <= 18;
         }
 
@@ -305,6 +346,5 @@ namespace Game.EditorTools
 
         static Color32 Grey(byte v) => new(v, v, v, 255);
 
-        static Color32 WithAlpha(Color32 c, byte a) => new(c.r, c.g, c.b, a);
     }
 }

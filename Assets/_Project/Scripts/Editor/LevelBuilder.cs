@@ -863,6 +863,7 @@ namespace Game.EditorTools
                 else if (value is float real) property.floatValue = real;
                 else if (value is bool flag) property.boolValue = flag;
                 else if (value is LayerMask mask) property.intValue = mask.value;
+                else if (value is Color colour) property.colorValue = colour;
                 else property.objectReferenceValue = (UnityEngine.Object)value;
             }
             serialized.ApplyModifiedPropertiesWithoutUndo();

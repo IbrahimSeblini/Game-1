@@ -122,7 +122,9 @@ namespace Game.EditorTools
 
             var upgradeCard = plate.gameObject.AddComponent<UpgradeCard>();
             LevelBuilder.Set(upgradeCard, ("title", title), ("description", description), ("effect", effect),
-                ("levels", levels), ("buyButton", buy), ("price", price), ("priceCoin", coin.gameObject));
+                ("levels", levels), ("buyButton", buy), ("price", price), ("priceCoin", coin.gameObject),
+                ("nextColor", UiFactory.Gold), ("complete", UiFactory.Gold), ("affordable", UiFactory.Ink),
+                ("tooDear", UiFactory.Dim));
             return upgradeCard;
         }
 

@@ -7,18 +7,21 @@ using UnityEngine.UI;
 namespace Game.EditorTools
 {
     /// <summary>
-    /// Makes the pieces every screen is built from, in the cockpit style: the portrait play area, texts, pictures,
-    /// plates and buttons. Layouts are in 720 x 1280 units.
+    /// Makes the pieces every screen is built from, in the active <see cref="UiTheme"/>: the portrait play area, texts,
+    /// pictures, plates and buttons. Layouts are in 720 x 1280 units.
     /// </summary>
     internal sealed class UiFactory
     {
-        public static readonly Color Gold = new(0.98f, 0.79f, 0.22f);
-        public static readonly Color Ink = new(0.95f, 0.95f, 0.94f);
-        public static readonly Color Dim = new(0.62f, 0.68f, 0.86f);
-        public static readonly Color Alarm = new(1f, 0.5f, 0.3f);
-        static readonly Color Backdrop = new(0.02f, 0.025f, 0.06f);
-        // The font is narrow and low: it is set this much larger than the sizes the layouts ask for.
-        const float TypeScale = 1.25f;
+        /// <summary>Set by <see cref="UiArt.Build"/>: the theme the kit was drawn in.</summary>
+        public static UiTheme Theme;
+        /// <summary>Set by <see cref="UiArt.Build"/>: the fonts the kit was loaded with.</summary>
+        public static UiFontSet Fonts;
+
+        /// <summary>The theme's accent: headings, titles, power pips, progress.</summary>
+        public static Color Gold => Theme.accent;
+        public static Color Ink => Theme.ink;
+        public static Color Dim => Theme.dim;
+        public static Color Alarm => Theme.alarm;
 
         public readonly UiArt.Kit Kit;
 
@@ -41,7 +44,7 @@ namespace Game.EditorTools
         /// </summary>
         public RectTransform PlayArea(Transform canvas, DisplayConfig display)
         {
-            RectTransform sides = Box(canvas, "Sides", Vector2.zero, Vector2.zero, Vector2.zero, Backdrop);
+            RectTransform sides = Box(canvas, "Sides", Vector2.zero, Vector2.zero, Vector2.zero, Theme.backdrop);
             Stretch(sides);
 
             var size = new Vector2(display.referenceWidth, display.referenceHeight);
@@ -96,14 +99,18 @@ namespace Game.EditorTools
 
         /// <summary>Regular text (menus, hints).</summary>
         public TMP_Text Body(Transform parent, string name, Vector2 position, int size, Color color) =>
-            Label(parent, name, position, size, color, Kit.Body);
+            Label(parent, name, position, size, color, Kit.Body, Fonts.bodyScale);
 
         /// <summary>Bold text (headings and shouts).</summary>
         public TMP_Text Heading(Transform parent, string name, Vector2 position, int size, Color color) =>
-            Label(parent, name, position, size, color, Kit.Heading);
+            Label(parent, name, position, size, color, Kit.Heading, Fonts.headingScale);
 
-        /// <summary>Sharp text; its soft dark edge comes from the font's material (see <see cref="UiFonts"/>).</summary>
-        static TMP_Text Label(Transform parent, string name, Vector2 position, int size, Color color, TMP_FontAsset font)
+        /// <summary>
+        /// Sharp text; its soft dark edge comes from the font's material (see <see cref="UiFonts"/>). Each font is set
+        /// <paramref name="typeScale"/> times the size the layout asks for (narrow, low fonts need more).
+        /// </summary>
+        static TMP_Text Label(Transform parent, string name, Vector2 position, int size, Color color, TMP_FontAsset font,
+            float typeScale)
         {
             var go = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI));
             var rect = (RectTransform)go.transform;
@@ -112,7 +119,7 @@ namespace Game.EditorTools
             rect.sizeDelta = new Vector2(700, size * 1.6f);
             var text = go.GetComponent<TextMeshProUGUI>();
             text.font = font;
-            text.fontSize = Mathf.Round(size * TypeScale);
+            text.fontSize = Mathf.Round(size * typeScale);
             text.alignment = TextAlignmentOptions.Center;
             text.textWrappingMode = TextWrappingModes.NoWrap;
             text.overflowMode = TextOverflowModes.Overflow;

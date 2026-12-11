@@ -668,6 +668,20 @@ Owner agreed; the concept files were deleted (2026-12-05).
 
 Also pending: owner playtest of BOSS TEST 5 and the new upgrades; perf run when the PC is free.
 
+## UI polish: looks and fonts (2026-12-11) - done, waiting for the owner's pick
+- Owner: "a cohesive UI detailed but simple, give me multiple versions ... also give me different fonts".
+- The interface art is now drawn from a theme (Data/UiThemes, UiTheme.cs) and the text uses a font set
+  (Data/UiFontSets, UiFontSet.cs); Data/UiSettings.asset picks one of each, then Game/Build Levels redraws everything.
+  Looks: Current (today's, pixel-identical), A NavyGold, B CrimsonFalcon, C StarlightGlass, D ArcadePixel.
+  Fonts: 1 Rajdhani (today's), 2 Chakra Petch, 3 Titillium Web, 4 Kanit, 5 Barlow Semi Condensed,
+  6 Russo One + Titillium, 7 VT323 (all OFL). Any look works with any font; each set has its own size scale.
+- Sheets for the owner: tools/staging/ui_versions (0_current, A-D on Rajdhani; F1-F7 fonts on look A).
+- Layout fixes in every look: title screen (crest, name, ship, buttons no longer overlap), level picker box fits
+  six rows. The game ships with Current + Rajdhani until the owner picks.
+- Tests: 63 EditMode; PlayMode 7 Title, 8 Hangar, 2 LevelPicker, 7 Hero pass.
+- Not checked: by hand, the ending film and boss callouts in each look, perf (owner: at the end). Unused fonts and
+  looks get removed after the pick.
+
 ## Sector 8 samples (2026-12-09) - owner picks made, levels not started
 - Final boss warship from the owner's drawing (tools/staging/sector8/owner_final_ship_drawing.png): pale blue hull,
   purple bands, khaki fins and nose spike, a small mast in the middle carrying a tiny copy of Blaki's saucer.
