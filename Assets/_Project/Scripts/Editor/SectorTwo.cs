@@ -673,6 +673,7 @@ namespace Game.EditorTools
                 Rocks(Asteroids, false, farRocks, 0f, Forever, 5f)
             };
             level.sky = Sky(sky);
+            PaintedSkies.Use(level, display, PaintedSkies.Sector2);
         }
 
         // Rewards (power, wingmen) drop from waves destroyed completely. Sweeping enemies (Pincer, Sower), side rocks

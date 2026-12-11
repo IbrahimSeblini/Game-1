@@ -286,6 +286,8 @@ namespace Game.EditorTools
                 Rocks(formations, false, 6, 0f, Forever, 5f)
             };
             level.sky = Sky(sky);
+            // The painting has its own ruby planet.
+            PaintedSkies.Use(level, display, PaintedSkies.Sector3, dropPlanets: true);
         }
 
         // Rewards (power, wingmen) drop from waves destroyed completely. Side crystals enter from the side their x

@@ -60,6 +60,8 @@ namespace Game.EditorTools
             Level4Scenery(levels[3], display, stars);
             Level5Scenery(levels[4], display, stars);
             Level5Scenery(bossTest, display, stars);
+            foreach (LevelDefinition level in levels.Take(5).Append(bossTest))
+                PaintedSkies.Use(level, display, PaintedSkies.Sector1);
             foreach (LevelDefinition level in levels) EditorUtility.SetDirty(level);
             EditorUtility.SetDirty(bossTest);
 

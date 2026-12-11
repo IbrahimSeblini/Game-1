@@ -8,7 +8,7 @@ using UnityEngine.UI;
 namespace Game.EditorTools
 {
     /// <summary>
-    /// Builds the title screen: stars drifting past, Earth below, the falcon crest, the hero's ship and the menu.
+    /// Builds the title screen: the painted sky with stars drifting past, the falcon crest, the hero's ship and the menu.
     /// </summary>
     internal static class TitleBuilder
     {
@@ -49,11 +49,11 @@ namespace Game.EditorTools
             area.GetComponent<Image>().enabled = true; // black space behind the stars
             area.gameObject.AddComponent<RectMask2D>();
 
-            Scrolling(area, "StarsFar", Backgrounds + "stars_far.png", 12f, new Color(1f, 1f, 1f, 0.8f), display);
-            Picture(area, "Nebula", Backgrounds + "nebula_2.png", new Vector2(-170, 120), 4f, new Color(1f, 1f, 1f, 0.45f));
-            Scrolling(area, "StarsNear", Backgrounds + "stars_near.png", 34f, Color.white, display);
-            Picture(area, "Earth", Backgrounds + "earth_planet.png", new Vector2(0, -500), 2.1f,
-                new Color(0.7f, 0.72f, 0.8f));
+            Backdrop(area, display, Color.white);
+            Scrolling(area, "StarsNear", Backgrounds + "stars_near.png", 34f, new Color(1f, 1f, 1f, 0.55f), display);
+            // Soft dark beds keep the name and the menu readable over the painting.
+            Shade(area, "NameShade", new Vector2(0, 420), new Vector2(720, 420), 0.55f);
+            Shade(area, "MenuShade", new Vector2(0, -200), new Vector2(720, 420), 0.6f);
 
             // Top to bottom: crest, the two-line name, ship, Play, Campaign, Fleet + Hangar side by side, Quit.
             UiFactory.Art(area, "Crest", ui.Kit.Emblem, Middle, new Vector2(0, 530), new Vector2(170, 170));
@@ -61,6 +61,7 @@ namespace Game.EditorTools
             name.text = GameName;
             name.rectTransform.sizeDelta = new Vector2(700, 180);
 
+            Halo(area, new Vector2(0, 130));
             Image ship = Picture(area, "Hero", HeroArt.StillPath, new Vector2(0, 140), 1.6f, Color.white);
             ship.gameObject.AddComponent<UiBob>();
             HeroArt.AnimateUi(ship);
@@ -141,6 +142,41 @@ namespace Game.EditorTools
             Image image = UiFactory.Art(parent, name, sprite, Middle, position, sprite.rect.size * scale);
             image.color = tint;
             return image;
+        }
+
+        /// <summary>
+        /// The painted title sky (owner pick, 2026-12-11), filling the play area: galaxy at the top, the sunrise over
+        /// Earth under the menu. The Hangar and Fleet use it darker, so every menu shares one sky.
+        /// </summary>
+        internal static void Backdrop(RectTransform area, DisplayConfig display, Color tint)
+        {
+            Sprite sky = ProceduralArt.Load(Backgrounds + "title_backdrop.png", true);
+            float scale = Mathf.Max(display.referenceWidth / sky.rect.width, display.referenceHeight / sky.rect.height);
+            UiFactory.Art(area, "Backdrop", sky, Middle, Vector2.zero, sky.rect.size * scale).color = tint;
+        }
+
+        /// <summary>A soft dark oval that fades out to its edges, laid under text.</summary>
+        internal static void Shade(Transform parent, string name, Vector2 position, Vector2 size, float darkness)
+        {
+            Sprite shade = ProceduralArt.Paint("ui_shade", 64, 64, (x, y) =>
+            {
+                float r = Mathf.Sqrt(x * x + y * y) / 32f;
+                return new Color(0f, 0f, 0.02f, Mathf.SmoothStep(1f, 0f, r));
+            }, fullRect: true);
+            UiFactory.Art(parent, name, shade, Middle, position, size).color = new Color(1f, 1f, 1f, darkness);
+        }
+
+        /// <summary>The sunrise's warm light around the hero's ship, so it sits in the painting.</summary>
+        static void Halo(Transform parent, Vector2 position)
+        {
+            Sprite halo = ProceduralArt.Paint("ui_halo", 96, 96, (x, y) =>
+            {
+                float r = Mathf.Sqrt(x * x + y * y) / 48f;
+                float glow = Mathf.Pow(Mathf.Clamp01(1f - r), 2.2f);
+                return new Color(1f, 0.62f, 0.3f, glow);
+            }, fullRect: true);
+            UiFactory.Art(parent, "Halo", halo, Middle, position, new Vector2(440, 440)).color =
+                new Color(1f, 1f, 1f, 0.45f);
         }
 
         /// <summary>A screen-high star picture, twice over, that drifts down forever.</summary>

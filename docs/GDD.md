@@ -23,6 +23,8 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
   the 40 levels, each opened by winning the one before (greyed out until then; developer mode opens all: Data/Levels
   allLevelsOpen, on until release); Hangar; Quit.
   The dedication to the owner's father goes here later. Pause and level-complete screens lead back to it.
+- Menus share one painted sky (owner, 2026-12-11): full on the title, darker in the Hangar and Fleet. Sectors 1-3
+  each scroll their own painted sky behind the level (Editor/PaintedSkies).
 
 ## Arsenal (owner choices, 2026-12-04)
 - **Power** 1-5 (more bullets, then a wider spread). Power items drop from waves destroyed (almost) completely:

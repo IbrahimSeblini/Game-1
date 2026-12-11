@@ -668,6 +668,21 @@ Owner agreed; the concept files were deleted (2026-12-05).
 
 Also pending: owner playtest of BOSS TEST 5 and the new upgrades; perf run when the PC is free.
 
+## Menu and Sectors 1-3 look polish (2026-12-11) - done, waiting for playtest; sound design / SFX next
+- Owner: the main menu should feel of a piece with its background; polish the first three sectors' backgrounds.
+  Owner picks from 15 PixelLab paintings: title 5, Sector 1 sample 2 (its Moon painted out, the story has its own),
+  Sector 2 sample 1, Sector 3 sample 1.
+- Title: the painting fills the screen (galaxy at the top, sunrise over Earth under the menu) in place of the black,
+  the cut-off nebula and the Earth picture; dimmer drifting stars; a warm halo behind the ship; soft dark beds
+  behind the name and the menu. Hangar and Fleet use the same painting, darker.
+- Sectors 1-3: PaintedSkies makes each painting a looping strip (ends blended over 128 rows) that scrolls slowly
+  behind everything, replacing the far stars and the nebula clouds; planets, rocks and wrecks still pass in front
+  (Sector 3 drops its planet picture: the painting has the ruby planet). Tints dim each one under the shots.
+- Checked: compile, Build Levels, console 0 errors; captures of the title, Hangar, Fleet, Level 1, 7 and 12 in play.
+  Editor save restored after the captures.
+- Not checked: tests (owner: no tests this time; only builders and level layers changed, no runtime code), the
+  strip's seam by eye in play (checked on the image), boss levels 5/10/15 by eye, frame rate.
+
 ## Each squad's own upgrades (2026-12-11) - done, waiting for playtest
 - Owner: "customize the upgrades of each wingmen based on his abilities and what he does". The Wingmen tab shows
   the squad in the panel: its own two upgrades first, then Armour, Flying start (was "Escort") and Recall beacon,

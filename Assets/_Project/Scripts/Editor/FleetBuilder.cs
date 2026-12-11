@@ -47,12 +47,10 @@ namespace Game.EditorTools
             area.GetComponent<Image>().enabled = true;
             area.gameObject.AddComponent<RectMask2D>();
 
-            TitleBuilder.Scrolling(area, "StarsFar", TitleBuilder.Backgrounds + "stars_far.png", 8f,
-                new Color(1f, 1f, 1f, 0.7f), display);
-            TitleBuilder.Picture(area, "Nebula", TitleBuilder.Backgrounds + "nebula_2.png", new Vector2(-150, 300), 3.4f,
-                new Color(1f, 1f, 1f, 0.25f));
+            // The title's painted sky, darker so the planes stay the brightest things.
+            TitleBuilder.Backdrop(area, display, new Color(0.42f, 0.42f, 0.48f));
             TitleBuilder.Scrolling(area, "StarsNear", TitleBuilder.Backgrounds + "stars_near.png", 20f,
-                new Color(1f, 1f, 1f, 0.8f), display);
+                new Color(1f, 1f, 1f, 0.5f), display);
 
             UiFactory.Sliced(area, "Banner", kit.HeadingPlate, Middle, new Vector2(0, 572), new Vector2(600, 96));
             ui.Heading(area, "Heading", new Vector2(0, 572), 40, UiFactory.Gold).text = "FLEET";
