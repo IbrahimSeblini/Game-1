@@ -55,7 +55,7 @@ namespace Game.EditorTools
             Picture(area, "Earth", Backgrounds + "earth_planet.png", new Vector2(0, -500), 2.1f,
                 new Color(0.7f, 0.72f, 0.8f));
 
-            // Top to bottom: crest, the two-line name, ship, Play, Campaign, Hangar + Quit side by side.
+            // Top to bottom: crest, the two-line name, ship, Play, Campaign, Fleet + Hangar side by side, Quit.
             UiFactory.Art(area, "Crest", ui.Kit.Emblem, Middle, new Vector2(0, 530), new Vector2(170, 170));
             TMP_Text name = ui.Heading(area, "GameName", new Vector2(0, 350), 60, UiFactory.Gold);
             name.text = GameName;
@@ -64,19 +64,21 @@ namespace Game.EditorTools
             Image ship = Picture(area, "Hero", HeroArt.StillPath, new Vector2(0, 140), 1.6f, Color.white);
             ship.gameObject.AddComponent<UiBob>();
             HeroArt.AnimateUi(ship);
+            ShowFlownPlane(ship);
 
             (Button play, TMP_Text hint) = PlayButton(ui, area, new Vector2(0, -60), new Vector2(420, 96));
             Button campaign = ui.Button(area, "Campaign", Middle, new Vector2(0, -160), new Vector2(420, 80), 34);
             var sideButton = new Vector2(204, 72);
-            Button hangar = ui.Button(area, "Hangar", Middle, new Vector2(-108, -252), sideButton, 28);
-            Button quit = ui.Button(area, "Quit game", Middle, new Vector2(108, -252), sideButton, 28);
+            Button fleet = ui.Button(area, "Fleet", Middle, new Vector2(-108, -252), sideButton, 28);
+            Button hangar = ui.Button(area, "Hangar", Middle, new Vector2(108, -252), sideButton, 28);
+            Button quit = ui.Button(area, "Quit game", Middle, new Vector2(0, -340), sideButton, 28);
 
             Purse(ui, area);
             CampaignWindow(ui, canvas.gameObject, area, catalog, campaign);
 
             var title = canvas.gameObject.AddComponent<TitleScreen>();
             LevelBuilder.Set(title, ("catalog", catalog), ("playButton", play), ("playHint", hint),
-                ("hangarButton", hangar), ("quitButton", quit));
+                ("hangarButton", hangar), ("fleetButton", fleet), ("quitButton", quit));
 
             EditorSceneManager.SaveScene(scene, ScenePath);
         }
@@ -96,6 +98,14 @@ namespace Game.EditorTools
             Button back = ui.Button(panel, "Back", Middle, new Vector2(0, -240), new Vector2(300, 80), 30);
             LevelBuilder.Set(canvas.AddComponent<CampaignPanel>(), ("panel", window), ("openButton", campaign),
                 ("backButton", back), ("catalog", catalog), ("note", note));
+        }
+
+        /// <summary>A menu picture of the hero that shows the plane chosen in the Fleet instead, when it is another.</summary>
+        internal static void ShowFlownPlane(Image ship)
+        {
+            ship.preserveAspect = true;
+            LevelBuilder.Set(ship.gameObject.AddComponent<FlownPlanePicture>(),
+                ("catalog", Data<PlaneCatalog>("Planes/PlaneCatalog")));
         }
 
         /// <summary>The big Play button, with the level it starts written under its caption.</summary>

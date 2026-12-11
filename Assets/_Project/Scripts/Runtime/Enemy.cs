@@ -72,7 +72,7 @@ namespace Game
             if (!other.TryGetComponent(out Bullet bullet) || bullet.Hostile || !bullet.gameObject.activeSelf) return;
             Vector3 at = bullet.transform.position;
             float damage = bullet.Damage;
-            bullet.Despawn();
+            bullet.HitAndContinue();
             TakeDamage(damage, at);
         }
 

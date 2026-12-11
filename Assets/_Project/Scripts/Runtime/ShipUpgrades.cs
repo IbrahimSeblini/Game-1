@@ -23,6 +23,8 @@ namespace Game
         [SerializeField] Wingmen wingmen;
         [SerializeField] WingmanRecall recall;
         [SerializeField] PickupCollector collector;
+        [Tooltip("The plane flown: its speed multiplies the Thrusters upgrade.")]
+        [SerializeField] PlaneLoadout loadout;
 
         public UpgradeCatalog Catalog => catalog;
 
@@ -44,7 +46,8 @@ namespace Game
             health.LastStands = Count(UpgradeStat.LastStand);
             health.Shields = Count(UpgradeStat.Shield);
 
-            movement.SpeedScale = 1f + Value(UpgradeStat.Thrusters);
+            float planeSpeed = loadout != null ? loadout.Plane.speedScale : 1f;
+            movement.SpeedScale = (1f + Value(UpgradeStat.Thrusters)) * planeSpeed;
             magnet.Radius = Value(UpgradeStat.ItemMagnet);
             gold.Multiplier = 1f + Value(UpgradeStat.Salvage);
             collector.Repairs = Count(UpgradeStat.FieldRepairs);

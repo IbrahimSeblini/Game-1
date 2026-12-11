@@ -26,6 +26,10 @@ namespace Game
         [Min(1)] public int damage;
         public float muzzleOffset;
         public Bullet bulletPrefab;
+        [Tooltip("Enemies each bullet goes through before it stops (0 = stops at the first).")]
+        [Min(0)] public int pierce;
+        [Tooltip("Distance a bullet flies before it fades (0 = to the edge of the screen).")]
+        [Min(0)] public float range;
         [Min(0)] public int prewarm;
         [Tooltip("One entry per power level, weakest first.")]
         public Stage[] stages;

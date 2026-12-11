@@ -46,6 +46,10 @@ Three lines, three tiers each. Each ally machine shares Saqrion's colours so the
 | **Gunship** (firepower) | **Bader** — loud, big-hearted brawler, chunky yellow gunboat | **Fares** — old rancher with a shotgun spirit, armoured tractor-tank craft | **Sami** — engineer, heavy blue cannon-carrier |
 | **Support** (drones) | **Karim** — the base kid, small round drone-carrier | **Dr. Hamdan** — base director and mentor, science ship with shield drones | **Princess Selena of Ruby** — crimson crystal ship with orbiting crystal drones |
 
+**The Fleet (owner, 2026-12-11)** - the five ally machines the player can buy, with the owner's pilots: *Red Comet*
+flown by **Ibrahim**, *Thunder Hog* by **Abou Hmed**, *Iron Anvil* by **Abou el Wiss**, *Hive* by **Aryss** and
+*Ruby Prism* by **Bariaa**. They replace Tarek, Bader, Sami, Karim and Selena as these ships' pilots.
+
 ## The enemy: the Zharuun Empire
 - **Look:** cold blue-violet metal, black armour, glowing magenta eyes, the emblem of a horned skull under a crescent.
 - **Robo-beasts:** each boss machine is a giant mechanical monster with a face, horns, claws and a signature weapon,

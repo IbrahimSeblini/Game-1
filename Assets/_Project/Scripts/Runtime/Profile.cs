@@ -64,6 +64,29 @@ namespace Game
             Changed?.Invoke();
         }
 
+        /// <summary>Id of the plane flown; empty for the hero's.</summary>
+        public static string SelectedPlane => Data.plane ?? "";
+
+        public static bool OwnsPlane(PlaneDefinition plane) => plane.IsFree || Data.planes.Contains(plane.id);
+
+        /// <summary>Pays for a Fleet plane. False when it is owned already or the gold is short.</summary>
+        public static bool BuyPlane(PlaneDefinition plane)
+        {
+            if (OwnsPlane(plane) || !Spend(plane.price)) return false;
+            Data.planes.Add(plane.id);
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>Flies this plane from now on. False when it is not owned.</summary>
+        public static bool SelectPlane(PlaneDefinition plane)
+        {
+            if (!OwnsPlane(plane)) return false;
+            Data.plane = plane.id;
+            Changed?.Invoke();
+            return true;
+        }
+
         public static bool HasWon(int levelIndex) => Data.levelsWon.Contains(levelIndex);
 
         public static void MarkWon(int levelIndex)

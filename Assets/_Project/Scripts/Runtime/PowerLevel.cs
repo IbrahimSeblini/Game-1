@@ -21,6 +21,9 @@ namespace Game
         public bool IsMax => Current >= Max;
 
         public event Action<int> Changed;
+
+        /// <summary>Another plane's gun and its power stages (PlaneLoadout).</summary>
+        public void Use(WeaponConfig gun) => weapon = gun;
         /// <summary>A hit that would have lowered the power was covered by the Power guard.</summary>
         public event Action Guarded;
 

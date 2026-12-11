@@ -324,21 +324,21 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
 ## Audio
 - Free packs with clear licences only (CC0 preferred, e.g. Kenney, OpenGameArt CC0, Freesound CC0). Log source + licence in ASSET_LOG.
 
-## Fleet: five more planes (owner 2026-12-11) - design, waiting for the owner's art picks
-- New title button **FLEET**: six cards (larva2000 + 5), each with its ship (animated), pilot, how it fights, speed /
-  armour / firepower bars and its special; locked ones show how to unlock them; Select flies that ship in every level.
-- Shared by every plane: the Star Lance, hangar upgrades (the Weapon tab boosts every main gun). larva2000 keeps its
-  crescents, tail missiles and Disc Laser (and the Disc Laser tab). Each new plane has its own gun and special
-  (E / Shift / the special button, with a cooldown).
-- Unlock (proposal): the pilot joins after a sector boss: Tarek S1, Bader S2, Selena S3 (her home, Ruby), Sami S4,
-  Karim S5. Developer mode opens all.
-| Plane (pilot) | Moves | Main gun | Special |
-|---|---|---|---|
-| Red Comet (Tarek) | fastest, small hitbox, less armour | rapid twin needles that pierce one enemy | Afterburner Dash: a short dash, untouchable, burns what it crosses |
-| Thunder Hog (Bader) | slow, +2 armour | scatter cannon: wide pellet blasts, strong up close, short reach | Shockwave Slam: a ring that wipes nearby bullets and hurts nearby enemies |
-| Ruby Prism (Selena) | normal | fan of crystal shards | three orbiting crystals soak up enemy bullets; Prism Burst fires the stored ones back as homing shards |
-| Iron Anvil (Sami) | slow, +1 armour | a big slug that charges itself (faster when still) and pierces a whole line; a small pilot gun between | Overcharge: instant slugs for a few seconds |
-| Hive (Karim) | normal | weak twin gun; 2-4 drones dart at enemies and come back | Swarm: a dozen mini-drones hunt every enemy on screen |
+## Fleet: five more planes (owner 2026-12-11) - built
+- Title button **FLEET** opens the Fleet screen: one plane at a time (animated), arrows and a row of small ships,
+  pilot, how it fights, speed / armour / firepower bars, its special; **buy it with gold**, then **Fly this**. The
+  chosen plane flies in every level and shows on the title and hangar. larva2000 is free and owned from the start.
+- Shared by every plane: the Star Lance, wingmen, items, and hangar upgrades (the Weapon tab boosts every gun and
+  part). larva2000 keeps its crescents, tail missiles and Disc Laser (and the Disc Laser tab).
+- Each special: E / Shift / middle mouse / gamepad X or LT, or the button above the Lance; its icon and word change.
+| Plane (pilot) | Price | Moves | Main gun | Special (cooldown) |
+|---|---|---|---|---|
+| Red Comet (Ibrahim) | 15,000 | speed x1.35, hitbox x0.75, 1 less health | rapid needles, each goes through 1 enemy | Afterburner Dash (4 s): 5 units the way it flies, untouchable, burns what it crosses |
+| Thunder Hog (Abou Hmed) | 20,000 | speed x0.8, +2 health, hitbox x1.15 | wide pellet blasts that fade after 6.5 units | Shockwave Slam (12 s): ring of radius 5, 12 damage, wipes enemy shots |
+| Ruby Prism (Bariaa) | 30,000 | normal | fan of crystal shards | 3 crystals circle the ship and catch enemy shots; Prism Burst (8 s, needs 8): they fly back as homing shards |
+| Iron Anvil (Abou el Wiss) | 40,000 | speed x0.85, +1 health | small pilot gun + a cannon that charges itself (1.4 s, twice as fast held still) and fires a slug through a whole line | Overcharge (20 s): slug after slug for 4 s |
+| Hive (Aryss) | 50,000 | normal | weak twin gun; 2-4 drones (more with power) dart at enemies and come back | Swarm (18 s): 12 mini-drones, each hunting a different enemy |
+- Data: Data/Planes (catalog, planes, guns, specials). Prices and numbers are tuned at the end (owner).
 
 ## Economy (built in M5; numbers in Data/Economy, Data/Level0x, Data/Enemy*)
 - Gold is counted automatically (no coins to collect): each kill pays the enemy's gold x the level's goldScale

@@ -19,6 +19,9 @@ namespace Game
         int _jamFrame = -1000;
 
         public WeaponConfig Config => config;
+
+        /// <summary>Another plane's gun (PlaneLoadout, before Start makes the bullet pool).</summary>
+        public void Use(WeaponConfig gun) => config = gun;
         public float DamageScale { get; set; } = 1f;
         public float FireRateScale { get; set; } = 1f;
         /// <summary>Chance (0 to 1) that a bullet is critical: stronger, and drawn brighter.</summary>
@@ -62,6 +65,7 @@ namespace Game
                 bool critical = CriticalChance > 0f && UnityEngine.Random.value < CriticalChance;
                 bullet.Launch(WeaponConfig.Direction(barrel.angle) * config.bulletSpeed,
                     critical ? damage * config.criticalMultiplier : damage, _pool.ReleaseAction, critical);
+                bullet.Reach(config.pierce, config.range);
             }
             Fired?.Invoke();
         }

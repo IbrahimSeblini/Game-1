@@ -15,6 +15,10 @@ namespace Game
         public List<UpgradeLevel> upgrades = new();
         /// <summary>Catalog indexes of the levels won at least once (their first-win bonus is paid).</summary>
         public List<int> levelsWon = new();
+        /// <summary>Ids of the Fleet planes bought (the free one is always owned).</summary>
+        public List<string> planes = new();
+        /// <summary>Id of the plane flown; empty = the hero's.</summary>
+        public string plane = "";
     }
 
     [Serializable]

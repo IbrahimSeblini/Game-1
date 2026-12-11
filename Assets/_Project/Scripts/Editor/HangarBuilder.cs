@@ -67,6 +67,7 @@ namespace Game.EditorTools
             Image ship = TitleBuilder.Picture(area, "Hero", HeroArt.StillPath, new Vector2(0, 350), 1.2f, Color.white);
             ship.gameObject.AddComponent<UiBob>();
             HeroArt.AnimateUi(ship);
+            TitleBuilder.ShowFlownPlane(ship);
 
             // ---- Tabs: one per kind of upgrade, the current one in gold.
             var tabs = new Button[upgrades.categories.Length];
@@ -130,7 +131,7 @@ namespace Game.EditorTools
         }
 
         /// <summary>Developer button beside the purse (owner request): each press adds gold, to try the upgrades.</summary>
-        static void DeveloperGold(UiFactory ui, RectTransform parent, EconomyConfig economy)
+        internal static void DeveloperGold(UiFactory ui, RectTransform parent, EconomyConfig economy)
         {
             Button button = ui.Button(parent, "Developer gold", Middle, new Vector2(222, 478), new Vector2(150, 58), 24);
             var caption = button.transform.Find("Caption").GetComponent<TMP_Text>();
@@ -141,7 +142,7 @@ namespace Game.EditorTools
         }
 
         /// <summary>Text starting at <paramref name="position"/>, reading rightwards, <paramref name="width"/> wide.</summary>
-        static TMP_Text Left(TMP_Text text, Vector2 position, float width)
+        internal static TMP_Text Left(TMP_Text text, Vector2 position, float width)
         {
             RectTransform rect = text.rectTransform;
             rect.pivot = new Vector2(0f, 0.5f);

@@ -1,0 +1,78 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3385f59675dde014fb8242673c79fc96, type: 3}
+  m_Name: GunHive
+  m_EditorClassIdentifier: Game.Runtime::Game.WeaponConfig
+  shotsPerSecond: 6
+  bulletSpeed: 22
+  damage: 1
+  muzzleOffset: 1.1
+  bulletPrefab: {fileID: 8184051872980047767, guid: 95af356dfd4d9f04caf8e96db503f428, type: 3}
+  pierce: 0
+  range: 0
+  prewarm: 80
+  stages:
+  - barrels:
+    - offset: {x: -0.25, y: 0}
+      angle: 0
+    - offset: {x: 0.25, y: 0}
+      angle: 0
+  - barrels:
+    - offset: {x: -0.25, y: 0}
+      angle: 0
+    - offset: {x: 0.25, y: 0}
+      angle: 0
+  - barrels:
+    - offset: {x: -0.3, y: 0}
+      angle: 0
+    - offset: {x: 0, y: 0.1}
+      angle: 0
+    - offset: {x: 0.3, y: 0}
+      angle: 0
+  - barrels:
+    - offset: {x: -0.3, y: 0}
+      angle: 0
+    - offset: {x: 0, y: 0.1}
+      angle: 0
+    - offset: {x: 0.3, y: 0}
+      angle: 0
+  - barrels:
+    - offset: {x: -0.45, y: 0}
+      angle: -4
+    - offset: {x: -0.15, y: 0.1}
+      angle: 0
+    - offset: {x: 0.15, y: 0.1}
+      angle: 0
+    - offset: {x: 0.45, y: 0}
+      angle: 4
+  - barrels:
+    - offset: {x: -0.45, y: 0}
+      angle: -4
+    - offset: {x: -0.15, y: 0.1}
+      angle: 0
+    - offset: {x: 0.15, y: 0.1}
+      angle: 0
+    - offset: {x: 0.45, y: 0}
+      angle: 4
+  - barrels:
+    - offset: {x: -0.6, y: 0}
+      angle: -6
+    - offset: {x: -0.3, y: 0.1}
+      angle: 0
+    - offset: {x: 0, y: 0.15}
+      angle: 0
+    - offset: {x: 0.3, y: 0.1}
+      angle: 0
+    - offset: {x: 0.6, y: 0}
+      angle: 6
+  standardLevels: 5
+  criticalMultiplier: 2

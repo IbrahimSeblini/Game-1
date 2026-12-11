@@ -9,7 +9,7 @@ namespace Game
     /// The Disc Laser: a beam straight up from each side disc for a few seconds, hurting every enemy it touches,
     /// then a cooldown. E, left Shift, middle mouse button, gamepad X / left trigger, or the on-screen button.
     /// </summary>
-    public class DiscLaser : MonoBehaviour
+    public class DiscLaser : MonoBehaviour, ISpecialAbility
     {
         [SerializeField] DiscLaserConfig config;
         [SerializeField] PlayerHealth health;
@@ -39,12 +39,7 @@ namespace Game
 
         void Awake()
         {
-            _fire = new InputAction("DiscLaser", InputActionType.Button);
-            _fire.AddBinding("<Keyboard>/e");
-            _fire.AddBinding("<Keyboard>/leftShift");
-            _fire.AddBinding("<Mouse>/middleButton");
-            _fire.AddBinding("<Gamepad>/buttonWest");
-            _fire.AddBinding("<Gamepad>/leftTrigger");
+            _fire = SpecialKeys.Create("DiscLaser");
             foreach (GameObject beam in beams) beam.SetActive(false);
         }
 

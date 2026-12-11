@@ -1,0 +1,110 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3385f59675dde014fb8242673c79fc96, type: 3}
+  m_Name: GunPrism
+  m_EditorClassIdentifier: Game.Runtime::Game.WeaponConfig
+  shotsPerSecond: 6
+  bulletSpeed: 20
+  damage: 1
+  muzzleOffset: 1.1
+  bulletPrefab: {fileID: 3028663679424502628, guid: 4a49dfc080c6cb14ab5edfe9b49fc3c1, type: 3}
+  pierce: 0
+  range: 0
+  prewarm: 140
+  stages:
+  - barrels:
+    - offset: {x: -0.4, y: 0}
+      angle: -15
+    - offset: {x: 0, y: 0}
+      angle: 0
+    - offset: {x: 0.4, y: 0}
+      angle: 15
+  - barrels:
+    - offset: {x: -0.4, y: 0}
+      angle: -12
+    - offset: {x: 0, y: 0}
+      angle: 0
+    - offset: {x: 0.4, y: 0}
+      angle: 12
+  - barrels:
+    - offset: {x: -0.4, y: 0}
+      angle: -22
+    - offset: {x: -0.2, y: 0}
+      angle: -11
+    - offset: {x: 0, y: 0}
+      angle: 0
+    - offset: {x: 0.2, y: 0}
+      angle: 11
+    - offset: {x: 0.4, y: 0}
+      angle: 22
+  - barrels:
+    - offset: {x: -0.4, y: 0}
+      angle: -18
+    - offset: {x: -0.2, y: 0}
+      angle: -9
+    - offset: {x: 0, y: 0}
+      angle: 0
+    - offset: {x: 0.2, y: 0}
+      angle: 9
+    - offset: {x: 0.4, y: 0}
+      angle: 18
+  - barrels:
+    - offset: {x: -0.4, y: 0}
+      angle: -27
+    - offset: {x: -0.26666668, y: 0}
+      angle: -18
+    - offset: {x: -0.13333333, y: 0}
+      angle: -8.999999
+    - offset: {x: 0, y: 0}
+      angle: 0
+    - offset: {x: 0.13333336, y: 0}
+      angle: 9.000001
+    - offset: {x: 0.26666665, y: 0}
+      angle: 17.999998
+    - offset: {x: 0.4, y: 0}
+      angle: 27
+  - barrels:
+    - offset: {x: -0.4, y: 0}
+      angle: -24
+    - offset: {x: -0.26666668, y: 0}
+      angle: -16
+    - offset: {x: -0.13333333, y: 0}
+      angle: -7.9999995
+    - offset: {x: 0, y: 0}
+      angle: 0
+    - offset: {x: 0.13333336, y: 0}
+      angle: 8.000001
+    - offset: {x: 0.26666665, y: 0}
+      angle: 15.999999
+    - offset: {x: 0.4, y: 0}
+      angle: 24
+  - barrels:
+    - offset: {x: -0.4, y: 0}
+      angle: -32
+    - offset: {x: -0.3, y: 0}
+      angle: -24
+    - offset: {x: -0.2, y: 0}
+      angle: -16
+    - offset: {x: -0.1, y: 0}
+      angle: -8
+    - offset: {x: 0, y: 0}
+      angle: 0
+    - offset: {x: 0.1, y: 0}
+      angle: 8
+    - offset: {x: 0.2, y: 0}
+      angle: 16
+    - offset: {x: 0.3, y: 0}
+      angle: 24
+    - offset: {x: 0.4, y: 0}
+      angle: 32
+  standardLevels: 5
+  criticalMultiplier: 2

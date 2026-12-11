@@ -28,6 +28,14 @@ namespace Game
 
         void OnEnable() => _age = 0f;
 
+        /// <summary>Shows another plane's loops (PlaneLoadout, as a level starts).</summary>
+        public void Use(Sprite[] level, Sprite[] halfLeft, Sprite[] fullLeft, Sprite[] halfRight, Sprite[] fullRight)
+        {
+            this.level = level; this.halfLeft = halfLeft; this.fullLeft = fullLeft;
+            this.halfRight = halfRight; this.fullRight = fullRight;
+            body.sprite = level[0];
+        }
+
         void Update()
         {
             _age += Time.deltaTime;

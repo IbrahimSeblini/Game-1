@@ -20,6 +20,14 @@ namespace Game
 
         void Awake() => _renderer = GetComponent<SpriteRenderer>();
 
+        /// <summary>Another plane's frames and their outlines (PlaneLoadout).</summary>
+        public void Use(Sprite[] frames, Sprite[] outlines)
+        {
+            this.frames = frames;
+            this.outlines = outlines;
+            _shown = null;
+        }
+
         void LateUpdate()
         {
             Sprite now = source.sprite;

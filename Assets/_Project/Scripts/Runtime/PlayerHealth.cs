@@ -17,7 +17,11 @@ namespace Game
         int _armour;
 
         public int Current { get; private set; }
-        public int Max => config.maxHealth + _armour;
+        public int Max => Mathf.Max(1, config.maxHealth + _armour + PlaneHealth);
+        /// <summary>Health points the plane flown adds or takes away (PlaneLoadout, before Awake).</summary>
+        public int PlaneHealth { get; set; }
+        /// <summary>Multiplies the hitbox radius for the plane flown (PlaneLoadout, before Awake).</summary>
+        public float HitRadiusScale { get; set; } = 1f;
         public bool IsDead { get; private set; }
         public bool IsRecovering => _recovery > 0f;
         public float RecoveryTime => config.recoveryTime + ExtraRecovery;
@@ -44,7 +48,7 @@ namespace Game
 
         void Awake()
         {
-            hitbox.radius = config.hitRadius;
+            hitbox.radius = config.hitRadius * HitRadiusScale;
             Current = Max;
         }
 
@@ -80,7 +84,10 @@ namespace Game
         }
 
         /// <summary>A hit now would count: not blinking, shielded by the Lance, or protected.</summary>
-        public bool CanBeHurt => !IsDead && !Invulnerable && !Shielded && !IsRecovering;
+        public bool CanBeHurt => !IsDead && !Invulnerable && !Shielded && !IsRecovering && !Phased;
+
+        /// <summary>Passing through everything for a moment (the Red Comet's dash): no hit counts.</summary>
+        public bool Phased { get; set; }
 
         /// <summary>Starts a whole recovery again (let go by a claw after its hit).</summary>
         public void Recover()

@@ -53,6 +53,8 @@ namespace Game
                 if (data == null || data.version <= 0) return null;
                 data.upgrades ??= new();
                 data.levelsWon ??= new();
+                data.planes ??= new();
+                data.plane ??= "";
                 return data;
             }
             catch (Exception e)

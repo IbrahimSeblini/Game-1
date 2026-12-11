@@ -12,7 +12,8 @@ namespace Game
     {
         [SerializeField] PickupCollector collector;
         [SerializeField] StarLance lance;
-        [SerializeField] DiscLaser laser;
+        [Tooltip("Gives the flown plane's special, shouted by name when it fires.")]
+        [SerializeField] PlaneLoadout loadout;
         [SerializeField] PlayerHealth health;
         [SerializeField] HullRepair repair;
         [SerializeField] Wingmen wingmen;
@@ -33,12 +34,19 @@ namespace Game
         [SerializeField] Color alarmColor = new(1f, 0.3f, 0.35f);
 
         float _age = float.MaxValue;
+        ISpecialAbility _special;
+        string _specialCall;
 
         void OnEnable()
         {
             collector.Collected += OnCollected;
             lance.Activated += OnLance;
-            if (laser != null) laser.Activated += OnLaser;
+            if (loadout != null && loadout.Special != null)
+            {
+                _special = loadout.Special;
+                _specialCall = loadout.Plane.specialName.ToUpperInvariant() + "!";
+                _special.Activated += OnSpecial;
+            }
             health.Rescued += OnRescued;
             repair.Repaired += OnRepaired;
             wingmen.HeldOn += OnWingmenHeld;
@@ -55,7 +63,8 @@ namespace Game
         {
             collector.Collected -= OnCollected;
             lance.Activated -= OnLance;
-            if (laser != null) laser.Activated -= OnLaser;
+            if (_special != null) _special.Activated -= OnSpecial;
+            _special = null;
             health.Rescued -= OnRescued;
             repair.Repaired -= OnRepaired;
             wingmen.HeldOn -= OnWingmenHeld;
@@ -84,7 +93,7 @@ namespace Game
         }
 
         void OnLance() => Show("STAR LANCE!", lanceColor);
-        void OnLaser() => Show("DISC LASER!", wingmenColor);
+        void OnSpecial() => Show(_specialCall, wingmenColor);
 
         public void Show(string text, Color color)
         {

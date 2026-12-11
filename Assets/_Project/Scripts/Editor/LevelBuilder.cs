@@ -216,13 +216,15 @@ namespace Game.EditorTools
                 pickupConfig, special, wingmanConfig, kit, economy, upgrades);
             TitleBuilder.Build();
             HangarBuilder.Build();
+            FleetBuilder.Build();
             EndingBuilder.Build(smallBlast);
             // The title screen is first: it is where the game starts.
             EditorBuildSettings.scenes = new[]
             {
                 new EditorBuildSettingsScene(TitleBuilder.ScenePath, true), new EditorBuildSettingsScene(ScenePath, true),
                 new EditorBuildSettingsScene(HangarBuilder.ScenePath, true),
-                new EditorBuildSettingsScene(EndingBuilder.ScenePath, true)
+                new EditorBuildSettingsScene(EndingBuilder.ScenePath, true),
+                new EditorBuildSettingsScene(FleetBuilder.ScenePath, true)
             };
             AssetDatabase.SaveAssets();
             EditorSceneManager.OpenScene(ScenePath);
@@ -288,6 +290,8 @@ namespace Game.EditorTools
             volume.sharedProfile = PostEffects();
 
             var pools = new GameObject("Pools").AddComponent<Pools>();
+            // The Fleet (owner, 2026-12-11): every plane's data; the ship is built with all their parts.
+            FleetData.Set fleet = FleetData.Build(hero, kit.IconLaser);
 
             // ---- Player
             var player = new GameObject("Player") { layer = PlayerShip };
@@ -358,6 +362,13 @@ namespace Game.EditorTools
             StarLance lance = StarLanceColumn(player, special, meter, health, shake);
             // The owner's extra power: crescents and a laser from the side discs, missiles from the tail wing tips.
             HeroWeapons.Kit heroWeapons = HeroWeapons.Add(player, pools, gun, health, spawner, shake);
+            var heroOnly = new GameObject[glows.Count];
+            for (int i = 0; i < glows.Count; i++) heroOnly[i] = glows[i].gameObject;
+            PlaneLoadout loadout = FleetKits.Add(new FleetKits.Ship
+            {
+                player = player, body = body, outline = heroOutline, heroOnly = heroOnly, hero = heroWeapons, pools = pools,
+                gun = gun, power = power, health = health, movement = movement, spawner = spawner, shake = shake
+            }, fleet);
 
             Sprite wingmanArt = ProceduralArt.Load($"{Root}/Art/Sprites/wingman.png");
             var craft = new Wingman[wingmanConfig.offsets.Length];
@@ -390,7 +401,7 @@ namespace Game.EditorTools
             Set(player.AddComponent<ShipUpgrades>(), ("catalog", upgrades), ("weapon", gun), ("power", power),
                 ("health", health), ("repair", repair), ("movement", movement), ("magnet", magnet), ("gold", gold),
                 ("meter", meter), ("lance", lance), ("laser", heroWeapons.laser), ("wingmen", wingmen), ("recall", recall),
-                ("collector", collector));
+                ("collector", collector), ("loadout", loadout));
             Set(collector, ("config", pickupConfig), ("health", health), ("power", power), ("wingmen", wingmen),
                 ("meter", meter));
             Set(new GameObject("WaveRewards").AddComponent<WaveRewards>(), ("director", director), ("spawner", spawner),
@@ -431,7 +442,7 @@ namespace Game.EditorTools
                 ("spawner", spawner));
 
             GameScreen screen = LevelUiBuilder.Build(new UiFactory(kit), display, camera, director, health,
-                restart, power, meter, lance, heroWeapons.laser, collector, spawner, gold, repair, wingmen, recall);
+                restart, power, meter, lance, loadout, collector, spawner, gold, repair, wingmen, recall);
             Set(movement, ("config", playerConfig), ("screen", screen));
 
             EditorSceneManager.SaveScene(scene, ScenePath);

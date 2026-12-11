@@ -12,6 +12,7 @@ namespace Game
         [SerializeField] Sprite criticalSprite;
 
         Vector2 _velocity;
+        float _rangeLeft;
         Action<Bullet> _release;
         SpriteRenderer _renderer;
         Sprite _normalSprite;
@@ -34,8 +35,13 @@ namespace Game
             if (_renderer != null) _normalSprite = _renderer.sprite;
         }
 
+        /// <summary>Enemies it may still go through (player shots).</summary>
+        public int PiercesLeft { get; private set; }
+
         public void Launch(Vector2 velocity, float damage, Action<Bullet> release, bool critical = false)
         {
+            PiercesLeft = 0;
+            _rangeLeft = 0f;
             _velocity = velocity;
             Damage = damage;
             _release = release;
@@ -43,6 +49,30 @@ namespace Game
             if (critical == Critical) return;
             Critical = critical;
             if (criticalSprite != null && _renderer != null) _renderer.sprite = critical ? criticalSprite : _normalSprite;
+        }
+
+        /// <summary>
+        /// After Launch: goes through <paramref name="pierces"/> enemies, and fades after <paramref name="range"/>
+        /// units (0 = flies to the edge of the screen).
+        /// </summary>
+        public void Reach(int pierces, float range)
+        {
+            PiercesLeft = pierces;
+            _rangeLeft = range;
+        }
+
+        /// <summary>
+        /// It hit an enemy: true when it flies on through (a pierce used up), false when it is spent and gone.
+        /// </summary>
+        public bool HitAndContinue()
+        {
+            if (PiercesLeft > 0)
+            {
+                PiercesLeft--;
+                return true;
+            }
+            Despawn();
+            return false;
         }
 
         /// <summary>Bends its flight (a Lodestone's field): new velocity, picture turned to match.</summary>
@@ -56,7 +86,17 @@ namespace Game
 
         void Update()
         {
-            transform.position += (Vector3)(_velocity * Time.deltaTime);
+            Vector2 step = _velocity * Time.deltaTime;
+            transform.position += (Vector3)step;
+            if (_rangeLeft > 0f)
+            {
+                _rangeLeft -= step.magnitude;
+                if (_rangeLeft <= 0f)
+                {
+                    Despawn();
+                    return;
+                }
+            }
             Vector3 p = transform.position;
             if (Mathf.Abs(p.x) > despawnHalfWidth || Mathf.Abs(p.y) > despawnHalfHeight) Despawn();
         }

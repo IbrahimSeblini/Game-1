@@ -9,7 +9,7 @@ namespace Game
 {
     /// <summary>
     /// The first screen: Play carries on at the latest level opened, Campaign shows every level (see
-    /// <see cref="CampaignPanel"/>), the hangar sells upgrades, or quit. Test launches ("-level", "-perftest") go straight into the game, "-ending" to the ending film.
+    /// <see cref="CampaignPanel"/>), the hangar sells upgrades, the Fleet sells planes, or quit. Test launches ("-level", "-perftest") go straight into the game, "-ending" to the ending film.
     /// </summary>
     public class TitleScreen : MonoBehaviour
     {
@@ -17,6 +17,7 @@ namespace Game
         [SerializeField] Button playButton;
         [SerializeField] TMP_Text playHint;
         [SerializeField] Button hangarButton;
+        [SerializeField] Button fleetButton;
         [SerializeField] Button quitButton;
 
         static bool _launched;
@@ -46,6 +47,7 @@ namespace Game
             playHint.text = $"LEVEL {ContinueIndex + 1}";
             playButton.onClick.AddListener(() => GameScenes.PlayLevel(ContinueIndex));
             hangarButton.onClick.AddListener(GameScenes.OpenHangar);
+            fleetButton.onClick.AddListener(GameScenes.OpenFleet);
             quitButton.onClick.AddListener(Application.Quit);
         }
 

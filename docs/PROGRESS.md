@@ -668,14 +668,20 @@ Owner agreed; the concept files were deleted (2026-12-05).
 
 Also pending: owner playtest of BOSS TEST 5 and the new upgrades; perf run when the PC is free.
 
-## Fleet: five more planes (2026-12-11) - design + art samples, waiting for the owner's picks
-- Owner: a new main-menu section with 5 more planes to unlock, each fighting its own way. Design: GDD "Fleet".
-  Pilots and ships from WORLD_BIBLE's ally list (Tarek, Bader, Selena, Sami, Karim).
-- Samples: PixelLab create_image_pro 160 px, hero_level_00 as style image (outline, detail, shading), 4 candidates each:
-  Tarek d633a499, Bader 13b0479e, Sami 62f82539, Karim c72bdba8, Selena ed7010dd (75 generations, 1183 left).
-  Sheet: tools/staging/planes/planes_samples.png (1A-5D); files in tools/staging/planes/cand.
-- Next after picks: banking frames + engine loop per plane (like the hero), shots/effects, the Fleet screen, unlocks,
-  the five gun and special scripts with tests.
+## Fleet: five planes to buy (2026-12-11) - done, waiting for playtest
+- Owner picks: 1D Red Comet (Ibrahim), 2B Thunder Hog (Abou Hmed), 3B Iron Anvil (Abou el Wiss), 4B Hive (Aryss),
+  5D Ruby Prism (Bariaa). Bought with gold on the new Fleet screen (title button FLEET), then flown in every level.
+  Rules and numbers: GDD "Fleet".
+- Each plane: its own pictures (engine loop + banks, outlines), gun, speed / health / hitbox, parts and special.
+  New scripts: PlaneDefinition, PlaneCatalog, PlaneLoadout (switches parts per plane), PlaneSpecial (shared special
+  base), AfterburnerDash, ThunderSlam, ChargeCannon + CannonSurge, DroneBay + DroneSwarm, CrystalOrbit + PrismBurst,
+  ShipVelocity, EnemyPicks, AbilityHud (was LaserHud: shows any plane's special), FleetScreen, FlownPlanePicture.
+  Bullets can pierce and fade after a range (WeaponConfig.pierce / range). Profile keeps planes bought and flown.
+- PixelLab this feature: 164 generations (1094 left, resets 2027-01-04).
+- Tests: FleetTests (14 play) + FleetDataTests (3 edit) pass; also all EditMode (68) and the play tests of the code
+  touched: Title 7, Hangar 5, Hero 6, Upgrade 15, Arsenal 13 pass. Older sectors' tests not rerun (Bullet, Enemy
+  hits, PlayerHealth and the HUD changed for every level).
+- Not checked: how each plane feels by hand, balance and prices, gamepad on the Fleet screen, frame rate.
 
 ## Lance tuned per level + clean-up (2026-12-11) - done, waiting for playtest
 - Owner: the Lance 1-2 times max in mid to late levels. Wave enemies per level: 104-171 (S1), 140-303 (S2),

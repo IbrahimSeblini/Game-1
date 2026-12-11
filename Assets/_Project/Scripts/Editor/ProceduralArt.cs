@@ -56,7 +56,7 @@ namespace Game.EditorTools
             return Load(path, fullRect, pivot, pixelsPerUnit);
         }
 
-        static Sprite Paint(string name, int width, int height, Func<float, float, Color> paint, string folder = "Sprites",
+        internal static Sprite Paint(string name, int width, int height, Func<float, float, Color> paint, string folder = "Sprites",
             bool fullRect = false, Vector2? pivot = null)
         {
             var pixels = new Color32[width * height];

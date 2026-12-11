@@ -16,7 +16,7 @@ namespace Game.EditorTools
 
         public static GameScreen Build(UiFactory ui, DisplayConfig display, Camera gameCamera, LevelDirector director,
             PlayerHealth player, LevelRestart restart, PowerLevel power, SpecialMeter meter, StarLance lance,
-            DiscLaser laser, PickupCollector collector, EnemySpawner spawner, LevelGold gold, HullRepair repair, Wingmen wingmen,
+            PlaneLoadout loadout, PickupCollector collector, EnemySpawner spawner, LevelGold gold, HullRepair repair, Wingmen wingmen,
             WingmanRecall recall)
         {
             UiArt.Kit kit = ui.Kit;
@@ -96,7 +96,8 @@ namespace Game.EditorTools
             LevelBuilder.Set(canvasObject.AddComponent<SpecialHud>(), ("meter", meter), ("lance", lance),
                 ("button", lanceButton), ("fill", charge), ("glow", glow));
 
-            // ---- Disc Laser button, above the Star Lance: the same socket in cyan; it refills as the cooldown ends.
+            // ---- The plane's special (Disc Laser, Dash...), above the Star Lance: the same socket in cyan; it refills as
+            // the cooldown ends. Its icon and word are the flown plane's.
             Vector2 laserCorner = corner + new Vector2(0, 150);
             Image laserGlow = UiFactory.Art(area, "DiscLaserGlow", kit.LanceGlow, BottomRight, laserCorner);
             laserGlow.color = Theme.laserGlow;
@@ -111,10 +112,13 @@ namespace Game.EditorTools
             cooldown.fillMethod = Image.FillMethod.Radial360;
             cooldown.fillOrigin = (int)Image.Origin360.Top;
             cooldown.fillAmount = 1f;
-            UiFactory.Art(laserSocket.transform, "Icon", kit.IconLaser, Middle, new Vector2(0, 14), new Vector2(64, 64));
-            ui.Body(laserSocket.transform, "Name", new Vector2(0, -34), 20, UiFactory.Ink).text = "LASER";
-            LevelBuilder.Set(canvasObject.AddComponent<LaserHud>(), ("laser", laser), ("button", laserButton),
-                ("fill", cooldown), ("glow", laserGlow));
+            Image specialIcon = UiFactory.Art(laserSocket.transform, "Icon", kit.IconLaser, Middle, new Vector2(0, 14),
+                new Vector2(64, 64));
+            specialIcon.preserveAspect = true;
+            TMP_Text specialWord = ui.Body(laserSocket.transform, "Name", new Vector2(0, -34), 20, UiFactory.Ink);
+            specialWord.text = "LASER";
+            LevelBuilder.Set(canvasObject.AddComponent<AbilityHud>(), ("loadout", loadout), ("button", laserButton),
+                ("fill", cooldown), ("glow", laserGlow), ("icon", specialIcon), ("label", specialWord));
 
             // ---- Shouted messages (items, Star Lance, the boss).
             var calloutObject = new GameObject("Callout", typeof(RectTransform), typeof(CanvasGroup));
@@ -128,7 +132,7 @@ namespace Game.EditorTools
             var callouts = calloutObject.AddComponent<Callouts>();
             LevelBuilder.Set(callouts, ("collector", collector), ("lance", lance), ("health", player), ("repair", repair),
                 ("wingmen", wingmen), ("recall", recall), ("power", power), ("label", callout), ("group", calloutGroup),
-                ("laser", laser),
+                ("loadout", loadout),
                 ("weapon", power.GetComponent<PlayerWeapon>()));
             LevelBuilder.Set(canvasObject.AddComponent<BossCallouts>(), ("director", director), ("spawner", spawner),
                 ("callouts", callouts));
