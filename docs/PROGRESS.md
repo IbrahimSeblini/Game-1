@@ -669,6 +669,10 @@ Owner agreed; the concept files were deleted (2026-12-05).
 Also pending: owner playtest of BOSS TEST 5 and the new upgrades; perf run when the PC is free.
 
 ## Story films between sectors (2026-12-12) - done, waiting for playtest
+- Fix (owner: "I finished level 5, no cinematic"): BOSS TEST 1 from level select (index 40, after the last level)
+  counted as a sector start, and "seen up to 40" hid every film. Now only Sectors 2-8 count, each film is marked
+  on its own (story_films_seen), and only once it really plays. Replayed in play: BOSS TEST 1 -> straight to the
+  fight; Level 5 won -> Next -> Grax's film -> Level 6. Old key removed from the editor save.
 - Owner: cinematics between the sectors, with storytelling, like the ending film.
 - Interlude scene (InterludeBuilder, InterludeDirector, Data/Interlude): 7 chapters, ~26 s each, played once the
   first time a new sector starts (GameScenes.PlayLevel checks StoryProgress; any key skips into the level). The fallen

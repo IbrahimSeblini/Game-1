@@ -50,7 +50,8 @@ namespace Game.Tests.PlayMode
             var film = Object.FindAnyObjectByType<InterludeDirector>();
             Assert.IsNotNull(film, "the film plays first");
             Assert.AreEqual(10, film.Chapter.level, "Ruvane's fall, into Sector 3");
-            Assert.AreEqual(10, StoryProgress.SeenUpTo);
+            Assert.IsTrue(StoryProgress.Seen(10));
+            Assert.IsFalse(StoryProgress.Seen(5), "only its own film is marked");
             yield return WaitUntil(() => film.Time > 1.2f, 5f);
             Assert.IsTrue(Object.FindAnyObjectByType<FilmMusic>().Started, "with its music");
 

@@ -82,13 +82,28 @@ namespace Game.Tests.EditMode
             Assert.IsFalse(StoryProgress.Pending(0), "the first level has none");
             Assert.IsFalse(StoryProgress.Pending(4), "not a new sector");
             Assert.IsTrue(StoryProgress.Pending(5));
-            Assert.IsFalse(StoryProgress.Pending(LevelProgress.FirstBossTest + 2), "not before a boss test");
+            Assert.IsTrue(StoryProgress.Pending(35));
             StoryProgress.MarkSeen(10);
-            Assert.IsFalse(StoryProgress.Pending(5), "seen, or passed already");
-            Assert.IsFalse(StoryProgress.Pending(10));
+            Assert.IsTrue(StoryProgress.Pending(5), "each film is its own: seeing a later one hides no other");
+            Assert.IsFalse(StoryProgress.Pending(10), "seen once");
             Assert.IsTrue(StoryProgress.Pending(15));
-            StoryProgress.MarkSeen(5);
-            Assert.AreEqual(10, StoryProgress.SeenUpTo, "never goes back");
+        }
+
+        // Owner, 2026-12-12: BOSS TEST 1 from level select (index 40, after the last level) counted as a sector start
+        // and marked every film seen, so finishing level 5 showed none.
+        [Test]
+        public void BossTests_FromLevelSelect_NeitherPlayNorHideAFilm()
+        {
+            int levels = Load<LevelCatalog>("Levels").Count;
+            Assert.AreEqual(StoryProgress.Sectors * StoryProgress.LevelsPerSector, levels);
+            for (int test = levels; test < levels + StoryProgress.Sectors; test++)
+            {
+                Assert.IsFalse(StoryProgress.Pending(test), $"boss test at {test}");
+                StoryProgress.MarkSeen(test);
+            }
+            Assert.IsFalse(StoryProgress.Pending(LevelProgress.FirstBossTest + 2), "nor from the command line");
+            for (int sector = 1; sector < StoryProgress.Sectors; sector++)
+                Assert.IsTrue(StoryProgress.Pending(sector * StoryProgress.LevelsPerSector), $"sector {sector + 1}");
         }
 
         [Test]

@@ -54,12 +54,12 @@ namespace Game
         void Start()
         {
             _level = LevelProgress.Current;
-            StoryProgress.MarkSeen(_level);
             if (!config.TryChapter(_level, out _chapter))
             {
                 GameScenes.EnterLevel(_level);
                 return;
             }
+            StoryProgress.MarkSeen(_level);
             boss.sprite = _chapter.boss;
             boss.transform.localScale = Vector3.one * _chapter.bossScale;
             oldWorld.sprite = _chapter.oldWorld;
