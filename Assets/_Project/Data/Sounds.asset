@@ -12,47 +12,88 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dbda3a676edf2a24a88fad34fc515cc9, type: 3}
   m_Name: Sounds
   m_EditorClassIdentifier: Game.Runtime::Game.SoundBank
-  playerShot:
-    clip: {fileID: 8300000, guid: 113a017f3cd969449bde47308ab38bf7, type: 3}
-    volume: 0.18
-    minInterval: 0.1
   enemyShot:
     clip: {fileID: 8300000, guid: bdcaa43e0f776c84a800500caeaf87fd, type: 3}
-    volume: 0.4
+    volume: 0.3
     minInterval: 0.08
-  enemyExplosion:
-    clip: {fileID: 8300000, guid: 6b243dd3e32a2b34ba3da741650806ec, type: 3}
-    volume: 0.55
+    pitchJitter: 0.05
+    ducksMusic: 0
+  enemyHit:
+    clip: {fileID: 8300000, guid: c5cb8e2d88cd82b459723f96cdb45afb, type: 3}
+    volume: 0.35
     minInterval: 0.06
+    pitchJitter: 0.08
+    ducksMusic: 0
+  enemyExplosion:
+    clip: {fileID: 8300000, guid: a49d476c501147a4ca277745d3acb0bb, type: 3}
+    volume: 0.35
+    minInterval: 0.07
+    pitchJitter: 0.07
+    ducksMusic: 0
+  bigExplosion:
+    clip: {fileID: 8300000, guid: cbdf3e6593e500c49b8b14945808d145, type: 3}
+    volume: 0.55
+    minInterval: 0.15
+    pitchJitter: 0.05
+    ducksMusic: 0
+  bigExplosionScale: 1.5
+  bossExplosion:
+    clip: {fileID: 8300000, guid: ecf974da7c19d9944a429fbaba249655, type: 3}
+    volume: 0.9
+    minInterval: 0
+    pitchJitter: 0
+    ducksMusic: 1
+  bossWarning:
+    clip: {fileID: 8300000, guid: 174e0cccc05ca4246801c43071271ac4, type: 3}
+    volume: 0.75
+    minInterval: 0
+    pitchJitter: 0
+    ducksMusic: 1
+  playerHit:
+    clip: {fileID: 8300000, guid: 8db7218657a4d244fb2b068d446c906d, type: 3}
+    volume: 0.6
+    minInterval: 0.1
+    pitchJitter: 0.04
+    ducksMusic: 0
   playerExplosion:
     clip: {fileID: 8300000, guid: 307871128a7e7154187600843002ae23, type: 3}
     volume: 0.8
     minInterval: 0
+    pitchJitter: 0
+    ducksMusic: 0
   levelComplete:
     clip: {fileID: 8300000, guid: 4d2d506f110574a488a03a3add3865e3, type: 3}
     volume: 0.8
     minInterval: 0
-  pickup:
-    clip: {fileID: 8300000, guid: 8c3cc67efcc370240ae3df0c4aed4ffb, type: 3}
-    volume: 0.6
+    pitchJitter: 0
+    ducksMusic: 0
+  gold:
+    clip: {fileID: 8300000, guid: cc4139521f9e1ff4bb81c7d75425b3a1, type: 3}
+    volume: 1
     minInterval: 0
+    pitchJitter: 0
+    ducksMusic: 0
+  pickup:
+    clip: {fileID: 8300000, guid: df217e0e4f4675f4da74c7eff9895be7, type: 3}
+    volume: 0.7
+    minInterval: 0
+    pitchJitter: 0.03
+    ducksMusic: 0
   powerDown:
     clip: {fileID: 8300000, guid: c4b0a7d332833e149bef9fafd3cbef0c, type: 3}
     volume: 0.5
     minInterval: 0
+    pitchJitter: 0
+    ducksMusic: 0
   starLance:
-    clip: {fileID: 8300000, guid: 46d3699eb88002244be76d13bd4c233c, type: 3}
-    volume: 0.7
+    clip: {fileID: 8300000, guid: 1151206c0cea41e48ac7707f5b9081ca, type: 3}
+    volume: 0.75
     minInterval: 0
+    pitchJitter: 0
+    ducksMusic: 1
   shieldBlock:
     clip: {fileID: 8300000, guid: ffa699effb6162f4eb8b0b1545ed9e2c, type: 3}
     volume: 0.6
     minInterval: 0
-  music:
-    clip: {fileID: 8300000, guid: e768adfd276671c4d9182084c77a0602, type: 3}
-    volume: 0.35
-    minInterval: 0
-  bossMusic:
-    clip: {fileID: 8300000, guid: 6dce6daaf9ef3674281d80af237da336, type: 3}
-    volume: 0.35
-    minInterval: 0
+    pitchJitter: 0
+    ducksMusic: 0

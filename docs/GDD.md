@@ -330,8 +330,14 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
   worlds to Earth, then sets out to Planet Fleed (his homeworld, named by the owner; was Najmara), which turns green
   again. THE END, then the title. Dedication and credits: later (owner). No music yet.
 
-## Audio
-- Free packs with clear licences only (CC0 preferred, e.g. Kenney, OpenGameArt CC0, Freesound CC0). Log source + licence in ASSET_LOG.
+## Audio (owner, 2026-12-11; built)
+- Music (PixelLab, Data/Music, volumes in Editor/AudioKits): 3 tracks per sector (deep void, synthwave, orchestral,
+  each in the sector's mood), played in turn with 4 s crossfades; a level starts on track (level in sector) mod 3.
+  Each boss has its own track: intro once, then a seamless loop while it fights; the sector music returns once it falls.
+- Effects (owner picks): enemy hit, small/big/boss explosion, boss warning, player hit, power-up, Lance, gold chime
+  (win bonus; Hangar and Fleet purchases). **No sound for the player's shots** (owner). Frequent sounds vary in
+  pitch and are rate-limited; boss warning, boss explosion and Lance dip the music. Enemy shots, player explosion,
+  level complete, power down and shield block are still the early placeholders.
 
 ## Fleet: five more planes (owner 2026-12-11) - built
 - Title button **FLEET** opens the Fleet screen: one plane at a time (animated), arrows and a row of small ships,

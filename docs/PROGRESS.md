@@ -668,6 +668,22 @@ Owner agreed; the concept files were deleted (2026-12-05).
 
 Also pending: owner playtest of BOSS TEST 5 and the new upgrades; perf run when the PC is free.
 
+## Music and sound effects (2026-12-11) - done, waiting for playtest
+- Owner: loved all three sample styles; wants 3 tracks per sector and 1 unique track per boss; no sound for the
+  player's shots; picked the effects (GDD Audio). 21 new sector tracks (Sector 1 uses the three sample level takes),
+  8 boss themes made into seamless loops (King Vega's took a second version: the first could not loop).
+- New: MusicCatalog + LevelMusic (crossfaded sector playlist, boss intro + exact loop on scheduled voices, dips),
+  SoundPlayer (24 pooled voices, pitch variation), PurchaseSound, Profile.Spent; LevelAudio rewired; AudioKits writes
+  Data/Sounds and Data/Music with each track evened out by its measured loudness (music at -23 dB, bosses +2).
+  Take-2 versions of every track stay in tools/staging/music_final as spares.
+- Checked: compile, Build Levels, console 0 errors; in play: Level 7 opens on Sector 2's second track; Boss test 1
+  brings Grax's track with the warning and a dip, its explosion on the kill, then Sector 1's music again; enemy hits
+  vary in pitch; the Hangar and Fleet have the chime wired. Editor save restored after.
+- Tests written but NOT run (owner: no tests this time): EditMode AudioDataTests (6), PlayMode MusicTests (4).
+  Shared code changed (LevelAudio, SoundBank, Profile.Spend, LevelBuilder): older sectors' tests not rerun.
+- Not checked: how it sounds (Claude can't hear: the owner judges), a boss loop's join by ear (first join comes
+  after 3-4 min of fighting), frame rate with music streaming, the built exe.
+
 ## Menu and Sectors 1-3 look polish (2026-12-11) - done, waiting for playtest; sound design / SFX next
 - Owner: the main menu should feel of a piece with its background; polish the first three sectors' backgrounds.
   Owner picks from 15 PixelLab paintings: title 5, Sector 1 sample 2 (its Moon painted out, the story has its own),

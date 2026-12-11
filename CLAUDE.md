@@ -44,7 +44,7 @@ docs/    GDD, PROGRESS, WORLD_BIBLE, STYLE_GUIDE, ASSET_LOG
 | Test the current sector | `.\tools\test.ps1 -Mode EditMode` ; `-Mode PlayMode -Filter SectorThree` ; bot: `-Mode PlayMode -Filter BeatsSector3` |
 | Windows build | `.\tools\build.ps1` -> `Builds\Windows\Game.exe` |
 | Import staged assets | `.\tools\import_assets.ps1` (staging\sprites, sfx, music) |
-| Audio | free licensed packs (CC0 preferred) -> `tools\staging\sfx`, `music`; log licence |
+| Audio | PixelLab create_music / create_sound_effect (Tier 2) -> `tools\staging`; data in Editor/AudioKits; log in ASSET_LOG |
 | Placeholder assets | `python tools\make_placeholders.py` |
 | Temporary sounds | `python tools\make_sounds.py` |
 | Rebuild scenes (levels, title) | `unity command editor invoke_menu --path "Game/Build Levels"` |

@@ -184,7 +184,7 @@ namespace Game.EditorTools
                 c.bulletPrewarm = 160;
             });
             var config = Data<LevelConfig>("Level", c => { c.restartDelay = 0.7f; c.maxFrameRate = 0; });
-            var sounds = Data<SoundBank>("Sounds", FillSounds);
+            var sounds = AudioKits.Sounds();
             UiArt.Kit kit = UiArt.Build();
             EconomyConfig economy = UpgradeData.Economy();
             UpgradeCatalog upgrades = UpgradeData.Catalog(kit);
@@ -238,28 +238,21 @@ namespace Game.EditorTools
             return sprites;
         }
 
-        internal static Color Hex(string hex) => ColorUtility.TryParseHtmlString(hex, out Color c) ? c : Color.magenta;
+        /// <summary>Sound effects that can play at once.</summary>
+        const int EffectVoices = 24;
 
-        static void FillSounds(SoundBank bank)
+        static AudioSource[] Voices(GameObject host, int count)
         {
-            SoundBank.Sound Sound(string path, float volume, float minInterval = 0f) => new()
+            var voices = new AudioSource[count];
+            for (int i = 0; i < count; i++)
             {
-                clip = AssetDatabase.LoadAssetAtPath<AudioClip>($"{Root}/Audio/{path}.wav"),
-                volume = volume,
-                minInterval = minInterval
-            };
-            bank.playerShot = Sound("SFX/player_shot", 0.18f, 0.1f);
-            bank.enemyShot = Sound("SFX/enemy_shot", 0.4f, 0.08f);
-            bank.enemyExplosion = Sound("SFX/enemy_explosion", 0.55f, 0.06f);
-            bank.playerExplosion = Sound("SFX/player_explosion", 0.8f);
-            bank.levelComplete = Sound("SFX/level_complete", 0.8f);
-            bank.pickup = Sound("SFX/pickup", 0.6f);
-            bank.powerDown = Sound("SFX/power_down", 0.5f);
-            bank.starLance = Sound("SFX/star_lance", 0.7f);
-            bank.shieldBlock = Sound("SFX/shield_block", 0.6f);
-            bank.music = Sound("Music/level1_loop", 0.35f);
-            bank.bossMusic = Sound("Music/boss_loop", 0.35f);
+                voices[i] = host.AddComponent<AudioSource>();
+                voices[i].playOnAwake = false;
+            }
+            return voices;
         }
+
+        internal static Color Hex(string hex) => ColorUtility.TryParseHtmlString(hex, out Color c) ? c : Color.magenta;
 
         static void BuildScene(UnityEngine.SceneManagement.Scene scene, DisplayConfig display, HeroArt.Frames hero,
             PlayerConfig playerConfig, WeaponConfig weapon, SpawnConfig area, LevelConfig config, LevelCatalog catalog,
@@ -416,14 +409,17 @@ namespace Game.EditorTools
             Set(new GameObject("FleetLiftOff").AddComponent<FleetLiftOff>(), ("config", LiftOffData()),
                 ("spawner", spawner), ("director", director), ("ports", ports), ("material", _unlit));
 
+            // Music: two voices for the sector tracks' crossfades, two for the boss loop.
+            var musicObject = new GameObject("LevelMusic");
+            var music = musicObject.AddComponent<LevelMusic>();
+            Set(music, ("catalog", AudioKits.MusicCatalog()), ("director", director), ("spawner", spawner),
+                ("voices", Voices(musicObject, 4)));
             var audioObject = new GameObject("LevelAudio");
-            var effectSource = audioObject.AddComponent<AudioSource>();
-            effectSource.playOnAwake = false;
-            var musicSource = audioObject.AddComponent<AudioSource>();
-            musicSource.playOnAwake = false;
-            Set(audioObject.AddComponent<LevelAudio>(), ("bank", sounds), ("effects", effectSource),
-                ("music", musicSource), ("weapon", gun), ("player", health), ("spawner", spawner), ("director", director),
-                ("collector", collector), ("power", power), ("lance", lance));
+            var soundPlayer = audioObject.AddComponent<SoundPlayer>();
+            Set(soundPlayer, ("voices", Voices(audioObject, EffectVoices)));
+            Set(audioObject.AddComponent<LevelAudio>(), ("bank", sounds), ("player", soundPlayer), ("music", music),
+                ("health", health), ("spawner", spawner), ("director", director), ("collector", collector),
+                ("power", power), ("lance", lance), ("gold", gold));
 
             var flow = new GameObject("LevelFlow");
             var restart = flow.AddComponent<LevelRestart>();

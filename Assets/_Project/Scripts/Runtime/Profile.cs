@@ -30,6 +30,8 @@ namespace Game
 
         /// <summary>Gold or an upgrade changed.</summary>
         public static event Action Changed;
+        /// <summary>Gold was spent (the amount): the purchase chime.</summary>
+        public static event Action<int> Spent;
 
         public static void AddGold(int amount)
         {
@@ -44,6 +46,7 @@ namespace Game
             if (amount < 0 || amount > Data.gold) return false;
             Data.gold -= amount;
             Changed?.Invoke();
+            Spent?.Invoke(amount);
             return true;
         }
 

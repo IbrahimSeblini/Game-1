@@ -36,6 +36,7 @@ namespace Game.EditorTools
             camera.backgroundColor = Color.black;
             camera.cullingMask = 0;
             camera.gameObject.AddComponent<AudioListener>();
+            AudioKits.AddPurchaseSound(camera.gameObject);
 
             Canvas canvas = UiFactory.Canvas("Interface");
             var scaler = canvas.GetComponent<CanvasScaler>();
