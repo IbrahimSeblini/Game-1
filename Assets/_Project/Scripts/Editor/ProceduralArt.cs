@@ -540,7 +540,7 @@ namespace Game.EditorTools
         }
 
         /// <summary>
-        /// Saqrion's Energy shield: a honeycomb dome in cyan, clear in the middle so the ship reads through it,
+        /// larva2000's Energy shield: a honeycomb dome in cyan, clear in the middle so the ship reads through it,
         /// brightening towards a white-gold rim, with a highlight on the upper left. <paramref name="radius"/> in
         /// world units.
         /// </summary>

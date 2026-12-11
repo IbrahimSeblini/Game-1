@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEditor;
 using static Game.EditorTools.LevelBuilder;
 using Upgrade = Game.UpgradeCatalog.Upgrade;
@@ -6,7 +7,8 @@ using Category = Game.UpgradeCatalog.Category;
 namespace Game.EditorTools
 {
     /// <summary>
-    /// The hangar's 25 upgrades, five per tab (Saqrion only; ally ships come later) and the gold rules. Balancing data: existing
+    /// The hangar's 26 upgrades, five per tab plus the Disc Laser's one (the hero only; ally ships come later) and the
+    /// gold rules. Balancing data: existing
     /// assets keep hand-tuned values unless the "reset balance data" build is used.
     /// Prices: a first clear of Sector 1 pays about 13,000 gold, enough for most first levels; everything costs about
     /// 160,000, meant to last the whole game (later sectors pay more per kill).
@@ -24,14 +26,18 @@ namespace Game.EditorTools
         public static UpgradeCatalog Catalog(UiArt.Kit kit)
         {
             var catalog = Data<UpgradeCatalog>("Upgrades", c => c.upgrades = Upgrades());
+            // Upgrades added since the asset was made join it; the existing ones keep their tuned values.
+            Upgrade[] missing = Upgrades().Where(u => catalog.upgrades.All(have => have.stat != u.stat)).ToArray();
+            if (missing.Length > 0) catalog.upgrades = catalog.upgrades.Concat(missing).ToArray();
             // The tab icons are interface art, rebuilt every time, so the tabs are always reassigned.
             catalog.categories = new[]
             {
-                Tab(UpgradeCategory.Weapon, "Weapon", "The Falcon Beam: Saqrion's main guns.", kit.IconPower),
+                Tab(UpgradeCategory.Weapon, "Weapon", "The Falcon Beam: larva2000's main guns.", kit.IconPower),
                 Tab(UpgradeCategory.Hull, "Hull", "Armour and repairs: stay in the fight.", kit.IconHealth),
                 Tab(UpgradeCategory.Systems, "Systems", "Engines, item magnet, start-up and salvage.", kit.IconHero),
                 Tab(UpgradeCategory.StarLance, "Star Lance", "The lightning column from the horns.", kit.IconLance),
-                Tab(UpgradeCategory.Wingmen, "Wingmen", "The two escort craft that fly beside you.", kit.IconWing)
+                Tab(UpgradeCategory.Wingmen, "Wingmen", "The two escort craft that fly beside you.", kit.IconWing),
+                Tab(UpgradeCategory.DiscLaser, "Disc Laser", "The twin beams from the side discs.", kit.IconLaser)
             };
             EditorUtility.SetDirty(catalog);
             return catalog;
@@ -90,8 +96,8 @@ namespace Game.EditorTools
                     "{0:0} per level", new[] { 2f, 4f, 6f }, new[] { 1000, 3000, 7000 }),
 
                 // Star Lance
-                U(UpgradeStat.LanceCharge, lance, "Capacitor", "Kills charge the Star Lance faster.",
-                    "+{0:0%} charge", new[] { 0.2f, 0.4f, 0.6f }, new[] { 500, 1500, 4000 }),
+                U(UpgradeStat.LanceCharge, lance, "Capacitor", "Fewer kills charge the Star Lance.",
+                    "-{0:0%} kills needed", new[] { 0.05f, 0.1f, 0.15f }, new[] { 500, 1500, 4000 }),
                 U(UpgradeStat.LanceDuration, lance, "Long strike", "The lightning and its shield last longer.",
                     "+{0:0.0} s", new[] { 0.4f, 0.8f, 1.2f }, new[] { 600, 1800, 4500 }),
                 U(UpgradeStat.LanceVoltage, lance, "High voltage", "The lightning hits harder.", "+{0:0%} damage",
@@ -111,7 +117,11 @@ namespace Game.EditorTools
                 U(UpgradeStat.RecallBeacon, wing, "Recall beacon", "Lost wingmen fly back in after a while.",
                     "back in {0:0} s", new[] { 40f, 25f }, new[] { 2000, 6000 }),
                 U(UpgradeStat.WingmanFireRate, wing, "Rapid wingmen", "Wingmen fire faster.", "+{0:0%} fire rate",
-                    new[] { 0.25f, 0.5f, 0.8f }, new[] { 500, 1500, 4000 })
+                    new[] { 0.25f, 0.5f, 0.8f }, new[] { 500, 1500, 4000 }),
+                // Disc Laser (owner: 120 s cooldown, three upgrades of 10 s each)
+                U(UpgradeStat.LaserCooldown, UpgradeCategory.DiscLaser, "Quick cooling",
+                    "The Disc Laser is ready again sooner.", "-{0:0} s cooldown", new[] { 10f, 20f, 30f },
+                    new[] { 1000, 3000, 7000 })
             };
         }
     }

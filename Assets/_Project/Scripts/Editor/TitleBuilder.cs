@@ -13,8 +13,8 @@ namespace Game.EditorTools
     internal static class TitleBuilder
     {
         public const string ScenePath = LevelBuilder.Root + "/Scenes/Title.unity";
-        // The title is a working one: the owner picks the game's name at the end.
-        const string GameName = "SAQRION";
+        // The game's name (owner) is wider than the screen on one line: "Dad !" goes on the second.
+        static string GameName => GameInfo.Title.Replace(" Dad", "\nDad");
         internal const string Backgrounds = LevelBuilder.Root + "/Art/Backgrounds/";
         internal const string Sprites = LevelBuilder.Root + "/Art/Sprites/";
         static readonly Vector2 Middle = new(0.5f, 0.5f);
@@ -55,29 +55,47 @@ namespace Game.EditorTools
             Picture(area, "Earth", Backgrounds + "earth_planet.png", new Vector2(0, -500), 2.1f,
                 new Color(0.7f, 0.72f, 0.8f));
 
-            // Top to bottom: crest, name, ship, Play, Hangar + Quit side by side, then the six rows of levels.
-            UiFactory.Art(area, "Crest", ui.Kit.Emblem, Middle, new Vector2(0, 486), new Vector2(220, 220));
-            ui.Heading(area, "GameName", new Vector2(0, 330), 72, UiFactory.Gold).text = GameName;
+            // Top to bottom: crest, the two-line name, ship, Play, Campaign, Hangar + Quit side by side.
+            UiFactory.Art(area, "Crest", ui.Kit.Emblem, Middle, new Vector2(0, 530), new Vector2(170, 170));
+            TMP_Text name = ui.Heading(area, "GameName", new Vector2(0, 350), 60, UiFactory.Gold);
+            name.text = GameName;
+            name.rectTransform.sizeDelta = new Vector2(700, 180);
 
-            Image ship = Picture(area, "Hero", HeroArt.StillPath, new Vector2(0, 150), 1.8f, Color.white);
+            Image ship = Picture(area, "Hero", HeroArt.StillPath, new Vector2(0, 140), 1.6f, Color.white);
             ship.gameObject.AddComponent<UiBob>();
             HeroArt.AnimateUi(ship);
 
-            (Button play, TMP_Text hint) = PlayButton(ui, area, new Vector2(0, -40), new Vector2(420, 96));
+            (Button play, TMP_Text hint) = PlayButton(ui, area, new Vector2(0, -60), new Vector2(420, 96));
+            Button campaign = ui.Button(area, "Campaign", Middle, new Vector2(0, -160), new Vector2(420, 80), 34);
             var sideButton = new Vector2(204, 72);
-            Button hangar = ui.Button(area, "Hangar", Middle, new Vector2(-108, -134), sideButton, 28);
-            Button quit = ui.Button(area, "Quit game", Middle, new Vector2(108, -134), sideButton, 28);
-
-            ui.Body(area, "LevelsHeading", new Vector2(0, -200), 28, UiFactory.Gold).text = "LEVELS";
-            LevelUiBuilder.LevelPicker(ui, area, new Vector2(0, -384), catalog, null);
+            Button hangar = ui.Button(area, "Hangar", Middle, new Vector2(-108, -252), sideButton, 28);
+            Button quit = ui.Button(area, "Quit game", Middle, new Vector2(108, -252), sideButton, 28);
 
             Purse(ui, area);
+            CampaignWindow(ui, canvas.gameObject, area, catalog, campaign);
 
             var title = canvas.gameObject.AddComponent<TitleScreen>();
             LevelBuilder.Set(title, ("catalog", catalog), ("playButton", play), ("playHint", hint),
                 ("hangarButton", hangar), ("quitButton", quit));
 
             EditorSceneManager.SaveScene(scene, ScenePath);
+        }
+
+        /// <summary>
+        /// The Campaign window over the title: the 40 levels in five rows (then the developer boss tests while every
+        /// level is open), a line saying how levels open, and Back.
+        /// </summary>
+        static void CampaignWindow(UiFactory ui, GameObject canvas, RectTransform area, LevelCatalog catalog,
+            Button campaign)
+        {
+            GameObject window = LevelUiBuilder.Menu(ui, area, "CampaignPanel", new Vector2(0, 20),
+                new Vector2(660, 700), "CAMPAIGN", new Vector2(0, 330));
+            Transform panel = window.transform;
+            LevelUiBuilder.LevelPicker(ui, panel, new Vector2(0, 60), catalog, null);
+            TMP_Text note = ui.Body(panel, "Note", new Vector2(0, -150), 22, UiFactory.Dim);
+            Button back = ui.Button(panel, "Back", Middle, new Vector2(0, -240), new Vector2(300, 80), 30);
+            LevelBuilder.Set(canvas.AddComponent<CampaignPanel>(), ("panel", window), ("openButton", campaign),
+                ("backButton", back), ("catalog", catalog), ("note", note));
         }
 
         /// <summary>The big Play button, with the level it starts written under its caption.</summary>

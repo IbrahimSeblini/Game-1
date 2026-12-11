@@ -132,7 +132,7 @@ namespace Game.EditorTools
         }
 
         /// <summary>
-        /// B. Saqrion's own colours: charcoal panels with an ivory rim and a crimson pinstripe, charcoal buttons that turn
+        /// B. The hero's own colours: charcoal panels with an ivory rim and a crimson pinstripe, charcoal buttons that turn
         /// crimson when chosen, crimson banners, warm gold titles.
         /// </summary>
         static void CrimsonFalcon(UiTheme t)

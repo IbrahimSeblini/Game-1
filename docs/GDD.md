@@ -19,7 +19,9 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
 - Ships must always read clearly against the background (outlines, darker scenery).
 
 ## Screens (owner, 2026-12-05)
-- Title screen (working title SAQRION): Play carries on at the latest level opened, level row, Quit.
+- Title screen "Happy Birthday Dad !" (owner, 2026-12-11): Play carries on at the latest level opened; Campaign opens
+  the 40 levels, each opened by winning the one before (greyed out until then; developer mode opens all: Data/Levels
+  allLevelsOpen, on until release); Hangar; Quit.
   The dedication to the owner's father goes here later. Pause and level-complete screens lead back to it.
 
 ## Arsenal (owner choices, 2026-12-04)
@@ -27,12 +29,12 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
   waves of 4+ may lose a quarter of their enemies off screen. Below power 3 any wave that is cleared from the
   screen drops its item (catch-up). Each destroyed boss head also drops one.
   Every hit costs 1 power level; power resets each level.
-- **Star Lance**: kills fill a meter; when full, Space / right mouse / gamepad A or RT / on-screen button fires a
+- **Star Lance**: 200 kills of any enemy fill its meter (owner, 2026-12-11); when full, Space / right mouse / gamepad A or RT / on-screen button fires a
   lightning column (hurts enemies in it, clears enemy bullets, ship can't be hurt for 1.6 s).
 - **Hero extras (owner, 2026-12-10), always on:** Crescent Cutters (a crescent from each side disc, 0.8 s), tail
   seeker missiles (one from each tail wing tip, 1.2 s, home on the nearest enemy ahead), and the **Disc Laser** special:
-  E / Shift / middle mouse / gamepad X or LT / on-screen button; twin beams from the discs for 3 s, then a 12 s
-  cooldown. Numbers in Data/HeroCrescent, HeroTailGuns, HeroDiscLaser; they scale with the main gun's
+  E / Shift / middle mouse / gamepad X or LT / on-screen button; twin beams from the discs for 3 s, then a 120 s
+  cooldown (owner, 2026-12-11; ready at the start of each level). Numbers in Data/HeroCrescent, HeroTailGuns, HeroDiscLaser; they scale with the main gun's
   damage and fire-rate upgrades (the laser with damage only); jammed guns also stop crescents and missiles.
 - **Wingmen**: rare item; two small craft fly beside the ship and fire; they leave when the ship is hit.
 - An item that can't be used (top power, wingmen already there) gives Star Lance charge instead.
@@ -334,7 +336,7 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
 - Ship unlock requires predecessor ship + required module upgrades. Modules: weapon, fire rate, engine, special.
 - Hangar screen: view, buy, equip, compare.
 
-## Upgrades (built in M5; 25 upgrades, 5 per tab since 9e, data in Data/Upgrades; owner to review)
+## Upgrades (built in M5; 26 upgrades: 5 per tab since 9e, plus the Disc Laser tab; data in Data/Upgrades)
 - Weapon: Beam power, Rapid fire, Critical shots (white shots, x2 damage), Overdrive (power past level 5, up to 7),
   Power guard (1-3 hits per level don't lower power).
 - Hull: Armour (+health), Shock absorbers (longer safe time after a hit), Self-repair, Last stand (survive one
@@ -342,10 +344,11 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
   the ship).
 - Systems: Thrusters (speed), Item magnet (pulls items in; gold needs none), Hot start (begin at power 2-3),
   Salvage (+gold), Field repairs (spare items mend 1 health, 2-6 per level).
-- Star Lance: Charge rate, Duration, Voltage (damage), Pre-charge (start with the meter part full),
+- Star Lance: Capacitor (5% fewer kills per level, 3 levels), Duration, Voltage (damage), Pre-charge (start with the meter part full),
   Wide strike (wider column).
 - Wingmen: Guns, Armour (survive hits), Escort (start each level with them), Recall beacon (they come back),
   Rapid wingmen (fire rate).
+- Disc Laser: Quick cooling (owner: 10 s off the 120 s cooldown per level, 3 levels).
 - Later (owner): ally ships, more weapons (crescents, laser and tail missiles are in, see Arsenal), damage types,
   upgraded ship looks.
 

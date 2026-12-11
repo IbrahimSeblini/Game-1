@@ -9,7 +9,7 @@ namespace Game
         [Tooltip("Seconds the beams fire.")]
         [Min(0.1f)] public float duration = 3f;
         [Tooltip("Seconds after the beams stop before it can fire again.")]
-        [Min(0)] public float cooldown = 12f;
+        [Min(0)] public float cooldown = 120f;
         [Min(0.02f)] public float tickInterval = 0.1f;
         [Tooltip("Damage per tick to every enemy a beam touches.")]
         [Min(0)] public float damagePerTick = 1.5f;

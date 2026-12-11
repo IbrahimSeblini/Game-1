@@ -239,7 +239,7 @@ namespace Game.EditorTools
         }
 
         /// <summary>A dimmed screen with a framed window and its heading. The dimming also blocks clicks.</summary>
-        static GameObject Menu(UiFactory ui, Transform parent, string name, Vector2 frameCentre, Vector2 frameSize,
+        internal static GameObject Menu(UiFactory ui, Transform parent, string name, Vector2 frameCentre, Vector2 frameSize,
             string heading, Vector2 headingPosition)
         {
             RectTransform dim = UiFactory.Box(parent, name, Vector2.zero, Vector2.zero, Vector2.zero,

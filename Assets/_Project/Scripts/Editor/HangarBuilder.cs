@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace Game.EditorTools
 {
     /// <summary>
-    /// Builds the hangar: the purse, Saqrion, a tab per kind of upgrade, five upgrade cards, Play and Main menu.
+    /// Builds the hangar: the purse, the hero, a tab per kind of upgrade, five upgrade cards, Play and Main menu.
     /// </summary>
     internal static class HangarBuilder
     {
@@ -70,12 +70,13 @@ namespace Game.EditorTools
 
             // ---- Tabs: one per kind of upgrade, the current one in gold.
             var tabs = new Button[upgrades.categories.Length];
-            float tabStep = 136f, firstTab = -tabStep * (tabs.Length - 1) / 2f;
+            // Six tabs fit the width of the cards; fewer keep the roomier spacing.
+            float tabStep = Mathf.Min(136f, 672f / tabs.Length), firstTab = -tabStep * (tabs.Length - 1) / 2f;
             for (int i = 0; i < tabs.Length; i++)
             {
                 UpgradeCatalog.Category category = upgrades.categories[i];
                 tabs[i] = ui.Button(area, $"Tab{category.category}", Middle, new Vector2(firstTab + i * tabStep, 212),
-                    new Vector2(124, 84));
+                    new Vector2(tabStep - 12f, 84));
                 Object.DestroyImmediate(tabs[i].transform.Find("Caption").gameObject);
                 UiFactory.Art(tabs[i].transform, "Icon", category.icon, Middle, Vector2.zero, new Vector2(60, 60));
             }

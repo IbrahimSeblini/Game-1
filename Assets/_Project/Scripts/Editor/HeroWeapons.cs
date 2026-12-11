@@ -86,7 +86,7 @@ namespace Game.EditorTools
 
         static DiscLaserConfig Laser() => LevelBuilder.Data<DiscLaserConfig>("HeroDiscLaser", c =>
         {
-            c.duration = 3f; c.cooldown = 12f; c.tickInterval = 0.1f; c.damagePerTick = 1.5f; c.width = 0.6f;
+            c.duration = 3f; c.cooldown = 120f; c.tickInterval = 0.1f; c.damagePerTick = 1.5f; c.width = 0.6f;
             c.discOffset = new Vector2(0.98f, 0.21f); c.shake = 0.12f;
         });
     }

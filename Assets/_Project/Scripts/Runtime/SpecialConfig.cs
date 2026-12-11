@@ -14,5 +14,8 @@ namespace Game
         [Tooltip("Where the column starts, above the ship's centre.")]
         public float noseOffset = 1.1f;
         [Min(0)] public float shake = 0.3f;
+        [Tooltip("Kills that charge the Lance from empty, whatever the enemy (owner: 200). The Capacitor upgrade " +
+                 "takes a share off.")]
+        [Min(1)] public int killsToCharge = 200;
     }
 }

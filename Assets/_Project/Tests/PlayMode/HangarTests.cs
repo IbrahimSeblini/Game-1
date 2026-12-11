@@ -29,7 +29,7 @@ namespace Game.Tests.PlayMode
             Object.FindObjectsByType<UpgradeCard>().Where(c => c.gameObject.activeInHierarchy).ToArray();
 
         [UnityTest]
-        public IEnumerator EveryTab_ShowsItsFiveUpgrades()
+        public IEnumerator EveryTab_ShowsItsUpgrades()
         {
             yield return Open();
             UpgradeCatalog catalog = Resources.FindObjectsOfTypeAll<UpgradeCatalog>().First();
@@ -37,7 +37,8 @@ namespace Game.Tests.PlayMode
             {
                 _hangar.Select(tab);
                 UpgradeCard[] cards = Cards();
-                Assert.AreEqual(5, cards.Length);
+                Assert.AreEqual(catalog.upgrades.Count(u => u.category == catalog.categories[tab].category), cards.Length);
+                Assert.Greater(cards.Length, 0);
                 Assert.IsTrue(cards.All(c => c.Upgrade.category == catalog.categories[tab].category));
                 // The cards fit between the tagline and the Play button without touching (top to bottom).
                 cards = cards.OrderByDescending(c => ((RectTransform)c.transform).anchoredPosition.y).ToArray();

@@ -15,7 +15,7 @@ MonoBehaviour:
   categories:
   - category: 0
     title: Weapon
-    tagline: 'The Falcon Beam: Saqrion''s main guns.'
+    tagline: 'The Falcon Beam: larva2000''s main guns.'
     icon: {fileID: 21300000, guid: 15225147724eab44088a84e831649637, type: 3}
   - category: 1
     title: Hull
@@ -33,6 +33,10 @@ MonoBehaviour:
     title: Wingmen
     tagline: The two escort craft that fly beside you.
     icon: {fileID: 21300000, guid: f7711e2b99b95214aa7b75763a114b8b, type: 3}
+  - category: 5
+    title: Disc Laser
+    tagline: The twin beams from the side discs.
+    icon: {fileID: 21300000, guid: 3be92ea31698ee448a6419bd10b04991, type: 3}
   upgrades:
   - stat: 0
     category: 0
@@ -189,12 +193,12 @@ MonoBehaviour:
   - stat: 12
     category: 3
     title: Capacitor
-    description: Kills charge the Star Lance faster.
-    effect: +{0:0%} charge
+    description: Fewer kills charge the Star Lance.
+    effect: -{0:0%} kills needed
     values:
-    - 0.2
-    - 0.4
-    - 0.6
+    - 0.05
+    - 0.1
+    - 0.15
     costs: f4010000dc050000a00f0000
   - stat: 13
     category: 3
@@ -281,3 +285,13 @@ MonoBehaviour:
     - 0.5
     - 0.8
     costs: f4010000dc050000a00f0000
+  - stat: 25
+    category: 5
+    title: Quick cooling
+    description: The Disc Laser is ready again sooner.
+    effect: -{0:0} s cooldown
+    values:
+    - 10
+    - 20
+    - 30
+    costs: e8030000b80b0000581b0000

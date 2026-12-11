@@ -19,6 +19,7 @@ namespace Game
         [SerializeField] LevelGold gold;
         [SerializeField] SpecialMeter meter;
         [SerializeField] StarLance lance;
+        [SerializeField] DiscLaser laser;
         [SerializeField] Wingmen wingmen;
         [SerializeField] WingmanRecall recall;
         [SerializeField] PickupCollector collector;
@@ -48,7 +49,8 @@ namespace Game
             gold.Multiplier = 1f + Value(UpgradeStat.Salvage);
             collector.Repairs = Count(UpgradeStat.FieldRepairs);
 
-            meter.ChargeScale = 1f + Value(UpgradeStat.LanceCharge);
+            meter.KillCut = Value(UpgradeStat.LanceCharge);
+            laser.CooldownCut = Value(UpgradeStat.LaserCooldown);
             lance.ExtraDuration = Value(UpgradeStat.LanceDuration);
             lance.DamageScale = 1f + Value(UpgradeStat.LanceVoltage);
             lance.WidthScale = 1f + Value(UpgradeStat.LanceWidth);

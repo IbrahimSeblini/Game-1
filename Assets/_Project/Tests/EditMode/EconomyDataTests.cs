@@ -18,17 +18,29 @@ namespace Game.Tests.EditMode
         static readonly UpgradeStat[] Waits = { UpgradeStat.SelfRepair, UpgradeStat.RecallBeacon };
 
         [Test]
-        public void Catalog_HasTwentyFiveUpgrades_FivePerTab_OnePerStat()
+        public void Catalog_HasTwentySixUpgrades_FivePerTab_PlusTheDiscLaser_OnePerStat()
         {
             UpgradeCatalog catalog = Catalog;
-            Assert.AreEqual(25, catalog.upgrades.Length);
+            Assert.AreEqual(26, catalog.upgrades.Length);
             CollectionAssert.AreEquivalent(Enum.GetValues(typeof(UpgradeStat)), catalog.upgrades.Select(u => u.stat));
-            Assert.AreEqual(5, catalog.categories.Length);
+            CollectionAssert.AreEqual(Enum.GetValues(typeof(UpgradeCategory)), catalog.categories.Select(t => t.category));
             foreach (UpgradeCatalog.Category tab in catalog.categories)
             {
                 Assert.IsNotNull(tab.icon, tab.title);
-                Assert.AreEqual(5, catalog.upgrades.Count(u => u.category == tab.category), tab.title);
+                int expected = tab.category == UpgradeCategory.DiscLaser ? 1 : 5;
+                Assert.AreEqual(expected, catalog.upgrades.Count(u => u.category == tab.category), tab.title);
             }
+        }
+
+        [Test]
+        public void StarLance_TakesTwoHundredKills_AndTheDiscLaserTwoMinutes_LessWithUpgrades()
+        {
+            Assert.AreEqual(200, Data<SpecialConfig>("StarLance").killsToCharge);
+            UpgradeCatalog.Upgrade capacitor = Catalog.upgrades.Single(u => u.stat == UpgradeStat.LanceCharge);
+            CollectionAssert.AreEqual(new[] { 0.05f, 0.1f, 0.15f }, capacitor.values, "5% fewer kills per level");
+            Assert.AreEqual(120f, Data<DiscLaserConfig>("HeroDiscLaser").cooldown);
+            UpgradeCatalog.Upgrade cooling = Catalog.upgrades.Single(u => u.stat == UpgradeStat.LaserCooldown);
+            CollectionAssert.AreEqual(new[] { 10f, 20f, 30f }, cooling.values, "10 s less per level, three levels");
         }
 
         [Test]

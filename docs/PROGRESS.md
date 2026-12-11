@@ -668,7 +668,25 @@ Owner agreed; the concept files were deleted (2026-12-05).
 
 Also pending: owner playtest of BOSS TEST 5 and the new upgrades; perf run when the PC is free.
 
-## UI polish: looks and fonts (2026-12-11) - done, waiting for the owner's pick
+## Campaign, names, Lance and laser timing (2026-12-11) - done, waiting for playtest
+- Owner picks: Current look + VT323 font (Data/UiSettings). The other looks and fonts are still in the project.
+- Title: the game is "Happy Birthday Dad !" (GameInfo.Title, two lines on the title screen); the hero is "larva2000"
+  (GameInfo.HeroName, the Weapon tab's line). The Windows program name (ProjectSettings productName "Untitled Space
+  Shooter") is unchanged: changing it moves the saves (gold, upgrades, unlocked levels) - owner to decide.
+- Campaign button on the title (CampaignPanel): the 40 levels, then the developer boss tests; Back / Esc closes it.
+  Levels open one by one as they are won (already built: LevelProgress); greyed out until then. Developer mode keeps
+  every level open (Data/Levels allLevelsOpen, owner: on for now). The level row left the title screen itself.
+- Star Lance: 200 kills of any enemy charge it (SpecialConfig.killsToCharge; was each enemy's own share, about
+  5-25 kills). Capacitor now takes 5% of the kills off per level (190 / 180 / 170).
+- Disc Laser: 120 s cooldown (was 12). New hangar tab "Disc Laser" with Quick cooling: 10 / 20 / 30 s off
+  (1,000 / 3,000 / 7,000 gold). Hangar tabs narrowed to fit six.
+- Tests: 64 EditMode; PlayMode 7 Title (2 new: campaign window, greyed-out levels), 5 Hangar, 15 Upgrade, 13 Arsenal
+  (200 kills fill the meter), 6 Hero, 2 LevelPicker pass. Checked by screenshot: title, campaign (open and with
+  levels locked), hangar's six tabs, HUD.
+- Not checked: by hand, gamepad, other sectors' tests and the beat-the-level bots (they use the Lance), balance
+  (owner: at the end). Still giving charge without kills: spare items and the Pre-charge upgrade (owner to decide).
+
+## UI polish: looks and fonts (2026-12-11) - done, owner picked Current + VT323
 - Owner: "a cohesive UI detailed but simple, give me multiple versions ... also give me different fonts".
 - The interface art is now drawn from a theme (Data/UiThemes, UiTheme.cs) and the text uses a font set
   (Data/UiFontSets, UiFontSet.cs); Data/UiSettings.asset picks one of each, then Game/Build Levels redraws everything.

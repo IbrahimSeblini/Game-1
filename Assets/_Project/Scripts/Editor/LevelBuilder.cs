@@ -167,7 +167,7 @@ namespace Game.EditorTools
             var special = Data<SpecialConfig>("StarLance", c =>
             {
                 c.duration = 1.6f; c.width = 2.6f; c.tickInterval = 0.1f; c.damagePerTick = 3; c.noseOffset = 1.1f;
-                c.shake = 0.3f;
+                c.shake = 0.3f; c.killsToCharge = 200;
             });
             var wingmanConfig = Data<WingmanConfig>("Wingmen", c =>
             {
@@ -354,7 +354,7 @@ namespace Game.EditorTools
 
             // ---- Arsenal: Star Lance, wingmen, items
             var meter = player.AddComponent<SpecialMeter>();
-            Set(meter, ("spawner", spawner));
+            Set(meter, ("spawner", spawner), ("config", special));
             StarLance lance = StarLanceColumn(player, special, meter, health, shake);
             // The owner's extra power: crescents and a laser from the side discs, missiles from the tail wing tips.
             HeroWeapons.Kit heroWeapons = HeroWeapons.Add(player, pools, gun, health, spawner, shake);
@@ -389,7 +389,8 @@ namespace Game.EditorTools
             Set(recall, ("wingmen", wingmen), ("health", health));
             Set(player.AddComponent<ShipUpgrades>(), ("catalog", upgrades), ("weapon", gun), ("power", power),
                 ("health", health), ("repair", repair), ("movement", movement), ("magnet", magnet), ("gold", gold),
-                ("meter", meter), ("lance", lance), ("wingmen", wingmen), ("recall", recall), ("collector", collector));
+                ("meter", meter), ("lance", lance), ("laser", heroWeapons.laser), ("wingmen", wingmen), ("recall", recall),
+                ("collector", collector));
             Set(collector, ("config", pickupConfig), ("health", health), ("power", power), ("wingmen", wingmen),
                 ("meter", meter));
             Set(new GameObject("WaveRewards").AddComponent<WaveRewards>(), ("director", director), ("spawner", spawner),

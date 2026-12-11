@@ -8,8 +8,8 @@ using UnityEngine.UI;
 namespace Game
 {
     /// <summary>
-    /// The first screen: Play carries on at the latest level opened, the hangar sells upgrades, the level row picks a
-    /// level, or quit. Test launches ("-level", "-perftest") go straight into the game, "-ending" to the ending film.
+    /// The first screen: Play carries on at the latest level opened, Campaign shows every level (see
+    /// <see cref="CampaignPanel"/>), the hangar sells upgrades, or quit. Test launches ("-level", "-perftest") go straight into the game, "-ending" to the ending film.
     /// </summary>
     public class TitleScreen : MonoBehaviour
     {
@@ -20,6 +20,8 @@ namespace Game
         [SerializeField] Button quitButton;
 
         static bool _launched;
+
+        public LevelCatalog Catalog => catalog;
 
         /// <summary>The level Play starts, from 0.</summary>
         public int ContinueIndex => LevelProgress.ContinueIndex(catalog);

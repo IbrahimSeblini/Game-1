@@ -270,7 +270,7 @@ namespace Game.EditorTools
             return fleet;
         }
 
-        /// <summary>Saqrion with its outline, engine loop and flickering cyan engines, as in the levels.</summary>
+        /// <summary>larva2000 with its outline, engine loop and flickering cyan engines, as in the levels.</summary>
         static GameObject Hero(Material additive)
         {
             var hero = new GameObject("Hero");

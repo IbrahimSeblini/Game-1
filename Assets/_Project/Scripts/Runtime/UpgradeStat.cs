@@ -41,7 +41,9 @@ namespace Game
         Shield,
         FieldRepairs,
         LanceWidth,
-        WingmanFireRate
+        WingmanFireRate,
+        // Added with the Disc Laser's long cooldown (owner, 2026-12-11)
+        LaserCooldown
     }
 
     /// <summary>The hangar's tabs.</summary>
@@ -51,6 +53,7 @@ namespace Game
         Hull,
         Systems,
         StarLance,
-        Wingmen
+        Wingmen,
+        DiscLaser
     }
 }

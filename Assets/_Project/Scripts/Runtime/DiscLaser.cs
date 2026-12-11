@@ -28,8 +28,12 @@ namespace Game
         public DiscLaserConfig Config => config;
         public bool IsActive => _remaining > 0f;
         public bool IsReady => !IsActive && _cooldown <= 0f;
+        /// <summary>Seconds taken off the cooldown (Quick cooling upgrade).</summary>
+        public float CooldownCut { get; set; }
+        /// <summary>Seconds after the beams stop before it can fire again, upgrades included.</summary>
+        public float Cooldown => Mathf.Max(0f, config.cooldown - CooldownCut);
         /// <summary>1 just after firing, falling to 0 when it is ready again (0 while it fires).</summary>
-        public float CooldownShare => config.cooldown > 0f ? Mathf.Clamp01(_cooldown / config.cooldown) : 0f;
+        public float CooldownShare => Cooldown > 0f ? Mathf.Clamp01(_cooldown / Cooldown) : 0f;
 
         public event Action Activated;
 
@@ -100,7 +104,7 @@ namespace Game
         void Stop()
         {
             _remaining = 0f;
-            _cooldown = config.cooldown;
+            _cooldown = Cooldown;
             foreach (GameObject beam in beams) beam.SetActive(false);
         }
     }

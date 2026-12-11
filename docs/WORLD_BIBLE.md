@@ -27,7 +27,7 @@ all the way to the emperor's throne. **Every boss must be defeated to finish the
 | 7 | **Zharuun's Outer Rings** — shipyards and war-docks | Steel-blue rings, violet energy; the violet-gold throne world grows until it fills the sky (owner 2026-12-09) | Admiral Minos |
 | 8 | **Planet Vega** — the throne world of the Zharuun Empire (named by the owner 2026-12-10) | Inside its atmosphere (owner 2026-12-09): violet-gold palace planet, dying blue star | King Vega |
 
-## The hero machine: SAQRION ("falcon" in Arabic)
+## The hero machine: larva2000 (named by the owner 2026-12-11; was SAQRION)
 The last guardian machine of Planet Fleed: a horned super-robot riding a round flying saucer.
 - **Look (owner's design, 2026-12-10):** a round red-and-white saucer, a dark armoured head with curved **gold horns**
   and yellow eyes at the front, a red-tipped fin down the middle, two red disc pods at the sides, twin blue engines,

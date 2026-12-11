@@ -171,12 +171,17 @@ namespace Game.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator Kills_FillTheMeter()
+        public IEnumerator Kills_FillTheMeter_TwoHundredOfThem()
         {
-            Enemy scout = _spawner.Spawn(Prefab("EnemyScout"), new Vector2(5f, 8f));
-            scout.TakeDamage(999, scout.transform.position);
+            Assert.AreEqual(200, _meter.KillsNeeded, "owner: 200 kills charge the Star Lance");
+            for (int i = 0; i < _meter.KillsNeeded; i++)
+            {
+                Assert.IsFalse(_meter.IsFull, $"full after {i} kills");
+                Enemy scout = _spawner.Spawn(Prefab("EnemyScout"), new Vector2(5f, 8f));
+                scout.TakeDamage(999, scout.transform.position);
+            }
             yield return null;
-            Assert.AreEqual(scout.Config.specialCharge, _meter.Charge, 0.0001f);
+            Assert.IsTrue(_meter.IsFull);
         }
 
         [UnityTest]
