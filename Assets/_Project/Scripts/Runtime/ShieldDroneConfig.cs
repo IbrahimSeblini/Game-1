@@ -12,9 +12,9 @@ namespace Game
         [Tooltip("Where the arc catches shots, from the drone (x away from the ship).")]
         public Vector2 catchOffset = new(0.35f, 0.25f);
         [Min(0.1f)] public float catchRadius = 0.95f;
-        [Tooltip("Enemy shots an arc holds before it breaks (more with the Wingman guns upgrade).")]
+        [Tooltip("Enemy shots an arc holds before it breaks (Thick arcs adds more).")]
         [Min(1)] public int hits = 6;
-        [Tooltip("Seconds a broken arc takes to come back (less with the Rapid wingmen upgrade).")]
+        [Tooltip("Seconds a broken arc takes to come back (Quick recharge shortens it).")]
         [Min(0.1f)] public float rechargeTime = 8f;
         [Tooltip("Seconds the arc flashes white when it catches a shot.")]
         [Min(0f)] public float flashTime = 0.12f;

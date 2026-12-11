@@ -39,9 +39,8 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
   damage and fire-rate upgrades (the laser with damage only); jammed guns also stop crescents and missiles.
 - **Wingmen**: rare item; two small craft fly beside the ship and fire; they leave when the ship is hit.
   Squads (owner 2026-12-11): bought with gold in the hangar's Wingmen tab (a panel with < > in place of the tab's
-  title), one chosen; the item calls in the chosen squad, each with its own callout, and the Wingmen upgrades work
-  for all (Wingman guns: harder hits / more shots held; Rapid wingmen: faster fire / shields and bombers back
-  sooner). Escort pair (free: 5 shots/s each, damage 1). Gunships (8000 gold; pick 21: a shell every 1.7 s, 6 to
+  title), one chosen; the item calls in the chosen squad, each with its own callout; each squad has its own
+  upgrades (see Upgrades). Escort pair (free: 5 shots/s each, damage 1). Gunships (8000 gold; pick 21: a shell every 1.7 s, 6 to
   the enemy struck + 4 to all within 1.5, about the escort's damage on one enemy, more in a crowd). Shield drones
   (10000; pick 5: no guns, close beside the ship; each arc catches 6 enemy shots, fading as it weakens, then breaks
   for 8 s). Bombers (12000; pick 11: dive at the enemy with the most health within 12, 24 to all within 1.8; a new
@@ -374,13 +373,18 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
   Salvage (+gold), Field repairs (spare items mend 1 health, 2-6 per level).
 - Star Lance: Capacitor (5% fewer kills per level, 3 levels), Duration, Voltage (damage), Pre-charge (start with the meter part full),
   Wide strike (wider column).
-- Wingmen: Guns, Armour (survive hits), Escort (start each level with them), Recall beacon (they come back),
-  Rapid wingmen (fire rate).
+- Wingmen (owner, 2026-12-11: each squad's upgrades fit what it does): every squad shares Armour (survive hits),
+  Flying start (start each level with the squad), Recall beacon (they come back). Each squad has two of its own,
+  shown with it in the hangar and bought once the squad is: Escort pair: Wingman guns +30/60/100%, Rapid wingmen
+  +25/50/80%. Gunships (stay slow): Heavy shells +30/60/100% damage, Wide burst +20/40/60% size. Shield drones:
+  Thick arcs +2/4/6 shots, Quick recharge back in 7/6/5 s. Bombers: Big warheads +30/60/100%, Quick turnaround
+  back in 5/4/3 s.
 - Shared upgrades fit each ship's design (owner, 2026-12-11; Data/Upgrades "variants"). larva2000 keeps the
   standard values below. Red Comet: armour, shield and last stand 1 level only, slower self-repair; beam power up to
   +130%, criticals up to 32%, thrusters up to +30%. Thunder Hog: armour +5, 4 shields, 3 last stands, self-repair
   every 20 s; thrusters only +12%. Iron Anvil: armour +4, shock absorbers +1.2 s; thrusters +12%,
-  beam power +80%. Hive: wingman guns +130%, wingman armour 3, rapid wingmen +100%, recall in 18 s; armour +2.
+  beam power +80%. Hive: wingman guns +130%, wingman armour 3, rapid wingmen +100%, recall in 18 s, and more from
+  every squad's own (shells +130%, burst +75%, arcs +8, recharge 4 s, warheads +130%, turnaround 2.5 s); armour +2.
   Ruby Prism: 4 shields, shock absorbers +1.2 s; armour +2. Levels still adapt to the ship's strength
   (AdaptiveDifficulty, now with the plane's own health).
 - Each ship's own tab (values per level):

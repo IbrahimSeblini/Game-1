@@ -15,20 +15,37 @@ namespace Game.Tests.EditMode
         static UpgradeCatalog Catalog => Data<UpgradeCatalog>("Upgrades");
 
         // Upgrades whose value is a waiting time: lower is better.
-        static readonly UpgradeStat[] Waits = { UpgradeStat.SelfRepair, UpgradeStat.RecallBeacon };
+        static readonly UpgradeStat[] Waits =
+        {
+            UpgradeStat.SelfRepair, UpgradeStat.RecallBeacon, UpgradeStat.ShieldRecharge, UpgradeStat.BomberTurnaround
+        };
+
+        static readonly string[] Squads = { "escort", "gunships", "shields", "bombers" };
 
         [Test]
         public void Catalog_FiveSharedTabsOfFive_ThenEachShipsOwnTabOfFive_OnePerStat()
         {
             UpgradeCatalog catalog = Catalog;
-            Assert.AreEqual(25 + 6 * 5, catalog.upgrades.Length);
+            // Five shared tabs of five (the Wingmen tab: three every squad shares, two per squad), six ships' own.
+            Assert.AreEqual(25 + 3 * 2 + 6 * 5, catalog.upgrades.Length);
             CollectionAssert.AreEquivalent(Enum.GetValues(typeof(UpgradeStat)), catalog.upgrades.Select(u => u.stat));
             CollectionAssert.AreEqual(Enum.GetValues(typeof(UpgradeCategory)), catalog.categories.Select(t => t.category));
             foreach (UpgradeCatalog.Category tab in catalog.categories)
             {
                 Assert.IsNotNull(tab.icon, tab.title);
                 UpgradeCatalog.Upgrade[] inTab = catalog.upgrades.Where(u => u.category == tab.category).ToArray();
-                Assert.AreEqual(5, inTab.Length, tab.title);
+                if (tab.category == UpgradeCategory.Wingmen)
+                    foreach (string squad in Squads)
+                    {
+                        UpgradeCatalog.Upgrade[] shown = inTab.Where(u => u.IsForSquad(squad)).ToArray();
+                        Assert.AreEqual(5, shown.Length, squad);
+                        Assert.AreEqual(2, shown.Count(u => u.squad == squad), $"{squad}: two of its own");
+                    }
+                else
+                {
+                    Assert.AreEqual(5, inTab.Length, tab.title);
+                    Assert.IsTrue(inTab.All(u => string.IsNullOrEmpty(u.squad)), tab.title);
+                }
                 Assert.IsTrue(inTab.All(u => u.ship == tab.ship), $"{tab.title}: its upgrades are for its ships");
             }
             string[] ships = { "larva2000", "comet", "hog", "anvil", "hive", "prism" };
@@ -109,6 +126,9 @@ namespace Game.Tests.EditMode
             Assert.Less(Top(UpgradeStat.Thrusters, "hog"), Top(UpgradeStat.Thrusters, hero));
             Assert.Less(Top(UpgradeStat.BeamDamage, "anvil"), Top(UpgradeStat.BeamDamage, hero));
             Assert.Greater(Top(UpgradeStat.WingmanGuns, "hive"), Top(UpgradeStat.WingmanGuns, hero));
+            Assert.Greater(Top(UpgradeStat.GunshipShells, "hive"), Top(UpgradeStat.GunshipShells, hero));
+            Assert.Greater(Top(UpgradeStat.ShieldArcs, "hive"), Top(UpgradeStat.ShieldArcs, hero));
+            Assert.Less(Top(UpgradeStat.BomberTurnaround, "hive"), Top(UpgradeStat.BomberTurnaround, hero));
             Assert.Greater(Top(UpgradeStat.Shield, "prism"), Top(UpgradeStat.Shield, hero));
             Assert.IsTrue(Catalog.upgrades.All(u => u.variants.All(v => v.ship != hero)), "larva2000 is the standard");
         }
@@ -156,8 +176,10 @@ namespace Game.Tests.EditMode
                 int kills = level.waves.Sum(w => w.count * w.enemy.Config.gold);
                 firstClear += Mathf.RoundToInt(kills * level.goldScale) + level.winGold;
             }
-            // One ship's upgrades (each ship buys its own): larva2000's, the ship a new player flies.
-            UpgradeCatalog.Upgrade[] ship = Catalog.upgrades.Where(u => u.IsFor(Profile.HeroShip)).ToArray();
+            // One ship's upgrades (each ship buys its own): larva2000's, the ship a new player flies, with the escort
+            // (the other squads' own upgrades come with buying them).
+            UpgradeCatalog.Upgrade[] ship = Catalog.upgrades
+                .Where(u => u.IsFor(Profile.HeroShip) && u.IsForSquad("escort")).ToArray();
             int firstLevels = ship.Sum(u => u.costs[0]);
             int everything = ship.Sum(u => u.costs.Sum());
             Debug.Log($"Sector 1 first clear (every enemy destroyed): {firstClear} gold. " +

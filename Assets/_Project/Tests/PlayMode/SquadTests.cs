@@ -33,10 +33,14 @@ namespace Game.Tests.PlayMode
         static T[] Flying<T>() where T : Component =>
             Object.FindObjectsByType<T>().Where(c => c.gameObject.activeInHierarchy).ToArray();
 
-        /// <summary>Owns and chooses the squad (from the level's own data), then opens a quiet level.</summary>
-        IEnumerator FlyWith(string squad)
+        /// <summary>
+        /// Owns and chooses the squad (from the level's own data), with the squad upgrades given bought for the ship,
+        /// then opens a quiet level.
+        /// </summary>
+        IEnumerator FlyWith(string squad, params (UpgradeStat stat, int level)[] bought)
         {
             Profile.Clear();
+            foreach ((UpgradeStat stat, int level) in bought) Profile.SetLevel(stat, level);
             yield return SceneManager.LoadSceneAsync(GameScenes.Level);
             _player = Object.FindAnyObjectByType<PlayerHealth>();
             _wingmen = _player.GetComponent<Wingmen>();
@@ -116,6 +120,8 @@ namespace Game.Tests.PlayMode
 
             Bullet prefab = _director.Level.waves.Select(w => w.enemy.Config.bulletPrefab).First(b => b != null);
             Pool<Bullet> pool = Object.FindAnyObjectByType<Pools>().For(prefab);
+            // Faster for the test: as if Quick recharge were bought far beyond its top level.
+            _wingmen.SetBonus(UpgradeStat.ShieldRecharge, 0.5f);
             Bullet first = pool.Get(drone.CatchPoint);
             first.Launch(Vector2.zero, 1f, pool.ReleaseAction);
             yield return null;
@@ -139,8 +145,6 @@ namespace Game.Tests.PlayMode
             Assert.IsTrue(through.gameObject.activeSelf, "a broken arc stops nothing");
             through.Despawn();
 
-            // Faster for the test: the Rapid wingmen upgrade brings it back sooner.
-            drone.FireRateScale = drone.Config.rechargeTime / 0.5f;
             yield return WaitUntil(() => drone.ShieldUp, 2f);
             Assert.IsTrue(drone.ShieldUp);
             Assert.IsTrue(drone.Arc.enabled);
@@ -151,6 +155,8 @@ namespace Game.Tests.PlayMode
         public IEnumerator Bomber_DivesIntoTheToughestEnemy_Explodes_AndANewOneFliesIn()
         {
             yield return FlyWith("bombers");
+            // Faster for the test: as if Quick turnaround were bought far beyond its top level.
+            _wingmen.SetBonus(UpgradeStat.BomberTurnaround, 0.5f);
             _wingmen.Summon();
             BomberWingman bomber = Flying<BomberWingman>().First(b => b.Side < 0);
             Vector3 ship = _player.transform.position;
@@ -170,28 +176,79 @@ namespace Game.Tests.PlayMode
             Assert.IsFalse(bomber.GetComponentsInChildren<SpriteRenderer>().Any(r => r.gameObject.activeInHierarchy),
                 "gone until the new one flies in");
 
-            bomber.FireRateScale = bomber.Config.returnTime / 0.5f;
             yield return WaitUntil(() => bomber.Now == BomberWingman.State.Escort, 2f);
             Assert.AreEqual(BomberWingman.State.Escort, bomber.Now);
             Assert.IsTrue(bomber.GetComponentsInChildren<SpriteRenderer>().Any(r => r.gameObject.activeInHierarchy));
         }
 
+        static float ValueAt(UpgradeStat stat, int level) =>
+            Resources.FindObjectsOfTypeAll<UpgradeCatalog>().First().Value(stat, level, Profile.FlownShip);
+
         [UnityTest]
-        public IEnumerator WingmenUpgrades_ApplyToEverySquad()
+        public IEnumerator ShieldUpgrades_HoldMoreShots_AndRechargeSooner()
         {
-            yield return FlyWith("shields");
-            _wingmen.DamageScale = 1.5f;
-            _wingmen.FireRateScale = 2f;
+            yield return FlyWith("shields", (UpgradeStat.ShieldArcs, 2), (UpgradeStat.ShieldRecharge, 3));
             _wingmen.Summon();
             yield return null;
             foreach (ShieldWingman drone in Flying<ShieldWingman>())
             {
-                Assert.AreEqual(2f, drone.FireRateScale);
-                Assert.AreEqual(Mathf.RoundToInt(drone.Config.hits * 1.5f), drone.Capacity, "Wingman guns: more shots held");
+                Assert.AreEqual(drone.Config.hits + Mathf.RoundToInt(ValueAt(UpgradeStat.ShieldArcs, 2)), drone.Capacity);
+                Assert.AreEqual(ValueAt(UpgradeStat.ShieldRecharge, 3), drone.RechargeTime);
+                Assert.Less(drone.RechargeTime, drone.Config.rechargeTime);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator GunshipUpgrades_HitHarder_AndBurstWider()
+        {
+            yield return FlyWith("gunships", (UpgradeStat.GunshipShells, 1), (UpgradeStat.GunshipBurst, 3));
+            _wingmen.Summon();
+            yield return null;
+            foreach (GunshipWingman gunship in Flying<GunshipWingman>())
+            {
+                Assert.AreEqual(1f + ValueAt(UpgradeStat.GunshipShells, 1), gunship.DamageScale, 0.001f);
+                Assert.AreEqual(gunship.Config.blastRadius * (1f + ValueAt(UpgradeStat.GunshipBurst, 3)),
+                    gunship.BurstRadius, 0.001f);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator BomberUpgrades_ExplodeHarder_AndReturnSooner()
+        {
+            yield return FlyWith("bombers", (UpgradeStat.BomberWarheads, 3), (UpgradeStat.BomberTurnaround, 1));
+            _wingmen.Summon();
+            yield return null;
+            foreach (BomberWingman bomber in Flying<BomberWingman>())
+            {
+                Assert.AreEqual(bomber.Config.blastDamage * (1f + ValueAt(UpgradeStat.BomberWarheads, 3)),
+                    bomber.BlastDamage, 0.001f);
+                Assert.AreEqual(ValueAt(UpgradeStat.BomberTurnaround, 1), bomber.ReturnTime);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator OneSquadsUpgrades_DontReachAnother()
+        {
+            yield return FlyWith("shields", (UpgradeStat.WingmanGuns, 3), (UpgradeStat.GunshipShells, 3),
+                (UpgradeStat.BomberTurnaround, 3));
+            _wingmen.Summon();
+            yield return null;
+            foreach (ShieldWingman drone in Flying<ShieldWingman>())
+            {
+                Assert.AreEqual(drone.Config.hits, drone.Capacity);
+                Assert.AreEqual(drone.Config.rechargeTime, drone.RechargeTime);
             }
         }
 
         // ---------------------------------------------------------------- the hangar
+
+        static UpgradeCard[] Cards() => Object.FindObjectsByType<UpgradeCard>()
+            .Where(c => c.gameObject.activeInHierarchy)
+            .OrderByDescending(c => ((RectTransform)c.transform).anchoredPosition.y).ToArray();
+
+        static UpgradeStat[] CardsShown() => Cards().Select(c => c.Upgrade.stat).ToArray();
+
+        static UpgradeCard Card(UpgradeStat stat) => Cards().First(c => c.Upgrade.stat == stat);
 
         [UnityTest]
         public IEnumerator Hangar_WingmenTab_BuysAndChoosesASquad()
@@ -210,15 +267,26 @@ namespace Game.Tests.PlayMode
             Assert.AreEqual("escort", panel.ShownSquad.id, "the chosen squad is shown first");
             Assert.IsFalse(panel.ActionButton.interactable, "already chosen");
 
+            Assert.IsTrue(CardsShown().Contains(UpgradeStat.WingmanGuns), "the escort's own upgrades");
+
             panel.Step(1);
             Assert.AreEqual("gunships", panel.ShownSquad.id);
             Assert.IsFalse(panel.ActionButton.interactable, "no gold");
-            Profile.AddGold(panel.ShownSquad.price + 7);
+            UpgradeStat[] shown = CardsShown();
+            Assert.AreEqual(UpgradeStat.GunshipShells, shown[0], "the squad's own upgrades come first");
+            Assert.Contains(UpgradeStat.GunshipBurst, shown);
+            Assert.Contains(UpgradeStat.WingmanArmour, shown, "and those every squad shares");
+            Assert.IsFalse(shown.Contains(UpgradeStat.WingmanGuns), "not the escort's");
+            const int spare = 5000;
+            Profile.AddGold(panel.ShownSquad.price + spare);
             yield return null;
+            Assert.IsFalse(Card(UpgradeStat.GunshipShells).BuyButton.interactable, "not before the squad is bought");
+            Assert.IsTrue(Card(UpgradeStat.WingmanArmour).BuyButton.interactable);
             Assert.IsTrue(panel.ActionButton.interactable);
             panel.ActionButton.onClick.Invoke();
             Assert.IsTrue(Profile.OwnsSquad(panel.ShownSquad));
-            Assert.AreEqual(7, Profile.Gold);
+            Assert.AreEqual(spare, Profile.Gold);
+            Assert.IsTrue(Card(UpgradeStat.GunshipShells).BuyButton.interactable, "open once it is bought");
             Assert.AreEqual("", Profile.SelectedSquad);
             panel.ActionButton.onClick.Invoke();
             Assert.AreEqual("gunships", Profile.SelectedSquad);
@@ -229,6 +297,7 @@ namespace Game.Tests.PlayMode
 
             panel.Step(-2);
             Assert.AreEqual("bombers", panel.ShownSquad.id, "the arrows wrap round");
+            Assert.Contains(UpgradeStat.BomberWarheads, CardsShown());
             hangar.Select(0);
             Assert.IsFalse(panel.gameObject.activeInHierarchy);
         }

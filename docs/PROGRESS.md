@@ -668,6 +668,20 @@ Owner agreed; the concept files were deleted (2026-12-05).
 
 Also pending: owner playtest of BOSS TEST 5 and the new upgrades; perf run when the PC is free.
 
+## Each squad's own upgrades (2026-12-11) - done, waiting for playtest
+- Owner: "customize the upgrades of each wingmen based on his abilities and what he does". The Wingmen tab shows
+  the squad in the panel: its own two upgrades first, then Armour, Flying start (was "Escort") and Recall beacon,
+  which every squad shares. A squad's own upgrades can be bought once the squad is. Escort: Wingman guns, Rapid
+  wingmen (as before). Gunships: Heavy shells, Wide burst (no fire-rate upgrade: they stay slow). Shield drones:
+  Thick arcs, Quick recharge. Bombers: Big warheads, Quick turnaround. The Hive gets more from each (GDD Upgrades).
+- New: UpgradeCatalog.Upgrade.squad, 6 UpgradeStats (appended), Wingmen.Bonus/SquadStats, HangarScreen.Shown,
+  UpgradeCard.Locked. Fixed on the way: the hangar could refresh its cards before showing the first tab (crash).
+- Bot (larva2000, one seed, each squad's own two bought as far as the escort's would be; health, boss s for
+  L5/L20/L30/L40), all won: gunships 5/5 5/7 6/8 7/8 (35/66/88/62); shields 5/5 7/7 7/8 8/8 (42/56/78/80);
+  bombers 5/5 7/7 8/8 8/8 (41/63/77/61). Escort for comparison 5/5 7/7 8/8 6/8 (40/54/72/65).
+- Tests: EditMode 76, Squad 9, Hangar 6, Upgrade 15, Arsenal 13, Fleet 17, squad bot runs 3 pass.
+- Not checked: by hand, a second bot seed.
+
 ## Wingman squads (2026-12-11) - done, waiting for playtest
 - Owner: 3 more wingman pairs with their own attacks (picks gunship 21, shield drone 5, bomber 11). Bought with gold
   and chosen in the hangar's Wingmen tab (SquadPanel, in place of the tab's title); the item, Escort and Recall

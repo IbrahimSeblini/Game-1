@@ -56,6 +56,7 @@ namespace Game
             }
             playButton.onClick.AddListener(() => GameScenes.PlayLevel(ContinueIndex));
             menuButton.onClick.AddListener(GameScenes.OpenTitle);
+            if (squadPanel != null) squadPanel.ShownChanged += () => Select(Tab);
             previousShip.onClick.AddListener(() => SwitchShip(-1));
             nextShip.onClick.AddListener(() => SwitchShip(1));
             playHint.text = $"LEVEL {ContinueIndex + 1}";
@@ -122,18 +123,52 @@ namespace Game
             categoryTagline.gameObject.SetActive(!squads);
             if (squadPanel != null) squadPanel.gameObject.SetActive(squads);
 
-            string ship = Profile.FlownShip;
             int shown = 0;
-            foreach (UpgradeCatalog.Upgrade upgrade in catalog.upgrades)
-                if (upgrade.category == category.category && upgrade.IsFor(ship) && shown < cards.Length)
+            foreach (UpgradeCatalog.Upgrade upgrade in Shown(category))
+                if (shown < cards.Length)
+                {
+                    cards[shown].Locked = Locked(upgrade);
                     cards[shown++].Show(upgrade);
+                }
             for (int i = 0; i < cards.Length; i++) cards[i].gameObject.SetActive(i < shown);
         }
+
+        /// <summary>
+        /// The upgrades on a tab for the ship flown; on the Wingmen tab, the squad shown in the panel's own first, then
+        /// those every squad shares.
+        /// </summary>
+        public List<UpgradeCatalog.Upgrade> Shown(UpgradeCatalog.Category category)
+        {
+            string ship = Profile.FlownShip;
+            string squad = category.category == UpgradeCategory.Wingmen && squadPanel != null
+                ? squadPanel.ShownSquad.id
+                : null;
+            var own = new List<UpgradeCatalog.Upgrade>();
+            var shared = new List<UpgradeCatalog.Upgrade>();
+            foreach (UpgradeCatalog.Upgrade upgrade in catalog.upgrades)
+            {
+                if (upgrade.category != category.category || !upgrade.IsFor(ship)) continue;
+                if (string.IsNullOrEmpty(upgrade.squad)) shared.Add(upgrade);
+                else if (squad == null || upgrade.squad == squad) own.Add(upgrade);
+            }
+            own.AddRange(shared);
+            return own;
+        }
+
+        /// <summary>A squad's own upgrades are bought once the squad is.</summary>
+        bool Locked(UpgradeCatalog.Upgrade upgrade) =>
+            !string.IsNullOrEmpty(upgrade.squad) && squadPanel != null && !squadPanel.ShownOwned;
 
         void Refresh()
         {
             foreach (UpgradeCard card in cards)
-                if (card.gameObject.activeSelf) card.Refresh();
+                // Before the first tab is shown a card has no upgrade yet.
+                if (card.gameObject.activeSelf && card.Upgrade != null)
+                {
+                    // Buying the squad in the panel opens its upgrades.
+                    card.Locked = Locked(card.Upgrade);
+                    card.Refresh();
+                }
         }
     }
 }

@@ -25,12 +25,12 @@ namespace Game
         [Min(0.05f)] public float hitDistance = 0.45f;
         [Tooltip("A dive that lasts longer than this ends in an explosion where it is.")]
         [Min(0.1f)] public float maxDiveTime = 1.6f;
-        [Tooltip("To every enemy in the explosion (more with the Wingman guns upgrade).")]
+        [Tooltip("To every enemy in the explosion (more with Big warheads).")]
         [Min(0f)] public float blastDamage = 24f;
         [Min(0.1f)] public float blastRadius = 1.8f;
         [Tooltip("Size of the explosion picture.")]
         [Min(0.1f)] public float effectScale = 1.4f;
-        [Tooltip("Seconds before a new bomber flies in (less with the Rapid wingmen upgrade).")]
+        [Tooltip("Seconds before a new bomber flies in (Quick turnaround shortens it).")]
         [Min(0.1f)] public float returnTime = 6f;
         [Tooltip("Seconds after flying back in before it can dive again.")]
         [Min(0f)] public float readyDelay = 1f;

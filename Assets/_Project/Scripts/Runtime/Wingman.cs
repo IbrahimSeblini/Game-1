@@ -12,7 +12,7 @@ namespace Game
         Pool<Bullet> _pool;
         float _cooldown;
 
-        float Interval => 1f / (config.shotsPerSecond * Mathf.Max(0.1f, FireRateScale));
+        float Interval => 1f / (config.shotsPerSecond * Mathf.Max(0.1f, Squad != null ? Squad.FireRateScale : 1f));
 
         protected override float FollowSharpness => config.followSharpness;
 
@@ -35,7 +35,7 @@ namespace Game
             _pool ??= pools.For(config.bulletPrefab);
             Bullet bullet = _pool.Get(transform.position + Vector3.up * config.muzzleOffset);
             bullet.transform.rotation = Quaternion.identity;
-            bullet.Launch(Vector2.up * config.bulletSpeed, config.damage * DamageScale, _pool.ReleaseAction);
+            bullet.Launch(Vector2.up * config.bulletSpeed, config.damage * (Squad != null ? Squad.DamageScale : 1f), _pool.ReleaseAction);
         }
     }
 }

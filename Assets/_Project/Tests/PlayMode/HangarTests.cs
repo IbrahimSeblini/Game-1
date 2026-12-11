@@ -38,8 +38,8 @@ namespace Game.Tests.PlayMode
                 _hangar.Select(tab);
                 UpgradeCard[] cards = Cards();
                 UpgradeCategory category = _hangar.Tabs[tab].category;
-                Assert.AreEqual(catalog.upgrades.Count(u => u.category == category && u.IsFor(Profile.FlownShip)),
-                    cards.Length);
+                Assert.AreEqual(catalog.upgrades.Count(u => u.category == category && u.IsFor(Profile.FlownShip) &&
+                    (category != UpgradeCategory.Wingmen || u.IsForSquad("escort"))), cards.Length);
                 Assert.Greater(cards.Length, 0);
                 Assert.IsTrue(cards.All(c => c.Upgrade.category == category));
                 // The cards fit between the tagline and the Play button without touching (top to bottom).

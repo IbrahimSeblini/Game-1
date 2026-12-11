@@ -31,6 +31,8 @@ namespace Game
 
         public UpgradeCatalog.Upgrade Upgrade => _upgrade;
         public Button BuyButton => buyButton;
+        /// <summary>Shown but not for sale yet (a squad's own upgrade before the squad is bought).</summary>
+        public bool Locked { get; set; }
 
         void Awake()
         {
@@ -68,7 +70,7 @@ namespace Game
             // Without the coin, MAX sits in the middle.
             price.rectTransform.anchoredPosition = done ? new Vector2(0f, _pricePosition.y) : _pricePosition;
             priceCoin.SetActive(!done);
-            buyButton.interactable = canBuy;
+            buyButton.interactable = canBuy && !Locked;
         }
 
         // The profile announces the change, and the hangar refreshes every card.

@@ -24,6 +24,11 @@ namespace Game
         public BomberConfig Config => config;
         public State Now { get; private set; }
         public Enemy Target => _target;
+        /// <summary>Big warheads upgrade.</summary>
+        public float BlastDamage => config.blastDamage * (1f + Bonus(UpgradeStat.BomberWarheads));
+        /// <summary>Seconds before a new bomber flies in (Quick turnaround sets it).</summary>
+        public float ReturnTime =>
+            Bonus(UpgradeStat.BomberTurnaround) > 0f ? Bonus(UpgradeStat.BomberTurnaround) : config.returnTime;
 
         /// <summary>It exploded (where).</summary>
         public event Action<Vector3> Exploded;
@@ -85,18 +90,17 @@ namespace Game
         void Explode()
         {
             Vector3 at = transform.position;
-            blast.Blast(at, config.blastRadius, config.blastDamage * DamageScale, config.effectScale);
+            blast.Blast(at, config.blastRadius, BlastDamage, config.effectScale);
             Exploded?.Invoke(at);
             _target = null;
             visual.SetActive(false);
-            _timer = config.returnTime;
+            _timer = ReturnTime;
             Now = State.Away;
         }
 
         void Away(float dt)
         {
-            // Rapid wingmen: a new one comes sooner.
-            if ((_timer -= dt * Mathf.Max(0.1f, FireRateScale)) > 0f) return;
+            if ((_timer -= dt) > 0f) return;
             transform.position = Station + Vector3.down * config.returnDrop;
             transform.rotation = Quaternion.identity;
             visual.SetActive(true);

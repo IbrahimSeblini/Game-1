@@ -15,7 +15,11 @@ namespace Game
 
         public GunshipConfig Config => config;
 
-        float Interval => 1f / (config.shellsPerSecond * Mathf.Max(0.1f, FireRateScale));
+        float Interval => 1f / config.shellsPerSecond;
+        /// <summary>Heavy shells upgrade: harder hits, to the enemy struck and the burst.</summary>
+        public float DamageScale => 1f + Bonus(UpgradeStat.GunshipShells);
+        /// <summary>Wide burst upgrade.</summary>
+        public float BurstRadius => config.blastRadius * (1f + Bonus(UpgradeStat.GunshipBurst));
 
         protected override float FollowSharpness => config.followSharpness;
 
@@ -41,7 +45,7 @@ namespace Game
             HeavyShell shell = _pool.Get(transform.position + Vector3.up * config.muzzleOffset);
             shell.transform.rotation = Quaternion.identity;
             shell.Launch(Vector2.up * config.shellSpeed, config.damage * DamageScale, config.blastDamage * DamageScale,
-                config.blastRadius, config.effectScale, blast, _pool.ReleaseAction);
+                BurstRadius, config.effectScale * BurstRadius / config.blastRadius, blast, _pool.ReleaseAction);
         }
     }
 }

@@ -21,8 +21,10 @@ namespace Game
         float _brokenLeft, _flashLeft;
 
         public ShieldDroneConfig Config => config;
-        /// <summary>Shots the arc holds before it breaks.</summary>
-        public int Capacity => Mathf.Max(1, Mathf.RoundToInt(config.hits * DamageScale));
+        /// <summary>Shots the arc holds before it breaks (more with Thick arcs).</summary>
+        public int Capacity => Mathf.Max(1, config.hits + Mathf.RoundToInt(Bonus(UpgradeStat.ShieldArcs)));
+        /// <summary>Seconds a broken arc takes to come back (Quick recharge sets it).</summary>
+        public float RechargeTime => Bonus(UpgradeStat.ShieldRecharge) > 0f ? Bonus(UpgradeStat.ShieldRecharge) : config.rechargeTime;
         public SpriteRenderer Arc => arc;
         public bool ShieldUp => _brokenLeft <= 0f;
         public int HitsLeft => ShieldUp ? Capacity - _caught : 0;
@@ -58,7 +60,7 @@ namespace Game
             FollowLeader(Time.deltaTime);
             if (!ShieldUp)
             {
-                _brokenLeft -= Time.deltaTime * Mathf.Max(0.1f, FireRateScale);
+                _brokenLeft -= Time.deltaTime;
                 if (ShieldUp)
                 {
                     _caught = 0;
@@ -81,7 +83,7 @@ namespace Game
                 Caught?.Invoke();
                 if (_caught >= Capacity)
                 {
-                    _brokenLeft = config.rechargeTime;
+                    _brokenLeft = RechargeTime;
                     arc.enabled = false;
                     Broke?.Invoke();
                     return;

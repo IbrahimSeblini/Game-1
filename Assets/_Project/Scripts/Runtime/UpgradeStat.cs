@@ -80,7 +80,18 @@ namespace Game
         CrystalReach,
         BurstPower,
         QuickFocus,
-        BurstCooldown
+        BurstCooldown,
+
+        // Each wingman squad's own upgrades (owner, 2026-12-11); the escort's are WingmanGuns and WingmanFireRate
+        // Gunships
+        GunshipShells,
+        GunshipBurst,
+        // Shield drones
+        ShieldArcs,
+        ShieldRecharge,
+        // Bombers
+        BomberWarheads,
+        BomberTurnaround
     }
 
     /// <summary>The hangar's tabs: five for every ship, then one per ship for its own upgrades.</summary>

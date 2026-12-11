@@ -36,7 +36,7 @@ namespace Game.EditorTools
             foreach (Upgrade have in catalog.upgrades)
             {
                 Upgrade made = all.First(u => u.stat == have.stat);
-                have.category = made.category; have.ship = made.ship; have.title = made.title;
+                have.category = made.category; have.ship = made.ship; have.squad = made.squad; have.title = made.title;
                 have.description = made.description; have.effect = made.effect;
                 // Ship tunings join like new upgrades; once there, they are the asset's own like the values.
                 if (have.variants == null || have.variants.Length == 0) have.variants = made.variants;
@@ -48,7 +48,7 @@ namespace Game.EditorTools
                 Tab(UpgradeCategory.Hull, "Hull", "Armour and repairs: stay in the fight.", kit.IconHealth),
                 Tab(UpgradeCategory.Systems, "Systems", "Engines, item magnet, start-up and salvage.", kit.IconHero),
                 Tab(UpgradeCategory.StarLance, "Star Lance", "The lightning column from the horns.", kit.IconLance),
-                Tab(UpgradeCategory.Wingmen, "Wingmen", "The two escort craft that fly beside you.", kit.IconWing),
+                Tab(UpgradeCategory.Wingmen, "Wingmen", "Your wingman squad: choose it, then upgrade it.", kit.IconWing),
                 // Each ship's own tab.
                 Tab(UpgradeCategory.DiscLaser, "larva2000", "The Disc Laser, the crescents and the tail missiles.",
                     kit.IconLaser, Profile.HeroShip),
@@ -78,6 +78,18 @@ namespace Game.EditorTools
             stat = stat, category = category, title = title, description = description, effect = effect,
             values = values, costs = costs, ship = ship
         };
+
+        // The wingman squads' ids (SquadKits).
+        const string EscortSquad = "escort", Gunships = "gunships", Shields = "shields", Bombers = "bombers";
+
+        /// <summary>A wingman squad's own upgrade (owner, 2026-12-11: fitted to what the squad does).</summary>
+        static Upgrade W(UpgradeStat stat, string squad, string title, string description, string effect,
+            float[] values, int[] costs)
+        {
+            Upgrade u = U(stat, UpgradeCategory.Wingmen, title, description, effect, values, costs);
+            u.squad = squad;
+            return u;
+        }
 
         // Each ship's own upgrades: a cheap first level (a taste of the tab), then dearer ones.
         static readonly int[] Three = { 300, 2000, 6000 }, ThreeCheap = { 200, 1500, 4500 }, Two = { 1500, 7000 };
@@ -115,6 +127,13 @@ namespace Game.EditorTools
             (UpgradeStat.WingmanArmour, Hive, new[] { 1f, 2f, 3f }, new[] { 1500, 5000, 10000 }),
             (UpgradeStat.WingmanFireRate, Hive, new[] { 0.3f, 0.6f, 1f }, new[] { 500, 1500, 4000 }),
             (UpgradeStat.RecallBeacon, Hive, new[] { 30f, 18f }, new[] { 2000, 6000 }),
+            // The Hive's wingman bent reaches every squad's own upgrades.
+            (UpgradeStat.GunshipShells, Hive, new[] { 0.4f, 0.8f, 1.3f }, new[] { 600, 1800, 4500 }),
+            (UpgradeStat.GunshipBurst, Hive, new[] { 0.25f, 0.5f, 0.75f }, new[] { 600, 1800, 4500 }),
+            (UpgradeStat.ShieldArcs, Hive, new[] { 3f, 5f, 8f }, new[] { 600, 1800, 4500 }),
+            (UpgradeStat.ShieldRecharge, Hive, new[] { 6.5f, 5f, 4f }, new[] { 600, 1800, 4500 }),
+            (UpgradeStat.BomberWarheads, Hive, new[] { 0.4f, 0.8f, 1.3f }, new[] { 600, 1800, 4500 }),
+            (UpgradeStat.BomberTurnaround, Hive, new[] { 4.5f, 3.5f, 2.5f }, new[] { 600, 1800, 4500 }),
             (UpgradeStat.Armour, Hive, new[] { 1f, 2f }, new[] { 600, 2000 }),
 
             (UpgradeStat.Shield, Prism, new[] { 1f, 2f, 3f, 4f }, new[] { 1200, 4000, 9000, 14000 }),
@@ -186,16 +205,30 @@ namespace Game.EditorTools
                     new[] { 0.25f, 0.5f, 0.8f }, new[] { 600, 1800, 4500 }),
 
                 // Wingmen
-                U(UpgradeStat.WingmanGuns, wing, "Wingman guns", "Harder hits; shield drones hold more shots.", "+{0:0%} damage",
-                    new[] { 0.3f, 0.6f, 1f }, new[] { 500, 1500, 4000 }),
+                // The escort's own two (guns, rapid); armour, flying start and recall are every squad's.
+                W(UpgradeStat.WingmanGuns, EscortSquad, "Wingman guns", "The escort fighters hit harder.",
+                    "+{0:0%} damage", new[] { 0.3f, 0.6f, 1f }, new[] { 500, 1500, 4000 }),
                 U(UpgradeStat.WingmanArmour, wing, "Wingman armour", "Wingmen stay through hits on your ship.",
                     "armour {0:0}", new[] { 1f, 2f }, new[] { 1500, 5000 }),
-                U(UpgradeStat.Escort, wing, "Escort", "Every level starts with your wingmen.", "on",
+                U(UpgradeStat.Escort, wing, "Flying start", "Every level starts with your squad.", "on",
                     new[] { 1f }, new[] { 3000 }),
                 U(UpgradeStat.RecallBeacon, wing, "Recall beacon", "Lost wingmen fly back in after a while.",
                     "back in {0:0} s", new[] { 40f, 25f }, new[] { 2000, 6000 }),
-                U(UpgradeStat.WingmanFireRate, wing, "Rapid wingmen", "Faster fire; shields and bombers back sooner.", "+{0:0%} fire rate",
-                    new[] { 0.25f, 0.5f, 0.8f }, new[] { 500, 1500, 4000 }),
+                W(UpgradeStat.WingmanFireRate, EscortSquad, "Rapid wingmen", "The escort fighters fire faster.",
+                    "+{0:0%} fire rate", new[] { 0.25f, 0.5f, 0.8f }, new[] { 500, 1500, 4000 }),
+                // Each squad's own: what it does, done better. Gunships stay slow (their weight is the point).
+                W(UpgradeStat.GunshipShells, Gunships, "Heavy shells", "More damage to the enemy hit and the burst.",
+                    "+{0:0%} damage", new[] { 0.3f, 0.6f, 1f }, new[] { 600, 1800, 4500 }),
+                W(UpgradeStat.GunshipBurst, Gunships, "Wide burst", "Shells burst over a wider area.",
+                    "+{0:0%} burst size", new[] { 0.2f, 0.4f, 0.6f }, new[] { 600, 1800, 4500 }),
+                W(UpgradeStat.ShieldArcs, Shields, "Thick arcs", "Each arc blocks more shots before it breaks.",
+                    "+{0:0} shots", new[] { 2f, 4f, 6f }, new[] { 600, 1800, 4500 }),
+                W(UpgradeStat.ShieldRecharge, Shields, "Quick recharge", "A broken arc comes back sooner.",
+                    "back in {0:0.#} s", new[] { 7f, 6f, 5f }, new[] { 600, 1800, 4500 }),
+                W(UpgradeStat.BomberWarheads, Bombers, "Big warheads", "Bombers explode harder.",
+                    "+{0:0%} damage", new[] { 0.3f, 0.6f, 1f }, new[] { 600, 1800, 4500 }),
+                W(UpgradeStat.BomberTurnaround, Bombers, "Quick turnaround", "A new bomber flies in sooner.",
+                    "back in {0:0.#} s", new[] { 5f, 4f, 3f }, new[] { 600, 1800, 4500 }),
 
                 // ---- larva2000's own (owner: the laser's 120 s cooldown, three upgrades of 10 s each)
                 U(UpgradeStat.LaserCooldown, UpgradeCategory.DiscLaser, "Quick cooling",

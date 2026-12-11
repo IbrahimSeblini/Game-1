@@ -109,8 +109,20 @@ namespace Game.Tests.PlayMode
             if (!wing.IsFree) Assert.IsTrue(Profile.BuySquad(wing));
             Assert.IsTrue(Profile.SelectSquad(wing));
             // The same shopping list for every ship, each upgrade only as far as that ship's tuning goes.
-            foreach ((UpgradeStat stat, int bought) in BeatabilityTests.UpgradesBefore(level))
+            (UpgradeStat stat, int level)[] list = BeatabilityTests.UpgradesBefore(level);
+            foreach ((UpgradeStat stat, int bought) in list)
                 Profile.SetLevel(ship, stat, Mathf.Min(bought, _upgrades.Find(stat).MaxLevelFor(ship)));
+            // Another squad's own two upgrades, as far as the escort's two (guns, rapid) are on the list.
+            if (squad != "escort")
+            {
+                UpgradeCatalog.Upgrade[] squadOwn = _upgrades.upgrades.Where(u => u.squad == squad).ToArray();
+                UpgradeStat[] escort = { UpgradeStat.WingmanGuns, UpgradeStat.WingmanFireRate };
+                for (int i = 0; i < squadOwn.Length && i < escort.Length; i++)
+                {
+                    int bought = list.Where(e => e.stat == escort[i]).Select(e => e.level).DefaultIfEmpty(0).Max();
+                    Profile.SetLevel(ship, squadOwn[i].stat, Mathf.Min(bought, squadOwn[i].MaxLevelFor(ship)));
+                }
+            }
             int own = OwnLevelBefore(level);
             foreach (UpgradeCatalog.Upgrade u in _upgrades.upgrades)
                 if (u.ship == ship || (ship == Profile.HeroShip && u.category == UpgradeCategory.DiscLaser))

@@ -13,10 +13,14 @@ namespace Game
         /// <summary>-1 on the ship's left, +1 on its right.</summary>
         public int Side { get; private set; } = 1;
 
-        /// <summary>Wingman guns upgrade: harder hits (shield drones: more shots held).</summary>
-        public float DamageScale { get; set; } = 1f;
-        /// <summary>Rapid wingmen upgrade: faster fire (shield drones and bombers: back sooner).</summary>
-        public float FireRateScale { get; set; } = 1f;
+        /// <summary>The squad's owner on the ship: its upgrades.</summary>
+        protected Wingmen Squad { get; private set; }
+
+        /// <summary>Called by <see cref="Wingmen"/> before the craft joins.</summary>
+        public void Assign(Wingmen squad) => Squad = squad;
+
+        /// <summary>What the squad's own upgrade <paramref name="stat"/> adds; 0 when none is bought.</summary>
+        protected float Bonus(UpgradeStat stat) => Squad != null ? Squad.Bonus(stat) : 0f;
 
         /// <summary>How quickly it catches up with its station; lower trails further behind.</summary>
         protected abstract float FollowSharpness { get; }

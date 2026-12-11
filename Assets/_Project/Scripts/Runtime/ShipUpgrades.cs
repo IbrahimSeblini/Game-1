@@ -59,6 +59,7 @@ namespace Game
             wingmen.DamageScale = 1f + Value(UpgradeStat.WingmanGuns);
             wingmen.Armour = Count(UpgradeStat.WingmanArmour);
             wingmen.FireRateScale = 1f + Value(UpgradeStat.WingmanFireRate);
+            foreach (UpgradeStat stat in Wingmen.SquadStats) wingmen.SetBonus(stat, Value(stat));
             recall.Delay = Value(UpgradeStat.RecallBeacon);
         }
 

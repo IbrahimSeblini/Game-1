@@ -29,10 +29,24 @@ namespace Game
         public bool Active { get; private set; }
         /// <summary>Hits they stay through before leaving, renewed each time they join (Wingman armour upgrade).</summary>
         public int Armour { get; set; }
-        /// <summary>Multiplies their damage (Wingman guns upgrade).</summary>
+        /// <summary>Multiplies the escort's damage (Wingman guns upgrade).</summary>
         public float DamageScale { get; set; } = 1f;
-        /// <summary>Multiplies their rate of fire (Wingman fire rate upgrade).</summary>
+        /// <summary>Multiplies the escort's rate of fire (Rapid wingmen upgrade).</summary>
         public float FireRateScale { get; set; } = 1f;
+
+        /// <summary>The upgrades of one squad each (owner, 2026-12-11: "based on his abilities and what he does").</summary>
+        public static readonly UpgradeStat[] SquadStats =
+        {
+            UpgradeStat.GunshipShells, UpgradeStat.GunshipBurst, UpgradeStat.ShieldArcs, UpgradeStat.ShieldRecharge,
+            UpgradeStat.BomberWarheads, UpgradeStat.BomberTurnaround
+        };
+
+        readonly System.Collections.Generic.Dictionary<UpgradeStat, float> _bonus = new();
+
+        /// <summary>What a squad's own upgrade adds (its value at the level bought); 0 when none.</summary>
+        public float Bonus(UpgradeStat stat) => _bonus.TryGetValue(stat, out float value) ? value : 0f;
+
+        public void SetBonus(UpgradeStat stat, float value) => _bonus[stat] = value;
 
         /// <summary>The squad flying, or the one that would join now (the hangar's choice).</summary>
         public SquadDefinition Current => (Active ? _flying : Chosen)?.definition;
@@ -95,8 +109,7 @@ namespace Game
             for (int i = 0; i < _flying.craft.Length; i++)
             {
                 WingmanCraft craft = _flying.craft[i];
-                craft.DamageScale = DamageScale;
-                craft.FireRateScale = FireRateScale;
+                craft.Assign(this);
                 craft.Join(transform, _flying.offsets[i % _flying.offsets.Length]);
             }
             Changed?.Invoke(true);

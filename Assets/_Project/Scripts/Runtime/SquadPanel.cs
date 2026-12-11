@@ -32,6 +32,11 @@ namespace Game
         public SquadDefinition ShownSquad => catalog.squads[Shown];
         public Button ActionButton => actionButton;
         public SquadCatalog Catalog => catalog;
+        /// <summary>The squad shown is owned (its own upgrades can be bought).</summary>
+        public bool ShownOwned => Profile.OwnsSquad(ShownSquad);
+
+        /// <summary>Another squad is shown (the hangar shows its upgrades).</summary>
+        public event System.Action ShownChanged;
 
         void Awake()
         {
@@ -55,6 +60,7 @@ namespace Game
             int n = catalog.squads.Length;
             Shown = ((Shown + step) % n + n) % n;
             Refresh();
+            ShownChanged?.Invoke();
         }
 
         void Refresh()
