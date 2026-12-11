@@ -130,7 +130,7 @@ namespace Game.EditorTools
         {
             c.captions = new[]
             {
-                Caption(2.2f, 3.8f, "KING VEGA HAS FALLEN", true),
+                Caption(2.2f, 3.8f, "VEGA HAS FALLEN", true),
                 Caption(5.4f, 4.2f, "His fleets flee Planet Vega."),
                 Caption(10.4f, 3.4f, "Planet Vega is tearing itself apart..."),
                 Caption(15.6f, 2.4f, "PLANET VEGA IS NO MORE", true),
@@ -341,7 +341,7 @@ namespace Game.EditorTools
             // Words: a gold heading high up, plain lines low down, clear of the action in the middle.
             CanvasGroup headingGroup = Group(area, "HeadingCaption", new Vector2(0, 420));
             TMP_Text heading = ui.Heading(headingGroup.transform, "Text", Vector2.zero, 52, UiFactory.Gold);
-            // Long headings ("SECTOR 5: ZHARUUN'S FRONTIER") shrink to stay inside the play area.
+            // Long headings ("SECTOR 5: PLANET VEGA'S FRONTIER") shrink to stay inside the play area.
             heading.rectTransform.sizeDelta = new Vector2(660, 90);
             heading.textWrappingMode = TextWrappingModes.NoWrap;
             heading.enableAutoSizing = true;

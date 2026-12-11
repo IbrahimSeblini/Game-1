@@ -223,7 +223,7 @@ namespace Game.EditorTools
             Pickup power = items.Power, wingmen = items.Wingmen;
             var levels = new[]
             {
-                Level("Level21", "LEVEL 21", "The frontier of Zharuun", Hard(3.5f, 1.63f, 2.5f), 2f,
+                Level("Level21", "LEVEL 21", "The frontier of Planet Vega", Hard(3.5f, 1.63f, 2.5f), 2f,
                     Level21Waves(cast, power, wingmen), Pay(3.7f, 7200), Built(3.8f, 2.1f)),
                 Level("Level22", "LEVEL 22", "The saucer docks", Hard(3.55f, 1.64f, 2.5f), 2f,
                     Level22Waves(cast, power, wingmen), Pay(3.8f, 7400), Built(3.95f, 2.15f)),

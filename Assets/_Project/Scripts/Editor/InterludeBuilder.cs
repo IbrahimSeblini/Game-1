@@ -81,7 +81,7 @@ namespace Game.EditorTools
                     "His last signal points the way: the asteroid belt of Pallas.",
                     "larva2000 leaves the Moon behind...",
                     "SECTOR 2: PALLAS",
-                    "Skarvo the Twin-Horn mines these rocks to feed Zharuun's war machine."),
+                    "Skarvo the Twin-Horn mines these rocks to feed Planet Vega's war machine."),
                 Chapter(10, "boss_skarvo", "asteroid_1", "ruby_planet",
                     "SKARVO THE TWIN-HORN IS CRUSHED",
                     "The mines of Pallas fall silent. No more ore for the empire.",
@@ -92,7 +92,7 @@ namespace Game.EditorTools
                 Chapter(15, "boss_ruvane", "ruby_planet", "ghost_planet",
                     "COMMANDER RUVANE IS BROKEN",
                     "Ruby's crystals shine again. Its people remember the prince of Fleed.",
-                    "They warn him: the road to Zharuun runs through a dead world,",
+                    "They warn him: the road to Planet Vega runs through a dead world,",
                     "a red planet lost in mist, where ghosts are said to fly.",
                     "SECTOR 4: RED GHOST",
                     "Queen Mireth waits in the fog. Trust nothing you see."),
@@ -100,8 +100,8 @@ namespace Game.EditorTools
                     "QUEEN MIRETH IS GONE",
                     "The mist lifts, and her illusions fade with her.",
                     "Beyond Red Ghost burn cold blue-violet stars: the empire itself.",
-                    "Far away, a violet-gold world gleams. The throne of Zharuun.",
-                    "SECTOR 5: ZHARUUN'S FRONTIER",
+                    "Far away, a violet-gold world gleams: Planet Vega, the throne world.",
+                    "SECTOR 5: PLANET VEGA'S FRONTIER",
                     "Admiral Blaki and his saucer fleet guard the gate. Break through."),
                 Chapter(25, "boss_blaki", "frontier_gate", "dark_moon",
                     "ADMIRAL BLAKI IS DOWN",
@@ -114,7 +114,7 @@ namespace Game.EditorTools
                     "AL-SAHN GODA GODA IS SCRAP",
                     "The Dark Moon goes dark. Its fortress guns fall silent.",
                     "Ahead, colossal rings circle the throne world: the empire's shipyards.",
-                    "Every warship Zharuun has ever sent was born there.",
+                    "Every warship Planet Vega has ever sent was born there.",
                     "SECTOR 7: THE OUTER RINGS",
                     "Admiral Minos guards the last gate. Beyond it lies the throne."),
                 Chapter(35, "boss_minos_body", "planet_ringed", "planet_vega",
@@ -123,7 +123,7 @@ namespace Game.EditorTools
                     "Planet Vega fills the sky under its dying blue star.",
                     "From here, the order was given to burn Planet Fleed.",
                     "SECTOR 8: PLANET VEGA",
-                    "King Vega waits on his throne. End this, once and for all.")
+                    "Vega waits on his throne. End this, once and for all.")
             };
             EditorUtility.SetDirty(config);
             AssetDatabase.SaveAssetIfDirty(config);

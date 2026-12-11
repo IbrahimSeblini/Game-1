@@ -606,7 +606,7 @@ namespace Game.EditorTools
                     Level6Waves(cast, power, wingmen), Pay(1.8f, 2000), Built(1.8f, 1.35f)),
                 Level("Level07", "LEVEL 7", "The mining lanes", Hard(1.75f, 1.22f, 1.42f), 2f,
                     Level7Waves(cast, power, wingmen), Pay(1.9f, 2200), Built(1.9f, 1.4f)),
-                Level("Level08", "LEVEL 8", "The Zharuun mining colony", Hard(1.9f, 1.25f, 1.45f), 2f,
+                Level("Level08", "LEVEL 8", "The Planet Vega mining colony", Hard(1.9f, 1.25f, 1.45f), 2f,
                     Level8Waves(cast, power, wingmen), Pay(2.05f, 2400), Built(2.05f, 1.45f)),
                 Level("Level09", "LEVEL 9", "The foundry yards", Hard(2.05f, 1.28f, 1.5f), 2f,
                     Level9Waves(cast, power, wingmen), Pay(2.2f, 2600), Built(2.2f, 1.5f)),

@@ -209,7 +209,7 @@ namespace Game.Tests.EditMode
         {
             Enemy emperor = Named("BossEmperor");
             BossConfig boss = emperor.GetComponent<BossBrain>().Config;
-            Assert.AreEqual("KING VEGA", boss.pilotName);
+            Assert.AreEqual("VEGA", boss.pilotName); // owner 2026-12-12: "refer to the final boss as Vega"
             Assert.AreEqual(3, boss.phases.Length);
             Assert.IsNotNull(boss.phaseReward, "each phase drops a power item");
             BossConfig.Attack[] all = boss.phases.SelectMany(p => p.attacks).ToArray();

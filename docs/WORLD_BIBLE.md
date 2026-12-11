@@ -8,24 +8,24 @@ hero ship is the owner's own PixelLab design, a tribute to the show their father
 private gift for the two of them.
 
 ## The story
-The empire of **Zharuun**, a cold blue-violet star system, conquers worlds to feed its war machine. Years ago it burned
+The empire of **Planet Vega** (owner 2026-12-12; was Zharuun), ruled from a cold blue-violet star system, conquers worlds to feed its war machine. Years ago it burned
 the peaceful garden world **Planet Fleed** (owner 2026-12-10; was Najmara). Its prince survived, escaped with Fleed's
 last guardian machine, and crashed
 on **Earth**, where he hid under a new name: **Siblini President**, test pilot at a mountain research base.
-Now Zharuun has found Earth. Siblini President takes the guardian machine back to the stars and flies a counter-strike
+Now Planet Vega has found Earth. Siblini President takes the guardian machine back to the stars and flies a counter-strike
 all the way to the emperor's throne. **Every boss must be defeated to finish the game.**
 
 ## Planets and sectors (8 sectors x 5 levels, boss on every 5th level)
 | # | Sector | Look | Boss |
 |---|---|---|---|
-| 1 | **Earth** — from Earth orbit to the Moon | Earth below, orbital station, nebulae, asteroid belt, satellite graveyard, a Zharuun cruiser wreck, enemy outposts, the Moon and Grax's crater base on its far side | Captain Grax |
+| 1 | **Earth** — from Earth orbit to the Moon | Earth below, orbital station, nebulae, asteroid belt, satellite graveyard, a Planet Vega cruiser wreck, enemy outposts, the Moon and Grax's crater base on its far side | Captain Grax |
 | 2 | **Pallas** — the asteroid belt | Grey-brown rocks, mining wrecks | Skarvo the Twin-Horn |
 | 3 | **Ruby** — a crimson crystal world, ally of Planet Fleed | Red crystals, pink light | Commander Ruvane |
 | 4 | **Red Ghost** — a dead red planet wrapped in mist | Dark red fog, ghost-lights | Queen Mireth |
-| 5 | **Zharuun's frontier** — the edge of the empire (owner 2026-12-07) | Saucer docks, warning beacons, nebula; the violet-gold throne world far away, bigger each sector from here on | Admiral Blaki |
-| 6 | **The Dark Moon** — Zharuun's forward fortress | Black rock, skull-shaped domes, launch tubes; the throne world much closer behind | Al-Sahn Goda Goda |
-| 7 | **Zharuun's Outer Rings** — shipyards and war-docks | Steel-blue rings, violet energy; the violet-gold throne world grows until it fills the sky (owner 2026-12-09) | Admiral Minos |
-| 8 | **Planet Vega** — the throne world of the Zharuun Empire (named by the owner 2026-12-10) | Inside its atmosphere (owner 2026-12-09): violet-gold palace planet, dying blue star | King Vega |
+| 5 | **Planet Vega's frontier** — the edge of the empire (owner 2026-12-07) | Saucer docks, warning beacons, nebula; the violet-gold throne world far away, bigger each sector from here on | Admiral Blaki |
+| 6 | **The Dark Moon** — Planet Vega's forward fortress | Black rock, skull-shaped domes, launch tubes; the throne world much closer behind | Al-Sahn Goda Goda |
+| 7 | **Planet Vega's Outer Rings** — shipyards and war-docks | Steel-blue rings, violet energy; the violet-gold throne world grows until it fills the sky (owner 2026-12-09) | Admiral Minos |
+| 8 | **Planet Vega** — the throne world of the empire (named by the owner 2026-12-10) | Inside its atmosphere (owner 2026-12-09): violet-gold palace planet, dying blue star | Vega |
 
 ## The hero machine: larva2000 (named by the owner 2026-12-11; was SAQRION)
 The last guardian machine of Planet Fleed: a horned super-robot riding a round flying saucer.
@@ -50,7 +50,7 @@ Three lines, three tiers each. Each ally machine shares Saqrion's colours so the
 flown by **Ibrahim**, *Thunder Hog* by **Abou Hmed**, *Iron Anvil* by **Abou el Wiss**, *Hive* by **Aryss** and
 *Ruby Prism* by **Bariaa**. They replace Tarek, Bader, Sami, Karim and Selena as these ships' pilots.
 
-## The enemy: the Zharuun Empire
+## The enemy: the empire of Planet Vega
 - **Look:** cold blue-violet metal, black armour, glowing magenta eyes, the emblem of a horned skull under a crescent.
 - **Robo-beasts:** each boss machine is a giant mechanical monster with a face, horns, claws and a signature weapon,
   launched from pods. Rank-and-file enemies are smaller beasts and scout craft in the same style.
@@ -67,9 +67,9 @@ flown by **Ibrahim**, *Thunder Hog* by **Abou Hmed**, *Iron Anvil* by **Abou el 
 | **Al-Sahn Goda Goda** | Round machine of many tools (owner's drawing): blue body, two heads that fly off as rockets and regrow, three grabbing fists and a drill on long arms, green wings | Master of the Dark Moon (replaces General Ozrak, owner 2026-12-07). Named by the owner. |
 | **Admiral Minos** | Horned beast from the owner's drawing, seen from above in the game (owner's top-down version, R1): a great round magenta shell with dark spots and a yellow cross, a steel hatch dome with two antennae, two maroon horns on top, a purple horned head with a yellow eye and long tusks underneath, eight green tentacles round the shell | Master of the Outer Rings, last guard before the throne world. Named by the owner (2026-12-09). |
 | (Marshal Morgath & Lady Morgath) | Were the Sector 7 two-boss fight; replaced by Admiral Minos (owner 2026-12-09). | |
-| **King Vega** (renamed by the owner 2026-12-10; was Emperor Zharuun Al-Kabeer) | *Throne of Zharuun*, his warship (owner's drawing, art boss_b, 2026-12-09): a long pale-blue cylinder flying nose-down, two purple riveted bands, two khaki blade fins, hangar pods along the sides, a round porthole, a khaki spike on a round grey-and-cream nose (the electro lance). A small mast in the middle carries a tiny copy of Blaki's saucer that launches the saucer fleet. 3 phases, 15 attacks, a shield every 20 s. | Ancient tyrant of a dying star. (The old "colossal horned king" final phase is dropped unless the owner wants it back.) |
+| **Vega** (owner 2026-12-12; was King Vega, first Emperor Zharuun Al-Kabeer) | *Throne of Vega*, his warship (owner's drawing, art boss_b, 2026-12-09): a long pale-blue cylinder flying nose-down, two purple riveted bands, two khaki blade fins, hangar pods along the sides, a round porthole, a khaki spike on a round grey-and-cream nose (the electro lance). A small mast in the middle carries a tiny copy of Blaki's saucer that launches the saucer fleet. 3 phases, 15 attacks, a shield every 20 s. | Ancient tyrant of a dying star. (The old "colossal horned king" final phase is dropped unless the owner wants it back.) |
 
-**Ending (owner, 12e):** King Vega falls and the last of his Guard lift off Planet Vega and flee; seen from space, his
+**Ending (owner, 12e):** Vega falls and the last of his Guard lift off Planet Vega and flee; seen from space, his
 fleets leave the planet in convoys, then it cracks, glowing, and explodes. Siblini President flies home to Earth, then
 leaves it again to rebuild his burned homeworld, Planet Fleed, which turns green once more.
 (Opening/ending dedication to be written at the end of the project.)

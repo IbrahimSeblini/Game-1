@@ -16,7 +16,7 @@ and dark, bullets always the most readable thing on screen.
 | Use | Colours |
 |---|---|
 | Heroes (Saqrion + allies) | white #F2F2F0, royal blue #2846B4, red #D22A2A, gold #F0C030, engine cyan #5FE6FF |
-| Zharuun Empire | gunmetal #3A3F55, black #14141E, blue-violet #5A3CA0, magenta eyes/energy #FF3CC8 |
+| Planet Vega's empire | gunmetal #3A3F55, black #14141E, blue-violet #5A3CA0, magenta eyes/energy #FF3CC8 |
 | Sector 2 machines (owner pick C1) | rust-orange armour, toxic green light (replaces the Empire colours in Sector 2) |
 | Sector 3 machines (owner pick B) | deep crimson armour, gold trim, pink crystal; shots are magenta diamond shards |
 | Sector 4 machines (owner pick) | bone-white armour, black joints, ghost-green lights and eyes; shots stay magenta |
@@ -25,7 +25,7 @@ and dark, bullets always the most readable thing on screen.
 | Enemy bullets | magenta, orange or red with a light core (never used by the player) |
 
 Sector accents: Earth orbit deep blue/Earth glow/Moon grey · Pallas grey-brown · Ruby crimson/pink · Red Ghost dark red fog ·
-Frontier pink fleet, violet nebula, the violet-gold throne world far away · Dark Moon black/bone · Outer Rings steel-blue/violet · Zharuun violet-gold.
+Frontier pink fleet, violet nebula, the violet-gold throne world far away · Dark Moon black/bone · Outer Rings steel-blue/violet · Planet Vega violet-gold.
 
 ## Shapes
 - Heroes: horns, falcon-wing shoulders, chest/nose emblem, gold trim. Ally ships share hero colours, differ by silhouette.

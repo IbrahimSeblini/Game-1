@@ -54,13 +54,19 @@ namespace Game
         [SerializeField] CanvasGroup theEnd;
 
         float _time;
-        bool _rumbling, _atEnd;
+        bool _rumbling, _atEnd, _closing;
+        float _closeFade;
         Coroutine _film;
 
         public override float Time => _time;
         /// <summary>THE END is showing: a key press goes back to the title.</summary>
-        public override bool AtEnd => _atEnd;
-        public override float MusicFadeOut => config.endHold;
+        public bool AtEnd => _atEnd;
+        /// <summary>
+        /// The music fades with the screen going black before THE END and stops as THE END comes up (owner,
+        /// 2026-12-12: no music under THE END).
+        /// </summary>
+        public override bool MusicOut => _closing;
+        public override float MusicFadeOut => _closeFade;
 
         void Start()
         {
@@ -199,6 +205,8 @@ namespace Game
 
         IEnumerator EndCard(float fadeTime)
         {
+            _closing = true;
+            _closeFade = fadeTime;
             yield return fade.To(Color.black, 1f, fadeTime);
             yield return Tween.Run(1.2f, k => theEnd.alpha = k);
             _atEnd = true;

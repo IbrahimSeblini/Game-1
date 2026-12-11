@@ -38,7 +38,7 @@ namespace Game.EditorTools
         const float UnmeasuredLoudness = -14f;
 
         static readonly string[] SectorNames =
-            { "Earth", "Pallas", "Ruby", "Red Ghost", "Zharuun's frontier", "The Dark Moon", "Outer Rings", "Planet Vega" };
+            { "Earth", "Pallas", "Ruby", "Red Ghost", "Planet Vega's frontier", "The Dark Moon", "Outer Rings", "Planet Vega" };
         // Each sector's three tracks: deep void, synthwave, orchestral (owner: three per sector).
         static readonly string[] Styles = { "A", "B", "C" };
 

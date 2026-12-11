@@ -668,6 +668,22 @@ Owner agreed; the concept files were deleted (2026-12-05).
 
 Also pending: owner playtest of BOSS TEST 5 and the new upgrades; perf run when the PC is free.
 
+## Lore names, ending music cut, upgrade refunds (2026-12-12) - done, waiting for playtest
+- Owner: replace Zharuun with Planet Vega in the lore; call the final boss Vega; the music fades and cuts when THE
+  END comes up; upgrades can be refunded at 50% of their price, as a punishment.
+- Names: in-game text (level subtitles 3, 8, 21, 40, boss test 8; the boss bar VEGA / THRONE OF VEGA; his shouts; the
+  ending's VEGA HAS FALLEN; the story films; Sector 5 is PLANET VEGA'S FRONTIER) and WORLD_BIBLE, GDD, STYLE_GUIDE.
+  Code comments keep the old names. Two name tests updated.
+- Ending: FilmMusic fades over the last fade to black (1.6 s, or 0.6 s when skipped) and stops; nothing plays under
+  THE END. Films now say MusicOut instead of AtEnd.
+- Refund: UpgradeShop.Refund/RefundOf, EconomyConfig.refundShare 0.5 and refundConfirmTime 3 s, a REFUND +gold
+  button under each card's buy button (press twice to confirm).
+- Checked: compile, Build Levels, console 0 errors. In play: Beam Power 5 -> first press "SURE? +4,000" and
+  nothing changes, second press -> level 4 and +4,000 (half of 8,000), buy shows 8,000 again; a single press lapses
+  after 3 s; ending heading VEGA HAS FALLEN, music at 0.49 halfway through the skip fade, stopped when THE END shows.
+  Hangar captured. Editor save restored after.
+- Tests written but NOT run (owner): HangarTests +2 (refund), FilmMusicTests (ending music), name tests updated.
+
 ## Story films between sectors (2026-12-12) - done, waiting for playtest
 - Fix (owner: "I finished level 5, no cinematic"): BOSS TEST 1 from level select (index 40, after the last level)
   counted as a sector start, and "seen up to 40" hid every film. Now only Sectors 2-8 count, each film is marked

@@ -7,7 +7,10 @@ using UnityEngine.TestTools;
 
 namespace Game.Tests.PlayMode
 {
-    /// <summary>The hangar: tabs show their upgrades, cards buy them with gold from the profile.</summary>
+    /// <summary>
+    /// The hangar: tabs show their upgrades, cards buy them with gold from the profile, and refund the last level
+    /// bought for half its price (owner, 2026-12-12: a punishment for changing your mind).
+    /// </summary>
     public class HangarTests
     {
         HangarScreen _hangar;
@@ -80,6 +83,52 @@ namespace Game.Tests.PlayMode
             _hangar.Select(_hangar.Tabs.Count - 1);
             Assert.IsTrue(Cards().All(c => c.Upgrade.ship == "comet"));
             Assert.AreEqual("RED COMET", GameObject.Find("ShipName").GetComponent<TMPro.TMP_Text>().text);
+        }
+
+        static float RefundShare => Resources.FindObjectsOfTypeAll<EconomyConfig>().First().refundShare;
+
+        [UnityTest]
+        public IEnumerator Refund_AsksFirst_ThenTakesBackTheLastLevel_ForHalfItsPrice()
+        {
+            Profile.AddGold(10000);
+            yield return Open();
+            UpgradeCard card = Cards().First(c => c.Upgrade.stat == UpgradeStat.BeamDamage);
+            int[] costs = card.Upgrade.costs;
+            Assert.IsFalse(card.RefundButton.gameObject.activeSelf, "nothing bought, nothing to refund");
+            card.BuyButton.onClick.Invoke();
+            card.BuyButton.onClick.Invoke();
+            int left = 10000 - costs[0] - costs[1];
+            Assert.IsTrue(card.RefundButton.gameObject.activeSelf);
+            Assert.AreEqual(0.5f, RefundShare, "half (owner)");
+
+            card.RefundButton.onClick.Invoke();
+            Assert.IsTrue(card.Confirming, "the first press only asks");
+            Assert.AreEqual(2, Profile.LevelOf(UpgradeStat.BeamDamage));
+            Assert.AreEqual(left, Profile.Gold);
+
+            card.RefundButton.onClick.Invoke();
+            Assert.AreEqual(1, Profile.LevelOf(UpgradeStat.BeamDamage), "the last level is taken back");
+            Assert.AreEqual(left + Mathf.FloorToInt(costs[1] * RefundShare), Profile.Gold, "for half its price");
+            Assert.AreEqual(GoldLabel.Format(costs[1]), card.BuyButton.GetComponentInChildren<TMPro.TMP_Text>().text,
+                "buying it back costs the full price");
+        }
+
+        [UnityTest]
+        public IEnumerator Refund_AnUnansweredPress_LapsesAndRefundsNothing()
+        {
+            Profile.AddGold(10000);
+            yield return Open();
+            UpgradeCard card = Cards().First(c => c.Upgrade.stat == UpgradeStat.BeamDamage);
+            card.BuyButton.onClick.Invoke();
+            int gold = Profile.Gold;
+            card.RefundButton.onClick.Invoke();
+            float wait = Resources.FindObjectsOfTypeAll<EconomyConfig>().First().refundConfirmTime + 0.3f;
+            float until = Time.realtimeSinceStartup + wait;
+            while (Time.realtimeSinceStartup < until) yield return null;
+            Assert.IsFalse(card.Confirming);
+            StringAssert.StartsWith("REFUND", card.RefundButton.GetComponentInChildren<TMPro.TMP_Text>().text);
+            Assert.AreEqual(1, Profile.LevelOf(UpgradeStat.BeamDamage));
+            Assert.AreEqual(gold, Profile.Gold);
         }
 
         [UnityTest]

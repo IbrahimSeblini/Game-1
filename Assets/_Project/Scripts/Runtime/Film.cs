@@ -11,10 +11,10 @@ namespace Game
         /// <summary>Seconds since the film started.</summary>
         public abstract float Time { get; }
 
-        /// <summary>The film is over or leaving: its music fades out.</summary>
-        public abstract bool AtEnd { get; }
+        /// <summary>The film is closing (its last fade to black has begun): its music fades out, then stops.</summary>
+        public abstract bool MusicOut { get; }
 
-        /// <summary>Seconds the music takes to fade out once <see cref="AtEnd"/>.</summary>
+        /// <summary>Seconds the music takes to fade out once <see cref="MusicOut"/>: the length of that last fade.</summary>
         public abstract float MusicFadeOut { get; }
 
         /// <summary>A key was pressed: move the film on.</summary>

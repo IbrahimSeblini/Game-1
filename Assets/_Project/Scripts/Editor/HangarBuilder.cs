@@ -91,7 +91,8 @@ namespace Game.EditorTools
             SquadPanel squads = Squads(ui, area, SquadKits.Build().catalog);
 
             var cards = new UpgradeCard[CardCount];
-            for (int i = 0; i < CardCount; i++) cards[i] = Card(ui, area, i, new Vector2(0, FirstCardY - i * CardStep));
+            for (int i = 0; i < CardCount; i++)
+                cards[i] = Card(ui, area, i, new Vector2(0, FirstCardY - i * CardStep), economy);
 
             // ---- Back into the game.
             (Button play, TMP_Text hint) = TitleBuilder.PlayButton(ui, area, new Vector2(-170, -526), new Vector2(330, 96));
@@ -110,9 +111,9 @@ namespace Game.EditorTools
 
         /// <summary>
         /// A dark plate: name and level pips on top, what it does, its effect now and next, and on the right the button
-        /// with the price of the next level.
+        /// with the price of the next level, and under it the small refund button.
         /// </summary>
-        static UpgradeCard Card(UiFactory ui, RectTransform parent, int index, Vector2 position)
+        static UpgradeCard Card(UiFactory ui, RectTransform parent, int index, Vector2 position, EconomyConfig economy)
         {
             Image plate = UiFactory.Sliced(parent, $"Card{index + 1}", ui.Kit.Card, Middle, position, CardSize);
             var card = (RectTransform)plate.transform;
@@ -125,15 +126,19 @@ namespace Game.EditorTools
                 450);
             TMP_Text effect = Left(ui.Body(card, "Effect", Vector2.zero, 20, UiFactory.Ink), new Vector2(left, -30), 450);
 
-            Button buy = ui.Button(card, "Buy", Middle, new Vector2(232, 0), new Vector2(170, 76), 26);
+            Button buy = ui.Button(card, "Buy", Middle, new Vector2(232, 16), new Vector2(170, 52), 26);
             var price = buy.transform.Find("Caption").GetComponent<TMP_Text>();
             price.rectTransform.anchoredPosition = new Vector2(14, 0);
             Image coin = UiFactory.Art(buy.transform, "Coin", ui.Kit.IconGold, Middle, new Vector2(-52, 0),
                 new Vector2(30, 30));
 
+            Button refund = ui.Button(card, "Refund", Middle, new Vector2(232, -30), new Vector2(170, 36), 17);
+            var refundLabel = refund.transform.Find("Caption").GetComponent<TMP_Text>();
+
             var upgradeCard = plate.gameObject.AddComponent<UpgradeCard>();
             LevelBuilder.Set(upgradeCard, ("title", title), ("description", description), ("effect", effect),
                 ("levels", levels), ("buyButton", buy), ("price", price), ("priceCoin", coin.gameObject),
+                ("refundButton", refund), ("refundLabel", refundLabel), ("economy", economy),
                 ("nextColor", UiFactory.Gold), ("complete", UiFactory.Gold), ("affordable", UiFactory.Ink),
                 ("tooDear", UiFactory.Dim), ("effectFit", 40));
             return upgradeCard;

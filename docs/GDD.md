@@ -164,7 +164,7 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
   No parts to break, so each new phase drops a power item (a way back for a weak ship).
 - Milestones: 8a art + L16-17, 8b L18-19, 8c L20 + Mireth, 8d final boss art.
 
-## Sector 5: Zharuun's frontier (levels 21-25; owner 2026-12-07: 10 new enemies, no art budget limit)
+## Sector 5: Planet Vega's frontier (levels 21-25; owner 2026-12-07: 10 new enemies, no art budget limit)
 - Boss Admiral Blaki (owner's drawing, pink as drawn, full villain): a flying-saucer flagship. Pink disk, purple
   lines in 4 directions, small black ports all round the rim and a few big black hangar holes that launch his
   fleet; a white antenna on top; below, a gun hub with a red centre, 3 long cannons (projectiles) and 2 short
@@ -220,7 +220,7 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
 - Owner: a new sector is never easier than the one before (checked by SectorDataTests and the bot's pressure).
 - Milestones: 10a art samples (owner picks), 10b art + L26-27, 10c L28-29, 10d L30 + Goda Goda, 10e final boss art.
 
-## Sector 7: Zharuun's Outer Rings (levels 31-35; owner 2026-12-09: boss from the owner's drawing, 10 new enemies)
+## Sector 7: Planet Vega's Outer Rings (levels 31-35; owner 2026-12-09: boss from the owner's drawing, 10 new enemies)
 - Boss **Admiral Minos** (owner's drawing, top-down version R1; replaces the Morgaths): see WORLD_BIBLE. Built in
   11d (Editor/SectorSevenBoss.cs, runtime MinosTentacles, MinosHorns). His whole shell is the target (2400 HP x
   level health), no parts; each phase change drops a power item. Moves:
@@ -265,14 +265,14 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
 - Milestones: 11a art samples (done), 11b-c levels 31-34 (done), 11d L35 + Minos (done; art is final R1),
   11e three more Minos moves: thunder, spores, whirlpool (done).
 
-## Sector 8: Planet Vega, the Zharuun throne world (levels 36-40; owner 2026-12-09: 20 new enemies + 10 from Sectors 5-6)
+## Sector 8: Planet Vega, the throne world (levels 36-40; owner 2026-12-09: 20 new enemies + 10 from Sectors 5-6)
 - Fought inside the throne world's atmosphere (owner overrides "never sky" here). Sky: cand/sky_b2 (owner pick,
   castles removed). Shots: electric lime #B6FF3A with a white core (reads on violet and gold; cyan is the ship's own shot colour).
 - The planet's surface scrolls past below (owner): one long strip of districts that loops (throne_surface).
 - Half the Guard comes up from the planet (owner): a golden circle on the ground flares open and the ship rises out
   of it, tiny and growing, joining the fight at the top. L36 Glaive, Stasis, Herald; L37 Aegis, Comet; L38-39 the
   same share. Ports: SurfacePortsConfig ThronePorts (pixel positions on the strip; one is always in sight).
-- Boss **King Vega** (owner 2026-12-10; was "Emperor Zharuun Al-Kabeer") in the *Throne of Zharuun* (owner's drawing, art boss_b; boss on Opus). Whole hull
+- Boss **Vega** (owner 2026-12-12; was King Vega, first "Emperor Zharuun Al-Kabeer") in the *Throne of Vega* (owner's drawing, art boss_b; boss on Opus). Whole hull
   is the target. **Shield (owner): every 20 s a 5 s shield makes him invulnerable** (bubble, shots fizzle).
   15 attacks (1-3 from the owner):
   1. Electro lance (nose spike): crackles 2 s while a wide column is marked, then a huge electric laser fires down
@@ -308,7 +308,7 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
   Dreadnought (cruiser with 3 turret pods to shoot off), Carrier (launches fighters from its sides), Serpent
   (wavy shot streams), Zealot (locks on and rams; bursts if shot near), Spire (palace turret rising from below).
 - 10 back (owner): Disklet, Raptor, Beamer, Blinker, Orbiter (Sector 5); Bolt, Grabber, Rocketeer, Sawblade,
-  Flail (Sector 6). Zharuun's last fleets gather.
+  Flail (Sector 6). Planet Vega's last fleets gather.
 - Levels: L36 The storm gate (Spark, Glaive, Herald, Gale, Stasis), L37 The palace skies (Aegis, Relay, Comet,
   Ricochet, Beacon), L38 The golden avenues (Echo, Lancelet, Crossfire, Halo, Hurler), L39 The throne approach
   (Dreadnought, Carrier, Serpent, Zealot, Spire), L40 everything + the Emperor. Returning enemies split 5 + 5:
@@ -322,13 +322,14 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
 - Every boss breaks into many pieces when felled (BossShatter): they hold together, cracking, glowing and shaking
   while the blasts go off (1.4 s), then burst apart, spinning, burning darker and fading, some blowing up again.
   Numbers: Data/BossShatter. A boss part with a picture of its own breaks at once when shot off mid-fight.
-- When King Vega falls, 14 Guard ships lift off the ground ports and flee off the top (FleetLiftOff, Data/FleetLiftOff);
+- When Vega falls, 14 Guard ships lift off the ground ports and flee off the top (FleetLiftOff, Data/FleetLiftOff);
   Level 40 and BOSS TEST 8 wait 7.5 s before the film.
 - Winning Level 40 (or BOSS TEST 8) plays the ending film (Ending scene, ~46 s, captions in Data/Ending, any key
   skips): Planet Vega seen from space (the throne world, named by the owner) with its fleets leaving in 7 clean convoys
   (Data/EndingFleet); glowing cracks spread across it and it explodes; the hero warps home past the earlier sectors'
   worlds to Earth, then sets out to Planet Fleed (his homeworld, named by the owner; was Najmara), which turns green
-  again. THE END, then the title. Dedication and credits: later (owner). Its own music (see Audio).
+  again. THE END, then the title. Dedication and credits: later (owner). Its own music (see Audio), which fades
+  into the last fade to black and stops as THE END comes up (owner 2026-12-12).
 
 ## Story films between sectors (owner, 2026-12-11; built)
 - The first time a new sector starts (from Next, the Hangar, the title or level select), a ~26 s story film plays
@@ -352,7 +353,7 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
   explosion, level complete, power down and shield block are still the early placeholders.
 - Boss attacks (owner): each attack charges (timed to end as it fires), fires, and ends cleanly; beams hold a
   seamless loop and fade out. One sound family per boss (Data/BossSounds, played by BossVoice).
-- Level 40 has its own orchestral build-up march toward King Vega; King Vega has a new, more epic track.
+- Level 40 has its own orchestral build-up march toward Vega; Vega has a new, more epic track.
 
 ## Fleet: five more planes (owner 2026-12-11) - built
 - Title button **FLEET** opens the Fleet screen: one plane at a time (animated), arrows and a row of small ships,
@@ -387,6 +388,9 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
 - Owner (2026-12-11): every ship buys its own levels. The hangar shows the flown ship with < > to switch between
   owned ships (switching also chooses the ship to fly). Five shared tabs (below), then the ship's own tab of 5.
   Upgrades bought before the Fleet belong to larva2000.
+- Refund (owner 2026-12-12): a small REFUND button under each bought upgrade takes back its last level for 50%
+  of that level's price (a punishment for changing your mind; Data/Economy refundShare). The first press asks
+  ("SURE? +gold"), a second within 3 s confirms.
 - Weapon: Beam power, Rapid fire, Critical shots (white shots, x2 damage), Overdrive (power past level 5, up to 7),
   Power guard (1-3 hits per level don't lower power).
 - Hull: Armour (+health), Shock absorbers (longer safe time after a hit), Self-repair, Last stand (survive one

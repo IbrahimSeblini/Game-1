@@ -35,7 +35,7 @@ namespace Game.EditorTools
                     Pay(1f, 400), Built(1f, 1f)),
                 Level("Level02", "LEVEL 2", "High orbit - the satellite graveyard", Hard(1.15f, 1.05f, 1.1f), 2f,
                     Level2Waves(cast), Pay(1.15f, 600), Built(1.1f, 1f)),
-                Level("Level03", "LEVEL 3", "The wreck of a Zharuun cruiser", Hard(1.3f, 1.1f, 1.2f), 2f,
+                Level("Level03", "LEVEL 3", "The wreck of a Planet Vega cruiser", Hard(1.3f, 1.1f, 1.2f), 2f,
                     Level3Waves(cast), Pay(1.3f, 800), Built(1.25f, 1.1f)),
                 Level("Level04", "LEVEL 4", "Lunar approach - enemy outposts", Hard(1.45f, 1.15f, 1.3f), 2f,
                     Level4Waves(cast), Pay(1.45f, 1000), Built(1.4f, 1.2f)),

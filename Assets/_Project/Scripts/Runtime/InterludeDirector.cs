@@ -38,12 +38,13 @@ namespace Game
 
         float _time;
         bool _leaving;
+        float _leaveFade;
         int _level;
         InterludeConfig.Chapter _chapter;
 
         public override float Time => _time;
-        public override bool AtEnd => _leaving;
-        public override float MusicFadeOut => config.endFade;
+        public override bool MusicOut => _leaving;
+        public override float MusicFadeOut => _leaveFade;
 
         /// <summary>The level the film leads into (from 0).</summary>
         public int Level => _level;
@@ -151,6 +152,7 @@ namespace Game
         IEnumerator Leave(float fadeTime)
         {
             _leaving = true;
+            _leaveFade = fadeTime;
             yield return fade.To(Color.black, 1f, fadeTime);
             GameScenes.EnterLevel(_level);
         }
