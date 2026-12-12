@@ -161,8 +161,9 @@ namespace Game.EditorTools
             Transform pause = pausePanel.transform;
             Button resume = ui.Button(pause, "Resume", Middle, new Vector2(0, 316));
             Button again = ui.Button(pause, "Restart level", Middle, new Vector2(0, 232));
-            Button toTitle = ui.Button(pause, "Main menu", Middle, new Vector2(0, 148));
-            Button quit = ui.Button(pause, "Quit game", Middle, new Vector2(0, 64));
+            Button toTitle = ui.Button(pause, "Main menu", Middle, new Vector2(-108, 148), new Vector2(204, 80), 26);
+            Button quit = ui.Button(pause, "Quit game", Middle, new Vector2(108, 148), new Vector2(204, 80), 26);
+            Button settings = ui.Button(pause, "Settings", Middle, new Vector2(0, 64));
 
             // Six rows of levels (330 tall) between the heading and the controls help.
             ui.Body(pause, "LevelsHeading", new Vector2(0, 4), 28, UiFactory.Gold).text = "LEVELS";
@@ -178,6 +179,10 @@ namespace Game.EditorTools
             LevelBuilder.Set(pauseMenu, ("panel", pausePanel), ("pauseButton", pauseButton), ("resumeButton", resume),
                 ("restartButton", again), ("menuButton", toTitle), ("quitButton", quit), ("restart", restart),
                 ("director", director), ("player", player));
+
+            // Settings over the pause menu; it closes with it. The ship buzzes on phones when hit.
+            SettingsBuilder.Window(ui, area, canvasObject, settings, pausePanel);
+            LevelBuilder.Set(player.gameObject.AddComponent<PlayerVibration>(), ("health", player));
 
             GameObject donePanel = Menu(ui, area, "CompletePanel", new Vector2(0, 0), new Vector2(660, 900),
                 "LEVEL COMPLETE", new Vector2(0, 230));

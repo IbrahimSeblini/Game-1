@@ -31,7 +31,7 @@ namespace Game
                 _source.ignoreListenerPause = true;
             }
             _source.pitch = 1f + Random.Range(-click.pitchJitter, click.pitchJitter);
-            _source.PlayOneShot(click.clip, click.volume);
+            _source.PlayOneShot(click.clip, click.volume * GameSettings.Sounds);
             Played++;
         }
     }

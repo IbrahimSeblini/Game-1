@@ -119,7 +119,7 @@ namespace Game
             boss.enabled = false;
             Blast(centre, config.blastScale);
             shake.Shake(config.blastShake);
-            if (blastSound != null) sound.PlayOneShot(blastSound, 1f);
+            if (blastSound != null) sound.PlayOneShot(blastSound, GameSettings.Sounds);
             StartCoroutine(fade.To(Color.white, 0f, config.flashOut));
 
             // ---- 2. The hero rises into view, then speeds off.
@@ -184,7 +184,7 @@ namespace Game
                     var at = new Vector3(Random.Range(b.min.x, b.max.x) * 0.7f + b.center.x * 0.3f,
                         Random.Range(b.min.y, b.max.y) * 0.7f + b.center.y * 0.3f);
                     Blast(at, Random.Range(config.burnScale.x, config.burnScale.y), 0);
-                    if (burnSound != null) sound.PlayOneShot(burnSound, 0.5f);
+                    if (burnSound != null) sound.PlayOneShot(burnSound, 0.5f * GameSettings.Sounds);
                     next = _time + config.burnGap * Mathf.Lerp(1f, 0.45f, k);
                 }
                 yield return null;

@@ -151,7 +151,7 @@ namespace Game
             Blast(centre);
             StartCoroutine(Ring(centre));
             shake.Shake(config.blastShake);
-            sound.PlayOneShot(blastSound, 1f);
+            sound.PlayOneShot(blastSound, GameSettings.Sounds);
             StartCoroutine(fade.To(Color.white, 0f, config.flashOut));
 
             // ---- 3. Home: the worlds of the earlier sectors flash past, then Earth.

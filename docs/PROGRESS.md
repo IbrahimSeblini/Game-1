@@ -668,6 +668,19 @@ Owner agreed; the concept files were deleted (2026-12-05).
 
 Also pending: owner playtest of BOSS TEST 5 and the new upgrades; perf run when the PC is free.
 
+## Difficulty and phone settings (2026-12-12) - done, waiting for playtest
+- Owner: a difficulty switch, Normal (the game as designed) or Easy (40% fewer enemies in every level); a Settings
+  button with everything a phone needs.
+- GameDifficulty (PlayerPrefs difficulty_easy); LevelDirector keeps SpawnConfig.easyEnemies 0.6 of each non-boss wave
+  on Easy, thinned evenly. Level 6: 406 spawns Normal, 253 Easy. Gold follows the kills (Easy earns less).
+- Settings window (title: Settings beside Quit; pause menu: Settings under Main menu / Quit): Music and Sounds
+  100/75/50/25/Off, Vibration (buzz when hit, phones only), Screen shake, Frame rate Max/60/30 (battery), Difficulty.
+  GameSettings (PlayerPrefs settings_*); volumes multiply every music and sound source.
+- Checked: compile, Build Levels, console 0 errors; title and Settings captured (Screenshots/m3/title_buttons.png,
+  settings_window.png); each row changes its value; shake off and 60 fps cap applied. Settings keys cleared after.
+  Not checked: the pause-menu Settings by eye, vibration on a phone (no phone build), volume by ear.
+- Tests written, NOT run: SettingsTests (3).
+
 ## Power drops, hidden locked specials, tougher Sector 1 (2026-12-12) - done, waiting for playtest
 - Owner: power-ups drop at 3%; an ability you don't have isn't shown bottom right; Sector 1 enemies take 3 hits.
 - ItemDrops (one per kind): PickupConfig.powerDropChance and wingmenDropChance, 0.03 of kills each, drop a power or

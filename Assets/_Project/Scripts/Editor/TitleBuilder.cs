@@ -73,10 +73,15 @@ namespace Game.EditorTools
             var sideButton = new Vector2(204, 72);
             Button fleet = ui.Button(area, "Fleet", Middle, new Vector2(-108, -252), sideButton, 28);
             Button hangar = ui.Button(area, "Hangar", Middle, new Vector2(108, -252), sideButton, 28);
-            Button quit = ui.Button(area, "Quit game", Middle, new Vector2(0, -340), sideButton, 28);
+            // Normal or Easy (owner 2026-12-12: Easy has 40% fewer enemies), then Settings beside Quit.
+            SettingsBuilder.Row(ui, area, SettingButton.Kind.Difficulty, "Difficulty", new Vector2(0, -340),
+                new Vector2(420, 72), 28);
+            Button settings = ui.Button(area, "Settings", Middle, new Vector2(-108, -428), sideButton, 28);
+            Button quit = ui.Button(area, "Quit game", Middle, new Vector2(108, -428), sideButton, 28);
 
             Purse(ui, area);
             CampaignWindow(ui, canvas.gameObject, area, catalog, campaign);
+            SettingsBuilder.Window(ui, area, canvas.gameObject, settings, null);
 
             var title = canvas.gameObject.AddComponent<TitleScreen>();
             LevelBuilder.Set(title, ("catalog", catalog), ("playButton", play), ("playHint", hint),

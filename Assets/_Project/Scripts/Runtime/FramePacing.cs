@@ -10,7 +10,20 @@ namespace Game
     {
         [SerializeField] LevelConfig config;
 
-        void Awake() => Apply(config.maxFrameRate);
+        static int _levelCap;
+
+        void Awake()
+        {
+            _levelCap = config.maxFrameRate;
+            ApplyCap();
+        }
+
+        /// <summary>The level's cap and the player's (Settings: frame rate), whichever is lower.</summary>
+        public static void ApplyCap()
+        {
+            int player = GameSettings.FrameCap;
+            Apply(_levelCap > 0 && player > 0 ? Mathf.Min(_levelCap, player) : Mathf.Max(_levelCap, player));
+        }
 
         public static void Apply(int maxFrameRate)
         {

@@ -137,7 +137,7 @@ namespace Game
         void Apply(int voice, int channel)
         {
             AudioSource source = voices[voice];
-            source.volume = _fade[channel] * _volume[channel] * _duck;
+            source.volume = _fade[channel] * _volume[channel] * _duck * GameSettings.Music;
             if (channel != Boss && _fade[channel] <= 0f && _fadeTarget[channel] <= 0f && source.isPlaying)
                 source.Stop();
         }

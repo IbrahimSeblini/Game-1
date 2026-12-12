@@ -44,7 +44,7 @@ namespace Game
             if (!_started) return;
             float seconds = film.MusicOut ? film.MusicFadeOut : Track.fadeIn;
             _fade = Mathf.MoveTowards(_fade, film.MusicOut ? 0f : 1f, Time.deltaTime / Mathf.Max(0.01f, seconds));
-            source.volume = _fade * Track.track.volume;
+            source.volume = _fade * Track.track.volume * GameSettings.Music;
             // Faded out: cut it, so nothing is left playing under the last card.
             if (film.MusicOut && _fade <= 0f && source.isPlaying) source.Stop();
         }

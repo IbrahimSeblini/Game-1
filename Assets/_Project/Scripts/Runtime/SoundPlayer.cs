@@ -20,7 +20,7 @@ namespace Game
             AudioSource voice = voices[FreeVoice()];
             voice.Stop();
             voice.clip = sound.clip;
-            voice.volume = sound.volume;
+            voice.volume = sound.volume * GameSettings.Sounds;
             voice.pitch = 1f + Random.Range(-sound.pitchJitter, sound.pitchJitter);
             voice.Play();
         }

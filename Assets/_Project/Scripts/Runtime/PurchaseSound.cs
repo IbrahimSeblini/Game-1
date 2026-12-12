@@ -13,7 +13,7 @@ namespace Game
 
         void OnSpent(int amount)
         {
-            if (amount > 0 && bank.gold.clip != null) source.PlayOneShot(bank.gold.clip, bank.gold.volume);
+            if (amount > 0 && bank.gold.clip != null) source.PlayOneShot(bank.gold.clip, bank.gold.volume * GameSettings.Sounds);
         }
     }
 }

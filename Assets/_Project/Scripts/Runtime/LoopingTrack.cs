@@ -29,7 +29,7 @@ namespace Game
         {
             set
             {
-                foreach (AudioSource voice in _voices) voice.volume = value;
+                foreach (AudioSource voice in _voices) voice.volume = value * GameSettings.Music;
             }
         }
 

@@ -93,7 +93,13 @@ namespace Game
                 bool boss = wave.enemy != null && wave.enemy.GetComponent<BossBrain>() != null;
                 float share = level.extraEnemies >= 0f ? level.extraEnemies : spawner.Config.extraEnemies;
                 int extra = boss ? 0 : Mathf.RoundToInt(wave.count * share);
+                // Easy (owner 2026-12-12): only a share of the wave, thinned evenly so its shape stays.
+                int total = wave.count + extra;
+                int keep = boss || !GameDifficulty.IsEasy ? total
+                    : Mathf.Max(1, Mathf.RoundToInt(total * spawner.Config.easyEnemies));
+                bool Kept(int j) => (j + 1) * keep / total > j * keep / total;
                 for (int i = 0; i < extra; i++)
+                    if (Kept(wave.count + i))
                     _timeline.Add(new Spawn
                     {
                         Time = Mathf.Max(0f, wave.time - lead) + wave.interval * (wave.count + i) +
@@ -104,6 +110,7 @@ namespace Game
                         FromMoon = wave.fromMoon
                     });
                 for (int i = 0; i < wave.count; i++)
+                    if (Kept(i))
                     _timeline.Add(new Spawn
                     {
                         Time = Mathf.Max(0f, wave.time - lead) + wave.interval * i,

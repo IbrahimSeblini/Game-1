@@ -149,7 +149,7 @@ namespace Game
             AudioSource voice = voices[v];
             voice.Stop();
             voice.clip = clip;
-            voice.volume = volume;
+            voice.volume = volume * GameSettings.Sounds;
             voice.loop = loop;
             voice.pitch = 1f;
             return voice;
