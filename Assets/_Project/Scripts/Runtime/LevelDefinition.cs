@@ -103,7 +103,7 @@ namespace Game
                  "(owner 2026-12-12: Sector 1 has 1, double).")]
         public float extraEnemies = -1f;
         [Tooltip("Hit points of the level's enemies, not its boss, are multiplied by this on top of the difficulty " +
-                 "(owner 2026-12-12: 3 in Sector 1, where single shots killed them).")]
+                 "(owner 2026-12-12: 2 in Sector 1, so the basic enemy takes two shots).")]
         [Min(0.1f)] public float enemyToughness = 1f;
         [Tooltip("Gold for winning the level the first time; replays pay a share of it (EconomyConfig).")]
         [Min(0)] public int winGold;
