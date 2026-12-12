@@ -55,6 +55,7 @@ namespace Game.EditorTools
             fill.anchorMax = new Vector2(0f, 1f);
             // The hero's falcon rides the tip of the bar.
             UiFactory.Art(fill, "Marker", kit.IconHero, new Vector2(1f, 0.5f), Vector2.zero, new Vector2(40, 40));
+            track.gameObject.SetActive(false); // owner 2026-12-12: no progress bar in the levels
 
             Button pauseButton = ui.Button(area, "Pause", TopRight, new Vector2(-48, -44), new Vector2(64, 64));
             Object.DestroyImmediate(pauseButton.transform.Find("Caption").gameObject);
