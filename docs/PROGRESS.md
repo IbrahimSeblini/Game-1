@@ -674,8 +674,8 @@ Also pending: owner playtest of BOSS TEST 5 and the new upgrades; perf run when 
   (wingmen items still come from waves).
 - SpecialHud / AbilityHud hide their button until the Lance / Disc Laser is bought (ISpecialAbility.Owned, default
   true for the other ships). The laser button stays in its own place above the empty Lance slot.
-- LevelDefinition.enemyToughness (non-boss hit points x this, via EnemySpawner.Spawn): Level01-05 = 2 (owner: 3 was
-  too much; the basic enemy should take 2 shots).
+- LevelDefinition.enemyToughness (non-boss hit points x this, via EnemySpawner.Spawn): Level01-05 tried at 3, then 2;
+  owner reverted to the original 1 (field kept for later tuning).
 - Checked: compile, Build Levels, console 0 errors. In play (Level 1, save restored): scout 10 hp (was 3), both
   buttons hidden (screenshot Screenshots/m3/hud_locked.png), power items drop (chance forced to 1 for the check).
   Not checked: the feel. Gold budget unchanged (no new kills).

@@ -39,10 +39,10 @@ namespace Game.Tests.EditMode
         }
 
         [Test]
-        public void SectorOne_EnemiesTakeTwiceTheHits_ButNotItsBoss()
+        public void SectorOne_EnemiesKeepTheirBaseHitPoints()
         {
             for (int i = 1; i <= 5; i++)
-                Assert.AreEqual(2f, Data<LevelDefinition>($"Level0{i}").enemyToughness, 1e-4f, $"Level0{i}");
+                Assert.AreEqual(1f, Data<LevelDefinition>($"Level0{i}").enemyToughness, 1e-4f, $"Level0{i}");
             Assert.AreEqual(1f, Data<LevelDefinition>("Level06").enemyToughness, 1e-4f);
         }
 
