@@ -33,6 +33,20 @@ namespace Game.Tests.EditMode
         }
 
         [Test]
+        public void PowerItem_DropsFromThreePercentOfKills()
+        {
+            Assert.AreEqual(0.03f, Data<PickupConfig>("Pickups").powerDropChance, 1e-4f);
+        }
+
+        [Test]
+        public void SectorOne_EnemiesTakeThreeTimesTheHits_ButNotItsBoss()
+        {
+            for (int i = 1; i <= 5; i++)
+                Assert.AreEqual(3f, Data<LevelDefinition>($"Level0{i}").enemyToughness, 1e-4f, $"Level0{i}");
+            Assert.AreEqual(1f, Data<LevelDefinition>("Level06").enemyToughness, 1e-4f);
+        }
+
+        [Test]
         public void EveryKill_PaysOneGoldMore()
         {
             Assert.AreEqual(1f, Data<EconomyConfig>("Economy").killGoldBonus, 1e-4f);

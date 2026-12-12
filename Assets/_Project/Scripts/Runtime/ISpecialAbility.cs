@@ -5,6 +5,8 @@ namespace Game
     /// <summary>A plane's special: a button press, then a cooldown (the Disc Laser, the Dash, the Slam...).</summary>
     public interface ISpecialAbility
     {
+        /// <summary>False until bought in the shop (the Disc Laser); the HUD hides it then.</summary>
+        bool Owned => true;
         bool IsActive { get; }
         bool IsReady { get; }
         /// <summary>1 just after it was used, falling to 0 when it is ready again (0 while it acts).</summary>

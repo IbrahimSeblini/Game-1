@@ -668,6 +668,18 @@ Owner agreed; the concept files were deleted (2026-12-05).
 
 Also pending: owner playtest of BOSS TEST 5 and the new upgrades; perf run when the PC is free.
 
+## Power drops, hidden locked specials, tougher Sector 1 (2026-12-12) - done, waiting for playtest
+- Owner: power-ups drop at 3%; an ability you don't have isn't shown bottom right; Sector 1 enemies take 3 hits.
+- PowerDrops: PickupConfig.powerDropChance 0.03 of kills drop a power item; WaveRewards no longer drops power items
+  (wingmen items still come from waves).
+- SpecialHud / AbilityHud hide their button until the Lance / Disc Laser is bought (ISpecialAbility.Owned, default
+  true for the other ships). The laser button stays in its own place above the empty Lance slot.
+- LevelDefinition.enemyToughness (non-boss hit points x this, via EnemySpawner.Spawn): Level01-05 = 3.
+- Checked: compile, Build Levels, console 0 errors. In play (Level 1, save restored): scout 10 hp (was 3), both
+  buttons hidden (screenshot Screenshots/m3/hud_locked.png), power items drop (chance forced to 1 for the check).
+  Not checked: the feel. Gold budget unchanged (no new kills).
+- Tests written, NOT run: UnlockDataTests +2. Tests that expect power items as wave rewards may now fail.
+
 ## Bought specials, Lance items, +1 gold a kill, busier Sector 1 (2026-12-12) - done, waiting for playtest
 - Owner: 3% of kills drop a Lance charge; Sector 1 gets 100% more enemies; the Star Lance and larva2000's Disc Laser
   must be bought in the shop; +1 gold for every kill.

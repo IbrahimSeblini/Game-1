@@ -33,6 +33,9 @@ namespace Game
         void Update()
         {
             if (_special == null) return;
+            // Not bought yet: no button at all (owner 2026-12-12).
+            if (button.gameObject.activeSelf != _special.Owned) button.gameObject.SetActive(_special.Owned);
+            if (!_special.Owned) return;
             // Full while it acts, then it refills as the cooldown runs out.
             fill.fillAmount = _special.IsActive ? 1f : 1f - _special.CooldownShare;
             bool ready = _special.IsReady;

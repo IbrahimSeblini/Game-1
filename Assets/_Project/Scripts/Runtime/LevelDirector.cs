@@ -184,7 +184,8 @@ namespace Game
 
         void Enter(Enemy prefab, Vector2 position, int wave)
         {
-            Enemy enemy = spawner.Spawn(prefab, position);
+            float toughness = prefab.GetComponent<BossBrain>() == null ? level.enemyToughness : 1f;
+            Enemy enemy = spawner.Spawn(prefab, position, toughness);
             Spawned?.Invoke(enemy, wave);
         }
     }

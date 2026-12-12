@@ -88,13 +88,14 @@ namespace Game
                 }
         }
 
-        public Enemy Spawn(Enemy prefab, Vector2 position)
+        /// <param name="toughness">Extra hit point multiplier for this enemy (the level's non-boss toughness).</param>
+        public Enemy Spawn(Enemy prefab, Vector2 position, float toughness = 1f)
         {
             Pool<Enemy> pool = pools.For(prefab);
             Enemy enemy = pool.Get(position);
             _owners[enemy] = pool;
             enemy.transform.rotation = Quaternion.identity;
-            enemy.Spawn(_release, _kill, _hit, _difficulty.health);
+            enemy.Spawn(_release, _kill, _hit, _difficulty.health * toughness);
             if (prefab.Config.bulletPrefab != null && enemy.TryGetComponent(out EnemyShooter shooter))
                 shooter.Arm(target, pools.For(prefab.Config.bulletPrefab), _shotFired, _difficulty);
             if (enemy.TryGetComponent(out DiverMovement diver)) diver.Arm(target);

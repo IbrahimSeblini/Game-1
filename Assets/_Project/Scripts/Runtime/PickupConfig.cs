@@ -16,6 +16,9 @@ namespace Game
         [Tooltip("Chance that a kill drops a Star Lance charge, which fills the Lance (owner 2026-12-12: 3%). None while " +
                  "the Lance hasn't been bought.")]
         [Range(0, 1)] public float lanceDropChance = 0.03f;
+        [Tooltip("Chance that a kill drops a weapon power item (owner 2026-12-12: 3%). Power items are no longer wave " +
+                 "rewards.")]
+        [Range(0, 1)] public float powerDropChance = 0.03f;
         [Tooltip("Units per second of an item pulled in by the Item magnet upgrade.")]
         [Min(0)] public float magnetSpeed = 16f;
         [Tooltip("A wave still drops its item if at most this share of it escaped, rounded down " +

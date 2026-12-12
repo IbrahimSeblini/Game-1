@@ -19,6 +19,9 @@ namespace Game
 
         void Update()
         {
+            // Not bought yet: no button at all (owner 2026-12-12).
+            if (button.gameObject.activeSelf != lance.Owned) button.gameObject.SetActive(lance.Owned);
+            if (!lance.Owned) return;
             float charge = meter.Charge;
             if (!Mathf.Approximately(charge, _shown))
             {

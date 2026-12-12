@@ -58,7 +58,9 @@ namespace Game
 
         void OnSpawned(Enemy enemy, int wave)
         {
-            if (director.Level.waves[wave].reward != null) _waveOf[enemy] = wave;
+            // Power items drop from a share of kills instead (PowerDrops, owner 2026-12-12).
+            Pickup reward = director.Level.waves[wave].reward;
+            if (reward != null && reward.Kind != PickupKind.Power) _waveOf[enemy] = wave;
         }
 
         void OnKilled(Vector3 position, Enemy enemy)
