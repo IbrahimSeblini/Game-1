@@ -45,7 +45,8 @@ namespace Game
         void OnKilled(Vector3 position, Enemy enemy)
         {
             // Kills pay little each now: the fractions are carried, so small kills still add up.
-            _carry += enemy.Config.gold * director.Level.goldScale * config.killGoldShare * Multiplier;
+            _carry += enemy.Config.gold * director.Level.goldScale * config.killGoldShare * Multiplier +
+                      config.killGoldBonus;
             int gold = Mathf.FloorToInt(_carry);
             _carry -= gold;
             if (gold <= 0) return;

@@ -41,6 +41,9 @@ namespace Game.EditorTools
                 // Ship tunings join like new upgrades; once there, they are the asset's own like the values.
                 if (have.variants == null || have.variants.Length == 0) have.variants = made.variants;
             }
+            // Cards follow this file's order, so a newly added unlock shows first in its tab.
+            catalog.upgrades = catalog.upgrades
+                .OrderBy(h => System.Array.FindIndex(all, u => u.stat == h.stat)).ToArray();
             // The tab icons are interface art, rebuilt every time, so the tabs are always reassigned.
             catalog.categories = new[]
             {
@@ -192,7 +195,9 @@ namespace Game.EditorTools
                 U(UpgradeStat.FieldRepairs, systems, "Field repairs", "Spare items mend 1 health when hurt.",
                     "{0:0} per level", new[] { 2f, 4f, 6f }, new[] { 1000, 3000, 7000 }),
 
-                // Star Lance
+                // Star Lance (owner 2026-12-12: the Lance itself is bought first; until then it never charges)
+                U(UpgradeStat.LanceUnlock, lance, "Star Lance", "Unlocks the lightning column from the horns.",
+                    "unlocked", new[] { 1f }, new[] { 1500 }),
                 U(UpgradeStat.LanceCharge, lance, "Capacitor", "Fewer kills charge the Star Lance.",
                     "-{0:0%} kills needed", new[] { 0.05f, 0.1f, 0.15f }, new[] { 500, 1500, 4000 }),
                 U(UpgradeStat.LanceDuration, lance, "Long strike", "The lightning and its shield last longer.",
@@ -231,6 +236,10 @@ namespace Game.EditorTools
                     "back in {0:0.#} s", new[] { 5f, 4f, 3f }, new[] { 600, 1800, 4500 }),
 
                 // ---- larva2000's own (owner: the laser's 120 s cooldown, three upgrades of 10 s each)
+                // Owner 2026-12-12: the Disc Laser itself is bought first.
+                U(UpgradeStat.DiscLaserUnlock, UpgradeCategory.DiscLaser, "Disc Laser",
+                    "Unlocks the two blue beams from the discs.", "unlocked", new[] { 1f }, new[] { 2500 },
+                    Profile.HeroShip),
                 U(UpgradeStat.LaserCooldown, UpgradeCategory.DiscLaser, "Quick cooling",
                     "The Disc Laser is ready again sooner.", "-{0:0} s cooldown", new[] { 10f, 20f, 30f },
                     new[] { 1000, 3000, 7000 }, Profile.HeroShip),

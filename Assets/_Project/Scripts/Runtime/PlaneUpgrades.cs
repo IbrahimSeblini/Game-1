@@ -35,6 +35,7 @@ namespace Game
 
         void Awake()
         {
+            laser.Owned = Count(UpgradeStat.DiscLaserUnlock) > 0;
             laser.CooldownCut = Value(UpgradeStat.LaserCooldown);
             laser.ExtraDuration = Value(UpgradeStat.LaserDuration);
             laser.DamageScale = 1f + Value(UpgradeStat.LaserPower);

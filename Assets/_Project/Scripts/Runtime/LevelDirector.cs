@@ -91,7 +91,8 @@ namespace Game
                 float lead = wave.fromMoon && moon != null ? moon.Config.flightTime : 0f;
                 // More enemies (owner): a share more of every wave but a boss's, following on, mirrored.
                 bool boss = wave.enemy != null && wave.enemy.GetComponent<BossBrain>() != null;
-                int extra = boss ? 0 : Mathf.RoundToInt(wave.count * spawner.Config.extraEnemies);
+                float share = level.extraEnemies >= 0f ? level.extraEnemies : spawner.Config.extraEnemies;
+                int extra = boss ? 0 : Mathf.RoundToInt(wave.count * share);
                 for (int i = 0; i < extra; i++)
                     _timeline.Add(new Spawn
                     {

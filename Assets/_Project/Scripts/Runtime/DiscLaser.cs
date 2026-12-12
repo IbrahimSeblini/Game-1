@@ -27,7 +27,10 @@ namespace Game
 
         public DiscLaserConfig Config => config;
         public bool IsActive => _remaining > 0f;
-        public bool IsReady => !IsActive && _cooldown <= 0f;
+        /// <summary>Bought in the hangar (owner 2026-12-12); until then it is never ready.</summary>
+        public bool Owned { get; set; } = true;
+
+        public bool IsReady => Owned && !IsActive && _cooldown <= 0f;
         /// <summary>Seconds taken off the cooldown (Quick cooling upgrade).</summary>
         public float CooldownCut { get; set; }
         /// <summary>Seconds after the beams stop before it can fire again, upgrades included.</summary>

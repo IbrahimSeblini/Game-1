@@ -30,12 +30,20 @@ namespace Game
             Collect(pickup.Kind);
         }
 
+        bool FillLance()
+        {
+            if (meter.Locked || meter.IsFull) return false;
+            meter.Add(1f);
+            return true;
+        }
+
         public void Collect(PickupKind kind)
         {
             bool used = kind switch
             {
                 PickupKind.Power => power.Raise(),
                 PickupKind.Wingmen => wingmen.Summon(),
+                PickupKind.LanceCharge => FillLance(),
                 _ => false
             };
             bool mended = !used && Repairs > 0 && health.Heal(1);

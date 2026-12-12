@@ -393,6 +393,11 @@ namespace Game.EditorTools
                 ("collector", collector), ("loadout", loadout));
             Set(collector, ("config", pickupConfig), ("health", health), ("power", power), ("wingmen", wingmen),
                 ("meter", meter));
+            // A Star Lance charge: the Lance's own icon in a cyan glow (owner 2026-12-12: 3% of kills).
+            Pickup lanceItem = PickupPrefab("PickupLance", "lance_item", PickupKind.LanceCharge, pickupConfig,
+                Hex("#5FE6FF"), $"{Root}/Art/UI/ui_icon_lance.png");
+            Set(new GameObject("LanceDrops").AddComponent<LanceDrops>(), ("spawner", spawner), ("pools", pools),
+                ("config", pickupConfig), ("item", lanceItem), ("lance", lance));
             Set(new GameObject("WaveRewards").AddComponent<WaveRewards>(), ("director", director), ("spawner", spawner),
                 ("pools", pools), ("config", pickupConfig), ("power", power));
 
@@ -577,7 +582,8 @@ namespace Game.EditorTools
             return lance;
         }
 
-        static Pickup PickupPrefab(string name, string art, PickupKind kind, PickupConfig config, Color glowColor)
+        static Pickup PickupPrefab(string name, string art, PickupKind kind, PickupConfig config, Color glowColor,
+            string artPath = null)
         {
             var go = new GameObject(name) { layer = Pickups };
             GameObject glow = Child(go, "Glow");
@@ -586,7 +592,7 @@ namespace Game.EditorTools
             Set(go.AddComponent<Flicker>(), ("targets", new[] { halo }));
             GameObject visual = Child(go, "Visual");
             visual.transform.localScale = new Vector3(2f, 2f, 1f);
-            AddSprite(visual, ProceduralArt.Load($"{Root}/Art/Sprites/{art}.png"), EnemyOrder + 2);
+            AddSprite(visual, ProceduralArt.Load(artPath ?? $"{Root}/Art/Sprites/{art}.png"), EnemyOrder + 2);
             var circle = go.AddComponent<CircleCollider2D>();
             circle.isTrigger = true;
             circle.radius = 0.7f;

@@ -388,6 +388,9 @@ middle of the screen with side panels. Later port: Android, Xiaomi 15T Pro.
 - Owner (2026-12-11): every ship buys its own levels. The hangar shows the flown ship with < > to switch between
   owned ships (switching also chooses the ship to fly). Five shared tabs (below), then the ship's own tab of 5.
   Upgrades bought before the Fleet belong to larva2000.
+- Bought specials (owner 2026-12-12): the Star Lance (1,500) and larva2000's Disc Laser (2,500) are the first
+  cards of their tabs and must be bought before they work. 3% of kills drop a Lance charge once the Lance is owned.
+  Every kill pays +1 gold on top of its share.
 - Refund (owner 2026-12-12): a small REFUND button under each bought upgrade takes back its last level for 50%
   of that level's price (a punishment for changing your mind; Data/Economy refundShare). The first press asks
   ("SURE? +gold"), a second within 3 s confirms.

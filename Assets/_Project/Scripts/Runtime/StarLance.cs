@@ -60,9 +60,12 @@ namespace Game
         void OnDestroy() => _fire.Dispose();
 
         /// <summary>Returns false when the meter is not full, the attack is already running or the game is paused.</summary>
+        /// <summary>Bought in the hangar (owner 2026-12-12); until then it can't fire.</summary>
+        public bool Owned { get; set; } = true;
+
         public bool Activate()
         {
-            if (IsActive || health.IsDead || Time.timeScale <= 0f || !meter.Spend()) return false;
+            if (!Owned || IsActive || health.IsDead || Time.timeScale <= 0f || !meter.Spend()) return false;
             _remaining = Duration;
             _tick = 0f;
             meter.Locked = true;

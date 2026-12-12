@@ -13,6 +13,9 @@ namespace Game
         public float despawnHeight = 14.5f;
         [Tooltip("Star Lance charge given instead when the item can't be used (already at top power or with wingmen).")]
         [Range(0, 1)] public float overflowCharge = 0.25f;
+        [Tooltip("Chance that a kill drops a Star Lance charge, which fills the Lance (owner 2026-12-12: 3%). None while " +
+                 "the Lance hasn't been bought.")]
+        [Range(0, 1)] public float lanceDropChance = 0.03f;
         [Tooltip("Units per second of an item pulled in by the Item magnet upgrade.")]
         [Min(0)] public float magnetSpeed = 16f;
         [Tooltip("A wave still drops its item if at most this share of it escaped, rounded down " +

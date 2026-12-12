@@ -12,10 +12,11 @@ namespace Game.EditorTools
     internal static class HangarBuilder
     {
         public const string ScenePath = LevelBuilder.Root + "/Scenes/Hangar.unity";
-        const int CardCount = 5;
-        const float FirstCardY = 24f, CardStep = 110f;
+        // Six fit (owner 2026-12-12: the Lance tab also sells the Star Lance and the Disc Laser themselves).
+        const int CardCount = 6;
+        const float FirstCardY = 30f, CardStep = 92f;
         static readonly Vector2 Middle = new(0.5f, 0.5f);
-        static readonly Vector2 CardSize = new(660, 104);
+        static readonly Vector2 CardSize = new(660, 88);
 
         public static void Build()
         {
@@ -126,13 +127,13 @@ namespace Game.EditorTools
                 450);
             TMP_Text effect = Left(ui.Body(card, "Effect", Vector2.zero, 20, UiFactory.Ink), new Vector2(left, -30), 450);
 
-            Button buy = ui.Button(card, "Buy", Middle, new Vector2(232, 16), new Vector2(170, 52), 26);
+            Button buy = ui.Button(card, "Buy", Middle, new Vector2(232, 14), new Vector2(170, 46), 26);
             var price = buy.transform.Find("Caption").GetComponent<TMP_Text>();
             price.rectTransform.anchoredPosition = new Vector2(14, 0);
             Image coin = UiFactory.Art(buy.transform, "Coin", ui.Kit.IconGold, Middle, new Vector2(-52, 0),
                 new Vector2(30, 30));
 
-            Button refund = ui.Button(card, "Refund", Middle, new Vector2(232, -30), new Vector2(170, 36), 17);
+            Button refund = ui.Button(card, "Refund", Middle, new Vector2(232, -26), new Vector2(170, 30), 16);
             var refundLabel = refund.transform.Find("Caption").GetComponent<TMP_Text>();
 
             var upgradeCard = plate.gameObject.AddComponent<UpgradeCard>();

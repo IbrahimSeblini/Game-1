@@ -6,7 +6,9 @@ namespace Game
     public enum PickupKind
     {
         Power,
-        Wingmen
+        Wingmen,
+        /// <summary>Fills the Star Lance (owner 2026-12-12: 3% of kills drop one).</summary>
+        LanceCharge
     }
 
     /// <summary>An item that drifts down the screen until the player flies over it, or the item magnet pulls it in.</summary>

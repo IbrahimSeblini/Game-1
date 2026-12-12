@@ -26,8 +26,9 @@ namespace Game.Tests.EditMode
         public void Catalog_FiveSharedTabsOfFive_ThenEachShipsOwnTabOfFive_OnePerStat()
         {
             UpgradeCatalog catalog = Catalog;
-            // Five shared tabs of five (the Wingmen tab: three every squad shares, two per squad), six ships' own.
-            Assert.AreEqual(25 + 3 * 2 + 6 * 5, catalog.upgrades.Length);
+            // Five shared tabs of five (the Wingmen tab: three every squad shares, two per squad), six ships' own,
+            // plus the Star Lance and Disc Laser unlocks (owner 2026-12-12) as a sixth card in their tabs.
+            Assert.AreEqual(25 + 3 * 2 + 6 * 5 + 2, catalog.upgrades.Length);
             CollectionAssert.AreEquivalent(Enum.GetValues(typeof(UpgradeStat)), catalog.upgrades.Select(u => u.stat));
             CollectionAssert.AreEqual(Enum.GetValues(typeof(UpgradeCategory)), catalog.categories.Select(t => t.category));
             foreach (UpgradeCatalog.Category tab in catalog.categories)
@@ -43,7 +44,9 @@ namespace Game.Tests.EditMode
                     }
                 else
                 {
-                    Assert.AreEqual(5, inTab.Length, tab.title);
+                    bool unlockTab = tab.category is UpgradeCategory.StarLance or UpgradeCategory.DiscLaser;
+                    Assert.AreEqual(unlockTab ? 6 : 5, inTab.Length, tab.title);
+                    if (unlockTab) Assert.AreEqual("unlocked", inTab[0].effect, $"{tab.title}: the unlock comes first");
                     Assert.IsTrue(inTab.All(u => string.IsNullOrEmpty(u.squad)), tab.title);
                 }
                 Assert.IsTrue(inTab.All(u => u.ship == tab.ship), $"{tab.title}: its upgrades are for its ships");

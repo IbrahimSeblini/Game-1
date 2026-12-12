@@ -668,6 +668,21 @@ Owner agreed; the concept files were deleted (2026-12-05).
 
 Also pending: owner playtest of BOSS TEST 5 and the new upgrades; perf run when the PC is free.
 
+## Bought specials, Lance items, +1 gold a kill, busier Sector 1 (2026-12-12) - done, waiting for playtest
+- Owner: 3% of kills drop a Lance charge; Sector 1 gets 100% more enemies; the Star Lance and larva2000's Disc Laser
+  must be bought in the shop; +1 gold for every kill.
+- Shop: LanceUnlock (1,500, first card of the Star Lance tab) and DiscLaserUnlock (2,500, first card of larva2000's
+  tab). Until bought, StarLance/DiscLaser.Owned is false and the Lance meter is locked. Tabs now fit 6 cards.
+- Lance item: PickupKind.LanceCharge (PickupLance prefab, the Lance icon in a cyan glow), LanceDrops drops it from
+  PickupConfig.lanceDropChance 0.03 of kills, only once the Lance is bought; it fills the meter.
+- LevelDefinition.extraEnemies (negative = SpawnConfig's 0.5): Level01-05 set to 1. EconomyConfig.killGoldBonus 1;
+  killGoldShare lowered 0.1 -> 0.075 so a perfect run stays under 80%: ~174,400 gold vs 246,800 = 71% (58% with squads).
+- Checked: compile, Build Levels, console 0 errors. In play (Level 1, editor save restored after): Lance and Disc
+  Laser locked without the unlock; with the chance forced to 1, Lance items dropped and the meter filled.
+  Not checked: the hangar layout with 6 cards (not captured), the feel of the doubled Sector 1.
+- Tests written but NOT run: UnlockDataTests (new), EconomyDataTests catalog count. Existing tests that fire the
+  Lance or Disc Laser on a fresh save will now find them locked and need the unlock bought first.
+
 ## Pace and gold (2026-12-12) - done, waiting for playtest
 - Owner: Level 21 with no upgrades was too easy; more enemies in every level, no downtime (not more bullets);
   a perfect one-ship campaign must afford at most 80% of the upgrades.

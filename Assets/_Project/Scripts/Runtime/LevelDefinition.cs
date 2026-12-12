@@ -99,6 +99,9 @@ namespace Game
         [Min(0)] public int prewarmPerEnemy = 8;
         [Tooltip("Multiplies the gold of every enemy destroyed (later levels pay more). 0 = no gold.")]
         [Min(0)] public float goldScale = 1f;
+        [Tooltip("Extra enemies in its non-boss waves, as a share of each wave; below 0: SpawnConfig.extraEnemies " +
+                 "(owner 2026-12-12: Sector 1 has 1, double).")]
+        public float extraEnemies = -1f;
         [Tooltip("Gold for winning the level the first time; replays pay a share of it (EconomyConfig).")]
         [Min(0)] public int winGold;
         public Wave[] waves = Array.Empty<Wave>();

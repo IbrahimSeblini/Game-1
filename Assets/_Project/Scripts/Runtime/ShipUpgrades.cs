@@ -51,6 +51,9 @@ namespace Game
             gold.Multiplier = 1f + Value(UpgradeStat.Salvage);
             collector.Repairs = Count(UpgradeStat.FieldRepairs);
 
+            lance.Owned = Count(UpgradeStat.LanceUnlock) > 0;
+            // Not bought: the meter stays empty, so nothing suggests it can be used.
+            meter.Locked = !lance.Owned;
             meter.KillCut = Value(UpgradeStat.LanceCharge);
             lance.ExtraDuration = Value(UpgradeStat.LanceDuration);
             lance.DamageScale = 1f + Value(UpgradeStat.LanceVoltage);

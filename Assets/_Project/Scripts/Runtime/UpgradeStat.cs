@@ -91,7 +91,10 @@ namespace Game
         ShieldRecharge,
         // Bombers
         BomberWarheads,
-        BomberTurnaround
+        BomberTurnaround,
+        // Bought before use (owner 2026-12-12): the Star Lance, and larva2000's Disc Laser
+        LanceUnlock,
+        DiscLaserUnlock
     }
 
     /// <summary>The hangar's tabs: five for every ship, then one per ship for its own upgrades.</summary>
