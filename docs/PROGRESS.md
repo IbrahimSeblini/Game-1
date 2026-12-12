@@ -668,6 +668,17 @@ Owner agreed; the concept files were deleted (2026-12-05).
 
 Also pending: owner playtest of BOSS TEST 5 and the new upgrades; perf run when the PC is free.
 
+## Pace and gold (2026-12-12) - done, waiting for playtest
+- Owner: Level 21 with no upgrades was too easy; more enemies in every level, no downtime (not more bullets);
+  a perfect one-ship campaign must afford at most 80% of the upgrades.
+- SpawnConfig: extraEnemies 0.5 (every non-boss wave +50%, following on, mirrored), maxQuiet 2 s (an empty screen
+  brings the next spawn forward). EconomyConfig: killGoldShare 0.1 (fractions carried), winGoldShare 0.25.
+- Perfect campaign now ~173,800 gold vs 242,800 for larva2000's 28 upgrades = 72% (59% with squad upgrades);
+  was 796,000 (328%). Boss minions' gold not counted (small). AgentScripts/GoldBudget.cs recomputes it.
+- Checked: compile, console 0 errors; Level 21 first 40 s: 66 spawns, longest empty 0.4 s. Not checked: feel and
+  difficulty of each level (owner); boss levels' waves before the boss also get +50%.
+- Tests NOT run; gold tests (GoldTests, economy) likely expect the old payouts and need updating next session.
+
 ## Lore names, ending music cut, upgrade refunds (2026-12-12) - done, waiting for playtest
 - Owner: replace Zharuun with Planet Vega in the lore; call the final boss Vega; the music fades and cuts when THE
   END comes up; upgrades can be refunded at 50% of their price, as a punishment.

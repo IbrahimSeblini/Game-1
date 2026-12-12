@@ -9,6 +9,14 @@ namespace Game
     [CreateAssetMenu(menuName = "Game/Economy Config")]
     public class EconomyConfig : ScriptableObject
     {
+        [Tooltip("Share of each kill's gold actually paid (owner 2026-12-12: kills paid too much; a perfect campaign on " +
+                 "one ship must buy at most 80% of its upgrades).")]
+        [Range(0, 1)] public float killGoldShare = 0.1f;
+
+        [Tooltip("Share of each level's win bonus actually paid (same reason). Measured 2026-12-12 with 50% more enemies: " +
+                 "a perfect campaign then pays about 72% of larva2000's upgrades (AgentScripts/GoldBudget.cs).")]
+        [Range(0, 1)] public float winGoldShare = 0.25f;
+
         [Tooltip("Share of a level's win bonus paid when it is won again.")]
         [Range(0, 1)] public float replayWinShare = 0.25f;
 

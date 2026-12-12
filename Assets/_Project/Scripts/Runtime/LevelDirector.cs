@@ -31,7 +31,9 @@ namespace Game
         readonly List<Spawn> _timeline = new();
         bool _loaded;
         int _next;
-        float _clearTimer;
+        float _clearTimer, _quiet;
+        // Extra enemies of a wave that all come at once follow it this far apart (seconds).
+        const float ExtraGap = 0.6f;
         Action<Enemy, Vector2, int> _arrived;
 
         public LevelDefinition Level => level;
@@ -87,6 +89,19 @@ namespace Game
                 spawner.Prewarm(wave.enemy, wave.count > level.prewarmPerEnemy ? wave.count * 2 : level.prewarmPerEnemy);
                 // A launch leaves early, so that it joins the fight at the wave's time.
                 float lead = wave.fromMoon && moon != null ? moon.Config.flightTime : 0f;
+                // More enemies (owner): a share more of every wave but a boss's, following on, mirrored.
+                bool boss = wave.enemy != null && wave.enemy.GetComponent<BossBrain>() != null;
+                int extra = boss ? 0 : Mathf.RoundToInt(wave.count * spawner.Config.extraEnemies);
+                for (int i = 0; i < extra; i++)
+                    _timeline.Add(new Spawn
+                    {
+                        Time = Mathf.Max(0f, wave.time - lead) + wave.interval * (wave.count + i) +
+                               (wave.interval > 0f ? 0f : ExtraGap * (i + 1)),
+                        Enemy = wave.enemy,
+                        X = Mathf.Clamp(-(wave.x + wave.xStep * i), -1f, 1f),
+                        Wave = w,
+                        FromMoon = wave.fromMoon
+                    });
                 for (int i = 0; i < wave.count; i++)
                     _timeline.Add(new Spawn
                     {
@@ -136,6 +151,7 @@ namespace Game
                 else Enter(spawn.Enemy, new Vector2(x, spawner.Config.spawnHeight), spawn.Wave);
             }
             if (moon != null) moon.Tick(deltaTime, _arrived ??= Enter);
+            BringForward(deltaTime);
 
             if (_next < _timeline.Count || spawner.Alive.Count > 0 || moon != null && moon.Pending > 0) return;
             _clearTimer += deltaTime;
@@ -143,6 +159,26 @@ namespace Game
             IsComplete = true;
             player.Invulnerable = true;
             Completed?.Invoke();
+        }
+
+        /// <summary>
+        /// No downtime (owner): once the screen has been empty for maxQuiet seconds, every spawn still to come moves
+        /// earlier so the next one comes now. The scenery keeps its own clock.
+        /// </summary>
+        void BringForward(float deltaTime)
+        {
+            bool quiet = spawner.Alive.Count == 0 && (moon == null || moon.Pending == 0) && _next < _timeline.Count;
+            _quiet = quiet ? _quiet + deltaTime : 0f;
+            if (_quiet < spawner.Config.maxQuiet) return;
+            _quiet = 0f;
+            float shift = _timeline[_next].Time - Elapsed;
+            if (shift <= 0f) return;
+            for (int i = _next; i < _timeline.Count; i++)
+            {
+                Spawn later = _timeline[i];
+                later.Time -= shift;
+                _timeline[i] = later;
+            }
         }
 
         void Enter(Enemy prefab, Vector2 position, int wave)

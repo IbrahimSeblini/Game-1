@@ -12,5 +12,12 @@ namespace Game
         [Min(0)] public float despawnHeight;
         [Min(0)] public float despawnHalfWidth = 11.5f;
         [Min(0)] public int bulletPrewarm;
+
+        [Header("Pace (owner 2026-12-12: more enemies, no downtime)")]
+        [Tooltip("Extra enemies in every wave but a boss's, as a share of its count (0.5: a wave of 4 brings 6). " +
+                 "They follow on at the wave's spacing, mirrored across the screen.")]
+        [Min(0)] public float extraEnemies = 0.5f;
+        [Tooltip("Seconds the screen may stay empty before the next wave is brought forward.")]
+        [Min(0.1f)] public float maxQuiet = 2f;
     }
 }

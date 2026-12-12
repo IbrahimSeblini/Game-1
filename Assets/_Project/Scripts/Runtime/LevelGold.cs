@@ -13,6 +13,8 @@ namespace Game
         [SerializeField] LevelDirector director;
         [SerializeField] EnemySpawner spawner;
 
+        float _carry;
+
         /// <summary>Multiplies all gold earned (Salvage upgrade).</summary>
         public float Multiplier { get; set; } = 1f;
         public int FromKills { get; private set; }
@@ -42,7 +44,10 @@ namespace Game
 
         void OnKilled(Vector3 position, Enemy enemy)
         {
-            int gold = Mathf.RoundToInt(enemy.Config.gold * director.Level.goldScale * Multiplier);
+            // Kills pay little each now: the fractions are carried, so small kills still add up.
+            _carry += enemy.Config.gold * director.Level.goldScale * config.killGoldShare * Multiplier;
+            int gold = Mathf.FloorToInt(_carry);
+            _carry -= gold;
             if (gold <= 0) return;
             FromKills += gold;
             Profile.AddGold(gold);
@@ -57,7 +62,7 @@ namespace Game
             {
                 FirstWin = !Profile.HasWon(index);
                 float share = FirstWin ? 1f : config.replayWinShare;
-                WinBonus = Mathf.RoundToInt(director.Level.winGold * share * Multiplier);
+                WinBonus = Mathf.RoundToInt(director.Level.winGold * config.winGoldShare * share * Multiplier);
                 Profile.MarkWon(index);
                 Profile.AddGold(WinBonus);
                 Changed?.Invoke(Total);
