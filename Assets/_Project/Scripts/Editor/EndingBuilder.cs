@@ -111,12 +111,11 @@ namespace Game.EditorTools
             TMP_Text madeBy = ui.Heading(theEnd.transform, "Title", new Vector2(0, 40), 48, UiFactory.Gold);
             madeBy.text = "A Game Made By\nYour Lucky Son";
             madeBy.rectTransform.sizeDelta = new Vector2(640, 220);
-            CreditsRoll credits = Credits(ui, area);
+
             ui.Body(theEnd.transform, "Hint", new Vector2(0, -60), 24, new Color(1f, 1f, 1f, 0.7f)).text =
                 "Press any key";
 
             var director = new GameObject("EndingDirector").AddComponent<EndingDirector>();
-            LevelBuilder.Set(director, ("credits", credits));
             LevelBuilder.Set(director, ("config", config), ("world", world.transform), ("planet", planet),
                 ("atmosphere", atmosphere), ("cracks", cracks), ("crackFrames", crackFrames), ("fleet", fleet),
                 ("ring", ring), ("hero", hero.transform), ("stars", stars), ("landmarks", landmarks),
@@ -367,54 +366,6 @@ namespace Game.EditorTools
             UiFactory.Stretch(cover);
             var fade = cover.gameObject.AddComponent<ScreenFade>();
             return (captions, fade, area);
-        }
-
-        // Owner 2026-12-12: 30 cards of 3 s, crediting the owner, the time taken and the ideas.
-        static readonly string[] CreditLines =
-        {
-            "A Game Made By Your Lucky Son", "Created, directed and designed by Ibrahim Seblini",
-            "Made as a birthday gift for Dad", "Built in 9 days: 4 to 12 December 2026",
-            "107 saved versions along the way", "40 levels across 8 sectors", "8 bosses, one tyrant: Vega",
-            "The hero ship larva2000: Ibrahim's own design", "Story and world by Ibrahim",
-            "Every level played and tuned by Ibrahim", "The idea: a classic arcade shooter, made personal",
-            "The Star Lance: lightning from the horns", "The Disc Laser: two blue beams",
-            "Six ships in the Fleet", "Four wingman squads", "63 upgrades in the hangar",
-            "Planet Vega: the last frontier", "Pixel art made with PixelLab, chosen by Ibrahim",
-            "Music and sounds made with PixelLab", "Built with Unity 6",
-            "Code written with Claude Code, directed by Ibrahim", "Countless playtests, deaths and retries",
-            "A robot pilot beat it in 43 tries. Can you do better?", "Easy mode, for relaxed evenings",
-            "These worlds were made for the game but never shown", "Special thanks: Dad, for the inspiration",
-            "Every enemy here was made to be beaten by you", "Thank you for playing",
-            "Happy Birthday, Dad!", "With love, your son Ibrahim"
-        };
-
-        /// <summary>The outro: the 30 biggest pictures of the universe's art, each with a credit line.</summary>
-        static CreditsRoll Credits(UiFactory ui, RectTransform area)
-        {
-            CanvasGroup group = Group(area, "Credits", Vector2.zero);
-            Image picture = UiFactory.Art(group.transform, "Picture", null, new Vector2(0.5f, 0.5f), new Vector2(0, 120),
-                new Vector2(600, 600));
-            picture.preserveAspect = true;
-            TMP_Text caption = ui.Heading(group.transform, "Caption", new Vector2(0, -300), 32, UiFactory.Gold);
-            caption.rectTransform.sizeDelta = new Vector2(620, 160);
-            string folder = $"{LevelBuilder.Root}/Art/Backgrounds";
-            Sprite[] slides = System.IO.Directory.GetFiles(folder, "*.png")
-                .OrderByDescending(f => new System.IO.FileInfo(f).Length).Take(CreditLines.Length)
-                .Select(f => AssetDatabase.LoadAssetAtPath<Sprite>(f.Replace('\\', '/'))).Where(s => s != null).ToArray();
-            var music = group.gameObject.AddComponent<AudioSource>();
-            music.playOnAwake = false;
-            music.loop = true;
-            music.clip = AssetDatabase.LoadAssetAtPath<AudioClip>($"{LevelBuilder.Root}/Audio/Music/Interlude/interlude_theme.mp3");
-            var roll = group.gameObject.AddComponent<CreditsRoll>();
-            LevelBuilder.Set(roll, ("group", group), ("picture", picture), ("caption", caption), ("slides", slides),
-                ("music", music));
-            var so = new SerializedObject(roll);
-            SerializedProperty linesProp = so.FindProperty("lines");
-            linesProp.arraySize = CreditLines.Length;
-            for (int i = 0; i < CreditLines.Length; i++) linesProp.GetArrayElementAtIndex(i).stringValue = CreditLines[i];
-            so.ApplyModifiedPropertiesWithoutUndo();
-            group.alpha = 0f;
-            return roll;
         }
 
         static CanvasGroup Group(Transform parent, string name, Vector2 position)

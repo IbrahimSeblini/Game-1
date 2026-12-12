@@ -52,8 +52,6 @@ namespace Game
         [SerializeField] CinematicCaptions captions;
         [SerializeField] ScreenFade fade;
         [SerializeField] CanvasGroup theEnd;
-        [Tooltip("The outro after the end card (owner 2026-12-12). Optional.")]
-        [SerializeField] CreditsRoll credits;
 
         float _time;
         bool _rumbling, _atEnd, _closing;
@@ -213,11 +211,6 @@ namespace Game
             yield return Tween.Run(1.2f, k => theEnd.alpha = k);
             _atEnd = true;
             yield return new WaitForSeconds(config.endHold);
-            if (credits != null)
-            {
-                yield return Tween.Run(1f, k => theEnd.alpha = 1f - k);
-                yield return credits.Play();
-            }
             GameScenes.OpenTitle();
         }
 
