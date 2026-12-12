@@ -36,6 +36,7 @@ namespace Game.Tests.EditMode
         public void PowerItem_DropsFromThreePercentOfKills()
         {
             Assert.AreEqual(0.03f, Data<PickupConfig>("Pickups").powerDropChance, 1e-4f);
+            Assert.AreEqual(0.03f, Data<PickupConfig>("Pickups").wingmenDropChance, 1e-4f, "wingmen items too");
         }
 
         [Test]

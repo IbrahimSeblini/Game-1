@@ -3,10 +3,10 @@ using UnityEngine;
 namespace Game
 {
     /// <summary>
-    /// A share of kills (PickupConfig.powerDropChance, owner 2026-12-12: 3%) drop a weapon power item where the enemy
-    /// fell. Power items no longer come as wave rewards (WaveRewards skips them).
+    /// A share of kills drop an item of one kind where the enemy fell (PickupConfig.DropChance, owner 2026-12-12:
+    /// power and wingmen items at 3% each). Those items no longer come as wave rewards (WaveRewards skips them).
     /// </summary>
-    public class PowerDrops : MonoBehaviour
+    public class ItemDrops : MonoBehaviour
     {
         [SerializeField] EnemySpawner spawner;
         [SerializeField] Pools pools;
@@ -18,7 +18,7 @@ namespace Game
 
         void OnKilled(Vector3 position, Enemy enemy)
         {
-            if (Random.value >= config.powerDropChance) return;
+            if (Random.value >= config.DropChance(item.Kind)) return;
             Pool<Pickup> pool = pools.For(item);
             pool.Get(position).Drop(pool.ReleaseAction);
         }

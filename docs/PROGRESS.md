@@ -670,8 +670,8 @@ Also pending: owner playtest of BOSS TEST 5 and the new upgrades; perf run when 
 
 ## Power drops, hidden locked specials, tougher Sector 1 (2026-12-12) - done, waiting for playtest
 - Owner: power-ups drop at 3%; an ability you don't have isn't shown bottom right; Sector 1 enemies take 3 hits.
-- PowerDrops: PickupConfig.powerDropChance 0.03 of kills drop a power item; WaveRewards no longer drops power items
-  (wingmen items still come from waves).
+- ItemDrops (one per kind): PickupConfig.powerDropChance and wingmenDropChance, 0.03 of kills each, drop a power or
+  wingmen item; WaveRewards skips every kind that is a kill drop, so it drops nothing now (kept for later).
 - SpecialHud / AbilityHud hide their button until the Lance / Disc Laser is bought (ISpecialAbility.Owned, default
   true for the other ships). The laser button stays in its own place above the empty Lance slot.
 - LevelDefinition.enemyToughness (non-boss hit points x this, via EnemySpawner.Spawn): Level01-05 tried at 3, then 2;

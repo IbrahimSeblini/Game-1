@@ -19,6 +19,9 @@ namespace Game
         [Tooltip("Chance that a kill drops a weapon power item (owner 2026-12-12: 3%). Power items are no longer wave " +
                  "rewards.")]
         [Range(0, 1)] public float powerDropChance = 0.03f;
+        [Tooltip("Chance that a kill drops a wingmen item, the blue circle (owner 2026-12-12: 3%). Wingmen items are no " +
+                 "longer wave rewards.")]
+        [Range(0, 1)] public float wingmenDropChance = 0.03f;
         [Tooltip("Units per second of an item pulled in by the Item magnet upgrade.")]
         [Min(0)] public float magnetSpeed = 16f;
         [Tooltip("A wave still drops its item if at most this share of it escaped, rounded down " +
@@ -27,6 +30,14 @@ namespace Game
         [Tooltip("Catch-up: while the ship's power is below this, a wave drops its item if any of it was destroyed, so " +
                  "a weak ship is never stuck without items (0: off).")]
         [Min(0)] public int catchUpBelowPower = 3;
+
+        /// <summary>The share of kills that drop an item of <paramref name="kind"/> (0: it isn't a kill drop).</summary>
+        public float DropChance(PickupKind kind) => kind switch
+        {
+            PickupKind.Power => powerDropChance,
+            PickupKind.Wingmen => wingmenDropChance,
+            _ => 0f
+        };
 
         /// <summary>How many enemies of a wave of <paramref name="count"/> may escape without losing its item.</summary>
         public int EscapesAllowed(int count) => Mathf.FloorToInt(count * waveEscapeShare + 0.0001f);

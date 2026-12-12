@@ -398,10 +398,11 @@ namespace Game.EditorTools
                 Hex("#5FE6FF"), $"{Root}/Art/UI/ui_icon_lance.png");
             Set(new GameObject("LanceDrops").AddComponent<LanceDrops>(), ("spawner", spawner), ("pools", pools),
                 ("config", pickupConfig), ("item", lanceItem), ("lance", lance));
-            // Power items: 3% of kills instead of wave rewards (owner 2026-12-12).
-            Set(new GameObject("PowerDrops").AddComponent<PowerDrops>(), ("spawner", spawner), ("pools", pools),
-                ("config", pickupConfig),
-                ("item", AssetDatabase.LoadAssetAtPath<Pickup>($"{Root}/Prefabs/PickupPower.prefab")));
+            // Power and wingmen items: 3% of kills each instead of wave rewards (owner 2026-12-12).
+            foreach (string drop in new[] { "PickupPower", "PickupWingmen" })
+                Set(new GameObject($"{drop}Drops").AddComponent<ItemDrops>(), ("spawner", spawner), ("pools", pools),
+                    ("config", pickupConfig),
+                    ("item", AssetDatabase.LoadAssetAtPath<Pickup>($"{Root}/Prefabs/{drop}.prefab")));
             Set(new GameObject("WaveRewards").AddComponent<WaveRewards>(), ("director", director), ("spawner", spawner),
                 ("pools", pools), ("config", pickupConfig), ("power", power));
 

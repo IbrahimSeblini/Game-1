@@ -58,9 +58,9 @@ namespace Game
 
         void OnSpawned(Enemy enemy, int wave)
         {
-            // Power items drop from a share of kills instead (PowerDrops, owner 2026-12-12).
+            // Items that drop from a share of kills instead are skipped (ItemDrops, owner 2026-12-12: power, wingmen).
             Pickup reward = director.Level.waves[wave].reward;
-            if (reward != null && reward.Kind != PickupKind.Power) _waveOf[enemy] = wave;
+            if (reward != null && config.DropChance(reward.Kind) <= 0f) _waveOf[enemy] = wave;
         }
 
         void OnKilled(Vector3 position, Enemy enemy)
