@@ -54,11 +54,15 @@ namespace Game.Tests.EditMode
         }
 
         [Test]
-        public void SectorOne_HasTwiceTheEnemies()
+        public void LevelOne_HasFourTimesItsEnemies_LaterLevelsAFewMore()
         {
-            for (int i = 1; i <= 5; i++)
-                Assert.AreEqual(1f, Data<LevelDefinition>($"Level0{i}").extraEnemies, 1e-4f, $"Level0{i}");
-            Assert.Less(Data<LevelDefinition>("Level06").extraEnemies, 0f, "later sectors use the spawn config's share");
+            // Owner 2026-12-16: Level 1 +100% on top of its +100%; the rest a decreasing share more (AgentScripts/Difficulty.cs).
+            Assert.AreEqual(3f, Data<LevelDefinition>("Level01").extraEnemies, 1e-4f);
+            for (int i = 2; i <= 40; i++)
+            {
+                float extra = Data<LevelDefinition>($"Level{i:00}").extraEnemies;
+                Assert.That(extra, Is.InRange(0.5f, 3f), $"Level{i:00}");
+            }
         }
     }
 }

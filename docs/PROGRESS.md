@@ -668,6 +668,21 @@ Owner agreed; the concept files were deleted (2026-12-05).
 
 Also pending: owner playtest of BOSS TEST 5 and the new upgrades; perf run when the PC is free.
 
+## Red Comet turns, harder level curve, new ending, 120 Hz phones (2026-12-16) - done, waiting for playtest
+- Red Comet: its left/right turn pictures leaned the wrong way; FleetData swaps them for that ship.
+- Drops: power, wingmen and Star Lance items are 3% of kills each. Boss parts still drop their reward every time.
+- Enemies (AgentScripts/Difficulty.cs; difficulty = enemy hit points x level health, boss x3): Level 1 extra 3 (4x its
+  base), the rest +100%..+10% more than before, raised where needed so each sector climbs 1<2<3<4<5 and a sector's
+  Level 1 >= the previous sector's Level 2. Extras capped at 3: Levels 10, 15, 20 stay a little under their Level 4 on
+  hit points (their bosses make up for it). Gold: killGoldShare 0.075 -> 0.04, perfect run 70% of larva2000's upgrades.
+- Ending: PLANET VEGA COLLAPSES; The Siblini President returns to Earth; the ship glides over Earth at full size and
+  flies on (no landing). After the music cut: 5 s silent black (EndingConfig.darkHold), calm music (ending_calm, new),
+  then the closing words, held 40 s.
+- Phones: FramePacing asks for the screen's highest refresh rate, at least 120 (was the reported current rate, 60);
+  Android build uses Optimized Frame Pacing.
+- Checked: compile, Build Levels, console 0 errors; ending run in play (Screenshots/m4). Not checked: the Red Comet by
+  eye in play, 120 Hz on a real phone, the feel of the bigger waves. Tests updated, NOT run.
+
 ## Difficulty and phone settings (2026-12-12) - done, waiting for playtest
 - Owner: a difficulty switch, Normal (the game as designed) or Easy (40% fewer enemies in every level); a Settings
   button with everything a phone needs.

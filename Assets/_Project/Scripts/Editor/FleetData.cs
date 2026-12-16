@@ -215,6 +215,10 @@ namespace Game.EditorTools
             set.hive.gun = hiveGun;
             foreach (PlaneDefinition p in new[] { set.comet, set.hog, set.prism, set.anvil, set.hive })
                 Pictures(p, FleetArt.Load(p.id));
+            // Owner 2026-12-16: the Red Comet's "left" pictures lean its nose right (drawn the other way from the
+            // rest), so it turned the wrong way. Its left and right poses are swapped.
+            (set.comet.halfLeft, set.comet.halfRight) = (set.comet.halfRight, set.comet.halfLeft);
+            (set.comet.fullLeft, set.comet.fullRight) = (set.comet.fullRight, set.comet.fullLeft);
 
             set.catalog = Data<PlaneCatalog>("PlaneCatalog", c => { });
             set.catalog.planes = new[] { set.hero, set.comet, set.hog, set.prism, set.anvil, set.hive };

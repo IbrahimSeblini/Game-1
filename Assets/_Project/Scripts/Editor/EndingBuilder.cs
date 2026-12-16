@@ -115,7 +115,13 @@ namespace Game.EditorTools
             ui.Body(theEnd.transform, "Hint", new Vector2(0, -60), 24, new Color(1f, 1f, 1f, 0.7f)).text =
                 "Press any key";
 
+            // The calm music under the closing words (owner 2026-12-16).
+            var endMusic = new GameObject("EndMusic").AddComponent<AudioSource>();
+            endMusic.playOnAwake = false;
+            endMusic.clip = AssetDatabase.LoadAssetAtPath<AudioClip>($"{LevelBuilder.Root}/Audio/Music/Ending/ending_calm.mp3");
+
             var director = new GameObject("EndingDirector").AddComponent<EndingDirector>();
+            LevelBuilder.Set(director, ("endMusic", endMusic));
             LevelBuilder.Set(director, ("config", config), ("world", world.transform), ("planet", planet),
                 ("atmosphere", atmosphere), ("cracks", cracks), ("crackFrames", crackFrames), ("fleet", fleet),
                 ("ring", ring), ("hero", hero.transform), ("stars", stars), ("landmarks", landmarks),
@@ -138,9 +144,9 @@ namespace Game.EditorTools
                 Caption(2.2f, 3.8f, "VEGA HAS FALLEN", true),
                 Caption(5.4f, 4.2f, "His fleets flee Planet Vega."),
                 Caption(10.4f, 3.4f, "Planet Vega is tearing itself apart..."),
-                Caption(15.6f, 2.4f, "PLANET VEGA IS NO MORE", true),
+                Caption(15.6f, 2.4f, "PLANET VEGA COLLAPSES", true),
                 Caption(19.8f, 3.4f, "The long road home..."),
-                Caption(24.2f, 4.4f, "Siblini President returns to Earth."),
+                Caption(24.2f, 4.4f, "The Siblini President returns to Earth."),
                 Caption(29.4f, 4.6f, "But Planet Fleed, his own world, still lies in ashes."),
                 Caption(34.6f, 4f, "So he sets out once more,"),
                 Caption(40.2f, 5.2f, "to bring his homeworld back to life.")

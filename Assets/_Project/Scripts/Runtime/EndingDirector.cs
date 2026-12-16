@@ -46,6 +46,8 @@ namespace Game
         [SerializeField] Pools pools;
         [SerializeField] SpriteAnimation blast;
         [SerializeField] AudioSource sound;
+        [Tooltip("The calm music under the closing words (owner 2026-12-16). Optional.")]
+        [SerializeField] AudioSource endMusic;
         [SerializeField] AudioClip blastSound;
 
         [Header("Screen")]
@@ -171,13 +173,13 @@ namespace Game
             StartCoroutine(Tween.MoveFrom(earth, new Vector3(config.earthPlace.x, 26f), config.earthPlace,
                 config.earthArriveTime));
 
+            // Owner 2026-12-16: he doesn't go down into Earth; he glides slowly over it and flies on.
             yield return At(config.heroLandsAt);
-            yield return Into(config.earthPlace + new Vector2(0.6f, -0.4f), config.heroLandTime);
+            StartCoroutine(Glide(config.earthPlace + new Vector2(0.6f, -0.4f), config.heroLeavesAt - config.heroLandsAt));
 
             // ---- 4. Planet Fleed: he leaves Earth again, for the homeworld King Vega's empire burned.
             yield return At(config.heroLeavesAt);
-            hero.gameObject.SetActive(true);
-            StartCoroutine(OutOf(config.earthPlace + new Vector2(-0.8f, 0.5f), new Vector3(0f, -6.5f), config.heroLeaveTime));
+            StartCoroutine(Glide(new Vector3(0f, -6.5f), config.heroLeaveTime));
             StartCoroutine(Speed(stars.Speed, config.cruiseSpeed * 2.5f, config.heroLeaveTime));
             Vector3 earthFrom = earth.position;
             StartCoroutine(Tween.Run(config.heroLeaveTime * 1.6f,
@@ -208,6 +210,15 @@ namespace Game
             _closing = true;
             _closeFade = fadeTime;
             yield return fade.To(Color.black, 1f, fadeTime);
+            // Owner 2026-12-16: a few seconds of silent black, then calm music and the closing words.
+            yield return new WaitForSeconds(config.darkHold);
+            if (endMusic != null && endMusic.clip != null)
+            {
+                endMusic.volume = 0f;
+                endMusic.Play();
+                StartCoroutine(Tween.Run(config.endMusicFadeIn,
+                    k => endMusic.volume = k * config.endMusicVolume * GameSettings.Music, false));
+            }
             yield return Tween.Run(1.2f, k => theEnd.alpha = k);
             _atEnd = true;
             yield return new WaitForSeconds(config.endHold);
@@ -289,6 +300,13 @@ namespace Game
             Tween.Run(duration, k => stars.Speed = Mathf.Lerp(from, to, k));
 
         /// <summary>The hero flies away into a world, shrinking to a speck.</summary>
+        /// <summary>The hero flies to a place at his own size (over a world, not into it).</summary>
+        IEnumerator Glide(Vector3 place, float duration)
+        {
+            Vector3 from = hero.position;
+            yield return Tween.Run(duration, k => hero.position = Vector3.Lerp(from, place, k));
+        }
+
         IEnumerator Into(Vector2 place, float duration)
         {
             Vector3 from = hero.position, scale = hero.localScale;

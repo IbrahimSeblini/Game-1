@@ -11,7 +11,7 @@ namespace Game
     {
         [Tooltip("Share of each kill's gold actually paid (owner 2026-12-12: kills paid too much; a perfect campaign on " +
                  "one ship must buy at most 80% of its upgrades).")]
-        [Range(0, 1)] public float killGoldShare = 0.075f;
+        [Range(0, 1)] public float killGoldShare = 0.04f;
 
         [Tooltip("Gold every kill pays on top (owner 2026-12-12: +1).")]
         [Min(0)] public float killGoldBonus = 1f;

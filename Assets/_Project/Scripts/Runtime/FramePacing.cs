@@ -25,12 +25,23 @@ namespace Game
             Apply(_levelCap > 0 && player > 0 ? Mathf.Min(_levelCap, player) : Mathf.Max(_levelCap, player));
         }
 
+        const int MobileMinimum = 120;
+
+        static int HighestRefresh()
+        {
+            float best = (float)Screen.currentResolution.refreshRateRatio.value;
+            foreach (Resolution r in Screen.resolutions) best = Mathf.Max(best, (float)r.refreshRateRatio.value);
+            return Mathf.RoundToInt(best);
+        }
+
         public static void Apply(int maxFrameRate)
         {
             if (Application.isMobilePlatform)
             {
                 QualitySettings.vSyncCount = 0;
-                int refresh = Mathf.RoundToInt((float)Screen.currentResolution.refreshRateRatio.value);
+                // Owner 2026-12-16: a 120 Hz phone ran at 60. Phones often report their current (power-saving) rate,
+                // so ask for the fastest the screen lists, at least 120; a 60 Hz screen simply shows every other frame.
+                int refresh = Mathf.Max(MobileMinimum, HighestRefresh());
                 Application.targetFrameRate = maxFrameRate > 0 ? Mathf.Min(refresh, maxFrameRate) : refresh;
                 return;
             }

@@ -87,6 +87,11 @@ namespace Game
         [Header("The end")]
         public float endAt = 46f;
         [Tooltip("Back to the title screen this long after THE END shows (or at a key press).")]
-        [Min(0)] public float endHold = 8f;
+        [Min(0)] public float endHold = 40f;
+        [Tooltip("Owner 2026-12-16: after the music cuts, the screen stays black this long before the calm ending " +
+                 "music starts and the closing words come up.")]
+        [Min(0)] public float darkHold = 5f;
+        [Range(0, 1)] public float endMusicVolume = 0.8f;
+        [Min(0)] public float endMusicFadeIn = 2f;
     }
 }
